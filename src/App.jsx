@@ -1,0 +1,9364 @@
+import { useCallback, useEffect, useRef, useState } from "react";
+import { supabase } from "./supabase";
+import "./App.css";
+
+const translations = {
+  fr: {
+    home: "Accueil", explore: "Explorer", manage: "Gestion",
+    ai: "LocaHome AI", favorites: "Favoris", add: "Ajouter un bien",
+    categoriesNav: "Catégories",
+    openMenu: "Ouvrir le menu", closeMenu: "Fermer le menu",
+    eyebrow: "VOTRE UNIVERS IMMOBILIER",
+    heroTitle: "Trouvez votre espace.",
+    heroSub: "Construisez votre avenir.",
+    heroDesc: "Découvrez des biens, gérez votre immobilier et trouvez votre prochain chez-vous avec LocaHome.",
+    exploreBtn: "Explorer les biens", listBtn: "Publier votre bien",
+    slogan: "Contrôlez votre séjour",
+    heroSearchTitle: "Trouvez votre prochain chez-vous",
+    heroLocation: "Ville ou destination",
+    heroBudget: "Budget maximum",
+    heroSearchButton: "Rechercher",
+    discoverAction: "Découvrir les biens",
+    manageAction: "Gérer mes biens",
+    aiAction: "Découvrir LocaHome AI",
+    welcome: "Bienvenue chez LocaHome",
+    discover: "DÉCOUVREZ VOTRE PROCHAIN CHEZ-VOUS",
+    featuredTitle: "Biens à la une",
+    featuredDesc: "Une sélection issue des annonces publiées sur LocaHome.",
+    featuredEmpty: "Aucune annonce publiée pour le moment. Les nouvelles annonces apparaîtront ici.",
+    journeyEyebrow: "VOTRE PROJET IMMOBILIER",
+    journeyTitle: "Un espace pour chaque étape de votre projet.",
+    buyPathwayTitle: "Acheter un bien",
+    buyPathwayDesc: "Explorez les annonces à vendre publiées sur LocaHome.",
+    buyPathwayAction: "Voir les biens à vendre",
+    rentPathwayTitle: "Louer un bien",
+    rentPathwayDesc: "Choisissez parmi les locations à la journée, à la semaine, au mois ou à l'année.",
+    rentPathwayAction: "Parcourir les locations",
+    sellPathwayTitle: "Vendre ou publier",
+    sellPathwayDesc: "Présentez votre bien avec une annonce détaillée publiée depuis votre espace.",
+    sellPathwayAction: "Publier un bien",
+    servicesPathwayTitle: "Services immobiliers",
+    servicesPathwayDesc: "Les prestataires peuvent présenter leur profil et gérer leur activité depuis leur espace personnel.",
+    servicesPathwayAction: "Espace professionnel",
+    yourFavorites: "Vos favoris", properties: "Explorer les biens",
+    propertyDesc: "Trouvez un bien qui vous ressemble.",
+    search: "Rechercher par ville ou type de bien...",
+    browseCategories: "Explorer par catégorie",
+    whyTitle: "L’immobilier, à votre façon",
+    whyDesc: "Des outils clairs pour explorer, comparer et gérer votre parcours immobilier.",
+    whyLiveTitle: "Des annonces réelles",
+    whyLiveDesc: "Les biens affichés proviennent des annonces publiées dans la base LocaHome.",
+    whyToolsTitle: "Tout au même endroit",
+    whyToolsDesc: "Recherche avancée, favoris, profil, messagerie et assistant réunis dans un espace unique.",
+    whyMarketsTitle: "Deux marchés, une expérience",
+    whyMarketsDesc: "Une expérience pensée pour la France et le Maroc, avec MAD et EUR selon chaque annonce.",
+    propertiesLoadError: "Impossible de charger les annonces : ",
+    listingsNotConfigured: "Connectez Supabase pour afficher les annonces réelles.",
+    noImage: "Aucune photo fournie",
+    addFavoriteLabel: "Ajouter aux favoris",
+    removeFavoriteLabel: "Retirer des favoris",
+    all: "Tous les biens", rent: "À louer", buy: "À vendre",
+    showAll: "Tout afficher", loading: "Chargement des biens...",
+    beds: "Chambres", baths: "Salles de bain",
+    view: "Voir les détails", noProperties: "Aucun bien trouvé",
+    noPropertiesDesc: "Essayez une autre recherche.",
+    reset: "Réinitialiser la recherche",
+    dashboard: "Contrôlez votre séjour",
+    dashboardSubtitle: "Retrouvez vos séjours, vos demandes et vos échanges en un seul endroit.",
+    dashboardNavigation: "Navigation du tableau de bord",
+    upcomingAndActive: "Séjours à venir et en cours",
+    upcomingStays: "À venir",
+    activeStays: "En cours",
+    bookingRequests: "Demandes de réservation",
+    noActiveStays: "Aucun séjour actif ou à venir.",
+    noBookingRequests: "Aucune demande en attente.",
+    messagesAndNotifications: "Messages et notifications",
+    profileSettings: "Profil et paramètres",
+    listed: "Biens publiés", saved: "Favoris enregistrés",
+    contacts: "Demandes de contact", myProperties: "Biens disponibles",
+    delete: "Supprimer", viewShort: "Voir",
+    assistant: "ASSISTANT IMMOBILIER INTELLIGENT",
+    meetAI: "Découvrez LocaHome AI",
+    aiDesc: "Un assistant immobilier à règles transparentes, sans fournisseur de modèle externe configuré.",
+    coming: "EXPÉRIENCE IA BIENTÔT DISPONIBLE",
+    aiRuleNotice: "Assistant basé sur des règles. Aucun modèle d'IA externe n'est connecté.",
+    aiWelcome: "Bonjour ! Je peux rechercher dans les annonces publiées, comparer des biens réels, produire une estimation indicative à partir d'annonces comparables ou expliquer les démarches immobilières.",
+    aiSuggestions: "Que souhaitez-vous faire ?",
+    aiPlaceholder: "Posez une question sur l'immobilier…",
+    aiSend: "Envoyer",
+    aiBudgetPrompt: "Trouver des biens dans mon budget",
+    aiCityPrompt: "Recommander des biens dans une ville",
+    aiComparePrompt: "Comparer des biens sélectionnés",
+    aiEstimatePrompt: "Estimer un prix de location ou de vente",
+    aiProcedurePrompt: "Expliquer les démarches immobilières",
+    aiBudgetTitle: "Recherche selon votre budget",
+    aiCityTitle: "Rechercher dans une ville",
+    aiCompareTitle: "Comparer des annonces publiées",
+    aiEstimateTitle: "Estimation immobilière indicative",
+    aiBudgetInstruction: "Choisissez un budget maximum et sa devise. Seules les annonces Supabase correspondantes seront affichées.",
+    aiCityInstruction: "Saisissez une ville pour rechercher parmi les annonces publiées.",
+    aiCompareInstruction: "Sélectionnez au moins deux biens publiés. La comparaison utilise leurs données enregistrées.",
+    aiEstimateInstruction: "Indiquez la ville, le type d'annonce, la surface et la devise. Le calcul utilise les annonces comparables enregistrées.",
+    aiBudgetAmount: "Budget maximum",
+    aiBudgetInvalid: "Saisissez un budget maximum valide, supérieur à zéro.",
+    aiSelectCity: "Ville",
+    aiCityRequired: "Saisissez une ville pour continuer.",
+    aiTargetArea: "Surface à estimer (m²)",
+    aiAreaInvalid: "Saisissez une surface valide, supérieure à zéro.",
+    aiFindListings: "Rechercher les biens",
+    aiCompareSelected: "Comparer la sélection",
+    aiEstimateAction: "Calculer une estimation",
+    aiNeedTwoProperties: "Sélectionnez au moins deux biens publiés pour les comparer.",
+    aiNoLiveListings: "Aucune annonce réelle de Supabase n'est actuellement disponible. Les exemples de démonstration ne sont pas utilisés par l'assistant.",
+    aiNoBudgetMatches: "Aucune annonce réelle ne correspond à ce budget et à cette devise.",
+    aiNoCityMatches: "Aucune annonce réelle n'a été trouvée dans cette ville.",
+    aiDataUnavailable: "La base de données Supabase n'est pas configurée; je ne peux pas fournir de recommandations immobilières réelles.",
+    aiSearchError: "La recherche Supabase a échoué : ",
+    aiBudgetResults: "Annonces réelles correspondant au budget : ",
+    aiCityResults: "Annonces réelles trouvées dans la ville : ",
+    aiViewProperty: "Voir le bien",
+    aiCompareResults: "Comparaison des annonces publiées sélectionnées.",
+    aiLocation: "Emplacement",
+    aiEstimateComputed: "Estimation indicative calculée à partir des annonces comparables disponibles.",
+    aiEstimateRange: "Fourchette indicative",
+    aiEstimateBasis: "Fourchette calculée à partir des prix minimum et maximum au m² de {count} annonces correspondantes, pour {area} m² à {city}.",
+    aiEstimateNoComparables: "Il faut au moins deux annonces réelles de même ville, type d'annonce et devise pour calculer une fourchette indicative.",
+    aiEstimateDisclaimer: "Cette estimation est indicative, non officielle et ne constitue pas une expertise ni un conseil financier.",
+    aiProcedureResponse: "Démarches générales : 1) précisez le bien, le budget et les conditions; 2) vérifiez les documents du bien et l'identité des parties; 3) convenez par écrit des conditions; 4) faites examiner les documents et formaliser l'opération par le professionnel local compétent (notaire ou conseiller juridique); 5) vérifiez les formalités et frais auprès des autorités compétentes. Les règles diffèrent entre la France et le Maroc et selon le type de transaction; confirmez toujours les exigences auprès d'un notaire ou d'une autorité locale.",
+    aiUnsupported: "Je fonctionne avec des règles transparentes, pas avec un modèle de langage connecté. Essayez l'une des actions proposées ou posez une question sur les démarches immobilières.",
+    openAssistant: "Ouvrir LocaHome AI",
+    footerExplore: "Explorer",
+    footerManage: "Espace personnel",
+    footerContact: "Contacter un propriétaire",
+    footerContactDesc: "Parcourez une annonce pour contacter directement son propriétaire.",
+    footerBrowseListings: "Parcourir les annonces",
+    footerMessages: "Ouvrir mes messages",
+    footerLanguage: "Langue",
+    footerRights: "Tous droits réservés.",
+    rights: "Tous droits réservés.",
+    details: "Détails du bien", savedFavorite: "♥ Ajouté aux favoris",
+    addFavorite: "♡ Ajouter aux favoris",
+    propertyPage: "Détail du bien",
+    backToListings: "Retour aux annonces",
+    detailLoading: "Chargement de l'annonce…",
+    tryAgain: "Réessayer",
+    detailNotFound: "Cette annonce n'existe pas ou n'est plus disponible.",
+    detailLoadError: "Impossible de charger cette annonce : ",
+    detailDataUnavailable: "Connectez Supabase pour afficher cette annonce.",
+    overview: "À propos de ce bien",
+    gallery: "Photos du bien",
+    openFullscreen: "Afficher la photo en plein écran",
+    previousPhoto: "Photo précédente",
+    nextPhoto: "Photo suivante",
+    closeGallery: "Fermer la galerie",
+    shareProperty: "Partager l'annonce",
+    copyLink: "Copier le lien",
+    linkCopied: "Lien copié.",
+    linkCopyError: "Impossible de copier le lien : ",
+    shareError: "Le partage a échoué : ",
+    shareSuccess: "Lien partagé.",
+    copyUnavailable: "Le navigateur n'a pas pu copier le lien.",
+    map: "Emplacement",
+    mapUnavailable: "Aucune coordonnée vérifiée n'est disponible pour cette annonce. La carte n'est pas affichée afin de ne pas supposer l'emplacement exact.",
+    mapVerified: "Emplacement vérifié indiqué pour cette annonce.",
+    similarProperties: "Biens similaires",
+    noSimilarProperties: "Aucun autre bien similaire n'est actuellement disponible.",
+    noDescription: "Aucune description n'a été fournie.",
+    imageList: "Liens des photos supplémentaires (un lien par ligne, facultatif)",
+    imageListHint: "Les liens doivent être des URL HTTP ou HTTPS. La première photo sert d'image principale.",
+    invalidGalleryUrl: "Vérifiez les liens des photos : seuls les liens HTTP ou HTTPS sont acceptés.",
+    addPhotos: "Ajouter des photos",
+    photoRequirements: "JPEG, PNG ou WebP · 10 Mo maximum par photo · 12 photos maximum",
+    photoCount: "Photos sélectionnées",
+    coverPhoto: "Couverture",
+    addPhotoByUrl: "Ajouter une photo par lien",
+    photoUrlPlaceholder: "https://exemple.com/photo.jpg",
+    addPhotoUrl: "Ajouter le lien",
+    photoUrlInvalid: "Saisissez une URL d'image HTTP ou HTTPS valide.",
+    unsupportedImage: "Choisissez une image JPEG, PNG ou WebP.",
+    imageTooLarge: "Chaque photo doit faire 10 Mo maximum.",
+    maxPhotosReached: "Vous pouvez ajouter jusqu'à 12 photos.",
+    removePhoto: "Supprimer cette photo",
+    makeCover: "Choisir comme photo de couverture",
+    movePhotoEarlier: "Déplacer la photo vers la gauche",
+    movePhotoLater: "Déplacer la photo vers la droite",
+    editProperty: "Modifier le logement",
+    updateProperty: "Enregistrer les modifications",
+    savingProperty: "Enregistrement…",
+    propertySaveError: "Impossible d'enregistrer le logement : ",
+    photoUploadError: "Impossible de téléverser la photo : ",
+    photoCleanupWarning: "Les nouvelles photos inutilisées n'ont pas pu être supprimées : ",
+    conversationProfilesError: "Impossible de charger les photos de profil des conversations : ",
+    marketplace: "ESPACE LOCAHOME",
+    authEyebrow: "VOTRE ESPACE LOCAHOME",
+    addTitle: "Ajouter un bien immobilier",
+    title: "Titre du bien", city: "Ville", listing: "Type d'annonce",
+    price: "Prix", area: "Surface (m²)",
+    bedrooms: "Chambres", bathrooms: "Salles de bain",
+    advancedFilters: "Filtres avancés",
+    clearAllFilters: "Effacer tous les filtres",
+    allOptions: "Tous",
+    unspecified: "Non précisé",
+    listingPurpose: "Type d'annonce",
+    propertyType: "Type de bien",
+    propertyTypeNames: {
+      Apartment: "Appartement",
+      House: "Maison",
+      Villa: "Villa",
+      Studio: "Studio",
+      Land: "Terrain",
+      Commercial: "Local commercial",
+      Other: "Autre"
+    },
+    minimumPrice: "Prix minimum",
+    maximumPrice: "Prix maximum",
+    minimumArea: "Surface minimum (m²)",
+    maximumArea: "Surface maximum (m²)",
+    minimumBedrooms: "Chambres minimum",
+    minimumBathrooms: "Salles de bain minimum",
+    sortBy: "Trier par",
+    newestFirst: "Plus récents",
+    priceAscending: "Prix croissant",
+    priceDescending: "Prix décroissant",
+    matchingProperties: "biens correspondants",
+    searchingProperties: "Recherche des biens…",
+    searchError: "Impossible de rechercher les biens : ",
+    invalidRange: "La valeur minimale ne peut pas dépasser la valeur maximale.",
+    currencyPriceHint: "Les prix utilisent la devise et la période de chaque annonce; les devises et périodes différentes sont triées séparément. Choisissez un type d'annonce pour limiter la recherche à une même période.",
+    image: "Lien de l'image (facultatif)", imagePlaceholder: "Lien de l'image",
+    description: "Description", publish: "Publier le bien",
+    confirmDelete: "Voulez-vous vraiment supprimer ce bien ?",
+    publishError: "Impossible de publier : ",
+    deleteError: "Erreur : ",
+    demoMode: "Mode démo : vérifiez la connexion à la base de données.",
+    rentType: "Location", buyType: "Vente",
+    forSale: "À vendre",
+    dailyRental: "Location à la journée",
+    weeklyRental: "Location à la semaine",
+    monthlyRental: "Location au mois",
+    yearlyRental: "Location à l'année",
+    rentalPeriod: "Période de location",
+    rentalPeriods: {
+      daily: "Jour", weekly: "Semaine", monthly: "Mois", yearly: "Année"
+    },
+    rentalPeriodSuffixes: {
+      daily: "jour", weekly: "semaine", monthly: "mois", yearly: "an"
+    },
+    availability: "Disponibilités",
+    availableFrom: "Disponible à partir du",
+    availableUntil: "Disponible jusqu'au",
+    checkIn: "Arrivée à partir de",
+    checkOut: "Départ avant",
+    invalidAvailabilityDates: "La date de fin doit être égale ou postérieure à la date de début.",
+    available: "Disponible",
+    currentlyRented: "Actuellement loué",
+    temporarilyUnavailable: "Disponibilité non confirmée",
+    nextAvailable: "Prochaine disponibilité",
+    availabilityCalendar: "Calendrier des disponibilités",
+    occupied: "Occupé",
+    availableDate: "Disponible",
+    unknownAvailability: "Disponibilité non confirmée",
+    previousMonth: "Mois précédent",
+    nextMonth: "Mois suivant",
+    loadingAvailability: "Chargement des disponibilités…",
+    availabilityLoadError: "Impossible de charger le calendrier : ",
+    availabilitySaveError: "Impossible d'enregistrer la disponibilité : ",
+    availabilityStatus: "Statut de disponibilité",
+    addOccupancy: "Ajouter une période louée",
+    rentalStart: "Début de la location",
+    rentalEnd: "Fin de la location",
+    savePeriod: "Enregistrer la période",
+    editPeriod: "Modifier",
+    cancelPeriod: "Annuler la période",
+    cancelPeriodConfirm: "Annuler cette période de location ?",
+    occupancyOverlap: "Cette période chevauche une autre période déjà confirmée.",
+    noOccupancyPeriods: "Aucune période louée enregistrée.",
+    availabilityDataUnavailable: "Connectez Supabase pour gérer les disponibilités.",
+    login: "Connexion", signup: "Créer un compte",
+    logout: "Déconnexion", email: "Adresse e-mail",
+    password: "Mot de passe", noAccount: "Pas encore de compte ?",
+    authUnavailable: "Le service d'authentification est indisponible.",
+    passwordTooShort: "Le mot de passe doit contenir au moins 6 caractères.",
+    forgotPassword: "Mot de passe oublié ?",
+    resetPasswordTitle: "Réinitialiser votre mot de passe",
+    newPassword: "Nouveau mot de passe",
+    confirmPassword: "Confirmer le mot de passe",
+    passwordMismatch: "Les mots de passe ne correspondent pas.",
+    sendResetLink: "Envoyer le lien",
+    passwordResetSent: "Si cette adresse est associée à un compte, un lien de réinitialisation vient d'être envoyé.",
+    passwordUpdated: "Votre mot de passe a été modifié. Vous pouvez fermer cette fenêtre.",
+    passwordRecoveryExpired: "Ce lien est invalide ou a expiré. Demandez-en un nouveau.",
+    updatePassword: "Enregistrer le nouveau mot de passe",
+    haveAccount: "Déjà un compte ?", loginTitle: "Bienvenue",
+    signupTitle: "Créer votre compte LocaHome",
+    loginButton: "Se connecter", signupButton: "Créer mon compte",
+    authError: "Une erreur est survenue : ",
+    checkEmail: "Vérifiez votre e-mail pour confirmer votre inscription.",
+    accountRequired: "Connectez-vous pour publier un bien.",
+    accountWelcome: "Connecté en tant que",
+    close: "Fermer",
+    profile: "Profil",
+    myProfile: "Mon profil",
+    editProfile: "Modifier le profil",
+    saveProfile: "Enregistrer le profil",
+    savingProfile: "Enregistrement…",
+    profileSaved: "Profil enregistré.",
+    profileLoadError: "Impossible de charger le profil : ",
+    profileSaveError: "Impossible d'enregistrer le profil : ",
+    invalidAvatar: "Saisissez une URL de photo HTTP ou HTTPS valide.",
+    notSet: "Non renseigné",
+    profileName: "Nom complet",
+    phone: "Téléphone",
+    country: "Pays",
+    morocco: "Maroc",
+    france: "France",
+    avatarUrl: "URL de la photo de profil",
+    choosePhoto: "Choisir une photo",
+    removeAvatar: "Supprimer la photo",
+    avatarCleanupWarning: "La photo a été enregistrée, mais l'ancienne image n'a pas pu être supprimée : ",
+    selectedRoles: "Vos rôles",
+    rolesRequired: "Sélectionnez au moins un rôle qui vous correspond.",
+    currency: "Devise",
+    myListings: "Mes biens publiés",
+    myFavorites: "Mes biens favoris",
+    noListings: "Vous n'avez pas encore publié de bien.",
+    noFavorites: "Aucun favori enregistré pour le moment.",
+    roleNames: {
+      owner: "Propriétaire",
+      tenant: "Locataire",
+      buyer: "Acheteur",
+      agent: "Agent immobilier",
+      agency: "Agence",
+      investor: "Investisseur",
+      service_provider: "Prestataire de services"
+    },
+    roleSummaries: {
+      owner: "Suivez les biens que vous publiez.",
+      tenant: "Retrouvez les biens que vous avez enregistrés.",
+      buyer: "Retrouvez les biens que vous envisagez d'acheter.",
+      agent: "Gérez les annonces que vous publiez.",
+      agency: "Gérez les annonces que vous publiez.",
+      investor: "Suivez vos annonces et vos biens favoris.",
+      service_provider: "Consultez vos informations professionnelles."
+    },
+    messages: "Messages",
+    contactOwner: "Contacter le propriétaire",
+    contactingOwner: "Ouverture de la conversation…",
+    ownerUnavailable: "Le propriétaire de ce bien n'est pas renseigné.",
+    ownProperty: "Vous ne pouvez pas démarrer une conversation avec vous-même.",
+    noConversations: "Aucune conversation pour le moment.",
+    selectConversation: "Sélectionnez une conversation pour afficher les messages.",
+    unknownProperty: "Bien immobilier",
+    noMessages: "Aucun message pour le moment.",
+    messagePlaceholder: "Écrivez votre message…",
+    sendMessage: "Envoyer",
+    sendingMessage: "Envoi…",
+    you: "Vous",
+    otherParticipant: "Autre participant",
+    unreadMessages: "messages non lus",
+    conversationLoadError: "Impossible de charger les conversations : ",
+    messageLoadError: "Impossible de charger les messages : ",
+    conversationCreateError: "Impossible d'ouvrir la conversation : ",
+    messageSendError: "Impossible d'envoyer le message : ",
+    realtimeFallback: "Le temps réel est indisponible; les messages et notifications sont actualisés toutes les 10 secondes.",
+    notifications: "Notifications",
+    newMessageNotification: "Nouveau message",
+    read: "Lu",
+    unread: "Non lu",
+    markRead: "Marquer comme lu",
+    markAllRead: "Tout marquer comme lu",
+    noNotifications: "Aucune notification.",
+    notificationsLoadError: "Impossible de charger les notifications : ",
+    notificationsUpdateError: "Impossible de mettre à jour les notifications : ",
+    notificationOpenError: "Impossible d'ouvrir cette conversation : ",
+    bookingTitle: "Réserver cette location",
+    bookings: "Séjours et demandes",
+    tenantBookings: "Mes demandes de location",
+    ownerBookings: "Demandes de réservation",
+    bookingHistory: "Historique des réservations",
+    bookingDates: "Dates du séjour",
+    bookingMessage: "Message pour le propriétaire (facultatif)",
+    bookingMessagePlaceholder: "Présentez votre demande au propriétaire…",
+    bookingTotal: "Total estimé",
+    bookingUnitPrice: "Tarif",
+    bookingBillingNote: "La date de départ n'est pas incluse. Toute période commencée est facturée en entier : jour, tranche de 7 nuits, mois de 30 nuits ou année de 365 nuits.",
+    bookingNights: "nuits",
+    selectCheckIn: "Choisissez une date d'arrivée disponible.",
+    selectCheckOut: "Choisissez une date de départ disponible.",
+    dateRangeUnavailable: "Une ou plusieurs nuits sélectionnées ne sont pas disponibles.",
+    requestBooking: "Envoyer une demande",
+    requestingBooking: "Envoi de la demande…",
+    bookingSubmitted: "Demande envoyée. La réservation n'est pas confirmée.",
+    bookingLoadError: "Impossible de charger les réservations : ",
+    bookingRequestError: "Impossible d'envoyer la demande : ",
+    bookingActionError: "Impossible de mettre à jour la réservation : ",
+    bookingConflict: "Ces dates ne sont plus disponibles. Choisissez d'autres dates.",
+    bookingUnavailable: "Ce bien n'accepte pas de réservation pour ces dates.",
+    bookingLoginRequired: "Connectez-vous pour envoyer une demande de réservation.",
+    bookingPriceInvalid: "Le tarif de cette annonce ne permet pas de calculer un total.",
+    noBookings: "Aucune réservation pour le moment.",
+    tenantDetails: "Profil du locataire",
+    acceptBooking: "Accepter",
+    rejectBooking: "Refuser",
+    cancelBooking: "Annuler la réservation",
+    cancelBookingRequest: "Annuler la demande",
+    completeBooking: "Marquer comme terminée",
+    bookingProperty: "Voir le bien",
+    bookingConversation: "Écrire au participant",
+    cancelBookingConfirm: "Annuler cette réservation acceptée ?",
+    cancelBookingRequestConfirm: "Annuler cette demande de réservation ?",
+    trustCenter: "Confiance et sécurité",
+    trustSubtitle: "Avis de séjour, vérifications et signalements.",
+    reviewTitle: "Avis sur votre séjour",
+    reviewPrompt: "Votre séjour est terminé. Partagez votre expérience.",
+    reviewRating: "Note sur 5",
+    reviewComment: "Votre avis",
+    reviewPlaceholder: "Décrivez votre expérience réelle…",
+    submitReview: "Publier l’avis",
+    reviewSuccess: "Votre avis a été publié.",
+    reviewError: "Impossible de publier l’avis : ",
+    reviewAlreadyExists: "Vous avez déjà laissé un avis pour ce séjour.",
+    trustDataError: "Certaines fonctions de confiance nécessitent la dernière migration Supabase : ",
+    statusHistory: "Historique de la réservation",
+    statusHistoryReason: "Note de modération",
+    cancellationRules: "Aucune somme n’est débitée par LocaHome. Une demande en attente peut être annulée par le locataire; une réservation acceptée peut être annulée par le propriétaire.",
+    propertyReviews: "Avis des voyageurs",
+    noReviews: "Aucun avis publié pour le moment.",
+    ratingSummary: "Note moyenne",
+    reviewCount: "avis",
+    propertyVerified: "Bien vérifié",
+    profileVerified: "Identité vérifiée",
+    reportProperty: "Signaler ce bien",
+    reportAccount: "Signaler le propriétaire",
+    reportReason: "Motif",
+    reportTarget: "Signaler",
+    reportTargetProperty: "Le bien",
+    reportTargetAccount: "Le propriétaire",
+    reportDescription: "Détails du signalement",
+    reportPlaceholder: "Décrivez le problème (10 à 2 000 caractères)…",
+    reportSubmit: "Envoyer le signalement",
+    reportSuccess: "Signalement transmis à l’équipe de modération.",
+    reportError: "Impossible d’envoyer le signalement : ",
+    reasonFraud: "Fraude ou annonce suspecte",
+    reasonMisleading: "Informations trompeuses",
+    reasonSafety: "Sécurité",
+    reasonHarassment: "Harcèlement",
+    reasonOther: "Autre",
+    verificationTitle: "Demander une vérification",
+    verificationIdentity: "Vérifier mon identité",
+    verificationProperty: "Vérifier un bien",
+    verificationPropertyId: "Identifiant du bien",
+    verificationFiles: "Documents justificatifs (PDF, JPEG, PNG ou WebP)",
+    verificationFilesLimit: "Sélectionnez de 1 à 5 fichiers, 20 Mo maximum par fichier.",
+    verificationPrivateNote: "Les documents sont conservés dans un stockage privé et visibles uniquement par vous et les administrateurs autorisés.",
+    verificationSubmit: "Envoyer la demande",
+    verificationUploadError: "Impossible de téléverser les documents : ",
+    verificationSubmitError: "Impossible d’envoyer la demande : ",
+    verificationSuccess: "Votre demande de vérification a été envoyée.",
+    verificationNoRequests: "Aucune demande de vérification.",
+    verificationPending: "En attente",
+    verificationApproved: "Approuvée",
+    verificationRejected: "Refusée",
+    adminTitle: "Administration",
+    adminSubtitle: "Actions réservées aux administrateurs autorisés.",
+    adminLoading: "Chargement des données d’administration…",
+    adminError: "Impossible de charger les données d’administration : ",
+    adminActionError: "Impossible d’effectuer cette action : ",
+    adminRefresh: "Actualiser",
+    adminUsers: "Comptes",
+    adminProperties: "Annonces",
+    adminBookings: "Réservations",
+    adminRejectBooking: "Refuser la demande",
+    adminCancelBooking: "Annuler la réservation",
+    adminCompleteBooking: "Terminer le séjour",
+    adminBookingReasonPrompt: "Motif (10 à 1 000 caractères) :",
+    adminBookingActionConfirm: "Confirmer cette action administrative sur la réservation ?",
+    adminReports: "Signalements",
+    adminVerifications: "Vérifications",
+    adminNoRecords: "Aucun élément à afficher.",
+    adminSuspend: "Suspendre",
+    adminUnsuspend: "Réactiver",
+    suspensionPrompt: "Motif de suspension à enregistrer :",
+    suspensionConfirm: "Suspendre ce compte ? Ses actions de marketplace seront bloquées.",
+    adminNotePrompt: "Note de modération (facultative) :",
+    propertyPublish: "Publier",
+    propertyHide: "Masquer",
+    propertyRemove: "Retirer",
+    propertyRemoveConfirm: "Retirer cette annonce de la marketplace ?",
+    propertyModerationStatusLabels: {
+      published: "Publié",
+      hidden: "Masqué",
+      removed: "Retiré"
+    },
+    reportReviewing: "En cours",
+    reportResolve: "Résoudre",
+    reportDismiss: "Classer sans suite",
+    verificationApprove: "Approuver",
+    verificationReject: "Refuser",
+    openDocument: "Ouvrir un document privé",
+    reportStatusLabels: {
+      open: "Ouvert",
+      reviewing: "En cours",
+      resolved: "Résolu",
+      dismissed: "Classé sans suite"
+    },
+    bookingStatusLabels: {
+      pending: "En attente",
+      accepted: "Acceptée",
+      rejected: "Refusée",
+      cancelled: "Annulée",
+      completed: "Terminée"
+    },
+    bookingNotificationTypes: {
+      booking_request: "Nouvelle demande de réservation",
+      booking_accepted: "Votre réservation a été acceptée",
+      booking_rejected: "Votre demande de réservation a été refusée",
+      booking_cancelled: "Une réservation a été annulée",
+      booking_completed: "Votre réservation est terminée"
+    }
+  },
+  en: {
+    home: "Home", explore: "Explore", manage: "Manage",
+    ai: "LocaHome AI", favorites: "Favorites", add: "Add Property",
+    categoriesNav: "Categories",
+    openMenu: "Open menu", closeMenu: "Close menu",
+    eyebrow: "YOUR REAL ESTATE WORLD",
+    heroTitle: "Find your place.", heroSub: "Shape your future.",
+    heroDesc: "Discover properties, manage your real estate and find your next home with LocaHome.",
+    exploreBtn: "Explore Properties", listBtn: "List your property",
+    slogan: "Your space. Your control.",
+    heroSearchTitle: "Find your next place",
+    heroLocation: "City or destination",
+    heroBudget: "Maximum budget",
+    heroSearchButton: "Search",
+    discoverAction: "Discover properties",
+    manageAction: "Manage properties",
+    aiAction: "Discover LocaHome AI",
+    welcome: "Welcome to LocaHome",
+    discover: "DISCOVER YOUR NEXT PLACE",
+    featuredTitle: "Featured properties",
+    featuredDesc: "A selection from properties published on LocaHome.",
+    featuredEmpty: "There are no published listings yet. New listings will appear here.",
+    journeyEyebrow: "YOUR PROPERTY JOURNEY",
+    journeyTitle: "One place for every step of your property journey.",
+    buyPathwayTitle: "Buy a property",
+    buyPathwayDesc: "Explore real properties listed for sale on LocaHome.",
+    buyPathwayAction: "Explore properties for sale",
+    rentPathwayTitle: "Rent a property",
+    rentPathwayDesc: "Browse daily, weekly, monthly, and yearly rentals.",
+    rentPathwayAction: "Explore rentals",
+    sellPathwayTitle: "Sell or list a property",
+    sellPathwayDesc: "Present your property with a detailed listing from your account.",
+    sellPathwayAction: "List a property",
+    servicesPathwayTitle: "Property services",
+    servicesPathwayDesc: "Service providers can present their profile and manage their activity from their account.",
+    servicesPathwayAction: "Professional space",
+    yourFavorites: "Your Favorites", properties: "Explore Properties",
+    propertyDesc: "Find a property that feels like home.",
+    search: "Search by city or property...",
+    browseCategories: "Browse by category",
+    whyTitle: "Real estate, on your terms",
+    whyDesc: "Clear tools to explore, compare, and manage your property journey.",
+    whyLiveTitle: "Real listings",
+    whyLiveDesc: "Properties shown here come from listings published in the LocaHome database.",
+    whyToolsTitle: "One connected space",
+    whyToolsDesc: "Advanced search, favorites, profiles, messaging, and the assistant in one place.",
+    whyMarketsTitle: "Two markets, one experience",
+    whyMarketsDesc: "Designed for France and Morocco, with MAD and EUR shown in each listing's currency.",
+    propertiesLoadError: "Could not load listings: ",
+    listingsNotConfigured: "Connect Supabase to display real property listings.",
+    noImage: "No photo provided",
+    addFavoriteLabel: "Add to favorites",
+    removeFavoriteLabel: "Remove from favorites",
+    all: "All properties", rent: "For rent", buy: "For sale",
+    showAll: "Show all", loading: "Loading properties...",
+    beds: "Beds", baths: "Baths",
+    view: "View details", noProperties: "No properties found",
+    noPropertiesDesc: "Try another search.",
+    reset: "Reset search",
+    dashboard: "Manage your stay",
+    dashboardSubtitle: "Find your stays, requests, and conversations in one place.",
+    dashboardNavigation: "Dashboard navigation",
+    upcomingAndActive: "Upcoming and active stays",
+    upcomingStays: "Upcoming",
+    activeStays: "Active",
+    bookingRequests: "Booking requests",
+    noActiveStays: "No active or upcoming stays.",
+    noBookingRequests: "No pending requests.",
+    messagesAndNotifications: "Messages and notifications",
+    profileSettings: "Profile and settings",
+    listed: "Listed properties", saved: "Saved favorites",
+    contacts: "Contact requests", myProperties: "Available properties",
+    delete: "Delete", viewShort: "View",
+    assistant: "SMART REAL ESTATE ASSISTANT",
+    meetAI: "Meet LocaHome AI",
+    aiDesc: "A transparent rule-based property assistant. No external AI provider is configured.",
+    coming: "AI EXPERIENCE COMING SOON",
+    aiRuleNotice: "Rule-based assistant. No external AI model is connected.",
+    aiWelcome: "Hello! I can search published listings, compare real properties, provide an indicative estimate from comparable listings, or explain general real-estate procedures.",
+    aiSuggestions: "What would you like to do?",
+    aiPlaceholder: "Ask a real-estate question…",
+    aiSend: "Send",
+    aiBudgetPrompt: "Find properties within my budget",
+    aiCityPrompt: "Recommend properties in a city",
+    aiComparePrompt: "Compare selected properties",
+    aiEstimatePrompt: "Estimate a rental or sale price",
+    aiProcedurePrompt: "Explain real-estate procedures",
+    aiBudgetTitle: "Search within your budget",
+    aiCityTitle: "Search a city",
+    aiCompareTitle: "Compare published listings",
+    aiEstimateTitle: "Indicative property estimate",
+    aiBudgetInstruction: "Choose a maximum budget and currency. Only matching Supabase listings will be shown.",
+    aiCityInstruction: "Enter a city to search published listings.",
+    aiCompareInstruction: "Select at least two published properties. The comparison uses their stored listing data.",
+    aiEstimateInstruction: "Enter a city, listing purpose, area, and currency. The calculation uses stored comparable listings.",
+    aiBudgetAmount: "Maximum budget",
+    aiBudgetInvalid: "Enter a valid maximum budget greater than zero.",
+    aiSelectCity: "City",
+    aiCityRequired: "Enter a city to continue.",
+    aiTargetArea: "Area to estimate (m²)",
+    aiAreaInvalid: "Enter a valid area greater than zero.",
+    aiFindListings: "Find properties",
+    aiCompareSelected: "Compare selected",
+    aiEstimateAction: "Calculate estimate",
+    aiNeedTwoProperties: "Select at least two published properties to compare.",
+    aiNoLiveListings: "No real Supabase listings are currently available. Demo examples are never used by the assistant.",
+    aiNoBudgetMatches: "No real listing matches that budget and currency.",
+    aiNoCityMatches: "No real listing was found in that city.",
+    aiDataUnavailable: "Supabase is not configured, so I cannot provide real property recommendations.",
+    aiSearchError: "Supabase search failed: ",
+    aiBudgetResults: "Real listings within your budget: ",
+    aiCityResults: "Real listings found in this city: ",
+    aiViewProperty: "View property",
+    aiCompareResults: "Comparison of the selected published listings.",
+    aiLocation: "Location",
+    aiEstimateComputed: "Indicative estimate based on available comparable listings.",
+    aiEstimateRange: "Indicative range",
+    aiEstimateBasis: "Range uses the lowest and highest observed price per m² in {count} matching listings, for {area} m² in {city}.",
+    aiEstimateNoComparables: "At least two real listings with the same city, listing purpose, and currency are needed for an indicative range.",
+    aiEstimateDisclaimer: "This is an indicative estimate, not an official valuation, appraisal, or financial advice.",
+    aiProcedureResponse: "General checklist: 1) define the property, budget, and terms; 2) verify property documents and the parties' identities; 3) agree to terms in writing; 4) have a qualified local professional (such as a notary or legal adviser) review and formalize the transaction; 5) confirm fees and filings with the relevant authorities. Requirements differ between France and Morocco and by transaction type; always confirm with a local notary or authority.",
+    aiUnsupported: "I use transparent rules and do not have a connected language model. Try one of the suggested actions or ask for a general real-estate procedure.",
+    openAssistant: "Open LocaHome AI",
+    footerExplore: "Explore",
+    footerManage: "Your space",
+    footerContact: "Contact an owner",
+    footerContactDesc: "Open a listing to contact its owner directly.",
+    footerBrowseListings: "Browse listings",
+    footerMessages: "Open my messages",
+    footerLanguage: "Language",
+    footerRights: "All rights reserved.",
+    rights: "All rights reserved.",
+    details: "Property details", savedFavorite: "♥ Saved to favorites",
+    addFavorite: "♡ Add to favorites",
+    propertyPage: "Property details",
+    backToListings: "Back to listings",
+    detailLoading: "Loading listing…",
+    tryAgain: "Try again",
+    detailNotFound: "This listing does not exist or is no longer available.",
+    detailLoadError: "Could not load this listing: ",
+    detailDataUnavailable: "Connect Supabase to load this listing.",
+    overview: "About this property",
+    gallery: "Property photos",
+    openFullscreen: "View photo fullscreen",
+    previousPhoto: "Previous photo",
+    nextPhoto: "Next photo",
+    closeGallery: "Close gallery",
+    shareProperty: "Share listing",
+    copyLink: "Copy link",
+    linkCopied: "Link copied.",
+    linkCopyError: "Could not copy the link: ",
+    shareError: "Sharing failed: ",
+    shareSuccess: "Listing shared.",
+    copyUnavailable: "The browser could not copy the link.",
+    map: "Location",
+    mapUnavailable: "No verified coordinates are available for this listing. The map is hidden rather than guessing its exact location.",
+    mapVerified: "Verified location provided for this listing.",
+    similarProperties: "Similar properties",
+    noSimilarProperties: "No other similar properties are currently available.",
+    noDescription: "No description was provided.",
+    imageList: "Additional photo links (one URL per line, optional)",
+    imageListHint: "Links must use HTTP or HTTPS. The first photo is used as the main image.",
+    invalidGalleryUrl: "Check the photo links: only HTTP or HTTPS URLs are accepted.",
+    addPhotos: "Add photos",
+    photoRequirements: "JPEG, PNG, or WebP · 10 MB max per photo · 12 photos max",
+    photoCount: "Selected photos",
+    coverPhoto: "Cover",
+    addPhotoByUrl: "Add a photo by link",
+    photoUrlPlaceholder: "https://example.com/photo.jpg",
+    addPhotoUrl: "Add link",
+    photoUrlInvalid: "Enter a valid HTTP or HTTPS image URL.",
+    unsupportedImage: "Choose a JPEG, PNG, or WebP image.",
+    imageTooLarge: "Each photo must be 10 MB or smaller.",
+    maxPhotosReached: "You can add up to 12 photos.",
+    removePhoto: "Remove this photo",
+    makeCover: "Set as cover photo",
+    movePhotoEarlier: "Move photo left",
+    movePhotoLater: "Move photo right",
+    editProperty: "Edit property",
+    updateProperty: "Save changes",
+    savingProperty: "Saving…",
+    propertySaveError: "Could not save the property: ",
+    photoUploadError: "Could not upload the photo: ",
+    photoCleanupWarning: "Unused newly uploaded photos could not be removed: ",
+    conversationProfilesError: "Could not load conversation profile photos: ",
+    marketplace: "LOCAHOME MARKETPLACE",
+    authEyebrow: "YOUR LOCAHOME SPACE",
+    addTitle: "Add a property",
+    title: "Property title", city: "City", listing: "Listing type",
+    price: "Price", area: "Area (m²)",
+    bedrooms: "Bedrooms", bathrooms: "Bathrooms",
+    advancedFilters: "Advanced filters",
+    clearAllFilters: "Clear all filters",
+    allOptions: "All",
+    unspecified: "Not specified",
+    listingPurpose: "Listing purpose",
+    propertyType: "Property type",
+    propertyTypeNames: {
+      Apartment: "Apartment",
+      House: "House",
+      Villa: "Villa",
+      Studio: "Studio",
+      Land: "Land",
+      Commercial: "Commercial",
+      Other: "Other"
+    },
+    minimumPrice: "Minimum price",
+    maximumPrice: "Maximum price",
+    minimumArea: "Minimum area (m²)",
+    maximumArea: "Maximum area (m²)",
+    minimumBedrooms: "Minimum bedrooms",
+    minimumBathrooms: "Minimum bathrooms",
+    sortBy: "Sort by",
+    newestFirst: "Newest first",
+    priceAscending: "Price: low to high",
+    priceDescending: "Price: high to low",
+    matchingProperties: "matching properties",
+    searchingProperties: "Searching properties…",
+    searchError: "Could not search properties: ",
+    invalidRange: "A minimum value cannot be greater than its maximum.",
+    currencyPriceHint: "Prices use each listing's currency and rental period; different currencies and periods are sorted separately. Choose a listing purpose to filter within one pricing period.",
+    image: "Image URL (optional)", imagePlaceholder: "Image link",
+    description: "Description", publish: "Publish property",
+    confirmDelete: "Delete this property?",
+    publishError: "Could not publish: ",
+    deleteError: "Error: ",
+    demoMode: "Demo mode: database connection needs checking.",
+    rentType: "Rent", buyType: "Sale",
+    forSale: "For sale",
+    dailyRental: "Daily rental",
+    weeklyRental: "Weekly rental",
+    monthlyRental: "Monthly rental",
+    yearlyRental: "Yearly rental",
+    rentalPeriod: "Rental pricing period",
+    rentalPeriods: {
+      daily: "Day", weekly: "Week", monthly: "Month", yearly: "Year"
+    },
+    rentalPeriodSuffixes: {
+      daily: "day", weekly: "week", monthly: "month", yearly: "year"
+    },
+    availability: "Availability",
+    availableFrom: "Available from",
+    availableUntil: "Available until",
+    checkIn: "Check-in",
+    checkOut: "Check-out",
+    invalidAvailabilityDates: "The end date must be the same as or later than the start date.",
+    available: "Available",
+    currentlyRented: "Currently rented",
+    temporarilyUnavailable: "Temporarily unavailable",
+    nextAvailable: "Next available",
+    availabilityCalendar: "Availability calendar",
+    occupied: "Occupied",
+    availableDate: "Available",
+    unknownAvailability: "Availability not confirmed",
+    previousMonth: "Previous month",
+    nextMonth: "Next month",
+    loadingAvailability: "Loading availability…",
+    availabilityLoadError: "Could not load the availability calendar: ",
+    availabilitySaveError: "Could not save availability: ",
+    availabilityStatus: "Availability status",
+    addOccupancy: "Add occupied period",
+    rentalStart: "Rental start date",
+    rentalEnd: "Rental end date",
+    savePeriod: "Save period",
+    editPeriod: "Edit",
+    cancelPeriod: "Cancel period",
+    cancelPeriodConfirm: "Cancel this rental period?",
+    occupancyOverlap: "This period overlaps another confirmed rental period.",
+    noOccupancyPeriods: "No occupied periods are recorded.",
+    availabilityDataUnavailable: "Connect Supabase to manage availability.",
+    login: "Login", signup: "Create account",
+    logout: "Logout", email: "Email address",
+    password: "Password", noAccount: "Don't have an account?",
+    authUnavailable: "Authentication service is unavailable.",
+    passwordTooShort: "Password must contain at least 6 characters.",
+    forgotPassword: "Forgot password?",
+    resetPasswordTitle: "Reset your password",
+    newPassword: "New password",
+    confirmPassword: "Confirm password",
+    passwordMismatch: "The passwords do not match.",
+    sendResetLink: "Send reset link",
+    passwordResetSent: "If an account exists for this address, a password reset link has been sent.",
+    passwordUpdated: "Your password was updated. You can close this window.",
+    passwordRecoveryExpired: "This link is invalid or has expired. Request a new one.",
+    updatePassword: "Save new password",
+    haveAccount: "Already have an account?",
+    loginTitle: "Welcome to LocaHome", signupTitle: "Create your LocaHome account",
+    loginButton: "Sign in", signupButton: "Create account",
+    authError: "An error occurred: ",
+    checkEmail: "Check your email to confirm your registration.",
+    accountRequired: "Sign in to publish a property.",
+    accountWelcome: "Signed in as",
+    close: "Close",
+    profile: "Profile",
+    myProfile: "My profile",
+    editProfile: "Edit profile",
+    saveProfile: "Save profile",
+    savingProfile: "Saving…",
+    profileSaved: "Profile saved.",
+    profileLoadError: "Could not load profile: ",
+    profileSaveError: "Could not save profile: ",
+    invalidAvatar: "Enter a valid HTTP or HTTPS photo URL.",
+    notSet: "Not set",
+    profileName: "Full name",
+    phone: "Phone",
+    country: "Country",
+    morocco: "Morocco",
+    france: "France",
+    avatarUrl: "Profile photo URL",
+    choosePhoto: "Choose a photo",
+    removeAvatar: "Remove photo",
+    avatarCleanupWarning: "The photo was saved, but the previous image could not be removed: ",
+    selectedRoles: "Your roles",
+    rolesRequired: "Select at least one role that applies to you.",
+    currency: "Currency",
+    myListings: "My published properties",
+    myFavorites: "My saved properties",
+    noListings: "You have not published a property yet.",
+    noFavorites: "You have no saved properties yet.",
+    roleNames: {
+      owner: "Owner",
+      tenant: "Tenant",
+      buyer: "Buyer",
+      agent: "Agent",
+      agency: "Agency",
+      investor: "Investor",
+      service_provider: "Service provider"
+    },
+    roleSummaries: {
+      owner: "Track the properties you publish.",
+      tenant: "Review properties you have saved.",
+      buyer: "Review properties you are considering.",
+      agent: "Manage the listings you publish.",
+      agency: "Manage the listings you publish.",
+      investor: "Track your listings and saved properties.",
+      service_provider: "Review your professional profile details."
+    },
+    messages: "Messages",
+    contactOwner: "Contact owner",
+    contactingOwner: "Opening conversation…",
+    ownerUnavailable: "An owner is not assigned to this property.",
+    ownProperty: "You cannot start a conversation with yourself.",
+    noConversations: "There are no conversations yet.",
+    selectConversation: "Select a conversation to view its messages.",
+    unknownProperty: "Property",
+    noMessages: "No messages yet.",
+    messagePlaceholder: "Write a message…",
+    sendMessage: "Send",
+    sendingMessage: "Sending…",
+    you: "You",
+    otherParticipant: "Other participant",
+    unreadMessages: "unread messages",
+    conversationLoadError: "Could not load conversations: ",
+    messageLoadError: "Could not load messages: ",
+    conversationCreateError: "Could not open conversation: ",
+    messageSendError: "Could not send message: ",
+    realtimeFallback: "Realtime is unavailable; messages and notifications refresh every 10 seconds.",
+    notifications: "Notifications",
+    newMessageNotification: "New message",
+    read: "Read",
+    unread: "Unread",
+    markRead: "Mark as read",
+    markAllRead: "Mark all as read",
+    noNotifications: "No notifications.",
+    notificationsLoadError: "Could not load notifications: ",
+    notificationsUpdateError: "Could not update notifications: ",
+    notificationOpenError: "Could not open this conversation: ",
+    bookingTitle: "Book this rental",
+    bookings: "Stays & requests",
+    tenantBookings: "My rental requests",
+    ownerBookings: "Booking requests",
+    bookingHistory: "Booking history",
+    bookingDates: "Stay dates",
+    bookingMessage: "Message to the owner (optional)",
+    bookingMessagePlaceholder: "Add a note for the property owner…",
+    bookingTotal: "Estimated total",
+    bookingUnitPrice: "Rate",
+    bookingBillingNote: "Check-out is exclusive. Each started unit is charged in full: nights, 7-night weeks, 30-night months, or 365-night years.",
+    bookingNights: "nights",
+    selectCheckIn: "Choose an available check-in date.",
+    selectCheckOut: "Choose an available check-out date.",
+    dateRangeUnavailable: "One or more selected nights are unavailable.",
+    requestBooking: "Request booking",
+    requestingBooking: "Sending request…",
+    bookingSubmitted: "Request sent. The booking is not confirmed.",
+    bookingLoadError: "Could not load bookings: ",
+    bookingRequestError: "Could not submit booking request: ",
+    bookingActionError: "Could not update booking: ",
+    bookingConflict: "Those dates are no longer available. Choose different dates.",
+    bookingUnavailable: "This property cannot be booked for those dates.",
+    bookingLoginRequired: "Sign in to request a booking.",
+    bookingPriceInvalid: "This listing does not have a valid price for a total.",
+    noBookings: "There are no bookings yet.",
+    tenantDetails: "Tenant profile",
+    acceptBooking: "Accept",
+    rejectBooking: "Reject",
+    cancelBooking: "Cancel booking",
+    cancelBookingRequest: "Cancel request",
+    completeBooking: "Mark completed",
+    bookingProperty: "View property",
+    bookingConversation: "Message participant",
+    cancelBookingConfirm: "Cancel this accepted booking?",
+    cancelBookingRequestConfirm: "Cancel this booking request?",
+    trustCenter: "Trust and safety",
+    trustSubtitle: "Stay reviews, verification, and reports.",
+    reviewTitle: "Review your stay",
+    reviewPrompt: "Your stay is complete. Share your experience.",
+    reviewRating: "Rating out of 5",
+    reviewComment: "Your review",
+    reviewPlaceholder: "Describe your actual experience…",
+    submitReview: "Submit review",
+    reviewSuccess: "Your review was published.",
+    reviewError: "Could not publish review: ",
+    reviewAlreadyExists: "You have already reviewed this stay.",
+    trustDataError: "Some trust features require the latest Supabase migration: ",
+    statusHistory: "Booking status history",
+    statusHistoryReason: "Moderation note",
+    cancellationRules: "LocaHome does not charge payments. A pending request can be cancelled by the tenant; an accepted booking can be cancelled by the owner.",
+    propertyReviews: "Guest reviews",
+    noReviews: "No reviews have been published yet.",
+    ratingSummary: "Average rating",
+    reviewCount: "reviews",
+    propertyVerified: "Verified property",
+    profileVerified: "Identity verified",
+    reportProperty: "Report this property",
+    reportAccount: "Report the owner",
+    reportReason: "Reason",
+    reportTarget: "Report",
+    reportTargetProperty: "The property",
+    reportTargetAccount: "The owner",
+    reportDescription: "Report details",
+    reportPlaceholder: "Describe the issue (10–2,000 characters)…",
+    reportSubmit: "Submit report",
+    reportSuccess: "Your report was sent to the moderation team.",
+    reportError: "Could not submit report: ",
+    reasonFraud: "Fraud or suspicious listing",
+    reasonMisleading: "Misleading information",
+    reasonSafety: "Safety",
+    reasonHarassment: "Harassment",
+    reasonOther: "Other",
+    verificationTitle: "Request verification",
+    verificationIdentity: "Verify my identity",
+    verificationProperty: "Verify a property",
+    verificationPropertyId: "Property ID",
+    verificationFiles: "Supporting documents (PDF, JPEG, PNG, or WebP)",
+    verificationFilesLimit: "Select 1–5 files, up to 20 MB per file.",
+    verificationPrivateNote: "Documents are stored privately and are only visible to you and authorized administrators.",
+    verificationSubmit: "Submit request",
+    verificationUploadError: "Could not upload documents: ",
+    verificationSubmitError: "Could not submit request: ",
+    verificationSuccess: "Your verification request was submitted.",
+    verificationNoRequests: "There are no verification requests.",
+    verificationPending: "Pending",
+    verificationApproved: "Approved",
+    verificationRejected: "Rejected",
+    adminTitle: "Administration",
+    adminSubtitle: "Actions for authorized administrators only.",
+    adminLoading: "Loading administration data…",
+    adminError: "Could not load administration data: ",
+    adminActionError: "Could not complete this action: ",
+    adminRefresh: "Refresh",
+    adminUsers: "Accounts",
+    adminProperties: "Listings",
+    adminBookings: "Bookings",
+    adminRejectBooking: "Reject request",
+    adminCancelBooking: "Cancel booking",
+    adminCompleteBooking: "Complete stay",
+    adminBookingReasonPrompt: "Reason (10–1,000 characters):",
+    adminBookingActionConfirm: "Confirm this administrative action on the booking?",
+    adminReports: "Reports",
+    adminVerifications: "Verifications",
+    adminNoRecords: "Nothing to display.",
+    adminSuspend: "Suspend",
+    adminUnsuspend: "Reactivate",
+    suspensionPrompt: "Suspension reason to record:",
+    suspensionConfirm: "Suspend this account? Marketplace actions will be blocked.",
+    adminNotePrompt: "Moderation note (optional):",
+    propertyPublish: "Publish",
+    propertyHide: "Hide",
+    propertyRemove: "Remove",
+    propertyRemoveConfirm: "Remove this listing from the marketplace?",
+    propertyModerationStatusLabels: {
+      published: "Published",
+      hidden: "Hidden",
+      removed: "Removed"
+    },
+    reportReviewing: "Reviewing",
+    reportResolve: "Resolve",
+    reportDismiss: "Dismiss",
+    verificationApprove: "Approve",
+    verificationReject: "Reject",
+    openDocument: "Open private document",
+    reportStatusLabels: {
+      open: "Open",
+      reviewing: "Reviewing",
+      resolved: "Resolved",
+      dismissed: "Dismissed"
+    },
+    bookingStatusLabels: {
+      pending: "Pending",
+      accepted: "Accepted",
+      rejected: "Rejected",
+      cancelled: "Cancelled",
+      completed: "Completed"
+    },
+    bookingNotificationTypes: {
+      booking_request: "New booking request",
+      booking_accepted: "Your booking was accepted",
+      booking_rejected: "Your booking request was rejected",
+      booking_cancelled: "A booking was cancelled",
+      booking_completed: "Your booking is complete"
+    }
+  },
+  ar: {
+    home: "الرئيسية", explore: "اكتشف", manage: "إدارة",
+    ai: "LocaHome AI", favorites: "المفضلة", add: "أضف عقاراً",
+    categoriesNav: "الفئات",
+    openMenu: "افتح القائمة", closeMenu: "أغلق القائمة",
+    eyebrow: "عالمك العقاري",
+    heroTitle: "اعثر على مكانك.", heroSub: "وابنِ مستقبلك.",
+    heroDesc: "اكتشف العقارات وأدر ممتلكاتك واعثر على منزلك القادم مع LocaHome.",
+    exploreBtn: "اكتشف العقارات", listBtn: "اعرض عقارك",
+    slogan: "مساحتك. تحكمك.", welcome: "مرحباً بك في LocaHome",
+    heroSearchTitle: "اعثر على منزلك القادم",
+    heroLocation: "المدينة أو الوجهة",
+    heroBudget: "الميزانية القصوى",
+    heroSearchButton: "ابحث",
+    discoverAction: "اكتشف العقارات",
+    manageAction: "أدر عقاراتي",
+    aiAction: "اكتشف LocaHome AI",
+    discover: "اكتشف مكانك القادم",
+    featuredTitle: "عقارات مميزة",
+    featuredDesc: "مجموعة من الإعلانات المنشورة على LocaHome.",
+    featuredEmpty: "لا توجد إعلانات منشورة حالياً. ستظهر الإعلانات الجديدة هنا.",
+    journeyEyebrow: "رحلتك العقارية",
+    journeyTitle: "مساحة واحدة لكل خطوة في مشروعك العقاري.",
+    buyPathwayTitle: "شراء عقار",
+    buyPathwayDesc: "استكشف العقارات المعروضة للبيع على LocaHome.",
+    buyPathwayAction: "استكشف عقارات للبيع",
+    rentPathwayTitle: "استئجار عقار",
+    rentPathwayDesc: "تصفح خيارات الإيجار اليومي والأسبوعي والشهري والسنوي.",
+    rentPathwayAction: "استكشف العقارات للإيجار",
+    sellPathwayTitle: "بيع أو عرض عقار",
+    sellPathwayDesc: "اعرض عقارك من خلال إعلان مفصل في حسابك.",
+    sellPathwayAction: "أضف إعلاناً",
+    servicesPathwayTitle: "الخدمات العقارية",
+    servicesPathwayDesc: "يمكن لمقدمي الخدمات عرض ملفاتهم المهنية وإدارة نشاطهم من مساحتهم الشخصية.",
+    servicesPathwayAction: "المساحة المهنية",
+    yourFavorites: "عقاراتك المفضلة", properties: "اكتشف العقارات",
+    propertyDesc: "اعثر على العقار الذي يشبهك.",
+    search: "ابحث حسب المدينة أو نوع العقار...",
+    browseCategories: "تصفح حسب الفئة",
+    whyTitle: "العقارات، بطريقتك",
+    whyDesc: "أدوات واضحة لاستكشاف رحلتك العقارية ومقارنتها وإدارتها.",
+    whyLiveTitle: "إعلانات حقيقية",
+    whyLiveDesc: "العقارات المعروضة مأخوذة من الإعلانات المنشورة في قاعدة LocaHome.",
+    whyToolsTitle: "مساحة متكاملة",
+    whyToolsDesc: "بحث متقدم ومفضلة وملفات شخصية ورسائل ومساعد في مكان واحد.",
+    whyMarketsTitle: "سوقان وتجربة واحدة",
+    whyMarketsDesc: "مصممة لفرنسا والمغرب، مع عرض العملة المسجلة لكل إعلان MAD أو EUR.",
+    propertiesLoadError: "تعذر تحميل الإعلانات: ",
+    listingsNotConfigured: "اربط Supabase لعرض إعلانات عقارية حقيقية.",
+    noImage: "لم يتم توفير صورة",
+    addFavoriteLabel: "أضف إلى المفضلة",
+    removeFavoriteLabel: "أزل من المفضلة",
+    all: "جميع العقارات", rent: "للكراء", buy: "للبيع",
+    showAll: "عرض الكل", loading: "جاري تحميل العقارات...",
+    beds: "غرف النوم", baths: "الحمامات",
+    view: "عرض التفاصيل", noProperties: "لم يتم العثور على عقارات",
+    noPropertiesDesc: "جرب بحثاً آخر.",
+    reset: "إعادة ضبط البحث",
+    dashboard: "أدر إقامتك",
+    dashboardSubtitle: "تابع إقامتك وطلباتك ومحادثاتك في مكان واحد.",
+    dashboardNavigation: "التنقل في لوحة التحكم",
+    upcomingAndActive: "الإقامات القادمة والجارية",
+    upcomingStays: "القادمة",
+    activeStays: "الجارية",
+    bookingRequests: "طلبات الحجز",
+    noActiveStays: "لا توجد إقامات جارية أو قادمة.",
+    noBookingRequests: "لا توجد طلبات قيد الانتظار.",
+    messagesAndNotifications: "الرسائل والإشعارات",
+    profileSettings: "الملف الشخصي والإعدادات",
+    listed: "العقارات المنشورة", saved: "المفضلة المحفوظة",
+    contacts: "طلبات التواصل", myProperties: "العقارات المتاحة",
+    delete: "حذف", viewShort: "عرض",
+    assistant: "المساعد العقاري الذكي",
+    meetAI: "اكتشف LocaHome AI",
+    aiDesc: "مساعد عقاري قائم على قواعد واضحة، دون ربط بمزود ذكاء اصطناعي خارجي.",
+    coming: "تجربة الذكاء الاصطناعي قريباً",
+    aiRuleNotice: "مساعد قائم على قواعد واضحة. لا يوجد نموذج ذكاء اصطناعي خارجي متصل.",
+    aiWelcome: "مرحباً! يمكنني البحث في الإعلانات المنشورة، ومقارنة عقارات حقيقية، وتقديم تقدير استرشادي من إعلانات مشابهة، أو شرح الإجراءات العقارية العامة.",
+    aiSuggestions: "ما الذي تريد القيام به؟",
+    aiPlaceholder: "اكتب سؤالاً عقارياً…",
+    aiSend: "إرسال",
+    aiBudgetPrompt: "ابحث عن عقارات ضمن ميزانيتي",
+    aiCityPrompt: "اقترح عقارات في مدينة",
+    aiComparePrompt: "قارن العقارات المحددة",
+    aiEstimatePrompt: "قدّر سعر الكراء أو البيع",
+    aiProcedurePrompt: "اشرح الإجراءات العقارية",
+    aiBudgetTitle: "البحث ضمن ميزانيتك",
+    aiCityTitle: "البحث في مدينة",
+    aiCompareTitle: "مقارنة الإعلانات المنشورة",
+    aiEstimateTitle: "تقدير عقاري استرشادي",
+    aiBudgetInstruction: "اختر الحد الأقصى للميزانية والعملة. ستظهر إعلانات Supabase المطابقة فقط.",
+    aiCityInstruction: "أدخل مدينة للبحث في الإعلانات المنشورة.",
+    aiCompareInstruction: "اختر عقارين منشورين على الأقل. تعتمد المقارنة على بيانات الإعلان المحفوظة.",
+    aiEstimateInstruction: "أدخل المدينة ونوع الإعلان والمساحة والعملة. يعتمد الحساب على الإعلانات المشابهة المحفوظة.",
+    aiBudgetAmount: "الحد الأقصى للميزانية",
+    aiBudgetInvalid: "أدخل ميزانية قصوى صحيحة أكبر من صفر.",
+    aiSelectCity: "المدينة",
+    aiCityRequired: "أدخل مدينة للمتابعة.",
+    aiTargetArea: "المساحة المراد تقديرها (م²)",
+    aiAreaInvalid: "أدخل مساحة صحيحة أكبر من صفر.",
+    aiFindListings: "ابحث عن عقارات",
+    aiCompareSelected: "قارن المحدد",
+    aiEstimateAction: "احسب التقدير",
+    aiNeedTwoProperties: "اختر عقارين منشورين على الأقل للمقارنة.",
+    aiNoLiveListings: "لا توجد حالياً إعلانات حقيقية من Supabase. لا يستخدم المساعد أمثلة العرض التجريبي.",
+    aiNoBudgetMatches: "لا يوجد إعلان حقيقي يطابق هذه الميزانية والعملة.",
+    aiNoCityMatches: "لم يتم العثور على إعلان حقيقي في هذه المدينة.",
+    aiDataUnavailable: "Supabase غير مُهيأ، لذلك لا يمكنني تقديم توصيات عقارية حقيقية.",
+    aiSearchError: "تعذر البحث في Supabase: ",
+    aiBudgetResults: "الإعلانات الحقيقية ضمن الميزانية: ",
+    aiCityResults: "الإعلانات الحقيقية التي عُثر عليها في المدينة: ",
+    aiViewProperty: "عرض العقار",
+    aiCompareResults: "مقارنة الإعلانات المنشورة المحددة.",
+    aiLocation: "الموقع",
+    aiEstimateComputed: "تقدير استرشادي يستند إلى الإعلانات المشابهة المتاحة.",
+    aiEstimateRange: "النطاق الاسترشادي",
+    aiEstimateBasis: "يستند النطاق إلى أدنى وأعلى سعر للمتر المربع في {count} إعلانات مطابقة لمساحة {area} م² في {city}.",
+    aiEstimateNoComparables: "يلزم وجود إعلانين حقيقيين على الأقل في المدينة نفسها وبنوع الإعلان والعملة نفسيهما لحساب نطاق استرشادي.",
+    aiEstimateDisclaimer: "هذا تقدير استرشادي غير رسمي، وليس تقييماً معتمداً أو استشارة مالية.",
+    aiProcedureResponse: "قائمة عامة: 1) حدد العقار والميزانية والشروط؛ 2) تحقق من وثائق العقار وهويات الأطراف؛ 3) اتفق على الشروط كتابةً؛ 4) اطلب من مختص محلي مؤهل، مثل موثق أو مستشار قانوني، مراجعة المعاملة وإتمامها؛ 5) تحقق من الرسوم والإجراءات لدى الجهات المختصة. تختلف المتطلبات بين فرنسا والمغرب وحسب نوع المعاملة؛ لذا تأكد دائماً من موثق أو جهة محلية.",
+    aiUnsupported: "أعمل بقواعد واضحة ولا أستخدم نموذجاً لغوياً متصلاً. جرّب أحد الاقتراحات أو اسأل عن إجراء عقاري عام.",
+    openAssistant: "افتح LocaHome AI",
+    footerExplore: "اكتشف",
+    footerManage: "مساحتك",
+    footerContact: "تواصل مع مالك",
+    footerContactDesc: "افتح إعلاناً للتواصل مباشرة مع مالكه.",
+    footerBrowseListings: "تصفح الإعلانات",
+    footerMessages: "افتح رسائلي",
+    footerLanguage: "اللغة",
+    footerRights: "جميع الحقوق محفوظة.",
+    rights: "جميع الحقوق محفوظة.",
+    details: "تفاصيل العقار", savedFavorite: "♥ تمت الإضافة للمفضلة",
+    addFavorite: "♡ أضف إلى المفضلة",
+    propertyPage: "تفاصيل العقار",
+    backToListings: "العودة إلى الإعلانات",
+    detailLoading: "جارٍ تحميل الإعلان…",
+    tryAgain: "أعد المحاولة",
+    detailNotFound: "هذا الإعلان غير موجود أو لم يعد متاحاً.",
+    detailLoadError: "تعذر تحميل هذا الإعلان: ",
+    detailDataUnavailable: "اربط Supabase لعرض هذا الإعلان.",
+    overview: "حول هذا العقار",
+    gallery: "صور العقار",
+    openFullscreen: "عرض الصورة بملء الشاشة",
+    previousPhoto: "الصورة السابقة",
+    nextPhoto: "الصورة التالية",
+    closeGallery: "إغلاق المعرض",
+    shareProperty: "مشاركة الإعلان",
+    copyLink: "نسخ الرابط",
+    linkCopied: "تم نسخ الرابط.",
+    linkCopyError: "تعذر نسخ الرابط: ",
+    shareError: "تعذرت المشاركة: ",
+    shareSuccess: "تمت مشاركة الإعلان.",
+    copyUnavailable: "تعذر على المتصفح نسخ الرابط.",
+    map: "الموقع",
+    mapUnavailable: "لا تتوفر إحداثيات مؤكدة لهذا الإعلان. لن نعرض خريطة لتجنب تخمين الموقع الدقيق.",
+    mapVerified: "الموقع المؤكد المسجل لهذا الإعلان.",
+    similarProperties: "عقارات مشابهة",
+    noSimilarProperties: "لا تتوفر حالياً عقارات مشابهة أخرى.",
+    noDescription: "لم يتم تقديم وصف.",
+    imageList: "روابط صور إضافية (رابط واحد في كل سطر، اختياري)",
+    imageListHint: "يجب أن تستخدم الروابط HTTP أو HTTPS. تُستخدم الصورة الأولى كصورة رئيسية.",
+    invalidGalleryUrl: "تحقق من روابط الصور؛ يُقبل HTTP أو HTTPS فقط.",
+    addPhotos: "إضافة صور",
+    photoRequirements: "JPEG أو PNG أو WebP · 10 ميغابايت كحد أقصى للصورة · 12 صورة كحد أقصى",
+    photoCount: "الصور المحددة",
+    coverPhoto: "الغلاف",
+    addPhotoByUrl: "إضافة صورة عبر رابط",
+    photoUrlPlaceholder: "https://example.com/photo.jpg",
+    addPhotoUrl: "إضافة الرابط",
+    photoUrlInvalid: "أدخل رابط صورة صالحاً يبدأ بـ HTTP أو HTTPS.",
+    unsupportedImage: "اختر صورة بصيغة JPEG أو PNG أو WebP.",
+    imageTooLarge: "يجب ألا يتجاوز حجم كل صورة 10 ميغابايت.",
+    maxPhotosReached: "يمكنك إضافة 12 صورة كحد أقصى.",
+    removePhoto: "حذف هذه الصورة",
+    makeCover: "اختيارها كصورة الغلاف",
+    movePhotoEarlier: "تحريك الصورة إلى اليسار",
+    movePhotoLater: "تحريك الصورة إلى اليمين",
+    editProperty: "تعديل العقار",
+    updateProperty: "حفظ التعديلات",
+    savingProperty: "جارٍ الحفظ…",
+    propertySaveError: "تعذر حفظ العقار: ",
+    photoUploadError: "تعذر تحميل الصورة: ",
+    photoCleanupWarning: "تعذر حذف الصور الجديدة غير المستخدمة: ",
+    conversationProfilesError: "تعذر تحميل صور الملف الشخصي للمحادثات: ",
+    marketplace: "سوق LOCAHOME",
+    authEyebrow: "مساحتك في LOCAHOME",
+    addTitle: "إضافة عقار",
+    title: "عنوان العقار", city: "المدينة", listing: "نوع الإعلان",
+    price: "الثمن", area: "المساحة (م²)",
+    bedrooms: "غرف النوم", bathrooms: "الحمامات",
+    advancedFilters: "فلاتر متقدمة",
+    clearAllFilters: "مسح جميع الفلاتر",
+    allOptions: "الكل",
+    unspecified: "غير محدد",
+    listingPurpose: "نوع الإعلان",
+    propertyType: "نوع العقار",
+    propertyTypeNames: {
+      Apartment: "شقة",
+      House: "منزل",
+      Villa: "فيلا",
+      Studio: "استوديو",
+      Land: "أرض",
+      Commercial: "محل تجاري",
+      Other: "أخرى"
+    },
+    minimumPrice: "السعر الأدنى",
+    maximumPrice: "السعر الأقصى",
+    minimumArea: "المساحة الدنيا (م²)",
+    maximumArea: "المساحة القصوى (م²)",
+    minimumBedrooms: "الحد الأدنى لغرف النوم",
+    minimumBathrooms: "الحد الأدنى للحمامات",
+    sortBy: "ترتيب حسب",
+    newestFirst: "الأحدث أولاً",
+    priceAscending: "السعر من الأقل إلى الأعلى",
+    priceDescending: "السعر من الأعلى إلى الأقل",
+    matchingProperties: "عقارات مطابقة",
+    searchingProperties: "جارٍ البحث عن العقارات…",
+    searchError: "تعذر البحث عن العقارات: ",
+    invalidRange: "لا يمكن أن تكون القيمة الدنيا أكبر من القيمة القصوى.",
+    currencyPriceHint: "تُستخدم عملة وفترة تسعير كل إعلان؛ وتُرتب العملات والفترات المختلفة بشكل منفصل. اختر نوع الإعلان للبحث ضمن فترة تسعير واحدة.",
+    image: "رابط الصورة (اختياري)", imagePlaceholder: "رابط الصورة",
+    description: "الوصف", publish: "نشر العقار",
+    confirmDelete: "هل تريد فعلاً حذف هذا العقار؟",
+    publishError: "تعذر النشر: ", deleteError: "خطأ: ",
+    demoMode: "وضع تجريبي: تحقق من الاتصال بقاعدة البيانات.",
+    rentType: "كراء", buyType: "بيع",
+    forSale: "للبيع",
+    dailyRental: "كراء يومي",
+    weeklyRental: "كراء أسبوعي",
+    monthlyRental: "كراء شهري",
+    yearlyRental: "كراء سنوي",
+    rentalPeriod: "فترة التسعير",
+    rentalPeriods: {
+      daily: "يوم", weekly: "أسبوع", monthly: "شهر", yearly: "سنة"
+    },
+    rentalPeriodSuffixes: {
+      daily: "يوم", weekly: "أسبوع", monthly: "شهر", yearly: "سنة"
+    },
+    availability: "التوفر",
+    availableFrom: "متاح ابتداءً من",
+    availableUntil: "متاح حتى",
+    checkIn: "تسجيل الوصول",
+    checkOut: "تسجيل المغادرة",
+    invalidAvailabilityDates: "يجب أن يكون تاريخ الانتهاء مساوياً لتاريخ البدء أو لاحقاً له.",
+    available: "متاح",
+    currentlyRented: "مؤجر حالياً",
+    temporarilyUnavailable: "التوفر غير مؤكد",
+    nextAvailable: "موعد التوفر التالي",
+    availabilityCalendar: "تقويم التوفر",
+    occupied: "مشغول",
+    availableDate: "متاح",
+    unknownAvailability: "التوفر غير مؤكد",
+    previousMonth: "الشهر السابق",
+    nextMonth: "الشهر التالي",
+    loadingAvailability: "جارٍ تحميل التوفر…",
+    availabilityLoadError: "تعذر تحميل تقويم التوفر: ",
+    availabilitySaveError: "تعذر حفظ التوفر: ",
+    availabilityStatus: "حالة التوفر",
+    addOccupancy: "إضافة فترة إيجار مؤكدة",
+    rentalStart: "تاريخ بدء الإيجار",
+    rentalEnd: "تاريخ انتهاء الإيجار",
+    savePeriod: "حفظ الفترة",
+    editPeriod: "تعديل",
+    cancelPeriod: "إلغاء الفترة",
+    cancelPeriodConfirm: "هل تريد إلغاء فترة الإيجار هذه؟",
+    occupancyOverlap: "تتداخل هذه الفترة مع فترة إيجار مؤكدة أخرى.",
+    noOccupancyPeriods: "لا توجد فترات إشغال مسجلة.",
+    availabilityDataUnavailable: "اربط Supabase لإدارة التوفر.",
+    login: "تسجيل الدخول", signup: "إنشاء حساب",
+    logout: "تسجيل الخروج", email: "البريد الإلكتروني",
+    password: "كلمة المرور", noAccount: "ليس لديك حساب؟",
+    authUnavailable: "خدمة المصادقة غير متاحة.",
+    passwordTooShort: "يجب أن تتكون كلمة المرور من 6 أحرف على الأقل.",
+    forgotPassword: "هل نسيت كلمة المرور؟",
+    resetPasswordTitle: "إعادة تعيين كلمة المرور",
+    newPassword: "كلمة المرور الجديدة",
+    confirmPassword: "تأكيد كلمة المرور",
+    passwordMismatch: "كلمتا المرور غير متطابقتين.",
+    sendResetLink: "إرسال رابط إعادة التعيين",
+    passwordResetSent: "إذا كان هذا البريد مرتبطاً بحساب، فسيصلك رابط لإعادة تعيين كلمة المرور.",
+    passwordUpdated: "تم تحديث كلمة المرور. يمكنك إغلاق هذه النافذة.",
+    passwordRecoveryExpired: "هذا الرابط غير صالح أو انتهت صلاحيته. اطلب رابطاً جديداً.",
+    updatePassword: "حفظ كلمة المرور الجديدة",
+    haveAccount: "لديك حساب بالفعل؟",
+    loginTitle: "مرحباً بك في LocaHome", signupTitle: "أنشئ حسابك في LocaHome",
+    loginButton: "دخول", signupButton: "إنشاء الحساب",
+    authError: "حدث خطأ: ",
+    checkEmail: "تحقق من بريدك الإلكتروني لتأكيد التسجيل.",
+    accountRequired: "سجل الدخول لنشر عقار.",
+    accountWelcome: "متصل باسم",
+    close: "إغلاق",
+    profile: "الملف الشخصي",
+    myProfile: "ملفي الشخصي",
+    editProfile: "تعديل الملف الشخصي",
+    saveProfile: "حفظ الملف الشخصي",
+    savingProfile: "جارٍ الحفظ…",
+    profileSaved: "تم حفظ الملف الشخصي.",
+    profileLoadError: "تعذر تحميل الملف الشخصي: ",
+    profileSaveError: "تعذر حفظ الملف الشخصي: ",
+    invalidAvatar: "أدخل رابط صورة صالحاً يبدأ بـ HTTP أو HTTPS.",
+    notSet: "غير محدد",
+    profileName: "الاسم الكامل",
+    phone: "الهاتف",
+    country: "البلد",
+    morocco: "المغرب",
+    france: "فرنسا",
+    avatarUrl: "رابط صورة الملف الشخصي",
+    choosePhoto: "اختيار صورة",
+    removeAvatar: "حذف الصورة",
+    avatarCleanupWarning: "تم حفظ الصورة، لكن تعذر حذف الصورة السابقة: ",
+    selectedRoles: "أدوارك",
+    rolesRequired: "اختر دوراً واحداً على الأقل يناسبك.",
+    currency: "العملة",
+    myListings: "عقاراتي المنشورة",
+    myFavorites: "عقاراتي المفضلة",
+    noListings: "لم تنشر أي عقار بعد.",
+    noFavorites: "لا توجد عقارات مفضلة محفوظة بعد.",
+    roleNames: {
+      owner: "مالك",
+      tenant: "مستأجر",
+      buyer: "مشتري",
+      agent: "وكيل عقاري",
+      agency: "وكالة",
+      investor: "مستثمر",
+      service_provider: "مقدم خدمات"
+    },
+    roleSummaries: {
+      owner: "تابع العقارات التي تنشرها.",
+      tenant: "راجع العقارات التي حفظتها.",
+      buyer: "راجع العقارات التي تفكر في شرائها.",
+      agent: "أدر الإعلانات التي تنشرها.",
+      agency: "أدر الإعلانات التي تنشرها.",
+      investor: "تابع إعلاناتك والعقارات المحفوظة.",
+      service_provider: "راجع تفاصيل ملفك المهني."
+    },
+    messages: "الرسائل",
+    contactOwner: "تواصل مع المالك",
+    contactingOwner: "جارٍ فتح المحادثة…",
+    ownerUnavailable: "لم يتم تحديد مالك لهذا العقار.",
+    ownProperty: "لا يمكنك بدء محادثة مع نفسك.",
+    noConversations: "لا توجد محادثات بعد.",
+    selectConversation: "اختر محادثة لعرض الرسائل.",
+    unknownProperty: "عقار",
+    noMessages: "لا توجد رسائل بعد.",
+    messagePlaceholder: "اكتب رسالتك…",
+    sendMessage: "إرسال",
+    sendingMessage: "جارٍ الإرسال…",
+    you: "أنت",
+    otherParticipant: "المشارك الآخر",
+    unreadMessages: "رسائل غير مقروءة",
+    conversationLoadError: "تعذر تحميل المحادثات: ",
+    messageLoadError: "تعذر تحميل الرسائل: ",
+    conversationCreateError: "تعذر فتح المحادثة: ",
+    messageSendError: "تعذر إرسال الرسالة: ",
+    realtimeFallback: "الرسائل الفورية غير متاحة؛ يتم تحديث الرسائل والإشعارات تلقائياً كل 10 ثوانٍ.",
+    notifications: "الإشعارات",
+    newMessageNotification: "رسالة جديدة",
+    read: "مقروء",
+    unread: "غير مقروء",
+    markRead: "تحديد كمقروء",
+    markAllRead: "تحديد الكل كمقروء",
+    noNotifications: "لا توجد إشعارات.",
+    notificationsLoadError: "تعذر تحميل الإشعارات: ",
+    notificationsUpdateError: "تعذر تحديث الإشعارات: ",
+    notificationOpenError: "تعذر فتح هذه المحادثة: ",
+    bookingTitle: "احجز هذا العقار",
+    bookings: "الإقامات والطلبات",
+    tenantBookings: "طلبات الإيجار الخاصة بي",
+    ownerBookings: "طلبات الحجز",
+    bookingHistory: "سجل الحجوزات",
+    bookingDates: "تواريخ الإقامة",
+    bookingMessage: "رسالة إلى المالك (اختيارية)",
+    bookingMessagePlaceholder: "أضف ملاحظة إلى مالك العقار…",
+    bookingTotal: "الإجمالي التقديري",
+    bookingUnitPrice: "السعر",
+    bookingBillingNote: "تاريخ المغادرة غير مشمول. تُحسب كل فترة بدأت كاملة: ليالٍ يومية، أو أسابيع من 7 ليالٍ، أو أشهر من 30 ليلة، أو سنوات من 365 ليلة.",
+    bookingNights: "ليالٍ",
+    selectCheckIn: "اختر تاريخ وصول متاحاً.",
+    selectCheckOut: "اختر تاريخ مغادرة متاحاً.",
+    dateRangeUnavailable: "ليلة واحدة أو أكثر من التواريخ المحددة غير متاحة.",
+    requestBooking: "إرسال طلب الحجز",
+    requestingBooking: "جارٍ إرسال الطلب…",
+    bookingSubmitted: "تم إرسال الطلب. لم يتم تأكيد الحجز.",
+    bookingLoadError: "تعذر تحميل الحجوزات: ",
+    bookingRequestError: "تعذر إرسال طلب الحجز: ",
+    bookingActionError: "تعذر تحديث الحجز: ",
+    bookingConflict: "لم تعد هذه التواريخ متاحة. اختر تواريخ أخرى.",
+    bookingUnavailable: "لا يمكن حجز هذا العقار في هذه التواريخ.",
+    bookingLoginRequired: "سجل الدخول لإرسال طلب حجز.",
+    bookingPriceInvalid: "لا يحتوي الإعلان على سعر صالح لحساب الإجمالي.",
+    noBookings: "لا توجد حجوزات بعد.",
+    tenantDetails: "ملف المستأجر",
+    acceptBooking: "قبول",
+    rejectBooking: "رفض",
+    cancelBooking: "إلغاء الحجز",
+    cancelBookingRequest: "إلغاء الطلب",
+    completeBooking: "تحديد كمكتمل",
+    bookingProperty: "عرض العقار",
+    bookingConversation: "مراسلة الطرف الآخر",
+    cancelBookingConfirm: "هل تريد إلغاء هذا الحجز المقبول؟",
+    cancelBookingRequestConfirm: "هل تريد إلغاء طلب الحجز؟",
+    trustCenter: "الثقة والأمان",
+    trustSubtitle: "تقييمات الإقامة والتحقق والبلاغات.",
+    reviewTitle: "تقييم إقامتك",
+    reviewPrompt: "اكتملت إقامتك. شارك تجربتك.",
+    reviewRating: "التقييم من 5",
+    reviewComment: "مراجعتك",
+    reviewPlaceholder: "صف تجربتك الفعلية…",
+    submitReview: "إرسال التقييم",
+    reviewSuccess: "تم نشر تقييمك.",
+    reviewError: "تعذر نشر التقييم: ",
+    reviewAlreadyExists: "سبق أن قيّمت هذه الإقامة.",
+    trustDataError: "تتطلب بعض ميزات الثقة تطبيق أحدث ترحيل لـ Supabase: ",
+    statusHistory: "سجل حالات الحجز",
+    statusHistoryReason: "ملاحظة الإشراف",
+    cancellationRules: "لا تخصم LocaHome أي مدفوعات. يمكن للمستأجر إلغاء الطلب المعلق، ويمكن للمالك إلغاء الحجز المقبول.",
+    propertyReviews: "تقييمات الضيوف",
+    noReviews: "لا توجد تقييمات منشورة حالياً.",
+    ratingSummary: "متوسط التقييم",
+    reviewCount: "تقييم",
+    propertyVerified: "عقار موثّق",
+    profileVerified: "هوية موثّقة",
+    reportProperty: "الإبلاغ عن العقار",
+    reportAccount: "الإبلاغ عن المالك",
+    reportReason: "السبب",
+    reportTarget: "الإبلاغ عن",
+    reportTargetProperty: "العقار",
+    reportTargetAccount: "المالك",
+    reportDescription: "تفاصيل البلاغ",
+    reportPlaceholder: "صف المشكلة (من 10 إلى 2000 حرف)…",
+    reportSubmit: "إرسال البلاغ",
+    reportSuccess: "تم إرسال البلاغ إلى فريق الإشراف.",
+    reportError: "تعذر إرسال البلاغ: ",
+    reasonFraud: "احتيال أو إعلان مريب",
+    reasonMisleading: "معلومات مضللة",
+    reasonSafety: "السلامة",
+    reasonHarassment: "مضايقة",
+    reasonOther: "أخرى",
+    verificationTitle: "طلب التحقق",
+    verificationIdentity: "التحقق من هويتي",
+    verificationProperty: "التحقق من عقار",
+    verificationPropertyId: "معرّف العقار",
+    verificationFiles: "المستندات الداعمة (PDF أو JPEG أو PNG أو WebP)",
+    verificationFilesLimit: "اختر من ملف إلى 5 ملفات، بحد أقصى 20 ميغابايت لكل ملف.",
+    verificationPrivateNote: "تُحفظ المستندات في مساحة خاصة ولا يمكن رؤيتها إلا لك وللمشرفين المصرح لهم.",
+    verificationSubmit: "إرسال الطلب",
+    verificationUploadError: "تعذر رفع المستندات: ",
+    verificationSubmitError: "تعذر إرسال الطلب: ",
+    verificationSuccess: "تم إرسال طلب التحقق.",
+    verificationNoRequests: "لا توجد طلبات تحقق.",
+    verificationPending: "قيد الانتظار",
+    verificationApproved: "مقبول",
+    verificationRejected: "مرفوض",
+    adminTitle: "الإدارة",
+    adminSubtitle: "إجراءات للمشرفين المصرح لهم فقط.",
+    adminLoading: "جارٍ تحميل بيانات الإدارة…",
+    adminError: "تعذر تحميل بيانات الإدارة: ",
+    adminActionError: "تعذر تنفيذ الإجراء: ",
+    adminRefresh: "تحديث",
+    adminUsers: "الحسابات",
+    adminProperties: "الإعلانات",
+    adminBookings: "الحجوزات",
+    adminRejectBooking: "رفض الطلب",
+    adminCancelBooking: "إلغاء الحجز",
+    adminCompleteBooking: "إنهاء الإقامة",
+    adminBookingReasonPrompt: "السبب (من 10 إلى 1000 حرف):",
+    adminBookingActionConfirm: "هل تؤكد هذا الإجراء الإداري على الحجز؟",
+    adminReports: "البلاغات",
+    adminVerifications: "طلبات التحقق",
+    adminNoRecords: "لا توجد عناصر لعرضها.",
+    adminSuspend: "إيقاف",
+    adminUnsuspend: "إعادة التفعيل",
+    suspensionPrompt: "سبب الإيقاف:",
+    suspensionConfirm: "هل تريد إيقاف هذا الحساب؟ ستُمنع إجراءات السوق.",
+    adminNotePrompt: "ملاحظة الإشراف (اختيارية):",
+    propertyPublish: "نشر",
+    propertyHide: "إخفاء",
+    propertyRemove: "إزالة",
+    propertyRemoveConfirm: "هل تريد إزالة هذا الإعلان من السوق؟",
+    propertyModerationStatusLabels: {
+      published: "منشور",
+      hidden: "مخفي",
+      removed: "محذوف"
+    },
+    reportReviewing: "قيد المراجعة",
+    reportResolve: "حل البلاغ",
+    reportDismiss: "إغلاق دون إجراء",
+    verificationApprove: "موافقة",
+    verificationReject: "رفض",
+    openDocument: "فتح مستند خاص",
+    reportStatusLabels: {
+      open: "مفتوح",
+      reviewing: "قيد المراجعة",
+      resolved: "تم الحل",
+      dismissed: "مغلق"
+    },
+    bookingStatusLabels: {
+      pending: "قيد الانتظار",
+      accepted: "مقبول",
+      rejected: "مرفوض",
+      cancelled: "ملغى",
+      completed: "مكتمل"
+    },
+    bookingNotificationTypes: {
+      booking_request: "طلب حجز جديد",
+      booking_accepted: "تم قبول حجزك",
+      booking_rejected: "تم رفض طلب الحجز",
+      booking_cancelled: "تم إلغاء حجز",
+      booking_completed: "اكتمل حجزك"
+    }
+  }
+};
+
+function BrandLogo({ className = "" }) {
+  return (
+    <span className={`brand-lockup ${className}`.trim()}>
+      <img className="brand-mark" src="/locahome-mark.svg" alt="" aria-hidden="true" />
+      <span className="brand-wordmark">Loca<span>Home</span></span>
+    </span>
+  );
+}
+
+const profileRoles = [
+  "owner",
+  "tenant",
+  "buyer",
+  "agent",
+  "agency",
+  "investor",
+  "service_provider"
+];
+
+const listingRoles = ["owner", "agent", "agency", "investor"];
+const savedPropertyRoles = ["tenant", "buyer", "investor"];
+const propertyTypeValues = [
+  "Apartment",
+  "House",
+  "Villa",
+  "Studio",
+  "Land",
+  "Commercial",
+  "Other"
+];
+const rentalPeriodValues = ["daily", "weekly", "monthly", "yearly"];
+const MEDIA_BUCKET = "locahome-media";
+const MAX_IMAGE_FILE_SIZE = 10 * 1024 * 1024;
+const MAX_PROPERTY_PHOTOS = 12;
+const listingPurposeOptions = [
+  { value: "sale", label: "forSale" },
+  { value: "rent", label: "rent" },
+  { value: "daily", label: "dailyRental" },
+  { value: "weekly", label: "weeklyRental" },
+  { value: "monthly", label: "monthlyRental" },
+  { value: "yearly", label: "yearlyRental" }
+];
+const defaultSearchFilters = {
+  country: "All",
+  city: "",
+  propertyType: "All",
+  currency: "All",
+  minimumPrice: "",
+  maximumPrice: "",
+  minimumArea: "",
+  maximumArea: "",
+  minimumBedrooms: "",
+  minimumBathrooms: "",
+  sort: "newest"
+};
+const emptyProfile = {
+  full_name: "",
+  phone: "",
+  country: "Morocco",
+  city: "",
+  avatar_url: "",
+  roles: []
+};
+const emptyPropertyForm = {
+  title: "",
+  city: "",
+  country: "Morocco",
+  property_type: "Apartment",
+  type: "Rent",
+  rental_period: "monthly",
+  availability_start: "",
+  availability_end: "",
+  check_in_time: "",
+  check_out_time: "",
+  price: "",
+  area: "",
+  bedrooms: "1",
+  bathrooms: "1",
+  description: ""
+};
+
+function getImageFileExtension(file) {
+  return {
+    "image/jpeg": "jpg",
+    "image/png": "png",
+    "image/webp": "webp"
+  }[file?.type] || null;
+}
+
+function getManagedPhotoPath(url, userId) {
+  if (!url || !userId) return null;
+  const marker = `/storage/v1/object/public/${MEDIA_BUCKET}/`;
+
+  try {
+    const path = new URL(url).pathname;
+    const markerIndex = path.indexOf(marker);
+    if (markerIndex < 0) return null;
+    const objectPath = decodeURIComponent(path.slice(markerIndex + marker.length));
+    return objectPath.startsWith(`${userId}/`) ? objectPath : null;
+  } catch {
+    return null;
+  }
+}
+
+async function uploadMediaPhoto(client, userId, folder, file, unsupportedMessage) {
+  const extension = getImageFileExtension(file);
+  if (!extension) throw new Error(unsupportedMessage);
+
+  const objectPath = `${userId}/${folder}/${crypto.randomUUID()}.${extension}`;
+  const { error } = await client.storage
+    .from(MEDIA_BUCKET)
+    .upload(objectPath, file, {
+      cacheControl: "3600",
+      contentType: file.type,
+      upsert: false
+    });
+
+  if (error) throw error;
+
+  const { data } = client.storage.from(MEDIA_BUCKET).getPublicUrl(objectPath);
+  return { objectPath, publicUrl: data.publicUrl };
+}
+
+function UserAvatar({ url, name, className = "", unknownLabel = "User profile photo" }) {
+  const initials = (name || "?").trim().charAt(0).toUpperCase();
+  return (
+    <span
+      className={`user-avatar ${className}`.trim()}
+      role="img"
+      aria-label={name || unknownLabel}
+    >
+      {url
+        ? <img src={url} alt="" loading="lazy" />
+        : <span aria-hidden="true">{initials}</span>}
+    </span>
+  );
+}
+
+function getPropertyRentalPeriod(property) {
+  return rentalPeriodValues.includes(property?.rental_period)
+    ? property.rental_period
+    : "monthly";
+}
+
+function getPropertyPurposeValue(property) {
+  if (property?.type === "Buy") return "sale";
+  if (property?.type === "Rent") return getPropertyRentalPeriod(property);
+  return "";
+}
+
+function getPropertyPurposeLabel(property, t) {
+  const purposeLabels = {
+    sale: t.forSale,
+    daily: t.dailyRental,
+    weekly: t.weeklyRental,
+    monthly: t.monthlyRental,
+    yearly: t.yearlyRental
+  };
+  return purposeLabels[getPropertyPurposeValue(property)] || property?.type || t.unspecified;
+}
+
+function formatPropertyPrice(property, formatPrice, t) {
+  const price = formatPrice(property.price, property.currency);
+  if (property.type !== "Rent") return price;
+  const periodSuffix = t.rentalPeriodSuffixes[getPropertyRentalPeriod(property)];
+  return `${price} / ${periodSuffix}`;
+}
+
+function getBookingEstimate(property, checkIn, checkOut) {
+  if (!property || !checkIn || !checkOut || checkOut <= checkIn) return null;
+  const unitPrice = Number(property.price);
+  if (!Number.isFinite(unitPrice) || unitPrice <= 0) return null;
+
+  const nights = (
+    Date.parse(`${checkOut}T00:00:00Z`)
+    - Date.parse(`${checkIn}T00:00:00Z`)
+  ) / 86400000;
+  const period = getPropertyRentalPeriod(property);
+  const unitSize = {
+    daily: 1,
+    weekly: 7,
+    monthly: 30,
+    yearly: 365
+  }[period];
+  if (!Number.isInteger(nights) || nights < 1 || !unitSize) return null;
+
+  const units = Math.ceil(nights / unitSize);
+  return {
+    nights,
+    units,
+    unitPrice,
+    total: Math.round(unitPrice * units * 100) / 100,
+    period
+  };
+}
+
+function formatBookingPrice(price, currency, lang) {
+  const locale = lang === "fr" ? "fr-FR" : lang === "ar" ? "ar-MA" : "en-US";
+  return new Intl.NumberFormat(locale, {
+    style: "currency",
+    currency: ["MAD", "EUR"].includes(currency) ? currency : "MAD",
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 2
+  }).format(Number(price) || 0);
+}
+
+function isBookingRangeAvailable(checkIn, checkOut, periods) {
+  if (!checkIn || !checkOut || checkOut <= checkIn) return false;
+  return !periods.some((period) =>
+    checkIn <= period.end_date && checkOut > period.start_date
+  );
+}
+
+function getPriceUnitLabel(currency, purpose, t) {
+  const currencyLabel = currency === "All" ? "MAD / EUR" : currency;
+  const periodSuffix = rentalPeriodValues.includes(purpose)
+    ? t.rentalPeriodSuffixes[purpose]
+    : null;
+  return periodSuffix ? `${currencyLabel}/${periodSuffix}` : currencyLabel;
+}
+
+function formatListingDate(value, lang) {
+  if (!value) return "";
+  const [year, month, day] = String(value).slice(0, 10).split("-").map(Number);
+  const date = new Date(Date.UTC(year, month - 1, day));
+  const locale = lang === "fr" ? "fr-FR" : lang === "ar" ? "ar-MA" : "en-US";
+  return new Intl.DateTimeFormat(locale, {
+    dateStyle: "medium",
+    timeZone: "UTC"
+  }).format(date);
+}
+
+function toLocalDateKey(date) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
+function getCurrentDateKey() {
+  return toLocalDateKey(new Date());
+}
+
+function addDateKeyDays(dateKey, days) {
+  const date = new Date(`${dateKey}T00:00:00Z`);
+  date.setUTCDate(date.getUTCDate() + days);
+  return date.toISOString().slice(0, 10);
+}
+
+function getAvailabilityInfo(property, periods, loading, error) {
+  if (!property || property.type !== "Rent") return null;
+  if (loading || error || !property.availability_status) {
+    return { status: "unconfirmed", nextAvailable: null };
+  }
+  if (property.availability_status !== "available") {
+    return { status: "unconfirmed", nextAvailable: null };
+  }
+
+  const propertyPeriods = periods
+    .filter((period) => String(period.property_id) === String(property.id))
+    .sort((first, second) => first.start_date.localeCompare(second.start_date));
+  const today = getCurrentDateKey();
+  const currentPeriod = propertyPeriods.find(
+    (period) => period.start_date <= today && period.end_date >= today
+  );
+
+  if (currentPeriod) {
+    let nextAvailable = addDateKeyDays(currentPeriod.end_date, 1);
+    while (true) {
+      const followingPeriod = propertyPeriods.find(
+        (period) => period.start_date <= nextAvailable
+          && period.end_date >= nextAvailable
+      );
+      if (!followingPeriod) break;
+      nextAvailable = addDateKeyDays(followingPeriod.end_date, 1);
+    }
+    return { status: "rented", nextAvailable };
+  }
+
+  return { status: "available", nextAvailable: null };
+}
+
+function AvailabilityBadge({ availability, t }) {
+  if (!availability) return null;
+  const label = availability.status === "rented"
+    ? t.currentlyRented
+    : availability.status === "available"
+      ? t.available
+      : t.unknownAvailability;
+  return (
+    <span className={`availability-badge ${availability.status}`}>
+      <span className="availability-badge-dot" aria-hidden="true" />
+      {label}
+    </span>
+  );
+}
+
+function AvailabilitySummary({ availability, lang, t }) {
+  if (!availability) return null;
+  return (
+    <div className="availability-summary">
+      <AvailabilityBadge availability={availability} t={t} />
+      {availability.status === "rented" && availability.nextAvailable && (
+        <span>
+          {t.nextAvailable}: {formatListingDate(availability.nextAvailable, lang)}
+        </span>
+      )}
+    </div>
+  );
+}
+
+const initialAvailabilityCalendarMonth = (() => {
+  const now = new Date();
+  return new Date(now.getFullYear(), now.getMonth(), 1);
+})();
+function AvailabilityCalendar({
+  periods,
+  temporarilyUnavailable,
+  lang,
+  t
+}) {
+  const [month, setMonth] = useState(initialAvailabilityCalendarMonth);
+  const locale = lang === "fr" ? "fr-FR" : lang === "ar" ? "ar-MA" : "en-US";
+  const monthName = new Intl.DateTimeFormat(locale, {
+    month: "long",
+    year: "numeric"
+  }).format(month);
+  const weekdayNames = Array.from({ length: 7 }, (_, index) =>
+    new Intl.DateTimeFormat(locale, {
+      weekday: "short",
+      timeZone: "UTC"
+    }).format(new Date(Date.UTC(2026, 0, 5 + index)))
+  );
+  const offset = (month.getDay() + 6) % 7;
+  const cells = Array.from({ length: 42 }, (_, index) =>
+    new Date(month.getFullYear(), month.getMonth(), 1 - offset + index)
+  );
+  const today = getCurrentDateKey();
+  const dateLocale = new Intl.DateTimeFormat(locale, { dateStyle: "full" });
+
+  return (
+    <section className="availability-calendar" aria-label={t.availabilityCalendar}>
+      <div className="availability-calendar-heading">
+        <h3>{t.availabilityCalendar}</h3>
+        <div className="availability-calendar-nav">
+          <button
+            type="button"
+            aria-label={t.previousMonth}
+            onClick={() => setMonth((current) =>
+              new Date(current.getFullYear(), current.getMonth() - 1, 1)
+            )}
+          >
+            {isArabic ? "›" : "‹"}
+          </button>
+          <strong aria-live="polite">{monthName}</strong>
+          <button
+            type="button"
+            aria-label={t.nextMonth}
+            onClick={() => setMonth((current) =>
+              new Date(current.getFullYear(), current.getMonth() + 1, 1)
+            )}
+          >
+            {isArabic ? "‹" : "›"}
+          </button>
+        </div>
+      </div>
+      <div className="availability-calendar-grid" role="grid">
+        {weekdayNames.map((weekday, index) => (
+          <span className="availability-weekday" role="columnheader" key={`${weekday}-${index}`}>
+            {weekday}
+          </span>
+        ))}
+        {cells.map((date) => {
+          const dateKey = toLocalDateKey(date);
+          const occupied = periods.some(
+            (period) => period.start_date <= dateKey && period.end_date >= dateKey
+          );
+          const status = occupied
+            ? "occupied"
+            : temporarilyUnavailable
+              ? "unknown"
+              : "available";
+          const statusLabel = status === "occupied"
+            ? t.occupied
+            : status === "available"
+              ? t.availableDate
+              : t.unknownAvailability;
+          const isCurrentMonth = date.getMonth() === month.getMonth();
+
+          return (
+            <span
+              className={[
+                "availability-calendar-day",
+                status,
+                isCurrentMonth ? "" : "outside-month",
+                dateKey === today ? "today" : ""
+              ].filter(Boolean).join(" ")}
+              role="gridcell"
+              aria-label={`${dateLocale.format(date)}: ${statusLabel}`}
+              title={statusLabel}
+              key={dateKey}
+            >
+              {date.getDate()}
+            </span>
+          );
+        })}
+      </div>
+      <div className="availability-calendar-legend" aria-label={t.availabilityCalendar}>
+        <span><i className="available" aria-hidden="true" />{t.availableDate}</span>
+        <span><i className="occupied" aria-hidden="true" />{t.occupied}</span>
+        {temporarilyUnavailable && (
+          <span><i className="unknown" aria-hidden="true" />{t.unknownAvailability}</span>
+        )}
+      </div>
+    </section>
+  );
+}
+
+function BookingDatePicker({
+  property,
+  periods,
+  checkIn,
+  checkOut,
+  disabled,
+  onChange,
+  lang,
+  t
+}) {
+  const [month, setMonth] = useState(initialAvailabilityCalendarMonth);
+  const locale = lang === "fr" ? "fr-FR" : lang === "ar" ? "ar-MA" : "en-US";
+  const monthName = new Intl.DateTimeFormat(locale, {
+    month: "long",
+    year: "numeric"
+  }).format(month);
+  const weekdayNames = Array.from({ length: 7 }, (_, index) =>
+    new Intl.DateTimeFormat(locale, {
+      weekday: "short",
+      timeZone: "UTC"
+    }).format(new Date(Date.UTC(2026, 0, 5 + index)))
+  );
+  const offset = (month.getDay() + 6) % 7;
+  const cells = Array.from({ length: 42 }, (_, index) =>
+    new Date(month.getFullYear(), month.getMonth(), 1 - offset + index)
+  );
+  const today = getCurrentDateKey();
+  const dateLocale = new Intl.DateTimeFormat(locale, { dateStyle: "full" });
+  const listingStart = property.availability_start || "";
+  const listingEnd = property.availability_end || "";
+  const latestCheckOut = listingEnd ? addDateKeyDays(listingEnd, 1) : "";
+
+  function isOccupied(dateKey) {
+    return periods.some(
+      (period) => period.start_date <= dateKey && period.end_date >= dateKey
+    );
+  }
+
+  function isCheckInAvailable(dateKey) {
+    return dateKey >= today
+      && (!listingStart || dateKey >= listingStart)
+      && (!listingEnd || dateKey <= listingEnd)
+      && !isOccupied(dateKey);
+  }
+
+  function isCheckOutAvailable(dateKey) {
+    return Boolean(checkIn)
+      && dateKey > checkIn
+      && (!latestCheckOut || dateKey <= latestCheckOut)
+      && (!listingStart || checkIn >= listingStart)
+      && isBookingRangeAvailable(checkIn, dateKey, periods);
+  }
+
+  function selectDate(dateKey) {
+    if (!checkIn || checkOut || dateKey <= checkIn) {
+      onChange(dateKey, "");
+      return;
+    }
+    if (isCheckOutAvailable(dateKey)) onChange(checkIn, dateKey);
+  }
+
+  return (
+    <div className="booking-date-picker" aria-label={t.bookingDates}>
+      <div className="availability-calendar-heading">
+        <h3>{t.bookingDates}</h3>
+        <div className="availability-calendar-nav">
+          <button
+            type="button"
+            aria-label={t.previousMonth}
+            disabled={disabled}
+            onClick={() => setMonth((current) =>
+              new Date(current.getFullYear(), current.getMonth() - 1, 1)
+            )}
+          >
+            ‹
+          </button>
+          <strong aria-live="polite">{monthName}</strong>
+          <button
+            type="button"
+            aria-label={t.nextMonth}
+            disabled={disabled}
+            onClick={() => setMonth((current) =>
+              new Date(current.getFullYear(), current.getMonth() + 1, 1)
+            )}
+          >
+            ›
+          </button>
+        </div>
+      </div>
+      <p className="booking-date-instructions" role="status">
+        {checkIn && !checkOut ? t.selectCheckOut : t.selectCheckIn}
+      </p>
+      <div className="availability-calendar-grid" role="grid">
+        {weekdayNames.map((weekday, index) => (
+          <span className="availability-weekday" role="columnheader" key={`${weekday}-${index}`}>
+            {weekday}
+          </span>
+        ))}
+        {cells.map((date) => {
+          const dateKey = toLocalDateKey(date);
+          const isCurrentMonth = date.getMonth() === month.getMonth();
+          const occupied = isOccupied(dateKey);
+          const choosingCheckOut = Boolean(checkIn && !checkOut && dateKey > checkIn);
+          const selectable = !disabled && (
+            choosingCheckOut
+              ? isCheckOutAvailable(dateKey)
+              : isCheckInAvailable(dateKey)
+          );
+          const selected = dateKey === checkIn || dateKey === checkOut;
+          const inRange = checkIn && checkOut
+            && dateKey > checkIn
+            && dateKey < checkOut;
+
+          return (
+            <button
+              className={[
+                "availability-calendar-day",
+                occupied ? "occupied" : "available",
+                isCurrentMonth ? "" : "outside-month",
+                dateKey === today ? "today" : "",
+                selected ? "selected" : "",
+                inRange ? "in-range" : ""
+              ].filter(Boolean).join(" ")}
+              type="button"
+              role="gridcell"
+              aria-pressed={selected}
+              aria-label={`${dateLocale.format(date)}: ${occupied ? t.occupied : t.availableDate}`}
+              disabled={!isCurrentMonth || !selectable}
+              key={dateKey}
+              onClick={() => selectDate(dateKey)}
+            >
+              {date.getDate()}
+            </button>
+          );
+        })}
+      </div>
+      <div className="availability-calendar-legend" aria-label={t.availabilityCalendar}>
+        <span><i className="available" aria-hidden="true" />{t.availableDate}</span>
+        <span><i className="occupied" aria-hidden="true" />{t.occupied}</span>
+      </div>
+      <div className="booking-date-selection" aria-live="polite">
+        <span>{t.checkIn}: <strong>{checkIn ? formatListingDate(checkIn, lang) : t.notSet}</strong></span>
+        <span>{t.checkOut}: <strong>{checkOut ? formatListingDate(checkOut, lang) : t.notSet}</strong></span>
+      </div>
+    </div>
+  );
+}
+
+function RentalBookingForm({
+  property,
+  periods,
+  availability,
+  availabilityLoading,
+  availabilityError,
+  onRetryAvailability,
+  user,
+  lang,
+  t,
+  onRequireLogin,
+  onRequestBooking
+}) {
+  const [checkIn, setCheckIn] = useState("");
+  const [checkOut, setCheckOut] = useState("");
+  const [requestMessage, setRequestMessage] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [formError, setFormError] = useState("");
+  const [success, setSuccess] = useState(false);
+  const estimate = getBookingEstimate(property, checkIn, checkOut);
+  const isUnavailable = availability?.status === "unconfirmed";
+
+  async function submitRequest(event) {
+    event.preventDefault();
+    setFormError("");
+    setSuccess(false);
+    if (!user) {
+      onRequireLogin();
+      return;
+    }
+    if (!estimate || !isBookingRangeAvailable(checkIn, checkOut, periods)) {
+      setFormError(t.dateRangeUnavailable);
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      await onRequestBooking({
+        propertyId: property.id,
+        checkIn,
+        checkOut,
+        message: requestMessage.trim()
+      });
+      setSuccess(true);
+      setRequestMessage("");
+    } catch (error) {
+      if (error.code === "23P01") {
+        setFormError(t.bookingConflict);
+      } else if (error.message?.includes("booking_unavailable")) {
+        setFormError(t.bookingUnavailable);
+      } else if (error.message?.includes("booking_dates_invalid")) {
+        setFormError(t.dateRangeUnavailable);
+      } else if (error.message?.includes("price")) {
+        setFormError(t.bookingPriceInvalid);
+      } else {
+        setFormError(t.bookingRequestError + error.message);
+      }
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  return (
+    <section className="rental-booking-card" aria-labelledby={`booking-title-${property.id}`}>
+      <div>
+        <p className="eyebrow">{t.rentalPeriod}</p>
+        <h2 id={`booking-title-${property.id}`}>{t.bookingTitle}</h2>
+      </div>
+      {availabilityLoading ? (
+        <p className="availability-state" role="status">{t.loadingAvailability}</p>
+      ) : availabilityError ? (
+        <div className="availability-load-error">
+          <p className="availability-error" role="alert">
+            {t.availabilityLoadError}{availabilityError}
+          </p>
+          <button className="secondary" type="button" onClick={onRetryAvailability}>
+            {t.tryAgain}
+          </button>
+        </div>
+      ) : isUnavailable ? (
+        <p className="availability-state">{t.bookingUnavailable}</p>
+      ) : (
+        <form className="booking-request-form" onSubmit={submitRequest}>
+          <BookingDatePicker
+            property={property}
+            periods={periods}
+            checkIn={checkIn}
+            checkOut={checkOut}
+            disabled={submitting}
+            onChange={(nextCheckIn, nextCheckOut) => {
+              setCheckIn(nextCheckIn);
+              setCheckOut(nextCheckOut);
+              setSuccess(false);
+              setFormError("");
+            }}
+            lang={lang}
+            t={t}
+          />
+          <label htmlFor={`booking-message-${property.id}`}>{t.bookingMessage}</label>
+          <textarea
+            id={`booking-message-${property.id}`}
+            rows="3"
+            maxLength="2000"
+            placeholder={t.bookingMessagePlaceholder}
+            value={requestMessage}
+            disabled={submitting}
+            onChange={(event) => setRequestMessage(event.target.value)}
+          />
+          {estimate ? (
+            <div className="booking-price-summary">
+              <span>{estimate.nights} {t.bookingNights}</span>
+              <span>
+                {t.bookingUnitPrice}: {formatBookingPrice(estimate.unitPrice, property.currency, lang)}
+                {" / "}
+                {t.rentalPeriodSuffixes[estimate.period]}
+              </span>
+              <strong>
+                {t.bookingTotal}: {formatBookingPrice(estimate.total, property.currency, lang)}
+              </strong>
+            </div>
+          ) : (
+            <p className="availability-state">
+              {checkIn ? t.selectCheckOut : t.selectCheckIn}
+            </p>
+          )}
+          <p className="booking-pricing-note">{t.bookingBillingNote}</p>
+          {formError && <p className="availability-error" role="alert">{formError}</p>}
+          {success && <p className="booking-success" role="status">{t.bookingSubmitted}</p>}
+          <button
+            className="primary detail-contact-button"
+            type="submit"
+            disabled={submitting || !estimate}
+          >
+            {submitting ? t.requestingBooking : t.requestBooking}
+          </button>
+        </form>
+      )}
+    </section>
+  );
+}
+
+function PropertyAvailabilityManager({
+  property,
+  periods,
+  acceptedPeriods = [],
+  availability,
+  status,
+  loading,
+  error,
+  onRetryAvailability,
+  lang,
+  t,
+  onSetStatus,
+  onCreatePeriod,
+  onUpdatePeriod,
+  onCancelPeriod
+}) {
+  const [draft, setDraft] = useState(null);
+  const [saving, setSaving] = useState(false);
+  const [formError, setFormError] = useState("");
+  const propertyPeriods = periods
+    .filter((period) => String(period.property_id) === String(property.id))
+    .sort((first, second) => first.start_date.localeCompare(second.start_date));
+  const propertyAcceptedPeriods = acceptedPeriods
+    .filter((period) => String(period.property_id) === String(property.id));
+
+  function startNewPeriod() {
+    setFormError("");
+    setDraft({ id: null, start_date: "", end_date: "" });
+  }
+
+  async function savePeriod(event) {
+    event.preventDefault();
+    if (!draft?.start_date || !draft?.end_date) return;
+    if (draft.end_date < draft.start_date) {
+      setFormError(t.invalidAvailabilityDates);
+      return;
+    }
+    const overlaps = propertyPeriods.some((period) =>
+      String(period.id) !== String(draft.id)
+      && draft.start_date <= period.end_date
+      && draft.end_date >= period.start_date
+    );
+    if (overlaps) {
+      setFormError(t.occupancyOverlap);
+      return;
+    }
+
+    setSaving(true);
+    setFormError("");
+    try {
+      const values = {
+        start_date: draft.start_date,
+        end_date: draft.end_date
+      };
+      if (draft.id) {
+        await onUpdatePeriod(draft.id, values);
+      } else {
+        await onCreatePeriod(property.id, values);
+      }
+      setDraft(null);
+    } catch (saveError) {
+      setFormError(saveError.code === "23P01"
+        ? t.occupancyOverlap
+        : t.availabilitySaveError + saveError.message);
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function changeStatus(event) {
+    const nextStatus = event.target.value;
+    if (nextStatus === "rented") {
+      startNewPeriod();
+      return;
+    }
+    setFormError("");
+    setSaving(true);
+    try {
+      await onSetStatus(property.id, nextStatus);
+    } catch (statusError) {
+      setFormError(t.availabilitySaveError + statusError.message);
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function cancelPeriod(periodId) {
+    if (!window.confirm(t.cancelPeriodConfirm)) return;
+    setSaving(true);
+    setFormError("");
+    try {
+      await onCancelPeriod(periodId);
+      if (String(draft?.id) === String(periodId)) setDraft(null);
+    } catch (cancelError) {
+      setFormError(t.availabilitySaveError + cancelError.message);
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  function editPeriod(period) {
+    setFormError("");
+    setDraft({
+      id: period.id,
+      start_date: period.start_date,
+      end_date: period.end_date
+    });
+  }
+
+  return (
+    <section className="property-availability-manager">
+      <div className="availability-manager-heading">
+        <div>
+          <h4>{t.availabilityStatus}</h4>
+          <AvailabilityBadge availability={availability} t={t} />
+        </div>
+        <label>
+          <span>{t.availabilityStatus}</span>
+          <select
+            value={status}
+            disabled={saving}
+            onChange={changeStatus}
+          >
+            <option value="available">{t.available}</option>
+            <option value="rented">{t.currentlyRented}</option>
+            <option value="temporarily_unavailable">{t.temporarilyUnavailable}</option>
+          </select>
+        </label>
+      </div>
+
+      {formError && <p className="availability-error" role="alert">{formError}</p>}
+
+      {loading ? (
+        <p className="availability-state" role="status">{t.loadingAvailability}</p>
+      ) : error ? (
+        <div className="availability-load-error">
+          <p className="availability-error" role="alert">{t.availabilityLoadError}{error}</p>
+          <button className="secondary" type="button" onClick={onRetryAvailability}>
+            {t.tryAgain}
+          </button>
+        </div>
+      ) : (
+        <>
+          <AvailabilityCalendar
+            periods={[...propertyPeriods, ...propertyAcceptedPeriods]}
+            temporarilyUnavailable={status === "temporarily_unavailable"}
+            lang={lang}
+            t={t}
+          />
+          <div className="occupancy-period-list">
+            <div className="occupancy-list-heading">
+              <h4>{t.occupied}</h4>
+              <button
+                className="secondary"
+                type="button"
+                disabled={saving}
+                onClick={startNewPeriod}
+              >
+                + {t.addOccupancy}
+              </button>
+            </div>
+            {propertyPeriods.length === 0 ? (
+              <p className="availability-state">{t.noOccupancyPeriods}</p>
+            ) : (
+              propertyPeriods.map((period) => (
+                <div className="occupancy-period-row" key={period.id}>
+                  <span>
+                    {formatListingDate(period.start_date, lang)}
+                    {" – "}
+                    {formatListingDate(period.end_date, lang)}
+                  </span>
+                  <div>
+                    <button
+                      className="view-btn"
+                      type="button"
+                      disabled={saving}
+                      onClick={() => editPeriod(period)}
+                    >
+                      {t.editPeriod}
+                    </button>
+                    <button
+                      className="occupancy-cancel-button"
+                      type="button"
+                      disabled={saving}
+                      onClick={() => cancelPeriod(period.id)}
+                    >
+                      {t.cancelPeriod}
+                    </button>
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+          {draft && (
+            <form className="occupancy-period-form" onSubmit={savePeriod}>
+              <div className="form-row">
+                <div>
+                  <label htmlFor={`occupancy-start-${property.id}`}>{t.rentalStart}</label>
+                  <input
+                    id={`occupancy-start-${property.id}`}
+                    type="date"
+                    required
+                    value={draft.start_date}
+                    disabled={saving}
+                    onChange={(event) => setDraft((current) => ({
+                      ...current,
+                      start_date: event.target.value
+                    }))}
+                  />
+                </div>
+                <div>
+                  <label htmlFor={`occupancy-end-${property.id}`}>{t.rentalEnd}</label>
+                  <input
+                    id={`occupancy-end-${property.id}`}
+                    type="date"
+                    required
+                    value={draft.end_date}
+                    disabled={saving}
+                    onChange={(event) => setDraft((current) => ({
+                      ...current,
+                      end_date: event.target.value
+                    }))}
+                  />
+                </div>
+              </div>
+              <div className="occupancy-form-actions">
+                <button className="primary" type="submit" disabled={saving}>
+                  {saving ? t.savingProfile : t.savePeriod}
+                </button>
+                <button
+                  className="secondary"
+                  type="button"
+                  disabled={saving}
+                  onClick={() => {
+                    setDraft(null);
+                    setFormError("");
+                  }}
+                >
+                  {t.close}
+                </button>
+              </div>
+            </form>
+          )}
+        </>
+      )}
+    </section>
+  );
+}
+
+function RentalBookingCard({
+  booking,
+  property,
+  ownerView,
+  reviewed,
+  statusHistory,
+  actionLoading,
+  actionError,
+  lang,
+  t,
+  onManage,
+  onMessage,
+  onViewProperty,
+  onReviewSubmitted
+}) {
+  const [reviewRating, setReviewRating] = useState("5");
+  const [reviewComment, setReviewComment] = useState("");
+  const [reviewSubmitting, setReviewSubmitting] = useState(false);
+  const [reviewMessage, setReviewMessage] = useState("");
+  const [reviewError, setReviewError] = useState("");
+  const nightCount = Math.max(0, (
+    Date.parse(`${booking.check_out}T00:00:00Z`)
+    - Date.parse(`${booking.check_in}T00:00:00Z`)
+  ) / 86400000);
+  const statusLabel = t.bookingStatusLabels[booking.status] || booking.status;
+  const propertyTitle = booking.property_title || property?.title || t.unknownProperty;
+  const canComplete = booking.status === "accepted"
+    && booking.check_out <= getCurrentDateKey();
+
+  async function submitReview(event) {
+    event.preventDefault();
+    if (!supabase) {
+      setReviewError(t.reviewError + t.listingsNotConfigured);
+      return;
+    }
+
+    setReviewSubmitting(true);
+    setReviewError("");
+    setReviewMessage("");
+    try {
+      const { error } = await supabase.rpc("submit_property_review", {
+        p_booking_id: booking.id,
+        p_rating: Number(reviewRating),
+        p_comment: reviewComment.trim()
+      });
+      if (error) throw error;
+      setReviewMessage(t.reviewSuccess);
+      setReviewComment("");
+      onReviewSubmitted(booking.id);
+    } catch (error) {
+      setReviewError(t.reviewError + error.message);
+    } finally {
+      setReviewSubmitting(false);
+    }
+  }
+
+  return (
+    <article
+      className={`rental-booking-item ${booking.focused ? "focused" : ""}`}
+      id={`booking-${booking.id}`}
+    >
+      <header className="rental-booking-item-heading">
+        <div>
+          <strong>{propertyTitle}</strong>
+          <span>
+            {[property?.city, property?.country].filter(Boolean).join(", ")}
+          </span>
+        </div>
+        <span className={`booking-status ${booking.status}`}>
+          {statusLabel}
+        </span>
+      </header>
+
+      <div className="rental-booking-details">
+        <span>
+          {formatListingDate(booking.check_in, lang)}
+          {" – "}
+          {formatListingDate(booking.check_out, lang)}
+        </span>
+        <span>{nightCount} {t.bookingNights}</span>
+        <span>{t.rentalPeriods[booking.rental_period]}</span>
+        <span>
+          {t.bookingUnitPrice}: {formatBookingPrice(booking.unit_price, booking.currency, lang)}
+          {" / "}
+          {t.rentalPeriodSuffixes[booking.rental_period]}
+        </span>
+        <strong>
+          {t.bookingTotal}: {formatBookingPrice(booking.total_price, booking.currency, lang)}
+        </strong>
+      </div>
+
+      {statusHistory?.length > 0 && (
+        <details className="booking-status-history">
+          <summary>{t.statusHistory}</summary>
+          <ol>
+            {statusHistory.map((entry) => (
+              <li key={entry.id}>
+                <span className={`booking-status ${entry.new_status}`}>
+                  {t.bookingStatusLabels[entry.new_status] || entry.new_status}
+                </span>
+                <time dateTime={entry.changed_at}>
+                  {new Intl.DateTimeFormat(lang === "ar" ? "ar" : lang, {
+                    dateStyle: "medium",
+                    timeStyle: "short"
+                  }).format(new Date(entry.changed_at))}
+                </time>
+                {entry.change_note && (
+                  <small>
+                    {t.statusHistoryReason}: {entry.change_note}
+                  </small>
+                )}
+              </li>
+            ))}
+          </ol>
+        </details>
+      )}
+
+      {ownerView && (
+        <div className="booking-tenant-profile">
+          <strong>{t.tenantDetails}</strong>
+          <div className="booking-tenant-info">
+            <UserAvatar
+              url={booking.tenant_avatar_url}
+              name={booking.tenant_full_name || t.tenantDetails}
+              className="booking-tenant-avatar"
+              unknownLabel={t.tenantDetails}
+            />
+            <div>
+              <span>{booking.tenant_full_name || t.notSet}</span>
+              <span>{booking.tenant_phone || t.notSet}</span>
+              <span>
+                {[booking.tenant_city, booking.tenant_country]
+                  .filter(Boolean)
+                  .join(", ") || t.notSet}
+              </span>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {booking.request_message && (
+        <p className="booking-request-message">{booking.request_message}</p>
+      )}
+
+      {actionError && (
+        <p className="availability-error" role="alert">{actionError}</p>
+      )}
+      {!ownerView && booking.status === "completed" && (
+        reviewed ? (
+          <p className="trust-inline-success" role="status">{t.reviewAlreadyExists}</p>
+        ) : (
+          <form className="booking-review-form" onSubmit={submitReview}>
+            <h4>{t.reviewTitle}</h4>
+            <p>{t.reviewPrompt}</p>
+            <label>
+              {t.reviewRating}
+              <select
+                value={reviewRating}
+                onChange={(event) => setReviewRating(event.target.value)}
+              >
+                {[5, 4, 3, 2, 1].map((rating) => (
+                  <option key={rating} value={rating}>{rating} / 5</option>
+                ))}
+              </select>
+            </label>
+            <label>
+              {t.reviewComment}
+              <textarea
+                value={reviewComment}
+                onChange={(event) => setReviewComment(event.target.value)}
+                minLength={1}
+                maxLength={2000}
+                required
+                placeholder={t.reviewPlaceholder}
+              />
+            </label>
+            {reviewError && <p className="availability-error" role="alert">{reviewError}</p>}
+            {reviewMessage && <p className="trust-inline-success" role="status">{reviewMessage}</p>}
+            <button className="primary" type="submit" disabled={reviewSubmitting}>
+              {reviewSubmitting ? t.requestingBooking : t.submitReview}
+            </button>
+          </form>
+        )
+      )}
+      <p className="booking-cancellation-note">{t.cancellationRules}</p>
+
+      <div className="rental-booking-actions">
+        <button
+          className="secondary"
+          type="button"
+          onClick={() => onViewProperty(property || { id: booking.property_id })}
+        >
+          {t.bookingProperty}
+        </button>
+        <button
+          className="secondary"
+          type="button"
+          disabled={actionLoading}
+          onClick={() => onMessage(booking)}
+        >
+          {t.bookingConversation}
+        </button>
+        {ownerView && booking.status === "pending" && (
+          <>
+            <button
+              className="primary"
+              type="button"
+              disabled={actionLoading}
+              onClick={() => onManage(booking, "accept")}
+            >
+              {t.acceptBooking}
+            </button>
+            <button
+              className="occupancy-cancel-button"
+              type="button"
+              disabled={actionLoading}
+              onClick={() => onManage(booking, "reject")}
+            >
+              {t.rejectBooking}
+            </button>
+          </>
+        )}
+        {ownerView && booking.status === "accepted" && (
+          <>
+            <button
+              className="occupancy-cancel-button"
+              type="button"
+              disabled={actionLoading}
+              onClick={() => onManage(booking, "cancel")}
+            >
+              {t.cancelBooking}
+            </button>
+            {canComplete && (
+              <button
+                className="secondary"
+                type="button"
+                disabled={actionLoading}
+                onClick={() => onManage(booking, "complete")}
+              >
+                {t.completeBooking}
+              </button>
+            )}
+          </>
+        )}
+        {!ownerView && booking.status === "pending" && (
+          <button
+            className="occupancy-cancel-button"
+            type="button"
+            disabled={actionLoading}
+            onClick={() => onManage(booking, "cancel")}
+          >
+            {t.cancelBookingRequest}
+          </button>
+        )}
+      </div>
+    </article>
+  );
+}
+
+function DashboardTrustCenter({ userId, t, bookingTrustError }) {
+  const [verificationType, setVerificationType] = useState("identity");
+  const [verificationPropertyId, setVerificationPropertyId] = useState("");
+  const [verificationFiles, setVerificationFiles] = useState([]);
+  const [verificationRequests, setVerificationRequests] = useState([]);
+  const [isAdmin, setIsAdmin] = useState(false);
+  const [adminData, setAdminData] = useState(null);
+  const [loadedUserId, setLoadedUserId] = useState(null);
+  const loading = loadedUserId !== userId;
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState("");
+  const [message, setMessage] = useState("");
+  const [adminError, setAdminError] = useState("");
+  const [adminBusy, setAdminBusy] = useState(false);
+
+  const loadTrustData = useCallback(async () => {
+    if (!userId || !supabase) {
+      return;
+    }
+
+    try {
+      const { data: requestData, error: requestError } = await supabase.rpc(
+        "get_my_verification_requests"
+      );
+      if (requestError) throw requestError;
+      setVerificationRequests(requestData || []);
+      setError("");
+    } catch (loadError) {
+      setError(t.trustDataError + loadError.message);
+    }
+
+    try {
+      const { data: adminResult, error: adminCheckError } = await supabase.rpc(
+        "is_platform_admin"
+      );
+      if (adminCheckError) throw adminCheckError;
+      setIsAdmin(Boolean(adminResult));
+      setAdminError("");
+      if (!adminResult) {
+        setAdminData(null);
+        return;
+      }
+
+      const [users, properties, bookings, reports, verifications] = await Promise.all([
+        supabase.rpc("admin_list_users"),
+        supabase.rpc("admin_list_properties"),
+        supabase.rpc("admin_list_bookings"),
+        supabase.rpc("admin_list_reports"),
+        supabase.rpc("admin_list_verification_requests")
+      ]);
+      const results = [users, properties, bookings, reports, verifications];
+      const failedResult = results.find((result) => result.error);
+      if (failedResult?.error) throw failedResult.error;
+      setAdminData({
+        users: users.data || [],
+        properties: properties.data || [],
+        bookings: bookings.data || [],
+        reports: reports.data || [],
+        verifications: verifications.data || []
+      });
+    } catch (loadError) {
+      setIsAdmin(false);
+      setAdminData(null);
+      setAdminError(t.adminError + loadError.message);
+    } finally {
+      setLoadedUserId(userId);
+    }
+  }, [userId, t.adminError, t.trustDataError]);
+
+  useEffect(() => {
+    // Supabase results update state only after asynchronous requests complete.
+    // oxlint-disable-next-line react/set-state-in-effect
+    loadTrustData();
+  }, [loadTrustData]);
+
+  async function submitVerification(event) {
+    event.preventDefault();
+    if (!supabase) {
+      setError(t.verificationSubmitError + t.authUnavailable);
+      return;
+    }
+    if (verificationFiles.length < 1 || verificationFiles.length > 5) {
+      setError(t.verificationSubmitError + t.verificationFilesLimit);
+      return;
+    }
+    if (verificationType === "property" && !verificationPropertyId.trim()) {
+      setError(t.verificationSubmitError + t.verificationPropertyId);
+      return;
+    }
+    if (verificationFiles.some((file) => file.size > 20 * 1024 * 1024)) {
+      setError(t.verificationUploadError + t.verificationFiles);
+      return;
+    }
+
+    setSubmitting(true);
+    setError("");
+    setMessage("");
+    const uploadedPaths = [];
+    try {
+      for (const file of verificationFiles) {
+        const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+        const objectPath = `${userId}/verification/${crypto.randomUUID()}-${safeName}`;
+        const { error: uploadError } = await supabase.storage
+          .from("locahome-verification")
+          .upload(objectPath, file, {
+            contentType: file.type || undefined,
+            upsert: false
+          });
+        if (uploadError) throw uploadError;
+        uploadedPaths.push(objectPath);
+      }
+
+      const { error: requestError } = await supabase.rpc(
+        "submit_verification_request",
+        {
+          p_verification_type: verificationType,
+          p_property_id: verificationType === "property"
+            ? verificationPropertyId.trim()
+            : null,
+          p_document_paths: uploadedPaths
+        }
+      );
+      if (requestError) throw requestError;
+
+      setVerificationFiles([]);
+      setVerificationPropertyId("");
+      setMessage(t.verificationSuccess);
+      await loadTrustData();
+    } catch (uploadOrRequestError) {
+      let detail = uploadOrRequestError.message;
+      if (uploadedPaths.length > 0) {
+        const { error: cleanupError } = await supabase.storage
+          .from("locahome-verification")
+          .remove(uploadedPaths);
+        if (cleanupError) detail += ` ${cleanupError.message}`;
+      }
+      setError(t.verificationSubmitError + detail);
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  async function runAdminAction(rpcName, args) {
+    if (!supabase || !isAdmin) return;
+    setAdminBusy(true);
+    setAdminError("");
+    try {
+      const { error: actionError } = await supabase.rpc(rpcName, args);
+      if (actionError) throw actionError;
+      await loadTrustData();
+    } catch (actionError) {
+      setAdminError(t.adminActionError + actionError.message);
+    } finally {
+      setAdminBusy(false);
+    }
+  }
+
+  async function openPrivateDocument(path) {
+    if (!supabase || !isAdmin) return;
+    setAdminError("");
+    const { data, error: signedUrlError } = await supabase.storage
+      .from("locahome-verification")
+      .createSignedUrl(path, 60);
+    if (signedUrlError) {
+      setAdminError(t.adminActionError + signedUrlError.message);
+      return;
+    }
+    window.open(data.signedUrl, "_blank", "noopener,noreferrer");
+  }
+
+  function updateReport(report, status) {
+    const note = window.prompt(t.adminNotePrompt, "");
+    if (note === null) return;
+    runAdminAction("admin_update_marketplace_report", {
+      p_report_id: report.id,
+      p_status: status,
+      p_review_note: note
+    });
+  }
+
+  function reviewVerification(request, status) {
+    const note = window.prompt(t.adminNotePrompt, "");
+    if (note === null) return;
+    runAdminAction("admin_review_verification_request", {
+      p_request_id: request.id,
+      p_status: status,
+      p_review_note: note
+    });
+  }
+
+  function updateUserSuspension(user, suspended) {
+    if (suspended && !window.confirm(t.suspensionConfirm)) return;
+    const reason = suspended ? window.prompt(t.suspensionPrompt, "") : "";
+    if (suspended && !reason?.trim()) return;
+    runAdminAction("admin_set_user_suspension", {
+      p_user_id: user.user_id,
+      p_suspended: suspended,
+      p_reason: reason
+    });
+  }
+
+  function manageAdminBooking(booking, action) {
+    if (!window.confirm(t.adminBookingActionConfirm)) return;
+    const reason = window.prompt(t.adminBookingReasonPrompt, "");
+    if (reason === null) return;
+    runAdminAction("admin_manage_rental_booking", {
+      p_booking_id: booking.booking_id,
+      p_action: action,
+      p_reason: reason
+    });
+  }
+
+  function updatePropertyModeration(property, status) {
+    if (status === "removed" && !window.confirm(t.propertyRemoveConfirm)) return;
+    runAdminAction("admin_set_property_moderation", {
+      p_property_id: property.property_id,
+      p_status: status
+    });
+  }
+
+  return (
+    <section className="dashboard-role-section trust-center" id="trust-center">
+      <header className="dashboard-heading">
+        <div>
+          <h3>{t.trustCenter}</h3>
+          <p>{t.trustSubtitle}</p>
+        </div>
+      </header>
+      {bookingTrustError && (
+        <p className="availability-error" role="alert">{bookingTrustError}</p>
+      )}
+      {adminError && !isAdmin && (
+        <p className="availability-error" role="alert">{adminError}</p>
+      )}
+
+      <div className="trust-center-grid">
+        <section className="trust-card" aria-labelledby="verification-title">
+          <h4 id="verification-title">{t.verificationTitle}</h4>
+          <p>{t.verificationPrivateNote}</p>
+          <form onSubmit={submitVerification}>
+            <label>
+              {t.verificationTitle}
+              <select
+                value={verificationType}
+                onChange={(event) => setVerificationType(event.target.value)}
+              >
+                <option value="identity">{t.verificationIdentity}</option>
+                <option value="property">{t.verificationProperty}</option>
+              </select>
+            </label>
+            {verificationType === "property" && (
+              <label>
+                {t.verificationPropertyId}
+                <input
+                  value={verificationPropertyId}
+                  onChange={(event) => setVerificationPropertyId(event.target.value)}
+                  required
+                />
+              </label>
+            )}
+            <label>
+              {t.verificationFiles}
+              <input
+                type="file"
+                accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp"
+                multiple
+                required
+                onChange={(event) => setVerificationFiles(
+                  [...(event.target.files || [])]
+                )}
+              />
+            </label>
+            <p>{t.verificationFilesLimit}</p>
+            <button className="primary" type="submit" disabled={submitting}>
+              {submitting ? t.requestingBooking : t.verificationSubmit}
+            </button>
+          </form>
+
+          {loading && <p role="status">{t.loading}</p>}
+          {error && <p className="availability-error" role="alert">{error}</p>}
+          {message && <p className="trust-inline-success" role="status">{message}</p>}
+          <ul className="trust-request-list">
+            {!loading && verificationRequests.length === 0 && (
+              <li>{t.verificationNoRequests}</li>
+            )}
+            {verificationRequests.map((request) => (
+              <li key={request.id}>
+                <span>
+                  {request.verification_type === "identity"
+                    ? t.verificationIdentity
+                    : `${t.verificationProperty} · ${request.property_id}`}
+                </span>
+                <span className={`trust-status ${request.status}`}>
+                  {t[`verification${request.status[0].toUpperCase()}${request.status.slice(1)}`]}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        {isAdmin && (
+          <section className="trust-card admin-trust-card" aria-labelledby="admin-title">
+            <div className="admin-trust-heading">
+              <div>
+                <h4 id="admin-title">{t.adminTitle}</h4>
+                <p>{t.adminSubtitle}</p>
+              </div>
+              <button
+                className="secondary"
+                type="button"
+                disabled={adminBusy || loading}
+                onClick={loadTrustData}
+              >
+                {t.adminRefresh}
+              </button>
+            </div>
+            {adminError && <p className="availability-error" role="alert">{adminError}</p>}
+            {(adminBusy || loading) && <p role="status">{t.adminLoading}</p>}
+
+            {adminData && (
+              <div className="admin-trust-sections">
+                <section>
+                  <h5>{t.adminVerifications} ({adminData.verifications.length})</h5>
+                  {adminData.verifications.length === 0 ? <p>{t.adminNoRecords}</p> : (
+                    adminData.verifications.map((request) => (
+                      <article className="admin-trust-item" key={request.id}>
+                        <strong>{request.user_email || request.user_id}</strong>
+                        <span>
+                          {request.verification_type === "identity"
+                            ? t.verificationIdentity
+                            : t.verificationProperty}
+                          {" · "}
+                          {t[`verification${request.status[0].toUpperCase()}${request.status.slice(1)}`]}
+                        </span>
+                        {request.document_paths.map((path) => (
+                          <button
+                            type="button"
+                            className="text-link"
+                            key={path}
+                            onClick={() => openPrivateDocument(path)}
+                          >
+                            {t.openDocument}
+                          </button>
+                        ))}
+                        {request.status === "pending" && (
+                          <div className="admin-inline-actions">
+                            <button
+                              className="primary"
+                              disabled={adminBusy}
+                              onClick={() => reviewVerification(request, "approved")}
+                            >
+                              {t.verificationApprove}
+                            </button>
+                            <button
+                              className="secondary"
+                              disabled={adminBusy}
+                              onClick={() => reviewVerification(request, "rejected")}
+                            >
+                              {t.verificationReject}
+                            </button>
+                          </div>
+                        )}
+                      </article>
+                    ))
+                  )}
+                </section>
+
+                <section>
+                  <h5>{t.adminReports} ({adminData.reports.length})</h5>
+                  {adminData.reports.length === 0 ? <p>{t.adminNoRecords}</p> : (
+                    adminData.reports.map((report) => (
+                      <article className="admin-trust-item" key={report.id}>
+                        <strong>{report.target_type}: {report.target_property_id || report.target_user_id}</strong>
+                        <span>
+                          {report.reporter_email}
+                          {" · "}
+                          {t.reportStatusLabels[report.status]}
+                          {" · "}
+                          {{
+                            fraud: t.reasonFraud,
+                            misleading: t.reasonMisleading,
+                            safety: t.reasonSafety,
+                            harassment: t.reasonHarassment,
+                            other: t.reasonOther
+                          }[report.reason] || report.reason}
+                        </span>
+                        <p>{report.description}</p>
+                        {report.status === "open" && (
+                          <div className="admin-inline-actions">
+                            <button
+                              className="secondary"
+                              disabled={adminBusy}
+                              onClick={() => updateReport(report, "reviewing")}
+                            >
+                              {t.reportReviewing}
+                            </button>
+                            <button
+                              className="primary"
+                              disabled={adminBusy}
+                              onClick={() => updateReport(report, "resolved")}
+                            >
+                              {t.reportResolve}
+                            </button>
+                            <button
+                              className="secondary"
+                              disabled={adminBusy}
+                              onClick={() => updateReport(report, "dismissed")}
+                            >
+                              {t.reportDismiss}
+                            </button>
+                          </div>
+                        )}
+                      </article>
+                    ))
+                  )}
+                </section>
+
+                <section>
+                  <h5>{t.adminProperties} ({adminData.properties.length})</h5>
+                  {adminData.properties.length === 0 ? <p>{t.adminNoRecords}</p> : (
+                    adminData.properties.map((property) => (
+                      <article className="admin-trust-item" key={property.property_id}>
+                        <strong>{property.title}</strong>
+                        <span>
+                          {property.city}
+                          {" · "}
+                          {t.propertyModerationStatusLabels[property.moderation_status]}
+                        </span>
+                        <div className="admin-inline-actions">
+                          {property.moderation_status !== "published" && (
+                            <button
+                              className="secondary"
+                              disabled={adminBusy}
+                              onClick={() => updatePropertyModeration(property, "published")}
+                            >
+                              {t.propertyPublish}
+                            </button>
+                          )}
+                          {property.moderation_status === "published" && (
+                            <button
+                              className="secondary"
+                              disabled={adminBusy}
+                              onClick={() => updatePropertyModeration(property, "hidden")}
+                            >
+                              {t.propertyHide}
+                            </button>
+                          )}
+                          {property.moderation_status !== "removed" && (
+                            <button
+                              className="secondary"
+                              disabled={adminBusy}
+                              onClick={() => updatePropertyModeration(property, "removed")}
+                            >
+                              {t.propertyRemove}
+                            </button>
+                          )}
+                        </div>
+                      </article>
+                    ))
+                  )}
+                </section>
+
+                <section>
+                  <h5>{t.adminUsers} ({adminData.users.length})</h5>
+                  {adminData.users.length === 0 ? <p>{t.adminNoRecords}</p> : (
+                    adminData.users.map((account) => (
+                      <article className="admin-trust-item" key={account.user_id}>
+                        <strong>{account.full_name || account.email}</strong>
+                        <span>{account.email} · {account.suspended_at ? t.adminSuspend : t.adminUnsuspend}</span>
+                        <button
+                          className="secondary"
+                          type="button"
+                          disabled={adminBusy || account.user_id === userId}
+                          onClick={() => updateUserSuspension(account, !account.suspended_at)}
+                        >
+                          {account.suspended_at ? t.adminUnsuspend : t.adminSuspend}
+                        </button>
+                      </article>
+                    ))
+                  )}
+                </section>
+
+                <section>
+                  <h5>{t.adminBookings} ({adminData.bookings.length})</h5>
+                  {adminData.bookings.length === 0 ? <p>{t.adminNoRecords}</p> : (
+                    adminData.bookings.map((booking) => (
+                      <article className="admin-trust-item" key={booking.booking_id}>
+                        <strong>{booking.property_title}</strong>
+                        <span>
+                          {t.bookingStatusLabels[booking.status]}
+                          {" · "}
+                          {booking.tenant_email}
+                          {" · "}
+                          {booking.owner_email}
+                        </span>
+                        <span>
+                          {booking.check_in} – {booking.check_out} · {booking.total_price} {booking.currency}
+                        </span>
+                        {booking.last_status_note && (
+                          <span>{t.statusHistoryReason}: {booking.last_status_note}</span>
+                        )}
+                        <div className="admin-inline-actions">
+                          {booking.status === "pending" && (
+                            <button
+                              className="secondary"
+                              disabled={adminBusy}
+                              onClick={() => manageAdminBooking(booking, "reject")}
+                            >
+                              {t.adminRejectBooking}
+                            </button>
+                          )}
+                          {booking.status === "accepted" && (
+                            <>
+                              <button
+                                className="secondary"
+                                disabled={adminBusy}
+                                onClick={() => manageAdminBooking(booking, "cancel")}
+                              >
+                                {t.adminCancelBooking}
+                              </button>
+                              {booking.check_out <= getCurrentDateKey() && (
+                                <button
+                                  className="secondary"
+                                  disabled={adminBusy}
+                                  onClick={() => manageAdminBooking(booking, "complete")}
+                                >
+                                  {t.adminCompleteBooking}
+                                </button>
+                              )}
+                            </>
+                          )}
+                        </div>
+                      </article>
+                    ))
+                  )}
+                </section>
+              </div>
+            )}
+          </section>
+        )}
+      </div>
+    </section>
+  );
+}
+
+function normalizeProfile(profileData) {
+  const roles = Array.isArray(profileData?.roles)
+    ? profileData.roles.filter((role) => profileRoles.includes(role))
+    : [];
+
+  return {
+    ...emptyProfile,
+    ...profileData,
+    full_name: profileData?.full_name || "",
+    phone: profileData?.phone || "",
+    country: profileData?.country === "France" ? "France" : "Morocco",
+    city: profileData?.city || "",
+    avatar_url: profileData?.avatar_url || "",
+    roles
+  };
+}
+
+function filterAndSortProperties(
+  propertyList,
+  searchTerm,
+  listingPurpose,
+  filters,
+  favoriteIds,
+  showFavorites
+) {
+  const normalizedSearch = searchTerm.trim().toLowerCase();
+  const results = propertyList.filter((property) => {
+    const matchesText = !normalizedSearch
+      || (property.title || "").toLowerCase().includes(normalizedSearch)
+      || (property.city || "").toLowerCase().includes(normalizedSearch);
+    const matchesPurpose = listingPurpose === "All"
+      || (listingPurpose === "rent"
+        ? property.type === "Rent"
+        : getPropertyPurposeValue(property) === listingPurpose);
+    const matchesCountry = filters.country === "All"
+      || (filters.country === "Unspecified"
+        ? !property.country
+        : property.country === filters.country);
+    const normalizedCity = filters.city.trim().toLowerCase();
+    const matchesCity = !normalizedCity
+      || (property.city || "").toLowerCase().includes(normalizedCity);
+    const matchesPropertyType = filters.propertyType === "All"
+      || (filters.propertyType === "Unspecified"
+        ? !property.property_type
+        : property.property_type === filters.propertyType);
+    const matchesCurrency = filters.currency === "All"
+      || property.currency === filters.currency;
+    const price = Number(property.price);
+    const area = Number(property.area);
+    const bedrooms = Number(property.bedrooms);
+    const bathrooms = Number(property.bathrooms);
+    const matchesPrice = (
+      (filters.minimumPrice === "" || price >= Number(filters.minimumPrice))
+      && (filters.maximumPrice === "" || price <= Number(filters.maximumPrice))
+    );
+    const matchesArea = (
+      (filters.minimumArea === "" || area >= Number(filters.minimumArea))
+      && (filters.maximumArea === "" || area <= Number(filters.maximumArea))
+    );
+    const matchesBedrooms = filters.minimumBedrooms === ""
+      || bedrooms >= Number(filters.minimumBedrooms);
+    const matchesBathrooms = filters.minimumBathrooms === ""
+      || bathrooms >= Number(filters.minimumBathrooms);
+    const matchesFavorites = !showFavorites
+      || favoriteIds.some((id) => String(id) === String(property.id));
+
+    return matchesText
+      && matchesPurpose
+      && matchesCountry
+      && matchesCity
+      && matchesPropertyType
+      && matchesCurrency
+      && matchesPrice
+      && matchesArea
+      && matchesBedrooms
+      && matchesBathrooms
+      && matchesFavorites;
+  });
+
+  return results.sort((first, second) => {
+    if (filters.sort === "priceAscending" || filters.sort === "priceDescending") {
+      if (filters.currency === "All") {
+        const currencyOrder = (first.currency || "").localeCompare(
+          second.currency || ""
+        );
+        if (currencyOrder !== 0) return currencyOrder;
+      }
+      const typeOrder = String(first.type || "").localeCompare(
+        String(second.type || "")
+      );
+      if (typeOrder !== 0) return typeOrder;
+      const periodOrder = String(
+        first.type === "Rent" ? getPropertyRentalPeriod(first) : ""
+      ).localeCompare(
+        String(second.type === "Rent" ? getPropertyRentalPeriod(second) : "")
+      );
+      if (periodOrder !== 0) return periodOrder;
+
+      const difference = (Number(first.price) || 0) - (Number(second.price) || 0);
+      return filters.sort === "priceAscending" ? difference : -difference;
+    }
+
+    const firstDate = Date.parse(first.created_at || "") || Number(first.id) || 0;
+    const secondDate = Date.parse(second.created_at || "") || Number(second.id) || 0;
+    return secondDate - firstDate;
+  });
+}
+
+function PropertyCard({
+  property,
+  reviewSummary,
+  favorite,
+  availabilityInfo,
+  onToggleFavorite,
+  onSelect,
+  formatPrice,
+  lang,
+  t
+}) {
+  const image = getPropertyImageUrls(property)[0];
+  const countryName = property.country === "France"
+    ? t.france
+    : property.country === "Morocco"
+      ? t.morocco
+      : property.country;
+  const purposeName = getPropertyPurposeLabel(property, t);
+
+  return (
+    <article className="property-card">
+      <div className="property-image">
+        {image ? (
+          <img
+            src={image}
+            alt={property.title}
+            loading="lazy"
+            decoding="async"
+          />
+        ) : (
+          <div className="property-image-placeholder" role="img" aria-label={t.noImage}>
+            <span aria-hidden="true">⌂</span>
+            <small>{t.noImage}</small>
+          </div>
+        )}
+        <div className="property-badges">
+          <span className="property-type">{purposeName}</span>
+          {property.property_type && (
+            <span className="property-category">
+              {t.propertyTypeNames[property.property_type] || property.property_type}
+            </span>
+          )}
+        </div>
+        <button
+          className={`heart-btn ${favorite ? "active" : ""}`}
+          type="button"
+          aria-label={favorite ? t.removeFavoriteLabel : t.addFavoriteLabel}
+          aria-pressed={favorite}
+          onClick={onToggleFavorite}
+        >
+          {favorite ? "♥" : "♡"}
+        </button>
+      </div>
+
+      <div className="property-info">
+        <p className="city">
+          <span aria-hidden="true">⌖</span>{" "}
+          {[property.city, countryName].filter(Boolean).join(", ")}
+        </p>
+        <h3>{property.title}</h3>
+        {(property.is_verified || reviewSummary) && (
+          <div className="property-card-trust">
+            {property.is_verified && (
+              <span className="trust-status approved">{t.propertyVerified}</span>
+            )}
+            {reviewSummary && (
+              <span className="property-card-rating">
+                ★ {reviewSummary.average_rating}
+                <small>({reviewSummary.review_count} {t.reviewCount})</small>
+              </span>
+            )}
+          </div>
+        )}
+        <AvailabilitySummary availability={availabilityInfo} lang={lang} t={t} />
+        <div className="property-features">
+          <span>▱ {property.area} m²</span>
+          <span>⌂ {property.bedrooms} {t.beds}</span>
+          <span>♧ {property.bathrooms} {t.baths}</span>
+        </div>
+        <div className="property-footer">
+          <strong>{formatPropertyPrice(property, formatPrice, t)}</strong>
+          <button className="view-btn" type="button" onClick={onSelect}>
+            {t.view} <span aria-hidden="true">→</span>
+          </button>
+        </div>
+      </div>
+    </article>
+  );
+}
+
+function getPropertyImageUrls(property) {
+  const candidates = [
+    property?.image,
+    ...(Array.isArray(property?.images) ? property.images : [])
+  ];
+
+  return [...new Set(candidates
+    .filter((image) => typeof image === "string")
+    .map((image) => image.trim())
+    .filter((image) => {
+      if (!image) return false;
+      try {
+        const parsedUrl = new URL(image, window.location.origin);
+        return ["http:", "https:"].includes(parsedUrl.protocol);
+      } catch {
+        return false;
+      }
+    }))];
+}
+
+function getVerifiedCoordinates(property) {
+  if (property?.location_verified !== true) return null;
+  if (
+    property.latitude === null
+    || property.latitude === undefined
+    || property.longitude === null
+    || property.longitude === undefined
+    || String(property.latitude).trim() === ""
+    || String(property.longitude).trim() === ""
+  ) {
+    return null;
+  }
+
+  const latitude = Number(property.latitude);
+  const longitude = Number(property.longitude);
+  if (
+    !Number.isFinite(latitude)
+    || !Number.isFinite(longitude)
+    || latitude < -90
+    || latitude > 90
+    || longitude < -180
+    || longitude > 180
+  ) {
+    return null;
+  }
+  return { latitude, longitude };
+}
+
+function PropertyDetailPage({
+  property,
+  loading,
+  error,
+  notFound,
+  similarProperties,
+  similarLoading,
+  similarError,
+  availability,
+  occupancyPeriods,
+  availabilityLoading,
+  availabilityError,
+  onRetryAvailability,
+  user,
+  favorite,
+  favorites,
+  userId,
+  contactError,
+  shareMessage,
+  conversationOpening,
+  lang,
+  t,
+  formatPrice,
+  onBack,
+  onRetry,
+  onToggleFavorite,
+  onContact,
+  onShare,
+  onCopyLink,
+  onSelectSimilar,
+  onRequireLogin,
+  onRequestBooking,
+  onSubmitReport
+}) {
+  const [activeImageIndex, setActiveImageIndex] = useState(0);
+  const [fullscreen, setFullscreen] = useState(false);
+  const [propertyReviews, setPropertyReviews] = useState([]);
+  const [reviewSummary, setReviewSummary] = useState(null);
+  const [ownerVerified, setOwnerVerified] = useState(false);
+  const [propertyReviewsLoading, setPropertyReviewsLoading] = useState(true);
+  const [propertyReviewsError, setPropertyReviewsError] = useState("");
+  const [reportOpen, setReportOpen] = useState(false);
+  const [reportTarget, setReportTarget] = useState("property");
+  const [reportReason, setReportReason] = useState("other");
+  const [reportDescription, setReportDescription] = useState("");
+  const [reportSending, setReportSending] = useState(false);
+  const [reportMessage, setReportMessage] = useState("");
+  const [reportError, setReportError] = useState("");
+  const images = property ? getPropertyImageUrls(property) : [];
+  const activeImageIndexSafe = images.length
+    ? activeImageIndex % images.length
+    : 0;
+  const coordinates = property ? getVerifiedCoordinates(property) : null;
+
+  useEffect(() => {
+    if (!property?.id || !supabase) {
+      return undefined;
+    }
+
+    let active = true;
+    async function loadPropertyReviews() {
+      try {
+        const [reviewsResult, summaryResult, ownerVerificationResult] = await Promise.all([
+          supabase.rpc("get_property_reviews", {
+            p_property_id: String(property.id),
+            p_limit: 20
+          }),
+          supabase
+            .from("property_review_summaries")
+            .select("average_rating, review_count")
+            .eq("property_id", String(property.id))
+            .maybeSingle(),
+          property.owner_id
+            ? supabase
+              .from("verified_profile_ids")
+              .select("id")
+              .eq("id", property.owner_id)
+              .maybeSingle()
+            : Promise.resolve({ data: null, error: null })
+        ]);
+        if (reviewsResult.error) throw reviewsResult.error;
+        if (summaryResult.error) throw summaryResult.error;
+        if (ownerVerificationResult.error) throw ownerVerificationResult.error;
+        if (!active) return;
+        setPropertyReviews(reviewsResult.data || []);
+        setReviewSummary(summaryResult.data || null);
+        setOwnerVerified(Boolean(ownerVerificationResult.data));
+        setPropertyReviewsError("");
+      } catch (error) {
+        if (active) {
+          setPropertyReviews([]);
+          setReviewSummary(null);
+          setPropertyReviewsError(t.trustDataError + error.message);
+        }
+      } finally {
+        if (active) setPropertyReviewsLoading(false);
+      }
+    }
+    loadPropertyReviews();
+    return () => {
+      active = false;
+    };
+  }, [property?.id, property?.owner_id, t.trustDataError]);
+
+  useEffect(() => {
+    if (!fullscreen) return undefined;
+    function handleGalleryKeys(event) {
+      if (event.key === "Escape") setFullscreen(false);
+      if (event.key === "ArrowLeft") {
+        setActiveImageIndex((current) => (current + images.length - 1) % images.length);
+      }
+      if (event.key === "ArrowRight") {
+        setActiveImageIndex((current) => (current + 1) % images.length);
+      }
+    }
+
+    window.addEventListener("keydown", handleGalleryKeys);
+    return () => window.removeEventListener("keydown", handleGalleryKeys);
+  }, [fullscreen, images.length]);
+
+  function showPreviousImage() {
+    setActiveImageIndex((current) => (current + images.length - 1) % images.length);
+  }
+
+  function showNextImage() {
+    setActiveImageIndex((current) => (current + 1) % images.length);
+  }
+
+  async function submitReport(event) {
+    event.preventDefault();
+    setReportSending(true);
+    setReportError("");
+    setReportMessage("");
+    try {
+      const submitted = await onSubmitReport({
+        targetType: reportTarget,
+        propertyId: reportTarget === "property" ? String(property.id) : null,
+        targetUserId: reportTarget === "account" ? property.owner_id : null,
+        reason: reportReason,
+        description: reportDescription
+      });
+      if (!submitted) return;
+      setReportMessage(t.reportSuccess);
+      setReportDescription("");
+      setReportOpen(false);
+    } catch (error) {
+      setReportError(t.reportError + error.message);
+    } finally {
+      setReportSending(false);
+    }
+  }
+
+  const mapUrl = coordinates
+    ? `https://www.openstreetmap.org/export/embed.html?bbox=${coordinates.longitude - 0.01}%2C${coordinates.latitude - 0.01}%2C${coordinates.longitude + 0.01}%2C${coordinates.latitude + 0.01}&layer=mapnik&marker=${coordinates.latitude}%2C${coordinates.longitude}`
+    : null;
+  const countryName = property?.country === "France"
+    ? t.france
+    : property?.country === "Morocco"
+      ? t.morocco
+      : property?.country;
+  const purposeName = property ? getPropertyPurposeLabel(property, t) : "";
+  const rentalPeriod = property?.type === "Rent"
+    ? getPropertyRentalPeriod(property)
+    : null;
+  const hasShortTermRentalDetails = ["daily", "weekly"].includes(rentalPeriod)
+    && Boolean(
+      property?.availability_start
+      || property?.availability_end
+      || property?.check_in_time
+      || property?.check_out_time
+    );
+  const propertyTypeName = property?.property_type
+    ? t.propertyTypeNames[property.property_type] || property.property_type
+    : t.unspecified;
+
+  return (
+    <section className="property-detail-page">
+      <div className="detail-container">
+        <div className="detail-back-row">
+          <button className="detail-back-button" type="button" onClick={onBack}>
+            <span aria-hidden="true">←</span> {t.backToListings}
+          </button>
+        </div>
+
+        {loading ? (
+          <div className="detail-state-card" role="status">
+            <span className="detail-loader" aria-hidden="true" />
+            <p>{t.detailLoading}</p>
+          </div>
+        ) : error ? (
+          <div className="detail-state-card" role="alert">
+            <span className="detail-state-icon" aria-hidden="true">!</span>
+            <h1>{t.propertyPage}</h1>
+            <p>{error}</p>
+            <button className="secondary" type="button" onClick={onRetry}>
+              {t.tryAgain}
+            </button>
+          </div>
+        ) : notFound || !property ? (
+          <div className="detail-state-card" role="status">
+            <span className="detail-state-icon" aria-hidden="true">⌂</span>
+            <h1>{t.detailNotFound}</h1>
+            <button className="primary" type="button" onClick={onBack}>
+              {t.backToListings}
+            </button>
+          </div>
+        ) : (
+          <>
+            <header className="property-detail-heading">
+              <div className="detail-heading-copy">
+                <div className="detail-badges">
+                  <span className="detail-purpose-badge">{purposeName}</span>
+                  <span className="detail-category-badge">{propertyTypeName}</span>
+                  {property.is_verified && (
+                    <span className="detail-verified-badge">{t.propertyVerified}</span>
+                  )}
+                  {ownerVerified && (
+                    <span className="detail-verified-badge">{t.profileVerified}</span>
+                  )}
+                </div>
+                <h1>{property.title}</h1>
+                <p className="detail-location">
+                  <span aria-hidden="true">⌖</span>
+                  {[property.city, countryName].filter(Boolean).join(", ") || t.unspecified}
+                </p>
+                <AvailabilitySummary availability={availability} lang={lang} t={t} />
+              </div>
+              <div className="detail-heading-actions">
+                <button
+                  className={`detail-icon-action ${favorite ? "active" : ""}`}
+                  type="button"
+                  aria-label={favorite ? t.removeFavoriteLabel : t.addFavoriteLabel}
+                  aria-pressed={favorite}
+                  onClick={onToggleFavorite}
+                >
+                  {favorite ? "♥" : "♡"}
+                </button>
+                <button className="detail-share-action" type="button" onClick={onShare}>
+                  <span aria-hidden="true">↗</span>{t.shareProperty}
+                </button>
+              </div>
+            </header>
+
+            <div className="property-detail-layout">
+              <div className="detail-primary-column">
+                <section className="detail-gallery" aria-label={t.gallery}>
+                  <div className="detail-gallery-main">
+                    {images.length > 0 ? (
+                      <>
+                        <img
+                          src={images[activeImageIndexSafe]}
+                          alt={`${property.title} — ${activeImageIndexSafe + 1}`}
+                        />
+                        <button
+                          className="gallery-fullscreen-button"
+                          type="button"
+                          aria-label={t.openFullscreen}
+                          onClick={() => setFullscreen(true)}
+                        >
+                          ⛶
+                        </button>
+                        {images.length > 1 && (
+                          <div className="gallery-controls">
+                            <button type="button" aria-label={t.previousPhoto} onClick={showPreviousImage}>
+                              ‹
+                            </button>
+                            <span>{activeImageIndexSafe + 1} / {images.length}</span>
+                            <button type="button" aria-label={t.nextPhoto} onClick={showNextImage}>
+                              ›
+                            </button>
+                          </div>
+                        )}
+                      </>
+                    ) : (
+                      <div className="detail-gallery-empty" role="img" aria-label={t.noImage}>
+                        <span aria-hidden="true">⌂</span>
+                        <p>{t.noImage}</p>
+                      </div>
+                    )}
+                  </div>
+                  {images.length > 1 && (
+                    <div className="detail-thumbnails" aria-label={t.gallery}>
+                      {images.map((image, index) => (
+                        <button
+                          className={`detail-thumbnail ${index === activeImageIndexSafe ? "active" : ""}`}
+                          type="button"
+                          key={image}
+                          aria-label={`${t.gallery} ${index + 1}`}
+                          aria-pressed={index === activeImageIndexSafe}
+                          onClick={() => setActiveImageIndex(index)}
+                        >
+                          <img src={image} alt="" loading="lazy" />
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </section>
+
+                <section className="detail-information-card">
+                  <h2>{t.overview}</h2>
+                  <p className="detail-description">
+                    {property.description?.trim() || t.noDescription}
+                  </p>
+                  <div className="detail-specifications">
+                    <div>
+                      <span>{t.listingPurpose}</span>
+                      <strong>{purposeName || t.unspecified}</strong>
+                    </div>
+                    {rentalPeriod && (
+                      <div>
+                        <span>{t.rentalPeriod}</span>
+                        <strong>{t.rentalPeriods[rentalPeriod]}</strong>
+                      </div>
+                    )}
+                    <div>
+                      <span>{t.propertyType}</span>
+                      <strong>{propertyTypeName}</strong>
+                    </div>
+                    <div>
+                      <span>{t.area}</span>
+                      <strong>{property.area ? `${property.area} m²` : t.unspecified}</strong>
+                    </div>
+                    <div>
+                      <span>{t.bedrooms}</span>
+                      <strong>{property.bedrooms ?? t.unspecified}</strong>
+                    </div>
+                    <div>
+                      <span>{t.bathrooms}</span>
+                      <strong>{property.bathrooms ?? t.unspecified}</strong>
+                    </div>
+                    <div>
+                      <span>{t.country}</span>
+                      <strong>{countryName || t.unspecified}</strong>
+                    </div>
+                  </div>
+                </section>
+
+                <section className="detail-reviews-card" aria-labelledby="property-reviews-title">
+                  <div className="detail-section-heading">
+                    <div>
+                      <p className="eyebrow">{t.trustCenter}</p>
+                      <h2 id="property-reviews-title">{t.propertyReviews}</h2>
+                    </div>
+                    {reviewSummary && (
+                      <p className="review-summary">
+                        <strong aria-label={`${reviewSummary.average_rating} / 5`}>
+                          ★ {reviewSummary.average_rating}
+                        </strong>
+                        <span>{reviewSummary.review_count} · {t.ratingSummary}</span>
+                      </p>
+                    )}
+                  </div>
+                  {propertyReviewsLoading ? (
+                    <p role="status">{t.loading}</p>
+                  ) : propertyReviewsError ? (
+                    <p className="availability-error" role="alert">{propertyReviewsError}</p>
+                  ) : propertyReviews.length ? (
+                    <div className="property-review-list">
+                      {propertyReviews.map((review) => (
+                        <article key={review.id} className="property-review">
+                          <span aria-label={`${review.rating} / 5`}>
+                            {"★".repeat(review.rating)}{"☆".repeat(5 - review.rating)}
+                          </span>
+                          <p>{review.comment}</p>
+                          <time dateTime={review.created_at}>
+                            {formatListingDate(review.created_at.slice(0, 10), lang)}
+                          </time>
+                        </article>
+                      ))}
+                    </div>
+                  ) : (
+                    <p>{t.noReviews}</p>
+                  )}
+                </section>
+
+                {property.type === "Rent" && (
+                  <section className="detail-availability-card">
+                    <AvailabilitySummary availability={availability} lang={lang} t={t} />
+                    {availabilityLoading ? (
+                      <p className="availability-state" role="status">{t.loadingAvailability}</p>
+                    ) : availabilityError ? (
+                      <div className="availability-load-error">
+                        <p className="availability-error" role="alert">
+                          {t.availabilityLoadError}{availabilityError}
+                        </p>
+                        <button className="secondary" type="button" onClick={onRetryAvailability}>
+                          {t.tryAgain}
+                        </button>
+                      </div>
+                    ) : (
+                      <AvailabilityCalendar
+                        periods={occupancyPeriods.filter(
+                          (period) => String(period.property_id) === String(property.id)
+                        )}
+                        temporarilyUnavailable={availability?.status === "unconfirmed"}
+                        lang={lang}
+                        t={t}
+                      />
+                    )}
+                  </section>
+                )}
+
+                {hasShortTermRentalDetails && (
+                  <section className="detail-stay-card">
+                    <h2>{t.availability}</h2>
+                    <dl>
+                      {property.availability_start && (
+                        <div>
+                          <dt>{t.availableFrom}</dt>
+                          <dd>{formatListingDate(property.availability_start, lang)}</dd>
+                        </div>
+                      )}
+                      {property.availability_end && (
+                        <div>
+                          <dt>{t.availableUntil}</dt>
+                          <dd>{formatListingDate(property.availability_end, lang)}</dd>
+                        </div>
+                      )}
+                      {property.check_in_time && (
+                        <div>
+                          <dt>{t.checkIn}</dt>
+                          <dd>{String(property.check_in_time).slice(0, 5)}</dd>
+                        </div>
+                      )}
+                      {property.check_out_time && (
+                        <div>
+                          <dt>{t.checkOut}</dt>
+                          <dd>{String(property.check_out_time).slice(0, 5)}</dd>
+                        </div>
+                      )}
+                    </dl>
+                  </section>
+                )}
+
+                <section className="detail-map-card">
+                  <div className="detail-section-heading">
+                    <div>
+                      <p className="eyebrow">{t.propertyPage}</p>
+                      <h2>{t.map}</h2>
+                    </div>
+                    <p className="detail-map-location">
+                      {[property.city, countryName].filter(Boolean).join(", ") || t.unspecified}
+                    </p>
+                  </div>
+                  {mapUrl ? (
+                    <>
+                      <p className="detail-map-verified">{t.mapVerified}</p>
+                      <iframe
+                        title={`${t.map}: ${property.city || property.title}`}
+                        src={mapUrl}
+                        loading="lazy"
+                        referrerPolicy="no-referrer"
+                      />
+                    </>
+                  ) : (
+                    <p className="detail-map-unavailable">{t.mapUnavailable}</p>
+                  )}
+                </section>
+              </div>
+
+              <aside className="detail-sidebar">
+                <div className="detail-contact-card">
+                  <p>{t.price}</p>
+                  <strong className="detail-price">
+                    {formatPropertyPrice(property, formatPrice, t)}
+                  </strong>
+                  <div className="detail-sidebar-specs">
+                    <span>{property.area ? `${property.area} m²` : t.unspecified}</span>
+                    <span>{property.bedrooms ?? t.unspecified} {t.beds}</span>
+                    <span>{property.bathrooms ?? t.unspecified} {t.baths}</span>
+                  </div>
+                  <button
+                    className="primary detail-contact-button"
+                    type="button"
+                    disabled={
+                      conversationOpening
+                      || !property.owner_id
+                      || property.owner_id === userId
+                    }
+                    onClick={() => onContact(property)}
+                  >
+                    {conversationOpening ? t.contactingOwner : t.contactOwner}
+                  </button>
+                  {!property.owner_id && (
+                    <p className="detail-contact-note">{t.ownerUnavailable}</p>
+                  )}
+                  {property.owner_id && property.owner_id === userId && (
+                    <p className="detail-contact-note">{t.ownProperty}</p>
+                  )}
+                  {contactError && <p className="detail-contact-error" role="alert">{contactError}</p>}
+                  <div className="detail-secondary-actions">
+                    <button className="secondary" type="button" onClick={onCopyLink}>
+                      {t.copyLink}
+                    </button>
+                    <button className="secondary" type="button" onClick={onToggleFavorite}>
+                      {favorite ? t.removeFavoriteLabel : t.addFavoriteLabel}
+                    </button>
+                  </div>
+                  {shareMessage && <p className="detail-share-status" role="status">{shareMessage}</p>}
+                  {user && property.owner_id !== userId && (
+                    <button
+                      className="text-link detail-report-toggle"
+                      type="button"
+                      aria-expanded={reportOpen}
+                      onClick={() => setReportOpen((current) => !current)}
+                    >
+                      {t.reportProperty} / {t.reportAccount}
+                    </button>
+                  )}
+                </div>
+                {reportOpen && (
+                  <form className="detail-report-form" onSubmit={submitReport}>
+                    <label>
+                      {t.reportTarget}
+                      <select
+                        value={reportTarget}
+                        onChange={(event) => setReportTarget(event.target.value)}
+                      >
+                        <option value="property">{t.reportTargetProperty}</option>
+                        <option value="account" disabled={!property.owner_id}>
+                          {t.reportTargetAccount}
+                        </option>
+                      </select>
+                    </label>
+                    <label>
+                      {t.reportReason}
+                      <select
+                        value={reportReason}
+                        onChange={(event) => setReportReason(event.target.value)}
+                      >
+                        <option value="fraud">{t.reasonFraud}</option>
+                        <option value="misleading">{t.reasonMisleading}</option>
+                        <option value="safety">{t.reasonSafety}</option>
+                        <option value="harassment">{t.reasonHarassment}</option>
+                        <option value="other">{t.reasonOther}</option>
+                      </select>
+                    </label>
+                    <label>
+                      {t.reportDescription}
+                      <textarea
+                        value={reportDescription}
+                        onChange={(event) => setReportDescription(event.target.value)}
+                        minLength={10}
+                        maxLength={2000}
+                        required
+                        placeholder={t.reportPlaceholder}
+                      />
+                    </label>
+                    {reportError && <p className="availability-error" role="alert">{reportError}</p>}
+                    <button className="secondary" type="submit" disabled={reportSending}>
+                      {t.reportSubmit}
+                    </button>
+                  </form>
+                )}
+                {reportMessage && <p className="trust-inline-success" role="status">{reportMessage}</p>}
+                {property.type === "Rent"
+                  && property.owner_id
+                  && property.owner_id !== userId && (
+                  <RentalBookingForm
+                    property={property}
+                    periods={occupancyPeriods.filter(
+                      (period) => String(period.property_id) === String(property.id)
+                    )}
+                    availability={availability}
+                    availabilityLoading={availabilityLoading}
+                    availabilityError={availabilityError}
+                    onRetryAvailability={onRetryAvailability}
+                    user={user}
+                    lang={lang}
+                    t={t}
+                    onRequireLogin={onRequireLogin}
+                    onRequestBooking={onRequestBooking}
+                  />
+                )}
+              </aside>
+            </div>
+
+            <section className="detail-similar-section">
+              <div className="detail-section-heading">
+                <div>
+                  <p className="eyebrow">{t.explore}</p>
+                  <h2>{t.similarProperties}</h2>
+                </div>
+              </div>
+              {similarLoading ? (
+                <p className="detail-similar-empty" role="status">{t.loading}</p>
+              ) : similarError ? (
+                <p className="detail-similar-empty" role="alert">
+                  {t.propertiesLoadError}{similarError}
+                </p>
+              ) : similarProperties.length > 0 ? (
+                <div className="property-grid">
+                  {similarProperties.map((similarProperty) => (
+                    <PropertyCard
+                      key={similarProperty.id}
+                      property={similarProperty}
+                      reviewSummary={propertyReviewSummaries[String(similarProperty.id)]}
+                      favorite={favorites.includes(similarProperty.id)}
+                      availabilityInfo={getAvailabilityInfo(
+                        similarProperty,
+                        occupancyPeriods,
+                        availabilityLoading,
+                        availabilityError
+                      )}
+                      onToggleFavorite={() => onToggleFavorite(similarProperty)}
+                      onSelect={() => onSelectSimilar(similarProperty)}
+                      formatPrice={formatPrice}
+                      lang={lang}
+                      t={t}
+                    />
+                  ))}
+                </div>
+              ) : (
+                <p className="detail-similar-empty">{t.noSimilarProperties}</p>
+              )}
+            </section>
+          </>
+        )}
+      </div>
+
+      {fullscreen && images.length > 0 && (
+        <div
+          className="gallery-lightbox"
+          role="dialog"
+          aria-modal="true"
+          aria-label={t.gallery}
+          onClick={() => setFullscreen(false)}
+        >
+          <div className="gallery-lightbox-content" onClick={(event) => event.stopPropagation()}>
+            <button
+              className="gallery-lightbox-close"
+              type="button"
+              aria-label={t.closeGallery}
+              onClick={() => setFullscreen(false)}
+            >
+              ×
+            </button>
+            {images.length > 1 && (
+              <button
+                className="gallery-lightbox-arrow previous"
+                type="button"
+                aria-label={t.previousPhoto}
+                onClick={showPreviousImage}
+              >
+                ‹
+              </button>
+            )}
+            <img src={images[activeImageIndexSafe]} alt={`${property?.title || ""} — ${activeImageIndexSafe + 1}`} />
+            {images.length > 1 && (
+              <button
+                className="gallery-lightbox-arrow next"
+                type="button"
+                aria-label={t.nextPhoto}
+                onClick={showNextImage}
+              >
+                ›
+              </button>
+            )}
+            <p>{activeImageIndexSafe + 1} / {images.length}</p>
+          </div>
+        </div>
+      )}
+    </section>
+  );
+}
+
+function getPropertyIdFromPath() {
+  const match = window.location.pathname.match(/^\/properties\/([^/]*)\/?$/);
+  if (!match) return null;
+  try {
+    return decodeURIComponent(match[1]);
+  } catch {
+    return match[1];
+  }
+}
+
+function App() {
+  const [lang, setLang] = useState(() =>
+    localStorage.getItem("myhabitra_language") || "fr"
+  );
+  const t = translations[lang] || translations.fr;
+  const isArabic = lang === "ar";
+  const authRedirectParams = new URLSearchParams(
+    `${window.location.search.slice(1)}&${window.location.hash.slice(1)}`
+  );
+  const hasPasswordRecoveryError = (
+    authRedirectParams.has("error") || authRedirectParams.has("error_code")
+  );
+
+  const [user, setUser] = useState(null);
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const [authReady, setAuthReady] = useState(false);
+  const [authMode, setAuthMode] = useState(() =>
+    hasPasswordRecoveryError ? "reset-request" : "login"
+  );
+  const [showAuth, setShowAuth] = useState(hasPasswordRecoveryError);
+  const [authEmail, setAuthEmail] = useState("");
+  const [authPassword, setAuthPassword] = useState("");
+  const [authPasswordConfirm, setAuthPasswordConfirm] = useState("");
+  const [authMessage, setAuthMessage] = useState(() =>
+    hasPasswordRecoveryError ? t.passwordRecoveryExpired : ""
+  );
+  const [authLoading, setAuthLoading] = useState(false);
+  const [avatarFile, setAvatarFile] = useState(null);
+  const [avatarPreviewUrl, setAvatarPreviewUrl] = useState("");
+  const avatarPreviewRef = useRef(null);
+  const [conversationProfiles, setConversationProfiles] = useState({});
+  const [conversationProfilesError, setConversationProfilesError] = useState("");
+  const [profile, setProfile] = useState(null);
+  const [profileDraft, setProfileDraft] = useState(emptyProfile);
+  const [profileLoading, setProfileLoading] = useState(false);
+  const [profileSaving, setProfileSaving] = useState(false);
+  const [profileEditing, setProfileEditing] = useState(false);
+  const [profileMessage, setProfileMessage] = useState("");
+
+  const [conversations, setConversations] = useState([]);
+  const [conversationsLoading, setConversationsLoading] = useState(false);
+  const [selectedConversationId, setSelectedConversationId] = useState(null);
+  const [messages, setMessages] = useState([]);
+  const [messagesLoading, setMessagesLoading] = useState(false);
+  const [messageText, setMessageText] = useState("");
+  const [messageSending, setMessageSending] = useState(false);
+  const [conversationOpening, setConversationOpening] = useState(false);
+  const [messageError, setMessageError] = useState("");
+  const [contactError, setContactError] = useState("");
+  const [unreadCounts, setUnreadCounts] = useState({});
+  const [realtimeFallback, setRealtimeFallback] = useState(false);
+  const [conversationRefreshTick, setConversationRefreshTick] = useState(0);
+  const [messageRefreshTick, setMessageRefreshTick] = useState(0);
+  const [notifications, setNotifications] = useState([]);
+  const [notificationsOwnerId, setNotificationsOwnerId] = useState(null);
+  const [notificationUnreadCount, setNotificationUnreadCount] = useState(0);
+  const [notificationsLoading, setNotificationsLoading] = useState(false);
+  const [notificationsUpdating, setNotificationsUpdating] = useState(false);
+  const [notificationsError, setNotificationsError] = useState("");
+  const [notificationPanelOpen, setNotificationPanelOpen] = useState(false);
+  const [notificationRefreshTick, setNotificationRefreshTick] = useState(0);
+  const [tenantBookings, setTenantBookings] = useState([]);
+  const [ownerBookings, setOwnerBookings] = useState([]);
+  const [bookingStatusHistory, setBookingStatusHistory] = useState({});
+  const [reviewedBookingIds, setReviewedBookingIds] = useState([]);
+  const [trustDataError, setTrustDataError] = useState("");
+  const [bookingsLoading, setBookingsLoading] = useState(false);
+  const [bookingsError, setBookingsError] = useState("");
+  const [bookingRefreshTick, setBookingRefreshTick] = useState(0);
+  const [bookingActionLoadingId, setBookingActionLoadingId] = useState(null);
+  const [bookingActionErrors, setBookingActionErrors] = useState({});
+  const [focusedBookingId, setFocusedBookingId] = useState(null);
+  const messageHistoryRef = useRef(null);
+  const assistantHistoryRef = useRef(null);
+  const latestMessageIdRef = useRef(null);
+  const activeConversationIdRef = useRef(null);
+  const notificationMenuRef = useRef(null);
+
+  const [properties, setProperties] = useState([]);
+  const [liveProperties, setLiveProperties] = useState([]);
+  const [propertyReviewSummaries, setPropertyReviewSummaries] = useState({});
+  const [propertyReviewSummaryError, setPropertyReviewSummaryError] = useState("");
+  const [reviewRefreshTick, setReviewRefreshTick] = useState(0);
+  const [searchResults, setSearchResults] = useState([]);
+  const [searchResultCount, setSearchResultCount] = useState(0);
+  const [searchLoading, setSearchLoading] = useState(false);
+  const [searchError, setSearchError] = useState("");
+  const [occupancyPeriods, setOccupancyPeriods] = useState([]);
+  const [acceptedBookingDates, setAcceptedBookingDates] = useState([]);
+  const [occupancyLoading, setOccupancyLoading] = useState(false);
+  const [occupancyError, setOccupancyError] = useState("");
+  const [occupancyRefreshTick, setOccupancyRefreshTick] = useState(0);
+  const [occupancyLoadedKey, setOccupancyLoadedKey] = useState("");
+  const [favorites, setFavorites] = useState([]);
+  const [search, setSearch] = useState("");
+  const [filter, setFilter] = useState("All");
+  const [advancedFilters, setAdvancedFilters] = useState(defaultSearchFilters);
+  const [advancedFiltersOpen, setAdvancedFiltersOpen] = useState(false);
+  const [showFavorites, setShowFavorites] = useState(false);
+  const [propertyRouteId, setPropertyRouteId] = useState(getPropertyIdFromPath);
+  const [detailProperty, setDetailProperty] = useState(null);
+  const [detailLoading, setDetailLoading] = useState(() => {
+    const propertyId = getPropertyIdFromPath();
+    return propertyId !== null && propertyId !== "";
+  });
+  const [detailError, setDetailError] = useState("");
+  const [detailNotFound, setDetailNotFound] = useState(false);
+  const [detailRefreshTick, setDetailRefreshTick] = useState(0);
+  const [shareStatus, setShareStatus] = useState("");
+  const [showForm, setShowForm] = useState(false);
+  const [editingPropertyId, setEditingPropertyId] = useState(null);
+  const [propertyPhotos, setPropertyPhotos] = useState([]);
+  const [propertyPhotoUrlDraft, setPropertyPhotoUrlDraft] = useState("");
+  const [propertyFormError, setPropertyFormError] = useState("");
+  const [propertySaving, setPropertySaving] = useState(false);
+  const propertyPhotoPreviewUrlsRef = useRef(new Set());
+  const [loading, setLoading] = useState(true);
+  const [message, setMessage] = useState("");
+  const [heroLocation, setHeroLocation] = useState("");
+  const [heroPurpose, setHeroPurpose] = useState("All");
+  const [heroPropertyType, setHeroPropertyType] = useState("All");
+  const [heroBudget, setHeroBudget] = useState("");
+  const [heroCurrency, setHeroCurrency] = useState("MAD");
+  const [assistantMessages, setAssistantMessages] = useState([]);
+  const [assistantDraft, setAssistantDraft] = useState("");
+  const [assistantTask, setAssistantTask] = useState(null);
+  const [assistantBusy, setAssistantBusy] = useState(false);
+  const [assistantBudget, setAssistantBudget] = useState("");
+  const [assistantBudgetCurrency, setAssistantBudgetCurrency] = useState("MAD");
+  const [assistantCity, setAssistantCity] = useState("");
+  const [assistantEstimate, setAssistantEstimate] = useState({
+    city: "",
+    purpose: "Rent",
+    rentalPeriod: "monthly",
+    propertyType: "All",
+    area: "",
+    currency: "MAD"
+  });
+  const [comparisonSelection, setComparisonSelection] = useState([]);
+
+  const [form, setForm] = useState(emptyPropertyForm);
+  const userId = user?.id;
+
+  useEffect(() => () => {
+    if (avatarPreviewRef.current) URL.revokeObjectURL(avatarPreviewRef.current);
+    propertyPhotoPreviewUrlsRef.current.forEach((url) => URL.revokeObjectURL(url));
+  }, []);
+
+  const occupancyPropertyIds = [...new Map(
+    [...liveProperties, ...properties, ...(detailProperty ? [detailProperty] : [])]
+      .filter((property) => property?.id !== null && property?.id !== undefined)
+      .map((property) => [String(property.id), property.id])
+  ).values()];
+  const occupancyPropertyIdsKey = occupancyPropertyIds
+    .map((propertyId) => String(propertyId))
+    .join("|");
+  const availabilityLoadingForCurrentProperties = Boolean(supabase)
+    && occupancyPropertyIdsKey !== ""
+    && (occupancyLoading || occupancyLoadedKey !== occupancyPropertyIdsKey);
+
+  useEffect(() => {
+    localStorage.setItem("myhabitra_language", lang);
+    document.documentElement.lang = lang;
+    document.documentElement.dir = isArabic ? "rtl" : "ltr";
+  }, [lang, isArabic]);
+
+  useEffect(() => {
+    const propertyTitle = propertyRouteId !== null && detailProperty?.title
+      ? `${detailProperty.title} | LocaHome`
+      : "LocaHome";
+    const propertyDescription = detailProperty?.description
+      ?.replace(/\s+/g, " ")
+      .trim()
+      .slice(0, 300);
+    const description = propertyRouteId !== null && propertyDescription
+      ? propertyDescription
+      : t.heroDesc;
+    const canonicalUrl = `${window.location.origin}${window.location.pathname}`;
+    const propertyImage = propertyRouteId !== null && detailProperty
+      ? getPropertyImageUrls(detailProperty)[0]
+      : "";
+    const imageUrl = propertyImage
+      ? new URL(propertyImage, window.location.origin).toString()
+      : "";
+
+    document.title = propertyTitle;
+    const setMeta = (selector, attribute, value) => {
+      let element = document.head.querySelector(selector);
+      if (!element) {
+        element = document.createElement(selector.startsWith("meta") ? "meta" : "link");
+        document.head.appendChild(element);
+      }
+      element.setAttribute(attribute, value);
+    };
+    setMeta('meta[name="description"]', "name", "description");
+    document.head.querySelector('meta[name="description"]')
+      ?.setAttribute("content", description);
+    setMeta('meta[property="og:title"]', "property", "og:title");
+    document.head.querySelector('meta[property="og:title"]')
+      ?.setAttribute("content", propertyTitle);
+    setMeta('meta[property="og:description"]', "property", "og:description");
+    document.head.querySelector('meta[property="og:description"]')
+      ?.setAttribute("content", description);
+    setMeta('meta[property="og:url"]', "property", "og:url");
+    document.head.querySelector('meta[property="og:url"]')
+      ?.setAttribute("content", canonicalUrl);
+    setMeta('meta[property="og:type"]', "property", "og:type");
+    document.head.querySelector('meta[property="og:type"]')
+      ?.setAttribute("content", "website");
+    const canonical = document.head.querySelector('link[rel="canonical"]')
+      || document.createElement("link");
+    canonical.rel = "canonical";
+    canonical.href = canonicalUrl;
+    if (!canonical.isConnected) document.head.appendChild(canonical);
+    let imageMeta = document.head.querySelector('meta[property="og:image"]');
+    if (imageUrl) {
+      if (!imageMeta) {
+        imageMeta = document.createElement("meta");
+        imageMeta.setAttribute("property", "og:image");
+        document.head.appendChild(imageMeta);
+      }
+      imageMeta.setAttribute("content", imageUrl);
+    } else {
+      imageMeta?.remove();
+    }
+  }, [propertyRouteId, detailProperty, t.heroDesc]);
+
+  useEffect(() => {
+    function syncPropertyRoute() {
+      const propertyId = getPropertyIdFromPath();
+      setPropertyRouteId(propertyId);
+      setDetailProperty(null);
+      setDetailLoading(propertyId !== null && propertyId !== "");
+      setDetailError("");
+      setDetailNotFound(false);
+      setContactError("");
+      setShareStatus("");
+    }
+
+    window.addEventListener("popstate", syncPropertyRoute);
+    return () => window.removeEventListener("popstate", syncPropertyRoute);
+  }, []);
+
+  useEffect(() => {
+    if (
+      propertyRouteId === null
+      || propertyRouteId === ""
+      || !supabase
+    ) {
+      return undefined;
+    }
+
+    let active = true;
+    async function loadPropertyDetail() {
+      try {
+        const { data, error } = await supabase
+          .from("properties")
+          .select("*")
+          .eq("id", propertyRouteId)
+          .maybeSingle();
+
+        if (error) throw error;
+        if (!active) return;
+        if (!data) {
+          setDetailProperty(null);
+          setDetailNotFound(true);
+          setDetailError("");
+          return;
+        }
+
+        setDetailProperty(data);
+        setDetailNotFound(false);
+        setDetailError("");
+      } catch (error) {
+        if (active) {
+          setDetailProperty(null);
+          setDetailNotFound(false);
+          setDetailError(t.detailLoadError + error.message);
+        }
+      } finally {
+        if (active) setDetailLoading(false);
+      }
+    }
+
+    loadPropertyDetail();
+    return () => {
+      active = false;
+    };
+  }, [
+    propertyRouteId,
+    detailRefreshTick,
+    t.detailLoadError
+  ]);
+
+  useEffect(() => {
+    if (!notificationPanelOpen) return undefined;
+
+    function closeOnOutsideClick(event) {
+      if (!notificationMenuRef.current?.contains(event.target)) {
+        setNotificationPanelOpen(false);
+      }
+    }
+
+    function closeOnEscape(event) {
+      if (event.key === "Escape") setNotificationPanelOpen(false);
+    }
+
+    document.addEventListener("pointerdown", closeOnOutsideClick);
+    document.addEventListener("keydown", closeOnEscape);
+    return () => {
+      document.removeEventListener("pointerdown", closeOnOutsideClick);
+      document.removeEventListener("keydown", closeOnEscape);
+    };
+  }, [notificationPanelOpen]);
+
+  // Authentication session
+  useEffect(() => {
+    if (!supabase) {
+      setAuthReady(true);
+      return;
+    }
+
+    supabase.auth.getSession().then(({ data }) => {
+      setUser(data.session?.user ?? null);
+      setAuthReady(true);
+    });
+
+    const { data } = supabase.auth.onAuthStateChange(
+      (event, session) => {
+        setUser(session?.user ?? null);
+        setAuthReady(true);
+        if (event === "PASSWORD_RECOVERY") {
+          setAuthMode("update-password");
+          setAuthMessage("");
+          setShowAuth(true);
+        }
+      }
+    );
+
+    return () => data.subscription.unsubscribe();
+  }, []);
+
+  useEffect(() => {
+    if (!userId || !supabase) {
+      setProfile(null);
+      setProfileDraft(emptyProfile);
+      setProfileLoading(false);
+      setProfileEditing(false);
+      setProfileMessage("");
+      return;
+    }
+
+    let active = true;
+    setProfileLoading(true);
+    setProfileMessage("");
+
+    async function loadProfile() {
+      try {
+        const { data, error } = await supabase
+          .from("profiles")
+          .select("id, full_name, phone, country, city, avatar_url, roles, verified_at")
+          .eq("id", userId)
+          .maybeSingle();
+
+        if (error) throw error;
+        if (!active) return;
+
+        const loadedProfile = normalizeProfile(data);
+        setProfile(data ? loadedProfile : null);
+        setProfileDraft(loadedProfile);
+      } catch (error) {
+        if (active) setProfileMessage(t.profileLoadError + error.message);
+      } finally {
+        if (active) setProfileLoading(false);
+      }
+    }
+
+    loadProfile();
+    return () => {
+      active = false;
+    };
+  }, [userId, t.profileLoadError]);
+
+  useEffect(() => {
+    if (profileEditing) {
+      document.getElementById("profile-editor")?.scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+      });
+    }
+  }, [profileEditing]);
+
+  // Load properties
+  useEffect(() => {
+    try {
+      const saved = JSON.parse(
+        localStorage.getItem("myhabitra_favorites") || "[]"
+      );
+      setFavorites(Array.isArray(saved) ? saved : []);
+    } catch {
+      setFavorites([]);
+    }
+
+    async function load() {
+      if (!supabase) {
+        setLoading(false);
+        return;
+      }
+
+      try {
+        const { data, error } = await supabase
+          .from("properties")
+          .select("*")
+          .order("created_at", { ascending: false });
+
+        if (error) throw error;
+
+        const initialProperties = data || [];
+        setLiveProperties(initialProperties);
+        setProperties(initialProperties);
+        const initialResults = filterAndSortProperties(
+          initialProperties,
+          "",
+          "All",
+          defaultSearchFilters,
+          [],
+          false
+        );
+        setSearchResults(initialResults);
+        setSearchResultCount(initialResults.length);
+      } catch (error) {
+        console.error("Supabase error:", error.message);
+        setMessage(error.message);
+        setProperties([]);
+        setLiveProperties([]);
+        setSearchResults([]);
+        setSearchResultCount(0);
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    load();
+  }, []);
+
+  useEffect(() => {
+    if (!supabase || occupancyPropertyIdsKey === "") {
+      setOccupancyPeriods([]);
+      setAcceptedBookingDates([]);
+      setOccupancyLoading(false);
+      setOccupancyError("");
+      setOccupancyLoadedKey(occupancyPropertyIdsKey);
+      return undefined;
+    }
+
+    let active = true;
+    setOccupancyLoading(true);
+    setOccupancyError("");
+
+    async function loadOccupancyPeriods() {
+      try {
+        const propertyIds = occupancyPropertyIdsKey.split("|");
+        const [occupancyResult, acceptedBookingsResult] = await Promise.all([
+          supabase
+            .from("property_occupancy_periods")
+            .select(userId
+              ? "id, property_id, start_date, end_date"
+              : "property_id, start_date, end_date")
+            .in("property_id", propertyIds),
+          supabase
+            .from("accepted_booking_dates")
+            .select("property_id, start_date, end_date")
+            .in("property_id", propertyIds)
+        ]);
+
+        if (occupancyResult.error) throw occupancyResult.error;
+        if (acceptedBookingsResult.error) throw acceptedBookingsResult.error;
+        if (active) {
+          setOccupancyPeriods(occupancyResult.data || []);
+          setAcceptedBookingDates(acceptedBookingsResult.data || []);
+          setOccupancyLoadedKey(occupancyPropertyIdsKey);
+        }
+      } catch (error) {
+        if (active) {
+          setOccupancyPeriods([]);
+          setAcceptedBookingDates([]);
+          setOccupancyError(error.message);
+          setOccupancyLoadedKey(occupancyPropertyIdsKey);
+        }
+      } finally {
+        if (active) setOccupancyLoading(false);
+      }
+    }
+
+    loadOccupancyPeriods();
+    return () => {
+      active = false;
+    };
+  }, [occupancyPropertyIdsKey, occupancyRefreshTick, userId]);
+
+  useEffect(() => {
+    if (loading) return undefined;
+
+    const invalidPriceRange = advancedFilters.minimumPrice !== ""
+      && advancedFilters.maximumPrice !== ""
+      && Number(advancedFilters.minimumPrice) > Number(advancedFilters.maximumPrice);
+    const invalidAreaRange = advancedFilters.minimumArea !== ""
+      && advancedFilters.maximumArea !== ""
+      && Number(advancedFilters.minimumArea) > Number(advancedFilters.maximumArea);
+
+    if (invalidPriceRange || invalidAreaRange) {
+      setSearchResults([]);
+      setSearchResultCount(0);
+      setSearchLoading(false);
+      setSearchError(t.invalidRange);
+      return undefined;
+    }
+
+    const hasSearchCriteria = Boolean(
+      search.trim()
+      || filter !== "All"
+      || advancedFilters.country !== "All"
+      || advancedFilters.city.trim()
+      || advancedFilters.propertyType !== "All"
+      || advancedFilters.currency !== "All"
+      || advancedFilters.minimumPrice !== ""
+      || advancedFilters.maximumPrice !== ""
+      || advancedFilters.minimumArea !== ""
+      || advancedFilters.maximumArea !== ""
+      || advancedFilters.minimumBedrooms !== ""
+      || advancedFilters.minimumBathrooms !== ""
+      || advancedFilters.sort !== "newest"
+      || showFavorites
+    );
+
+    if (!hasSearchCriteria) {
+      const results = filterAndSortProperties(
+        properties,
+        "",
+        "All",
+        defaultSearchFilters,
+        favorites,
+        false
+      );
+      setSearchResults(results);
+      setSearchResultCount(results.length);
+      setSearchLoading(false);
+      setSearchError("");
+      return undefined;
+    }
+
+    if (!supabase) {
+      const results = filterAndSortProperties(
+        properties,
+        search,
+        filter,
+        advancedFilters,
+        favorites,
+        showFavorites
+      );
+      setSearchResults(results);
+      setSearchResultCount(results.length);
+      setSearchLoading(false);
+      setSearchError("");
+      return undefined;
+    }
+
+    let active = true;
+    const timeout = window.setTimeout(async () => {
+      setSearchLoading(true);
+      setSearchError("");
+
+      try {
+        if (showFavorites && favorites.length === 0) {
+          setSearchResults([]);
+          setSearchResultCount(0);
+          return;
+        }
+
+        let query = supabase
+          .from("properties")
+          .select(
+            "id, title, city, country, property_type, type, rental_period, availability_status, availability_start, availability_end, check_in_time, check_out_time, price, area, bedrooms, bathrooms, currency, image, description, owner_id, created_at",
+            { count: "exact" }
+          );
+
+        const searchTerm = search.trim();
+        if (searchTerm) {
+          const escapedSearchTerm = searchTerm
+            .replace(/\\/g, "\\\\")
+            .replace(/"/g, "\\\"");
+          query = query.or(
+            `title.ilike."%${escapedSearchTerm}%",city.ilike."%${escapedSearchTerm}%"`
+          );
+        }
+        if (filter === "sale") {
+          query = query.eq("type", "Buy");
+        } else if (filter === "rent") {
+          query = query.eq("type", "Rent");
+        } else if (rentalPeriodValues.includes(filter)) {
+          query = query
+            .eq("type", "Rent")
+            .eq("rental_period", filter);
+        }
+        if (advancedFilters.country === "Unspecified") {
+          query = query.is("country", null);
+        } else if (advancedFilters.country !== "All") {
+          query = query.eq("country", advancedFilters.country);
+        }
+        if (advancedFilters.city.trim()) {
+          query = query.ilike("city", `%${advancedFilters.city.trim()}%`);
+        }
+        if (advancedFilters.propertyType === "Unspecified") {
+          query = query.is("property_type", null);
+        } else if (advancedFilters.propertyType !== "All") {
+          query = query.eq("property_type", advancedFilters.propertyType);
+        }
+        if (advancedFilters.currency !== "All") {
+          query = query.eq("currency", advancedFilters.currency);
+        }
+        if (advancedFilters.minimumPrice !== "") {
+          query = query.gte("price", Number(advancedFilters.minimumPrice));
+        }
+        if (advancedFilters.maximumPrice !== "") {
+          query = query.lte("price", Number(advancedFilters.maximumPrice));
+        }
+        if (advancedFilters.minimumArea !== "") {
+          query = query.gte("area", Number(advancedFilters.minimumArea));
+        }
+        if (advancedFilters.maximumArea !== "") {
+          query = query.lte("area", Number(advancedFilters.maximumArea));
+        }
+        if (advancedFilters.minimumBedrooms !== "") {
+          query = query.gte("bedrooms", Number(advancedFilters.minimumBedrooms));
+        }
+        if (advancedFilters.minimumBathrooms !== "") {
+          query = query.gte("bathrooms", Number(advancedFilters.minimumBathrooms));
+        }
+        if (showFavorites) query = query.in("id", favorites);
+
+        if (advancedFilters.sort === "newest") {
+          query = query
+            .order("created_at", { ascending: false, nullsFirst: false })
+            .order("id", { ascending: false });
+        } else {
+          if (advancedFilters.currency === "All") {
+            query = query.order("currency", { ascending: true });
+          }
+          query = query
+            .order("type", { ascending: true })
+            .order("rental_period", { ascending: true, nullsFirst: true })
+            .order("price", {
+              ascending: advancedFilters.sort === "priceAscending"
+            })
+            .order("created_at", { ascending: false, nullsFirst: false });
+        }
+
+        const { data, count, error } = await query;
+        if (error) throw error;
+        if (!active) return;
+
+        setSearchResults(data || []);
+        setSearchResultCount(count ?? data?.length ?? 0);
+      } catch (error) {
+        if (!active) return;
+        setSearchResults([]);
+        setSearchResultCount(0);
+        setSearchError(t.searchError + error.message);
+      } finally {
+        if (active) setSearchLoading(false);
+      }
+    }, 250);
+
+    return () => {
+      active = false;
+      window.clearTimeout(timeout);
+    };
+  }, [
+    loading,
+    properties,
+    search,
+    filter,
+    advancedFilters,
+    favorites,
+    showFavorites,
+    t.invalidRange,
+    t.searchError
+  ]);
+
+  useEffect(() => {
+    localStorage.setItem(
+      "myhabitra_favorites",
+      JSON.stringify(favorites)
+    );
+  }, [favorites]);
+
+  useEffect(() => {
+    if (!supabase) {
+      return undefined;
+    }
+
+    let active = true;
+    async function loadPropertyReviewSummaries() {
+      const { data, error } = await supabase
+        .from("property_review_summaries")
+        .select("property_id, average_rating, review_count")
+        .limit(1000);
+      if (!active) return;
+      if (error) {
+        setPropertyReviewSummaries({});
+        setPropertyReviewSummaryError(error.message);
+        return;
+      }
+      setPropertyReviewSummaries((data || []).reduce((result, summary) => {
+        result[String(summary.property_id)] = summary;
+        return result;
+      }, {}));
+      setPropertyReviewSummaryError("");
+    }
+
+    loadPropertyReviewSummaries();
+    return () => {
+      active = false;
+    };
+  }, [reviewRefreshTick]);
+
+  useEffect(() => {
+    if (!userId || !supabase) {
+      setConversations([]);
+      setConversationsLoading(false);
+      setSelectedConversationId(null);
+      setMessages([]);
+      setMessagesLoading(false);
+      setUnreadCounts({});
+      setMessageError("");
+      setRealtimeFallback(false);
+      setNotifications([]);
+      setNotificationsOwnerId(null);
+      setNotificationUnreadCount(0);
+      setNotificationsLoading(false);
+      setNotificationsError("");
+      setNotificationPanelOpen(false);
+      return;
+    }
+
+    let active = true;
+    const channel = supabase
+      .channel(`myhabitra-messaging-${userId}`)
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "conversations" },
+        () => setConversationRefreshTick((current) => current + 1)
+      )
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "messages" },
+        () => {
+          setConversationRefreshTick((current) => current + 1);
+          setMessageRefreshTick((current) => current + 1);
+        }
+      )
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "notifications" },
+        () => {
+          setNotificationRefreshTick((current) => current + 1);
+          setBookingRefreshTick((current) => current + 1);
+          setOccupancyRefreshTick((current) => current + 1);
+        }
+      )
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "rental_bookings" },
+        () => {
+          setBookingRefreshTick((current) => current + 1);
+          setOccupancyRefreshTick((current) => current + 1);
+        }
+      )
+      .subscribe((status) => {
+        if (!active) return;
+        if (status === "SUBSCRIBED") {
+          setRealtimeFallback(false);
+        } else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
+          setRealtimeFallback(true);
+        }
+      });
+
+    const conversationPoll = window.setInterval(
+      () => setConversationRefreshTick((current) => current + 1),
+      10000
+    );
+    const messagePoll = window.setInterval(
+      () => setMessageRefreshTick((current) => current + 1),
+      10000
+    );
+    const notificationPoll = window.setInterval(() => {
+      setNotificationRefreshTick((current) => current + 1);
+      setBookingRefreshTick((current) => current + 1);
+      setOccupancyRefreshTick((current) => current + 1);
+    }, 10000);
+
+    return () => {
+      active = false;
+      window.clearInterval(conversationPoll);
+      window.clearInterval(messagePoll);
+      window.clearInterval(notificationPoll);
+      supabase.removeChannel(channel);
+    };
+  }, [userId]);
+
+  useEffect(() => {
+    if (!userId || !supabase) return;
+
+    let active = true;
+    setNotificationsLoading(true);
+
+    async function loadNotifications() {
+      try {
+        const [notificationResult, unreadResult] = await Promise.all([
+          supabase
+            .from("notifications")
+            .select("*")
+            .eq("recipient_id", userId)
+            .order("created_at", { ascending: false })
+            .limit(50),
+          supabase
+            .from("notifications")
+            .select("id", { count: "exact", head: true })
+            .eq("recipient_id", userId)
+            .is("read_at", null)
+        ]);
+
+        if (notificationResult.error) throw notificationResult.error;
+        if (unreadResult.error) throw unreadResult.error;
+        if (!active) return;
+
+        setNotifications(notificationResult.data || []);
+        setNotificationsOwnerId(userId);
+        setNotificationUnreadCount(unreadResult.count || 0);
+        setNotificationsError("");
+      } catch (error) {
+        if (active) {
+          setNotificationsError(t.notificationsLoadError + error.message);
+        }
+      } finally {
+        if (active) setNotificationsLoading(false);
+      }
+    }
+
+    loadNotifications();
+    return () => {
+      active = false;
+    };
+  }, [userId, notificationRefreshTick, t.notificationsLoadError]);
+
+  useEffect(() => {
+    if (!userId || !supabase) {
+      setTenantBookings([]);
+      setOwnerBookings([]);
+      setBookingsLoading(false);
+      setBookingsError("");
+      return undefined;
+    }
+
+    let active = true;
+    setBookingsLoading(true);
+
+    async function loadBookings() {
+      try {
+        const [tenantResult, ownerResult] = await Promise.all([
+          supabase
+            .from("rental_bookings")
+            .select("id, property_id, tenant_id, conversation_id, check_in, check_out, rental_period, unit_price, total_price, currency, request_message, status, created_at, updated_at")
+            .eq("tenant_id", userId)
+            .order("created_at", { ascending: false }),
+          supabase.rpc("get_owner_rental_bookings")
+        ]);
+
+        if (tenantResult.error) throw tenantResult.error;
+        if (ownerResult.error) throw ownerResult.error;
+        if (!active) return;
+
+        setTenantBookings(tenantResult.data || []);
+        setOwnerBookings((ownerResult.data || []).map((booking) => ({
+          ...booking,
+          id: booking.booking_id
+        })));
+        setBookingsError("");
+      } catch (error) {
+        if (active) setBookingsError(t.bookingLoadError + error.message);
+      } finally {
+        if (active) setBookingsLoading(false);
+      }
+    }
+
+    loadBookings();
+    return () => {
+      active = false;
+    };
+  }, [userId, bookingRefreshTick, t.bookingLoadError]);
+
+  useEffect(() => {
+    if (!userId || !supabase) {
+      // Clear user-scoped data when the signed-in account changes.
+      // oxlint-disable-next-line react/set-state-in-effect
+      setBookingStatusHistory({});
+      setReviewedBookingIds([]);
+      setTrustDataError("");
+      return undefined;
+    }
+
+    const bookingIds = [...new Set(
+      [...tenantBookings, ...ownerBookings].map((booking) => booking.id)
+    )];
+    if (bookingIds.length === 0) {
+      setBookingStatusHistory({});
+      setReviewedBookingIds([]);
+      setTrustDataError("");
+      return undefined;
+    }
+
+    let active = true;
+    async function loadBookingTrustData() {
+      const [historyResult, reviewsResult] = await Promise.all([
+        supabase
+          .from("rental_booking_status_history")
+          .select("id, booking_id, new_status, change_note, changed_at")
+          .in("booking_id", bookingIds)
+          .order("changed_at", { ascending: true }),
+        supabase.rpc("get_my_property_reviews")
+      ]);
+      if (!active) return;
+
+      const errors = [];
+      if (historyResult.error) {
+        setBookingStatusHistory({});
+        errors.push(historyResult.error.message);
+      } else {
+        setBookingStatusHistory((historyResult.data || []).reduce((result, entry) => {
+          result[entry.booking_id] = [...(result[entry.booking_id] || []), entry];
+          return result;
+        }, {}));
+      }
+
+      if (reviewsResult.error) {
+        setReviewedBookingIds([]);
+        errors.push(reviewsResult.error.message);
+      } else {
+        setReviewedBookingIds((reviewsResult.data || []).map((review) => review.booking_id));
+      }
+      setTrustDataError(errors.length ? t.trustDataError + errors.join(" · ") : "");
+    }
+
+    loadBookingTrustData();
+    return () => {
+      active = false;
+    };
+  }, [userId, tenantBookings, ownerBookings, t.trustDataError]);
+
+  useEffect(() => {
+    if (!focusedBookingId) return;
+    const bookingExists = [...tenantBookings, ...ownerBookings].some(
+      (booking) => String(booking.id) === focusedBookingId
+    );
+    if (!bookingExists || propertyRouteId !== null) return;
+
+    window.requestAnimationFrame(() => {
+      document.getElementById(`booking-${focusedBookingId}`)?.scrollIntoView({
+        behavior: "smooth",
+        block: "center"
+      });
+    });
+  }, [focusedBookingId, tenantBookings, ownerBookings, propertyRouteId]);
+
+  useEffect(() => {
+    if (!userId || !supabase) return;
+
+    let active = true;
+    setConversationsLoading(true);
+
+    async function loadConversations() {
+      try {
+        const { data, error } = await supabase
+          .from("conversations")
+          .select("id, property_id, participant_one_id, participant_two_id, created_at, updated_at")
+          .or(`participant_one_id.eq.${userId},participant_two_id.eq.${userId}`)
+          .order("updated_at", { ascending: false });
+
+        if (error) throw error;
+        if (!active) return;
+
+        const loadedConversations = data || [];
+        setConversations(loadedConversations);
+        setConversationProfiles({});
+        setConversationProfilesError("");
+        if (loadedConversations.length === 0) {
+          setUnreadCounts({});
+          return;
+        }
+
+        const { data: unreadMessages, error: unreadError } = await supabase
+          .from("messages")
+          .select("conversation_id")
+          .in("conversation_id", loadedConversations.map((item) => item.id))
+          .neq("sender_id", userId)
+          .is("read_at", null);
+
+        if (unreadError) throw unreadError;
+        if (!active) return;
+
+        const counts = (unreadMessages || []).reduce((result, message) => {
+          result[message.conversation_id] =
+            (result[message.conversation_id] || 0) + 1;
+          return result;
+        }, {});
+        setUnreadCounts(counts);
+        setMessageError("");
+      } catch (error) {
+        if (active) {
+          setMessageError(t.conversationLoadError + error.message);
+        }
+      } finally {
+        if (active) setConversationsLoading(false);
+      }
+    }
+
+    loadConversations();
+    return () => {
+      active = false;
+    };
+  }, [userId, conversationRefreshTick, t.conversationLoadError]);
+
+  useEffect(() => {
+    if (!userId || !selectedConversationId || !supabase) {
+      activeConversationIdRef.current = null;
+      setMessages([]);
+      setMessagesLoading(false);
+      return;
+    }
+
+    if (activeConversationIdRef.current !== selectedConversationId) {
+      activeConversationIdRef.current = selectedConversationId;
+      setMessages([]);
+      setMessageError("");
+    }
+
+    let active = true;
+    setMessagesLoading(true);
+
+    async function loadMessages() {
+      try {
+        const { data, error } = await supabase
+          .from("messages")
+          .select("id, conversation_id, sender_id, body, created_at, read_at")
+          .eq("conversation_id", selectedConversationId)
+          .order("created_at", { ascending: true });
+
+        if (error) throw error;
+        if (!active) return;
+
+        setMessages(data || []);
+
+        const hasUnreadIncoming = (data || []).some(
+          (item) => item.sender_id !== userId && !item.read_at
+        );
+        if (hasUnreadIncoming) {
+          const { error: readError } = await supabase
+            .from("messages")
+            .update({ read_at: new Date().toISOString() })
+            .eq("conversation_id", selectedConversationId)
+            .neq("sender_id", userId)
+            .is("read_at", null);
+
+          if (readError) throw readError;
+          if (!active) return;
+          setUnreadCounts((current) => ({
+            ...current,
+            [selectedConversationId]: 0
+          }));
+        }
+
+        setMessageError("");
+      } catch (error) {
+        if (active) setMessageError(t.messageLoadError + error.message);
+      } finally {
+        if (active) setMessagesLoading(false);
+      }
+    }
+
+    loadMessages();
+    return () => {
+      active = false;
+    };
+  }, [
+    userId,
+    selectedConversationId,
+    messageRefreshTick,
+    t.messageLoadError
+  ]);
+
+  useEffect(() => {
+    if (!userId || !supabase || conversations.length === 0) {
+      return;
+    }
+
+    let active = true;
+    async function loadConversationProfiles() {
+      try {
+        const { data, error } = await supabase.rpc(
+          "get_my_conversation_participant_profiles"
+        );
+        if (error) throw error;
+        if (!active) return;
+
+        setConversationProfiles((data || []).reduce((result, participant) => {
+          result[participant.conversation_id] = participant;
+          return result;
+        }, {}));
+        setConversationProfilesError("");
+      } catch (error) {
+        if (!active) return;
+        setConversationProfiles({});
+        setConversationProfilesError(t.conversationProfilesError + error.message);
+      }
+    }
+
+    loadConversationProfiles();
+    return () => {
+      active = false;
+    };
+  }, [userId, conversations, t.conversationProfilesError]);
+
+  useEffect(() => {
+    if (messages.length === 0) {
+      latestMessageIdRef.current = null;
+      return;
+    }
+
+    const latestMessageId = messages[messages.length - 1].id;
+    if (
+      latestMessageId !== latestMessageIdRef.current
+      && messageHistoryRef.current
+    ) {
+      messageHistoryRef.current.scrollTop =
+        messageHistoryRef.current.scrollHeight;
+    }
+    latestMessageIdRef.current = latestMessageId;
+  }, [messages]);
+
+  useEffect(() => {
+    const history = assistantHistoryRef.current;
+    if (history) history.scrollTop = history.scrollHeight;
+  }, [assistantMessages, assistantTask, assistantBusy]);
+
+  function requireLogin() {
+    if (user) return true;
+    setAuthMode("login");
+    setAuthMessage(t.accountRequired);
+    setShowAuth(true);
+    return false;
+  }
+
+  async function submitMarketplaceReport({
+    targetType,
+    propertyId: reportedPropertyId,
+    targetUserId,
+    reason,
+    description
+  }) {
+    if (!requireLogin()) return false;
+    if (!supabase) throw new Error(t.authUnavailable);
+    const { error } = await supabase.rpc("submit_marketplace_report", {
+      p_target_type: targetType,
+      p_property_id: reportedPropertyId,
+      p_target_user_id: targetUserId,
+      p_reason: reason,
+      p_description: description
+    });
+    if (error) throw error;
+    return true;
+  }
+
+  async function handleAuth(e) {
+    e.preventDefault();
+
+    if (!supabase) {
+      setAuthMessage(t.authUnavailable);
+      return;
+    }
+
+    setAuthLoading(true);
+    setAuthMessage("");
+
+    try {
+      if (authMode === "reset-request") {
+        const redirectTo = new URL("/", window.location.origin).toString();
+        const { error } = await supabase.auth.resetPasswordForEmail(
+          authEmail.trim(),
+          { redirectTo }
+        );
+        if (error) throw error;
+        setAuthMessage(t.passwordResetSent);
+        return;
+      }
+
+      if (authPassword.length < 6) {
+        setAuthMessage(t.passwordTooShort);
+        return;
+      }
+
+      if (authMode === "update-password") {
+        if (authPassword !== authPasswordConfirm) {
+          setAuthMessage(t.passwordMismatch);
+          return;
+        }
+        const { error } = await supabase.auth.updateUser({
+          password: authPassword
+        });
+        if (error) throw error;
+        setAuthMessage(t.passwordUpdated);
+        setAuthPassword("");
+        setAuthPasswordConfirm("");
+        window.history.replaceState(null, "", window.location.pathname);
+        setTimeout(() => setShowAuth(false), 1600);
+      } else if (authMode === "signup") {
+        const { data, error } = await supabase.auth.signUp({
+          email: authEmail.trim(),
+          password: authPassword
+        });
+
+        if (error) throw error;
+
+        if (data.session) {
+          setUser(data.user);
+          setShowAuth(false);
+        } else {
+          setAuthMessage(t.checkEmail);
+        }
+      } else {
+        const { data, error } = await supabase.auth.signInWithPassword({
+          email: authEmail.trim(),
+          password: authPassword
+        });
+
+        if (error) throw error;
+        setUser(data.user);
+        setShowAuth(false);
+      }
+
+      setAuthPassword("");
+    } catch (error) {
+      setAuthMessage(t.authError + error.message);
+    } finally {
+      setAuthLoading(false);
+    }
+  }
+
+  async function handleLogout() {
+    if (!supabase) return;
+
+    const { error } = await supabase.auth.signOut();
+
+    if (error) {
+      alert(error.message);
+      return;
+    }
+
+    setUser(null);
+    setShowForm(false);
+    setProfileEditing(false);
+    setAuthMessage("");
+  }
+
+  function editProfile() {
+    clearAvatarPreview();
+    setAvatarFile(null);
+    setProfileDraft(normalizeProfile(profile));
+    setProfileMessage("");
+    setProfileEditing(true);
+  }
+
+  function cancelProfileEdit() {
+    clearAvatarPreview();
+    setAvatarFile(null);
+    setProfileEditing(false);
+  }
+
+  function clearAvatarPreview() {
+    if (avatarPreviewRef.current) {
+      URL.revokeObjectURL(avatarPreviewRef.current);
+      avatarPreviewRef.current = null;
+    }
+    setAvatarPreviewUrl("");
+  }
+
+  function handleAvatarFileChange(event) {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+
+    if (!getImageFileExtension(file)) {
+      setProfileMessage(t.unsupportedImage);
+      return;
+    }
+    if (file.size > MAX_IMAGE_FILE_SIZE) {
+      setProfileMessage(t.imageTooLarge);
+      return;
+    }
+
+    clearAvatarPreview();
+    const previewUrl = URL.createObjectURL(file);
+    avatarPreviewRef.current = previewUrl;
+    setAvatarPreviewUrl(previewUrl);
+    setAvatarFile(file);
+    setProfileMessage("");
+  }
+
+  function removeAvatarPhoto() {
+    clearAvatarPreview();
+    setAvatarFile(null);
+    setProfileDraft((current) => ({ ...current, avatar_url: "" }));
+    setProfileMessage("");
+  }
+
+  function openProfileEditor() {
+    if (profileEditing) {
+      if (propertyRouteId !== null) {
+        navigateToHome("#profile-editor");
+        window.requestAnimationFrame(() => {
+          document.getElementById("profile-editor")?.scrollIntoView({
+            behavior: "smooth",
+            block: "start"
+          });
+        });
+        return;
+      }
+      document.getElementById("profile-editor")?.scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+      });
+      return;
+    }
+
+    editProfile();
+    if (propertyRouteId !== null) {
+      navigateToHome("#profile-editor");
+      window.requestAnimationFrame(() => {
+        document.getElementById("profile-editor")?.scrollIntoView({
+          behavior: "smooth",
+          block: "start"
+        });
+      });
+    }
+  }
+
+  async function saveProfile(e) {
+    e.preventDefault();
+    if (!user || !supabase) return;
+
+    if (profileDraft.roles.length === 0) {
+      setProfileMessage(t.rolesRequired);
+      return;
+    }
+
+    const avatarUrl = profileDraft.avatar_url.trim();
+    if (avatarUrl) {
+      try {
+        const parsedUrl = new URL(avatarUrl);
+        if (!["http:", "https:"].includes(parsedUrl.protocol)) {
+          setProfileMessage(t.invalidAvatar);
+          return;
+        }
+      } catch {
+        setProfileMessage(t.invalidAvatar);
+        return;
+      }
+    }
+
+    setProfileSaving(true);
+    setProfileMessage("");
+
+    let uploadedAvatarPath = null;
+    let avatarUploadPending = false;
+
+    try {
+      let savedAvatarUrl = avatarUrl || null;
+      if (avatarFile) {
+        avatarUploadPending = true;
+        const uploadedAvatar = await uploadMediaPhoto(
+          supabase,
+          user.id,
+          "avatars",
+          avatarFile,
+          t.unsupportedImage
+        );
+        uploadedAvatarPath = uploadedAvatar.objectPath;
+        savedAvatarUrl = uploadedAvatar.publicUrl;
+        avatarUploadPending = false;
+      }
+
+      const profileUpdate = {
+        id: user.id,
+        full_name: profileDraft.full_name.trim() || null,
+        phone: profileDraft.phone.trim() || null,
+        country: profileDraft.country,
+        city: profileDraft.city.trim() || null,
+        avatar_url: savedAvatarUrl,
+        roles: [...new Set(profileDraft.roles.filter((role) => profileRoles.includes(role)))]
+      };
+
+      const { data, error } = await supabase
+        .from("profiles")
+        .upsert(profileUpdate, { onConflict: "id" })
+        .select("id, full_name, phone, country, city, avatar_url, roles")
+        .single();
+
+      if (error) throw error;
+
+      const savedProfile = normalizeProfile(data);
+      setProfile(savedProfile);
+      setProfileDraft(savedProfile);
+      setProfileEditing(false);
+      clearAvatarPreview();
+      setAvatarFile(null);
+
+      const oldAvatarPath = getManagedPhotoPath(profile?.avatar_url, user.id);
+      const avatarChanged = (profile?.avatar_url || null) !== savedProfile.avatar_url;
+      if (oldAvatarPath && avatarChanged && oldAvatarPath !== uploadedAvatarPath) {
+        try {
+          const { error: cleanupError } = await supabase.storage
+            .from(MEDIA_BUCKET)
+            .remove([oldAvatarPath]);
+          setProfileMessage(cleanupError
+            ? t.avatarCleanupWarning + cleanupError.message
+            : t.profileSaved);
+        } catch (cleanupError) {
+          setProfileMessage(t.avatarCleanupWarning + cleanupError.message);
+        }
+      } else {
+        setProfileMessage(t.profileSaved);
+      }
+    } catch (error) {
+      let message = avatarUploadPending
+        ? t.photoUploadError + error.message
+        : t.profileSaveError + error.message;
+      if (uploadedAvatarPath) {
+        try {
+          const { error: cleanupError } = await supabase.storage
+            .from(MEDIA_BUCKET)
+            .remove([uploadedAvatarPath]);
+          if (cleanupError) {
+            message += ` ${t.photoCleanupWarning}${cleanupError.message}`;
+          }
+        } catch (cleanupError) {
+          message += ` ${t.photoCleanupWarning}${cleanupError.message}`;
+        }
+      }
+      setProfileMessage(message);
+    } finally {
+      setProfileSaving(false);
+    }
+  }
+
+  async function openConversation(property) {
+    if (!requireLogin()) return;
+
+    if (!property.owner_id) {
+      setContactError(t.ownerUnavailable);
+      return;
+    }
+
+    if (property.owner_id === user.id) {
+      setContactError(t.ownProperty);
+      return;
+    }
+
+    if (!supabase) {
+      setContactError(t.demoMode);
+      return;
+    }
+
+    const [participantOneId, participantTwoId] = [user.id, property.owner_id].sort();
+    setConversationOpening(true);
+    setContactError("");
+
+    try {
+      const findConversation = () => supabase
+        .from("conversations")
+        .select("id, property_id, participant_one_id, participant_two_id, created_at, updated_at")
+        .eq("property_id", property.id)
+        .eq("participant_one_id", participantOneId)
+        .eq("participant_two_id", participantTwoId)
+        .maybeSingle();
+
+      let { data: conversation, error } = await findConversation();
+      if (error) throw error;
+
+      if (!conversation) {
+        const result = await supabase
+          .from("conversations")
+          .insert({
+            property_id: property.id,
+            participant_one_id: participantOneId,
+            participant_two_id: participantTwoId
+          })
+          .select("id, property_id, participant_one_id, participant_two_id, created_at, updated_at")
+          .single();
+
+        if (result.error?.code === "23505") {
+          const existing = await findConversation();
+          if (existing.error) throw existing.error;
+          conversation = existing.data;
+        } else if (result.error) {
+          throw result.error;
+        } else {
+          conversation = result.data;
+        }
+      }
+
+      if (!conversation) {
+        throw new Error("Supabase returned no conversation after insert.");
+      }
+
+      setConversations((current) => [
+        conversation,
+        ...current.filter((item) => item.id !== conversation.id)
+      ]);
+      setSelectedConversationId(conversation.id);
+      setMessageText("");
+      setContactError("");
+      navigateToHome("#messages");
+    } catch (error) {
+      setContactError(t.conversationCreateError + error.message);
+    } finally {
+      setConversationOpening(false);
+    }
+  }
+
+  async function requestRentalBooking({
+    propertyId,
+    checkIn,
+    checkOut,
+    message: requestMessage
+  }) {
+    if (!requireLogin()) throw new Error(t.bookingLoginRequired);
+    if (!supabase) throw new Error(t.bookingRequestError + t.demoMode);
+
+    const { data, error } = await supabase.rpc("request_rental_booking", {
+      p_property_id: propertyId,
+      p_check_in: checkIn,
+      p_check_out: checkOut,
+      p_message: requestMessage || null
+    });
+    if (error) throw error;
+
+    setBookingRefreshTick((current) => current + 1);
+    setNotificationRefreshTick((current) => current + 1);
+    setOccupancyRefreshTick((current) => current + 1);
+    return Array.isArray(data) ? data[0] : data;
+  }
+
+  async function manageRentalBooking(booking, action) {
+    if (!user || !supabase) return;
+    if (action === "cancel") {
+      const confirmation = booking.status === "pending"
+        ? t.cancelBookingRequestConfirm
+        : t.cancelBookingConfirm;
+      if (!window.confirm(confirmation)) return;
+    }
+
+    setBookingActionLoadingId(booking.id);
+    setBookingActionErrors((current) => ({
+      ...current,
+      [booking.id]: ""
+    }));
+    try {
+      const { error } = await supabase.rpc("manage_rental_booking", {
+        p_booking_id: booking.id,
+        p_action: action
+      });
+      if (error) throw error;
+
+      setBookingRefreshTick((current) => current + 1);
+      setNotificationRefreshTick((current) => current + 1);
+      setOccupancyRefreshTick((current) => current + 1);
+    } catch (error) {
+      const message = error.code === "23P01"
+        ? t.bookingConflict
+        : t.bookingActionError + error.message;
+      setBookingActionErrors((current) => ({
+        ...current,
+        [booking.id]: message
+      }));
+    } finally {
+      setBookingActionLoadingId(null);
+    }
+  }
+
+  async function openBookingConversation(booking) {
+    if (!requireLogin() || !supabase) return;
+
+    try {
+      let conversation = conversations.find(
+        (item) => item.id === booking.conversation_id
+      );
+      if (!conversation) {
+        const { data, error } = await supabase
+          .from("conversations")
+          .select("id, property_id, participant_one_id, participant_two_id, created_at, updated_at")
+          .eq("id", booking.conversation_id)
+          .maybeSingle();
+        if (error) throw error;
+        if (!data) throw new Error("Conversation is no longer available.");
+        conversation = data;
+      }
+
+      setConversations((current) => [
+        conversation,
+        ...current.filter((item) => item.id !== conversation.id)
+      ]);
+      setSelectedConversationId(conversation.id);
+      navigateToHome("#messages");
+    } catch (error) {
+      setMessageError(t.conversationCreateError + error.message);
+    }
+  }
+
+  async function sendMessage(e) {
+    e.preventDefault();
+    if (!user || !supabase || !selectedConversationId) return;
+
+    const body = messageText.trim();
+    if (!body) return;
+
+    setMessageSending(true);
+    setMessageError("");
+
+    try {
+      const { data, error } = await supabase
+        .from("messages")
+        .insert({
+          conversation_id: selectedConversationId,
+          sender_id: user.id,
+          body
+        })
+        .select("id, conversation_id, sender_id, body, created_at, read_at")
+        .single();
+
+      if (error) throw error;
+
+      setMessages((current) => (
+        current.some((item) => item.id === data.id)
+          ? current
+          : [...current, data]
+      ));
+      setMessageText("");
+      setMessageRefreshTick((current) => current + 1);
+    } catch (error) {
+      setMessageError(t.messageSendError + error.message);
+    } finally {
+      setMessageSending(false);
+    }
+  }
+
+  async function markNotificationAsRead(notification) {
+    if (!user || !supabase || notification.read_at) return Boolean(notification.read_at);
+
+    setNotificationsUpdating(true);
+    setNotificationsError("");
+    try {
+      const { data, error } = await supabase
+        .from("notifications")
+        .update({ read_at: new Date().toISOString() })
+        .eq("id", notification.id)
+        .eq("recipient_id", user.id)
+        .is("read_at", null)
+        .select("id, read_at")
+        .maybeSingle();
+
+      if (error) throw error;
+      if (!data) throw new Error("Notification is no longer unread or available.");
+
+      setNotifications((current) => current.map((item) => (
+        item.id === data.id ? { ...item, read_at: data.read_at } : item
+      )));
+      setNotificationUnreadCount((current) => Math.max(0, current - 1));
+      return true;
+    } catch (error) {
+      setNotificationsError(t.notificationsUpdateError + error.message);
+      return false;
+    } finally {
+      setNotificationsUpdating(false);
+    }
+  }
+
+  async function markAllNotificationsAsRead() {
+    if (!user || !supabase || notificationUnreadCount === 0) return;
+
+    setNotificationsUpdating(true);
+    setNotificationsError("");
+    const readAt = new Date().toISOString();
+    try {
+      const { data, error } = await supabase
+        .from("notifications")
+        .update({ read_at: readAt })
+        .eq("recipient_id", user.id)
+        .is("read_at", null)
+        .select("id, read_at");
+
+      if (error) throw error;
+      if (!data?.length) {
+        throw new Error("No unread notifications were updated.");
+      }
+
+      const updatedIds = new Set(data.map((item) => item.id));
+      setNotifications((current) => current.map((item) => (
+        updatedIds.has(item.id) ? { ...item, read_at: item.read_at || readAt } : item
+      )));
+      setNotificationUnreadCount((current) => Math.max(0, current - data.length));
+    } catch (error) {
+      setNotificationsError(t.notificationsUpdateError + error.message);
+    } finally {
+      setNotificationsUpdating(false);
+    }
+  }
+
+  async function openMessageNotification(notification) {
+    if (!user || !supabase) return;
+
+    setNotificationsError("");
+    try {
+      let conversation = conversations.find(
+        (item) => item.id === notification.conversation_id
+      );
+
+      if (!conversation) {
+        const { data, error } = await supabase
+          .from("conversations")
+          .select("id, property_id, participant_one_id, participant_two_id, created_at, updated_at")
+          .eq("id", notification.conversation_id)
+          .maybeSingle();
+
+        if (error) throw error;
+        if (!data) throw new Error("Conversation is no longer available.");
+        conversation = data;
+        setConversations((current) => [
+          conversation,
+          ...current.filter((item) => item.id !== conversation.id)
+        ]);
+      }
+
+      const markedRead = await markNotificationAsRead(notification);
+      setNotificationPanelOpen(!markedRead);
+      setSelectedConversationId(conversation.id);
+      if (propertyRouteId !== null) {
+        navigateToHome("#messages");
+        return;
+      }
+      window.requestAnimationFrame(() => {
+        document.getElementById("messages")?.scrollIntoView({
+          behavior: "smooth",
+          block: "start"
+        });
+      });
+    } catch (error) {
+      setNotificationsError(t.notificationOpenError + error.message);
+    }
+  }
+
+  async function openBookingNotification(notification) {
+    if (!user || !supabase || !notification.booking_id) return;
+
+    setNotificationsError("");
+    try {
+      let booking = [...tenantBookings, ...ownerBookings].find(
+        (item) => String(item.id) === String(notification.booking_id)
+      );
+      if (!booking) {
+        const { data, error } = await supabase
+          .from("rental_bookings")
+          .select("id, property_id, tenant_id, conversation_id")
+          .eq("id", notification.booking_id)
+          .maybeSingle();
+        if (error) throw error;
+        if (!data) throw new Error("Booking is no longer available.");
+        booking = data;
+      }
+
+      setFocusedBookingId(String(notification.booking_id));
+      setBookingRefreshTick((current) => current + 1);
+      const markedRead = await markNotificationAsRead(notification);
+      setNotificationPanelOpen(!markedRead);
+      if (propertyRouteId !== null) {
+        navigateToHome("#bookings");
+        return;
+      }
+      window.requestAnimationFrame(() => {
+        window.requestAnimationFrame(() => {
+          document.getElementById(`booking-${booking.id}`)?.scrollIntoView({
+            behavior: "smooth",
+            block: "center"
+          });
+        });
+      });
+    } catch (error) {
+      setNotificationsError(t.notificationOpenError + error.message);
+    }
+  }
+
+  const toggleFavorite = (id) => {
+    setFavorites((old) =>
+      old.includes(id)
+        ? old.filter((item) => item !== id)
+        : [...old, id]
+    );
+  };
+
+  const marketCurrency = profile?.country === "France" ? "EUR" : "MAD";
+  const formatPrice = (price, currency = marketCurrency) => {
+    const displayCurrency = ["MAD", "EUR"].includes(currency)
+      ? currency
+      : marketCurrency;
+
+    return new Intl.NumberFormat(
+      lang === "fr" ? "fr-FR" : lang === "ar" ? "ar-MA" : "en-US",
+      { style: "currency", currency: displayCurrency, maximumFractionDigits: 0 }
+    ).format(Number(price) || 0);
+  };
+
+  function appendAssistantMessage(role, text, content = {}) {
+    setAssistantMessages((current) => [
+      ...current,
+      {
+        id: `${Date.now()}-${Math.random()}`,
+        role,
+        text,
+        created_at: new Date().toISOString(),
+        ...content
+      }
+    ]);
+  }
+
+  function beginAssistantTask(task, promptText = null) {
+    const prompts = {
+      budget: t.aiBudgetPrompt,
+      city: t.aiCityPrompt,
+      compare: t.aiComparePrompt,
+      estimate: t.aiEstimatePrompt,
+      procedures: t.aiProcedurePrompt
+    };
+    const instructions = {
+      budget: t.aiBudgetInstruction,
+      city: t.aiCityInstruction,
+      compare: t.aiCompareInstruction,
+      estimate: t.aiEstimateInstruction
+    };
+
+    appendAssistantMessage("user", promptText || prompts[task]);
+
+    if (task === "procedures") {
+      setAssistantTask(null);
+      appendAssistantMessage("assistant", t.aiProcedureResponse);
+      return;
+    }
+
+    if (task === "budget") {
+      if (!promptText) {
+        setAssistantBudget("");
+        setAssistantBudgetCurrency(marketCurrency);
+      }
+    } else if (task === "city") {
+      setAssistantCity("");
+    } else if (task === "compare") {
+      setComparisonSelection([]);
+    } else if (task === "estimate") {
+      setAssistantEstimate({
+        city: "",
+        purpose: "Rent",
+        rentalPeriod: "monthly",
+        propertyType: "All",
+        area: "",
+        currency: marketCurrency
+      });
+    }
+
+    setAssistantTask(task);
+    appendAssistantMessage("assistant", instructions[task]);
+  }
+
+  async function searchAssistantBudget(event) {
+    event.preventDefault();
+    const budget = Number(assistantBudget);
+    if (!Number.isFinite(budget) || budget <= 0) {
+      appendAssistantMessage("assistant", t.aiBudgetInvalid);
+      return;
+    }
+    if (!supabase) {
+      appendAssistantMessage("assistant", t.aiDataUnavailable);
+      return;
+    }
+
+    setAssistantBusy(true);
+    try {
+      const { data, error } = await supabase
+        .from("properties")
+        .select("*")
+        .eq("currency", assistantBudgetCurrency)
+        .lte("price", budget)
+        .order("price", { ascending: true })
+        .limit(12);
+
+      if (error) throw error;
+      const matches = data || [];
+      setAssistantTask(null);
+      appendAssistantMessage(
+        "assistant",
+        matches.length
+          ? `${t.aiBudgetResults}${matches.length}`
+          : t.aiNoBudgetMatches,
+        { properties: matches }
+      );
+    } catch (error) {
+      appendAssistantMessage("assistant", t.aiSearchError + error.message);
+    } finally {
+      setAssistantBusy(false);
+    }
+  }
+
+  async function searchAssistantCity(event) {
+    event.preventDefault();
+    const city = assistantCity.trim();
+    if (!city) {
+      appendAssistantMessage("assistant", t.aiCityRequired);
+      return;
+    }
+    if (!supabase) {
+      appendAssistantMessage("assistant", t.aiDataUnavailable);
+      return;
+    }
+
+    setAssistantBusy(true);
+    try {
+      const safeCityPattern = city.replace(/[%_]/g, "\\$&");
+      const { data, error } = await supabase
+        .from("properties")
+        .select("*")
+        .ilike("city", safeCityPattern)
+        .order("created_at", { ascending: false })
+        .limit(12);
+
+      if (error) throw error;
+      const matches = data || [];
+      setAssistantTask(null);
+      appendAssistantMessage(
+        "assistant",
+        matches.length
+          ? `${t.aiCityResults}${matches.length}`
+          : t.aiNoCityMatches,
+        { properties: matches }
+      );
+    } catch (error) {
+      appendAssistantMessage("assistant", t.aiSearchError + error.message);
+    } finally {
+      setAssistantBusy(false);
+    }
+  }
+
+  function compareAssistantProperties(event) {
+    event.preventDefault();
+    if (!supabase) {
+      appendAssistantMessage("assistant", t.aiDataUnavailable);
+      return;
+    }
+    if (comparisonSelection.length < 2) {
+      appendAssistantMessage("assistant", t.aiNeedTwoProperties);
+      return;
+    }
+
+    const selectedProperties = liveProperties.filter((property) =>
+      comparisonSelection.includes(String(property.id))
+    );
+    if (selectedProperties.length < 2) {
+      appendAssistantMessage("assistant", t.aiNoLiveListings);
+      return;
+    }
+
+    setAssistantTask(null);
+    appendAssistantMessage("assistant", t.aiCompareResults, {
+      comparison: selectedProperties
+    });
+  }
+
+  async function estimateAssistantPrice(event) {
+    event.preventDefault();
+    const area = Number(assistantEstimate.area);
+    const city = assistantEstimate.city.trim();
+    if (!city) {
+      appendAssistantMessage("assistant", t.aiCityRequired);
+      return;
+    }
+    if (!Number.isFinite(area) || area <= 0) {
+      appendAssistantMessage("assistant", t.aiAreaInvalid);
+      return;
+    }
+    if (!supabase) {
+      appendAssistantMessage("assistant", t.aiDataUnavailable);
+      return;
+    }
+
+    setAssistantBusy(true);
+    try {
+      const safeCityPattern = city.replace(/[%_]/g, "\\$&");
+      let query = supabase
+        .from("properties")
+        .select("id, title, city, country, type, rental_period, property_type, price, area, currency")
+        .ilike("city", safeCityPattern)
+        .eq("type", assistantEstimate.purpose)
+        .eq("currency", assistantEstimate.currency)
+        .order("created_at", { ascending: false })
+        .limit(100);
+
+      if (assistantEstimate.purpose === "Rent") {
+        query = query.eq("rental_period", assistantEstimate.rentalPeriod);
+      }
+
+      if (assistantEstimate.propertyType !== "All") {
+        query = query.eq("property_type", assistantEstimate.propertyType);
+      }
+
+      const { data, error } = await query;
+      if (error) throw error;
+
+      const comparableListings = (data || []).filter((property) =>
+        Number.isFinite(Number(property.price))
+        && Number(property.price) > 0
+        && Number.isFinite(Number(property.area))
+        && Number(property.area) > 0
+      );
+
+      if (comparableListings.length < 2) {
+        setAssistantTask(null);
+        appendAssistantMessage("assistant", t.aiEstimateNoComparables);
+        return;
+      }
+
+      const pricesPerSquareMetre = comparableListings.map(
+        (property) => Number(property.price) / Number(property.area)
+      );
+      const estimate = {
+        low: Math.min(...pricesPerSquareMetre) * area,
+        high: Math.max(...pricesPerSquareMetre) * area,
+        count: comparableListings.length,
+        area,
+        city,
+        currency: assistantEstimate.currency,
+        rentalPeriod: assistantEstimate.purpose === "Rent"
+          ? assistantEstimate.rentalPeriod
+          : null
+      };
+      setAssistantTask(null);
+      appendAssistantMessage("assistant", t.aiEstimateComputed, { estimate });
+    } catch (error) {
+      appendAssistantMessage("assistant", t.aiSearchError + error.message);
+    } finally {
+      setAssistantBusy(false);
+    }
+  }
+
+  function submitAssistantMessage(event) {
+    event.preventDefault();
+    const prompt = assistantDraft.trim();
+    if (!prompt || assistantBusy) return;
+
+    setAssistantDraft("");
+    const normalizedPrompt = prompt.toLowerCase();
+    let task = null;
+    if (/compare|compar|مقارن|قارن/.test(normalizedPrompt)) {
+      task = "compare";
+    } else if (/estimate|estim|valuation|évalu|تقدير|تقييم/.test(normalizedPrompt)) {
+      task = "estimate";
+    } else if (/procedure|procedur|process|démarch|notary|notaire|إجراء|اجراء|مساطر/.test(normalizedPrompt)) {
+      task = "procedures";
+    } else if (/budget|under|below|within|moins|inférieur|أقل|ميزاني/.test(normalizedPrompt)) {
+      task = "budget";
+      setAssistantBudgetCurrency(marketCurrency);
+      const amount = prompt.match(/\d[\d\s,.]*/)?.[0];
+      const parsedAmount = amount
+        ? Number(amount.replace(/[^\d]/g, ""))
+        : 0;
+      if (parsedAmount > 0) setAssistantBudget(String(parsedAmount));
+      if (/\bEUR\b|€|euro/i.test(prompt)) setAssistantBudgetCurrency("EUR");
+      if (/\bMAD\b|dirham|درهم|د\.م/i.test(prompt)) {
+        setAssistantBudgetCurrency("MAD");
+      }
+    } else if (/city|ville|recommend|recommand|في مدينة|مدينة|اقترح/.test(normalizedPrompt)) {
+      task = "city";
+    }
+
+    if (task) {
+      beginAssistantTask(task, prompt);
+    } else {
+      appendAssistantMessage("user", prompt);
+      appendAssistantMessage("assistant", t.aiUnsupported);
+    }
+  }
+
+  const formatMessageTimestamp = (timestamp) => new Intl.DateTimeFormat(
+    lang === "fr" ? "fr-FR" : lang === "ar" ? "ar-MA" : "en-US",
+    { dateStyle: "medium", timeStyle: "short" }
+  ).format(new Date(timestamp));
+
+  const filtered = searchResults;
+  const activeAdvancedFilterCount = [
+    filter !== "All",
+    advancedFilters.country !== "All",
+    advancedFilters.city.trim() !== "",
+    advancedFilters.propertyType !== "All",
+    advancedFilters.currency !== "All",
+    advancedFilters.minimumPrice !== "",
+    advancedFilters.maximumPrice !== "",
+    advancedFilters.minimumArea !== "",
+    advancedFilters.maximumArea !== "",
+    advancedFilters.minimumBedrooms !== "",
+    advancedFilters.minimumBathrooms !== "",
+    showFavorites
+  ].filter(Boolean).length;
+  const searchPriceUnit = getPriceUnitLabel(
+    advancedFilters.currency,
+    filter,
+    t
+  );
+  const heroPriceUnit = getPriceUnitLabel(heroCurrency, heroPurpose, t);
+
+  const userRoles = profile?.roles || [];
+  const visibleNotifications = notificationsOwnerId === user?.id
+    ? notifications
+    : [];
+  const visibleNotificationUnreadCount = notificationsOwnerId === user?.id
+    ? notificationUnreadCount
+    : 0;
+  const canManageListings = userRoles.some((role) => listingRoles.includes(role));
+  const canReviewSavedProperties = userRoles.some((role) =>
+    savedPropertyRoles.includes(role)
+  );
+  const canRequestRentalBookings = userRoles.includes("tenant");
+  const today = getCurrentDateKey();
+  const dashboardBookingEntries = [
+    ...ownerBookings.map((booking) => ({ booking, ownerView: true })),
+    ...tenantBookings.map((booking) => ({ booking, ownerView: false }))
+  ].sort((first, second) =>
+    first.booking.check_in.localeCompare(second.booking.check_in)
+  );
+  const activeStayEntries = dashboardBookingEntries.filter(({ booking }) =>
+    booking.status === "accepted"
+    && booking.check_in <= today
+    && booking.check_out > today
+  );
+  const upcomingStayEntries = dashboardBookingEntries.filter(({ booking }) =>
+    booking.status === "accepted" && booking.check_in > today
+  );
+  const pendingRequestEntries = dashboardBookingEntries.filter(({ booking }) =>
+    booking.status === "pending"
+  );
+  const bookingHistoryEntries = dashboardBookingEntries.filter(({ booking }) =>
+    booking.status !== "pending"
+    && !(booking.status === "accepted" && booking.check_out > today)
+  );
+  const unreadMessageCount = Object.values(unreadCounts).reduce(
+    (total, count) => total + Number(count || 0),
+    0
+  );
+  const ownedProperties = user
+    ? properties.filter((property) => property.owner_id === user.id)
+    : [];
+  const savedProperties = properties.filter((property) =>
+    favorites.includes(property.id)
+  );
+  const activeConversation = conversations.find(
+    (conversation) => conversation.id === selectedConversationId
+  ) || null;
+  const activeConversationProfile = activeConversation
+    ? conversationProfiles[activeConversation.id] || null
+    : null;
+  const activeConversationProperty = activeConversation
+    ? properties.find(
+      (property) => String(property.id) === String(activeConversation.property_id)
+    ) || null
+    : null;
+  function getAvailabilityFor(property) {
+    return getAvailabilityInfo(
+      property,
+      [...occupancyPeriods, ...acceptedBookingDates],
+      availabilityLoadingForCurrentProperties,
+      occupancyError
+    );
+  }
+
+  const similarProperties = detailProperty
+    ? liveProperties
+      .filter((property) => String(property.id) !== String(detailProperty.id))
+      .map((property) => {
+        const score = Number(
+          Boolean(property.city && detailProperty.city)
+          && property.city === detailProperty.city
+        )
+          + 2 * Number(
+            Boolean(property.country && detailProperty.country)
+            && property.country === detailProperty.country
+          )
+          + 2 * Number(
+            Boolean(property.property_type && detailProperty.property_type)
+            && property.property_type === detailProperty.property_type
+          )
+          + Number(
+            getPropertyPurposeValue(property)
+            && getPropertyPurposeValue(property) === getPropertyPurposeValue(detailProperty)
+          );
+        return { property, score };
+      })
+      .filter(({ score }) => score > 0)
+      .sort((first, second) =>
+        second.score - first.score
+        || (Date.parse(second.property.created_at || "") || 0)
+          - (Date.parse(first.property.created_at || "") || 0)
+      )
+      .slice(0, 3)
+      .map(({ property }) => property)
+    : [];
+
+  function navigateToHome(target = "#home") {
+    const hash = target.startsWith("#") ? target : `#${target}`;
+    window.history.pushState(null, "", `/${hash}`);
+    setPropertyRouteId(null);
+    setDetailProperty(null);
+    setDetailLoading(false);
+    setDetailError("");
+    setDetailNotFound(false);
+    setContactError("");
+    setShareStatus("");
+    setMobileNavOpen(false);
+
+    window.requestAnimationFrame(() => {
+      window.requestAnimationFrame(() => {
+        document.querySelector(hash)?.scrollIntoView({
+          behavior: "smooth",
+          block: "start"
+        });
+      });
+    });
+  }
+
+  function navigateToProperty(property) {
+    if (property?.id === null || property?.id === undefined) return;
+    const path = `/properties/${encodeURIComponent(String(property.id))}`;
+    if (window.location.pathname !== path) {
+      window.history.pushState(null, "", path);
+    }
+    setPropertyRouteId(String(property.id));
+    setDetailProperty(null);
+    setDetailLoading(true);
+    setDetailError("");
+    setDetailNotFound(false);
+    setContactError("");
+    setShareStatus("");
+    setMobileNavOpen(false);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function retryPropertyDetail() {
+    setDetailLoading(true);
+    setDetailProperty(null);
+    setDetailError("");
+    setDetailNotFound(false);
+    setDetailRefreshTick((current) => current + 1);
+  }
+
+  async function setPropertyAvailabilityStatus(propertyId, status) {
+    if (!user || !supabase) throw new Error(t.availabilityDataUnavailable);
+    if (!["available", "temporarily_unavailable"].includes(status)) {
+      throw new Error(t.availabilityDataUnavailable);
+    }
+
+    const { data, error } = await supabase
+      .from("properties")
+      .update({ availability_status: status })
+      .eq("id", propertyId)
+      .eq("owner_id", user.id)
+      .select("id, availability_status")
+      .single();
+
+    if (error) throw error;
+    const updateStatus = (property) => (
+      String(property.id) === String(data.id)
+        ? { ...property, availability_status: data.availability_status }
+        : property
+    );
+    setProperties((current) => current.map(updateStatus));
+    setLiveProperties((current) => current.map(updateStatus));
+    setDetailProperty((current) => current ? updateStatus(current) : current);
+  }
+
+  async function createOccupancyPeriod(propertyId, dates) {
+    if (!user || !supabase) throw new Error(t.availabilityDataUnavailable);
+    const { data, error } = await supabase
+      .from("property_occupancy_periods")
+      .insert({
+        property_id: propertyId,
+        start_date: dates.start_date,
+        end_date: dates.end_date
+      })
+      .select("id, property_id, start_date, end_date")
+      .single();
+
+    if (error) throw error;
+    setOccupancyPeriods((current) => [
+      ...current,
+      data
+    ].sort((first, second) => first.start_date.localeCompare(second.start_date)));
+  }
+
+  async function updateOccupancyPeriod(periodId, dates) {
+    if (!user || !supabase) throw new Error(t.availabilityDataUnavailable);
+    const { data, error } = await supabase
+      .from("property_occupancy_periods")
+      .update({
+        start_date: dates.start_date,
+        end_date: dates.end_date
+      })
+      .eq("id", periodId)
+      .select("id, property_id, start_date, end_date")
+      .single();
+
+    if (error) throw error;
+    setOccupancyPeriods((current) => current.map((period) =>
+      String(period.id) === String(data.id) ? data : period
+    ).sort((first, second) => first.start_date.localeCompare(second.start_date)));
+  }
+
+  async function cancelOccupancyPeriod(periodId) {
+    if (!user || !supabase) throw new Error(t.availabilityDataUnavailable);
+    const { error } = await supabase
+      .from("property_occupancy_periods")
+      .delete()
+      .eq("id", periodId)
+      .select("id")
+      .single();
+
+    if (error) throw error;
+    setOccupancyPeriods((current) => current.filter(
+      (period) => String(period.id) !== String(periodId)
+    ));
+  }
+
+  function retryOccupancyLoad() {
+    setOccupancyRefreshTick((current) => current + 1);
+  }
+
+  async function copyPropertyLink(property) {
+    const url = new URL(
+      `/properties/${encodeURIComponent(String(property.id))}`,
+      window.location.origin
+    ).toString();
+
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(url);
+      } else {
+        const temporaryInput = document.createElement("textarea");
+        temporaryInput.value = url;
+        temporaryInput.setAttribute("readonly", "");
+        temporaryInput.style.position = "fixed";
+        temporaryInput.style.opacity = "0";
+        document.body.appendChild(temporaryInput);
+        temporaryInput.select();
+        const copied = document.execCommand("copy");
+        temporaryInput.remove();
+        if (!copied) throw new Error(t.copyUnavailable);
+      }
+      setShareStatus(t.linkCopied);
+    } catch (error) {
+      setShareStatus(t.linkCopyError + error.message);
+    }
+  }
+
+  async function shareProperty(property) {
+    if (!property) return;
+    const url = new URL(
+      `/properties/${encodeURIComponent(String(property.id))}`,
+      window.location.origin
+    ).toString();
+
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: property.title,
+          text: property.title,
+          url
+        });
+        setShareStatus(t.shareSuccess);
+        return;
+      } catch (error) {
+        if (error.name === "AbortError") return;
+      }
+    }
+
+    await copyPropertyLink(property);
+  }
+
+  function openPropertyForm() {
+    clearPropertyPhotoPreviews();
+    setEditingPropertyId(null);
+    setForm({ ...emptyPropertyForm, country: profile?.country || "Morocco" });
+    setPropertyPhotos([]);
+    setPropertyPhotoUrlDraft("");
+    setPropertyFormError("");
+    setShowForm(true);
+  }
+
+  function clearPropertyPhotoPreviews() {
+    propertyPhotoPreviewUrlsRef.current.forEach((url) => URL.revokeObjectURL(url));
+    propertyPhotoPreviewUrlsRef.current.clear();
+  }
+
+  function closePropertyForm() {
+    clearPropertyPhotoPreviews();
+    setPropertyPhotos([]);
+    setPropertyFormError("");
+    setShowForm(false);
+  }
+
+  function openPropertyEditor(property) {
+    clearPropertyPhotoPreviews();
+    setEditingPropertyId(property.id);
+    setForm({
+      ...emptyPropertyForm,
+      title: property.title || "",
+      city: property.city || "",
+      country: property.country === "France" ? "France" : "Morocco",
+      property_type: property.property_type || "Apartment",
+      type: property.type || "Rent",
+      rental_period: property.rental_period || "monthly",
+      availability_start: property.availability_start || "",
+      availability_end: property.availability_end || "",
+      check_in_time: property.check_in_time || "",
+      check_out_time: property.check_out_time || "",
+      price: property.price ?? "",
+      area: property.area ?? "",
+      bedrooms: property.bedrooms ?? "1",
+      bathrooms: property.bathrooms ?? "1",
+      description: property.description || ""
+    });
+    setPropertyPhotos(getPropertyImageUrls(property).map((url, index) => ({
+      id: `existing-${index}-${url}`,
+      url,
+      isNew: false
+    })));
+    setPropertyPhotoUrlDraft("");
+    setPropertyFormError("");
+    setShowForm(true);
+  }
+
+  function handlePropertyPhotoFiles(event) {
+    const files = Array.from(event.target.files || []);
+    event.target.value = "";
+    if (files.length === 0) return;
+
+    const availableSlots = Math.max(0, MAX_PROPERTY_PHOTOS - propertyPhotos.length);
+    const acceptedFiles = [];
+    let error = "";
+
+    files.forEach((file) => {
+      if (!getImageFileExtension(file)) {
+        error = t.unsupportedImage;
+      } else if (file.size > MAX_IMAGE_FILE_SIZE) {
+        error = t.imageTooLarge;
+      } else if (acceptedFiles.length < availableSlots) {
+        acceptedFiles.push(file);
+      } else {
+        error = t.maxPhotosReached;
+      }
+    });
+
+    const newPhotos = acceptedFiles.map((file) => {
+      const previewUrl = URL.createObjectURL(file);
+      propertyPhotoPreviewUrlsRef.current.add(previewUrl);
+      return {
+        id: crypto.randomUUID(),
+        url: previewUrl,
+        file,
+        isNew: true
+      };
+    });
+
+    if (newPhotos.length > 0) {
+      setPropertyPhotos((current) => [...current, ...newPhotos]);
+    }
+    setPropertyFormError(error);
+  }
+
+  function addPropertyPhotoUrl() {
+    const value = propertyPhotoUrlDraft.trim();
+    let parsedUrl;
+    try {
+      parsedUrl = new URL(value);
+    } catch {
+      setPropertyFormError(t.photoUrlInvalid);
+      return;
+    }
+
+    if (!["http:", "https:"].includes(parsedUrl.protocol)) {
+      setPropertyFormError(t.photoUrlInvalid);
+      return;
+    }
+    if (propertyPhotos.length >= MAX_PROPERTY_PHOTOS) {
+      setPropertyFormError(t.maxPhotosReached);
+      return;
+    }
+    if (propertyPhotos.some((photo) => photo.url === value)) {
+      setPropertyPhotoUrlDraft("");
+      setPropertyFormError("");
+      return;
+    }
+
+    setPropertyPhotos((current) => [
+      ...current,
+      { id: `url-${crypto.randomUUID()}`, url: value, isNew: false }
+    ]);
+    setPropertyPhotoUrlDraft("");
+    setPropertyFormError("");
+  }
+
+  function removePropertyPhoto(photoId) {
+    const photo = propertyPhotos.find((item) => item.id === photoId);
+    if (photo?.file && propertyPhotoPreviewUrlsRef.current.has(photo.url)) {
+      URL.revokeObjectURL(photo.url);
+      propertyPhotoPreviewUrlsRef.current.delete(photo.url);
+    }
+    setPropertyPhotos((current) => current.filter((item) => item.id !== photoId));
+  }
+
+  function movePropertyPhoto(photoId, offset) {
+    setPropertyPhotos((current) => {
+      const index = current.findIndex((photo) => photo.id === photoId);
+      const targetIndex = index + offset;
+      if (index < 0 || targetIndex < 0 || targetIndex >= current.length) return current;
+      const reordered = [...current];
+      [reordered[index], reordered[targetIndex]] = [reordered[targetIndex], reordered[index]];
+      return reordered;
+    });
+  }
+
+  function clearSearchFilters() {
+    setSearch("");
+    setFilter("All");
+    setAdvancedFilters(defaultSearchFilters);
+    setShowFavorites(false);
+  }
+
+  function submitHeroSearch(event) {
+    event.preventDefault();
+    const hasBudget = heroBudget.trim() !== "";
+    setSearch(heroLocation.trim());
+    setFilter(heroPurpose);
+    setAdvancedFilters({
+      ...defaultSearchFilters,
+      propertyType: heroPropertyType,
+      currency: hasBudget ? heroCurrency : "All",
+      maximumPrice: heroBudget
+    });
+    setShowFavorites(false);
+    setMobileNavOpen(false);
+    document.getElementById("properties")?.scrollIntoView({
+      behavior: "smooth",
+      block: "start"
+    });
+  }
+
+  function selectPropertyCategory(propertyType) {
+    setSearch("");
+    setFilter("All");
+    setAdvancedFilters({
+      ...defaultSearchFilters,
+      propertyType
+    });
+    setShowFavorites(false);
+    document.getElementById("properties")?.scrollIntoView({
+      behavior: "smooth",
+      block: "start"
+    });
+  }
+
+  function selectHomepagePurpose(purpose) {
+    setSearch("");
+    setFilter(purpose);
+    setAdvancedFilters(defaultSearchFilters);
+    setShowFavorites(false);
+    setMobileNavOpen(false);
+    document.getElementById("properties")?.scrollIntoView({
+      behavior: "smooth",
+      block: "start"
+    });
+  }
+
+  function openMessagesFromFooter(event) {
+    event.preventDefault();
+    if (!requireLogin()) return;
+    document.getElementById("messages")?.scrollIntoView({
+      behavior: "smooth",
+      block: "start"
+    });
+  }
+
+  async function addProperty(e) {
+    e.preventDefault();
+    if (!requireLogin()) return;
+
+    if (
+      form.type === "Rent"
+      && ["daily", "weekly"].includes(form.rental_period)
+      && form.availability_start
+      && form.availability_end
+      && form.availability_end < form.availability_start
+    ) {
+      setPropertyFormError(t.invalidAvailabilityDates);
+      return;
+    }
+
+    if (!supabase) {
+      setPropertyFormError(t.demoMode);
+      return;
+    }
+
+    setPropertySaving(true);
+    setPropertyFormError("");
+    const uploadedPhotoPaths = [];
+    let photoUploadPending = false;
+
+    try {
+      const photoUrls = [];
+      for (const photo of propertyPhotos) {
+        if (photo.file) {
+          photoUploadPending = true;
+          const uploadedPhoto = await uploadMediaPhoto(
+            supabase,
+            user.id,
+            "properties",
+            photo.file,
+            t.unsupportedImage
+          );
+          uploadedPhotoPaths.push(uploadedPhoto.objectPath);
+          photoUrls.push(uploadedPhoto.publicUrl);
+          photoUploadPending = false;
+        } else {
+          photoUrls.push(photo.url);
+        }
+      }
+
+      const property = {
+        title: form.title.trim(),
+        city: form.city.trim(),
+        country: form.country,
+        property_type: form.property_type,
+        type: form.type,
+        rental_period: form.type === "Rent" ? form.rental_period : null,
+        availability_start: form.type === "Rent"
+          && ["daily", "weekly"].includes(form.rental_period)
+          ? form.availability_start || null
+          : null,
+        availability_end: form.type === "Rent"
+          && ["daily", "weekly"].includes(form.rental_period)
+          ? form.availability_end || null
+          : null,
+        check_in_time: form.type === "Rent"
+          && ["daily", "weekly"].includes(form.rental_period)
+          ? form.check_in_time || null
+          : null,
+        check_out_time: form.type === "Rent"
+          && ["daily", "weekly"].includes(form.rental_period)
+          ? form.check_out_time || null
+          : null,
+        price: Number(form.price),
+        area: Number(form.area),
+        bedrooms: Number(form.bedrooms),
+        bathrooms: Number(form.bathrooms),
+        currency: form.country === "France" ? "EUR" : "MAD",
+        image: photoUrls[0] || "",
+        images: photoUrls,
+        description: form.description.trim()
+      };
+
+      const query = editingPropertyId !== null
+        ? supabase
+          .from("properties")
+          .update(property)
+          .eq("id", editingPropertyId)
+          .eq("owner_id", user.id)
+        : supabase
+          .from("properties")
+          .insert([{ ...property, owner_id: user.id }]);
+      const { data, error } = await query.select().single();
+      if (error) throw error;
+
+      if (editingPropertyId !== null) {
+        const updateProperty = (current) => current.map((item) =>
+          String(item.id) === String(data.id) ? data : item
+        );
+        setProperties(updateProperty);
+        setLiveProperties(updateProperty);
+        setDetailProperty((current) => (
+          current && String(current.id) === String(data.id) ? data : current
+        ));
+      } else {
+        setProperties((current) => [data, ...current]);
+        setLiveProperties((current) => [data, ...current]);
+      }
+
+      closePropertyForm();
+    } catch (error) {
+      let message = photoUploadPending
+        ? t.photoUploadError + error.message
+        : t.propertySaveError + error.message;
+      if (uploadedPhotoPaths.length > 0) {
+        try {
+          const { error: cleanupError } = await supabase.storage
+            .from(MEDIA_BUCKET)
+            .remove(uploadedPhotoPaths);
+          if (cleanupError) {
+            message += ` ${t.photoCleanupWarning}${cleanupError.message}`;
+          }
+        } catch (cleanupError) {
+          message += ` ${t.photoCleanupWarning}${cleanupError.message}`;
+        }
+      }
+      setPropertyFormError(message);
+    } finally {
+      setPropertySaving(false);
+    }
+  }
+
+  function renderBookingCards(entries) {
+    return (
+      <div className="rental-booking-list">
+        {entries.map(({ booking, ownerView }) => {
+          const property = [...properties, ...liveProperties].find(
+            (item) => String(item.id) === String(booking.property_id)
+          );
+          return (
+            <RentalBookingCard
+              key={`${ownerView ? "owner" : "tenant"}-${booking.id}`}
+              booking={{
+                ...booking,
+                focused: String(booking.id) === focusedBookingId
+              }}
+              property={property}
+              ownerView={ownerView}
+              actionLoading={bookingActionLoadingId === booking.id}
+              actionError={bookingActionErrors[booking.id]}
+              lang={lang}
+              t={t}
+              onManage={manageRentalBooking}
+              onMessage={openBookingConversation}
+              onViewProperty={navigateToProperty}
+              reviewed={reviewedBookingIds.includes(booking.id)}
+              statusHistory={bookingStatusHistory[booking.id] || []}
+              onReviewSubmitted={(bookingId) => {
+                setReviewedBookingIds((current) => [...new Set([...current, bookingId])]);
+                setReviewRefreshTick((current) => current + 1);
+              }}
+            />
+          );
+        })}
+      </div>
+    );
+  }
+
+  function renderBookingStatusGroup(title, entries) {
+    if (entries.length === 0) return null;
+    return (
+      <div className="booking-dashboard-group">
+        <h4>{title}<span>{entries.length}</span></h4>
+        {renderBookingCards(entries)}
+      </div>
+    );
+  }
+
+  return (
+    <div className="app" dir={isArabic ? "rtl" : "ltr"} lang={lang}>
+      <nav className="navbar">
+        <a
+          className="logo"
+          href="/#home"
+          onClick={(event) => {
+            event.preventDefault();
+            navigateToHome("#home");
+          }}
+        >
+          <BrandLogo />
+        </a>
+
+        <button
+          className="mobile-nav-toggle"
+          type="button"
+          aria-label={mobileNavOpen ? t.closeMenu : t.openMenu}
+          aria-expanded={mobileNavOpen}
+          aria-controls="primary-navigation"
+          onClick={() => setMobileNavOpen((current) => !current)}
+        >
+          <span aria-hidden="true">{mobileNavOpen ? "×" : "☰"}</span>
+        </button>
+
+        <div
+          className={`nav-content ${mobileNavOpen ? "open" : ""}`}
+          id="primary-navigation"
+        >
+          <div className="nav-links">
+            <a href="/#home" onClick={(event) => {
+              event.preventDefault();
+              navigateToHome("#home");
+            }}>{t.home}</a>
+            <a href="/#properties" onClick={(event) => {
+              event.preventDefault();
+              navigateToHome("#properties");
+            }}>{t.explore}</a>
+            <a href="/#categories" onClick={(event) => {
+              event.preventDefault();
+              navigateToHome("#categories");
+            }}>{t.categoriesNav}</a>
+            <a href="#dashboard" onClick={(event) => {
+              if (!requireLogin()) {
+                event.preventDefault();
+                return;
+              }
+              event.preventDefault();
+              navigateToHome("#dashboard");
+            }}>{t.manage}</a>
+            <a href="/#ai" onClick={(event) => {
+              event.preventDefault();
+              navigateToHome("#ai");
+            }}>{t.ai}</a>
+
+            <button className="favorite-nav" type="button" onClick={() => {
+              setShowFavorites(true);
+              navigateToHome("#properties");
+            }}>
+              ♡ {t.favorites} ({favorites.length})
+            </button>
+          </div>
+
+          <div className="nav-actions">
+            <select
+              className="language-select"
+              value={lang}
+              onChange={(e) => {
+                setLang(e.target.value);
+                setMobileNavOpen(false);
+              }}
+              aria-label={t.footerLanguage}
+            >
+              <option value="fr">🇫🇷 Français</option>
+              <option value="en">🇬🇧 English</option>
+              <option value="ar">🇲🇦 العربية</option>
+            </select>
+
+            {user && (
+              <button
+                className="profile-nav"
+                type="button"
+                aria-expanded={profileEditing}
+                onClick={() => {
+                  setMobileNavOpen(false);
+                  openProfileEditor();
+                }}
+              >
+                {t.myProfile}
+              </button>
+            )}
+
+            {user ? (
+              <button className="add-nav" type="button" onClick={() => {
+                setMobileNavOpen(false);
+                handleLogout();
+              }}>
+                {t.logout}
+              </button>
+            ) : (
+              <button className="add-nav" type="button" onClick={() => {
+                setMobileNavOpen(false);
+                setAuthMode("login");
+                setAuthMessage("");
+                setShowAuth(true);
+              }}>
+                {t.login}
+              </button>
+            )}
+          </div>
+        </div>
+      </nav>
+
+      <main>
+        {propertyRouteId !== null ? (
+          <PropertyDetailPage
+            key={propertyRouteId}
+            property={detailProperty}
+            loading={Boolean(supabase) && detailLoading}
+            error={propertyRouteId === ""
+              ? ""
+              : !supabase
+                ? t.detailDataUnavailable
+                : detailError}
+            notFound={detailNotFound || propertyRouteId === ""}
+            similarProperties={similarProperties}
+            similarLoading={loading}
+            similarError={message}
+            availability={getAvailabilityFor(detailProperty)}
+            occupancyPeriods={[...occupancyPeriods, ...acceptedBookingDates]}
+            availabilityLoading={availabilityLoadingForCurrentProperties}
+            availabilityError={occupancyError}
+            onRetryAvailability={retryOccupancyLoad}
+            user={user}
+            favorite={Boolean(detailProperty && favorites.includes(detailProperty.id))}
+            favorites={favorites}
+            userId={userId}
+            contactError={contactError}
+            shareMessage={shareStatus}
+            conversationOpening={conversationOpening}
+            lang={lang}
+            t={t}
+            formatPrice={formatPrice}
+            onBack={() => navigateToHome("#properties")}
+            onRetry={retryPropertyDetail}
+            onToggleFavorite={(property = detailProperty) => {
+              if (property) toggleFavorite(property.id);
+            }}
+            onContact={openConversation}
+            onShare={() => shareProperty(detailProperty)}
+            onCopyLink={() => detailProperty && copyPropertyLink(detailProperty)}
+            onSelectSimilar={navigateToProperty}
+            onRequireLogin={requireLogin}
+            onRequestBooking={requestRentalBooking}
+            onSubmitReport={submitMarketplaceReport}
+          />
+        ) : (
+          <>
+        <section className="hero" id="home">
+          <div className="hero-layout">
+            <div className="hero-content">
+              <BrandLogo className="hero-brand-lockup" />
+              <p className="eyebrow">{t.eyebrow}</p>
+              <h1>{t.slogan}</h1>
+              <p className="description">{t.heroDesc}</p>
+
+              <form className="hero-search" onSubmit={submitHeroSearch}>
+                <h2>{t.heroSearchTitle}</h2>
+                <div className="hero-search-fields">
+                  <label className="hero-search-location" htmlFor="hero-location">
+                    <span>{t.heroLocation}</span>
+                    <input
+                      id="hero-location"
+                      type="search"
+                      placeholder={t.city}
+                      value={heroLocation}
+                      onChange={(event) => setHeroLocation(event.target.value)}
+                    />
+                  </label>
+                  <label htmlFor="hero-purpose">
+                    <span>{t.listingPurpose}</span>
+                    <select
+                      id="hero-purpose"
+                      value={heroPurpose}
+                      onChange={(event) => setHeroPurpose(event.target.value)}
+                    >
+                      <option value="All">{t.allOptions}</option>
+                      <option value="sale">{t.buy}</option>
+                      <option value="rent">{t.rent}</option>
+                    </select>
+                  </label>
+                  <label htmlFor="hero-property-type">
+                    <span>{t.propertyType}</span>
+                    <select
+                      id="hero-property-type"
+                      value={heroPropertyType}
+                      onChange={(event) => setHeroPropertyType(event.target.value)}
+                    >
+                      <option value="All">{t.allOptions}</option>
+                      {propertyTypeValues.map((propertyType) => (
+                        <option key={propertyType} value={propertyType}>
+                          {t.propertyTypeNames[propertyType]}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <label htmlFor="hero-budget">
+                    <span>{t.heroBudget} ({heroPriceUnit})</span>
+                    <div className="hero-budget-control">
+                      <input
+                        id="hero-budget"
+                        type="number"
+                        min="0"
+                        step="any"
+                        placeholder="—"
+                        value={heroBudget}
+                        onChange={(event) => setHeroBudget(event.target.value)}
+                      />
+                      <select
+                        aria-label={t.currency}
+                        value={heroCurrency}
+                        onChange={(event) => setHeroCurrency(event.target.value)}
+                      >
+                        <option value="MAD">MAD</option>
+                        <option value="EUR">EUR</option>
+                      </select>
+                    </div>
+                  </label>
+                  <button className="primary hero-search-button" type="submit">
+                    <span aria-hidden="true">⌕</span>
+                    {t.heroSearchButton}
+                  </button>
+                </div>
+              </form>
+
+              <div className="hero-entrypoints">
+                <a href="#properties" onClick={() => setMobileNavOpen(false)}>
+                  <span aria-hidden="true">⌂</span>{t.discoverAction}
+                </a>
+                <a href="#dashboard" onClick={(event) => {
+                  if (!requireLogin()) {
+                    event.preventDefault();
+                    return;
+                  }
+                  setMobileNavOpen(false);
+                }}>
+                  <span aria-hidden="true">↗</span>{t.manageAction}
+                </a>
+                <a href="#ai" onClick={() => setMobileNavOpen(false)}>
+                  <span aria-hidden="true">✦</span>{t.aiAction}
+                </a>
+              </div>
+            </div>
+
+            <div className="hero-visual">
+              <img
+                src="https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?w=1400&q=85"
+                alt=""
+                fetchPriority="high"
+              />
+              <div className="hero-visual-caption">
+                <span className="hero-visual-mark" aria-hidden="true">✦</span>
+                <div>
+                  <strong>{t.slogan}</strong>
+                  <p>{t.france} <span aria-hidden="true">·</span> {t.morocco}</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section className="featured-section" id="featured">
+          <div className="section-heading">
+            <div>
+              <p className="eyebrow">{t.eyebrow}</p>
+              <h2>{t.featuredTitle}</h2>
+              <p>{t.featuredDesc}</p>
+            </div>
+            <a className="text-link" href="#properties">
+              {t.exploreBtn} <span aria-hidden="true">→</span>
+            </a>
+          </div>
+          {loading ? (
+            <p className="featured-empty" role="status">{t.loading}</p>
+          ) : liveProperties.length > 0 ? (
+            <div className="property-grid featured-grid">
+              {liveProperties.slice(0, 3).map((property) => (
+                <PropertyCard
+                  key={property.id}
+                  property={property}
+                  reviewSummary={propertyReviewSummaries[String(property.id)]}
+                  favorite={favorites.includes(property.id)}
+                  availabilityInfo={getAvailabilityFor(property)}
+                  onToggleFavorite={() => toggleFavorite(property.id)}
+                  onSelect={() => navigateToProperty(property)}
+                  formatPrice={formatPrice}
+                  lang={lang}
+                  t={t}
+                />
+              ))}
+            </div>
+          ) : (
+            <div className="featured-empty">
+              <span aria-hidden="true">⌂</span>
+              <p>{supabase ? t.featuredEmpty : t.listingsNotConfigured}</p>
+            </div>
+          )}
+        </section>
+
+        <section className="home-pathways" aria-labelledby="home-pathways-title">
+          <div className="home-pathways-heading">
+            <p className="eyebrow">{t.journeyEyebrow}</p>
+            <h2 id="home-pathways-title">{t.journeyTitle}</h2>
+          </div>
+          <div className="home-pathways-grid">
+            <article className="home-pathway-card">
+              <span className="home-pathway-icon" aria-hidden="true">⌂</span>
+              <h3>{t.buyPathwayTitle}</h3>
+              <p>{t.buyPathwayDesc}</p>
+              <button
+                type="button"
+                className="home-pathway-action"
+                onClick={() => selectHomepagePurpose("sale")}
+              >
+                {t.buyPathwayAction}<span aria-hidden="true">→</span>
+              </button>
+            </article>
+            <article className="home-pathway-card">
+              <span className="home-pathway-icon" aria-hidden="true">⌑</span>
+              <h3>{t.rentPathwayTitle}</h3>
+              <p>{t.rentPathwayDesc}</p>
+              <button
+                type="button"
+                className="home-pathway-action"
+                onClick={() => selectHomepagePurpose("rent")}
+              >
+                {t.rentPathwayAction}<span aria-hidden="true">→</span>
+              </button>
+            </article>
+            <article className="home-pathway-card">
+              <span className="home-pathway-icon" aria-hidden="true">↗</span>
+              <h3>{t.sellPathwayTitle}</h3>
+              <p>{t.sellPathwayDesc}</p>
+              <button
+                type="button"
+                className="home-pathway-action"
+                onClick={() => {
+                  if (requireLogin()) openPropertyForm();
+                }}
+              >
+                {t.sellPathwayAction}<span aria-hidden="true">→</span>
+              </button>
+            </article>
+            <article className="home-pathway-card">
+              <span className="home-pathway-icon" aria-hidden="true">✦</span>
+              <h3>{t.servicesPathwayTitle}</h3>
+              <p>{t.servicesPathwayDesc}</p>
+              <a className="home-pathway-action" href="#dashboard" onClick={(event) => {
+                if (!requireLogin()) {
+                  event.preventDefault();
+                  return;
+                }
+                setMobileNavOpen(false);
+              }}>
+                {t.servicesPathwayAction}<span aria-hidden="true">→</span>
+              </a>
+            </article>
+          </div>
+        </section>
+
+        <section className="categories-section" id="categories">
+          <div className="section-heading">
+            <div>
+              <p className="eyebrow">{t.discover}</p>
+              <h2>{t.browseCategories}</h2>
+            </div>
+          </div>
+          <div className="category-grid">
+            {[
+              { value: "Apartment", icon: "▱" },
+              { value: "House", icon: "⌂" },
+              { value: "Villa", icon: "◇" },
+              { value: "Studio", icon: "▣" },
+              { value: "Land", icon: "⌗" },
+              { value: "Commercial", icon: "▦" }
+            ].map((category) => (
+              <button
+                className="category-card"
+                key={category.value}
+                type="button"
+                onClick={() => selectPropertyCategory(category.value)}
+              >
+                <span aria-hidden="true">{category.icon}</span>
+                <strong>{t.propertyTypeNames[category.value]}</strong>
+                <span className="category-arrow" aria-hidden="true">↗</span>
+              </button>
+            ))}
+          </div>
+        </section>
+
+        <section className="properties-section" id="properties">
+          <div className="section-heading">
+            <div>
+              <p className="eyebrow">{t.discover}</p>
+              <h2>{showFavorites ? t.yourFavorites : t.properties}</h2>
+              <p>{t.propertyDesc}</p>
+            </div>
+            <button className="primary" onClick={() => {
+              if (requireLogin()) openPropertyForm();
+            }}>
+              + {t.add}
+            </button>
+          </div>
+
+          <div className="search-bar">
+            <input
+              aria-label={t.search}
+              placeholder={t.search}
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+            />
+
+            <select
+              aria-label={t.listingPurpose}
+              value={filter}
+              onChange={(e) => setFilter(e.target.value)}
+            >
+              <option value="All">{t.all}</option>
+              {listingPurposeOptions.map(({ value, label }) => (
+                <option key={value} value={value}>{t[label]}</option>
+              ))}
+            </select>
+
+            {showFavorites && (
+              <button className="clear-btn" onClick={() => setShowFavorites(false)}>
+                {t.showAll}
+              </button>
+            )}
+
+            <button
+              className="secondary advanced-filter-toggle"
+              type="button"
+              aria-expanded={advancedFiltersOpen}
+              aria-controls="advanced-property-filters"
+              onClick={() => setAdvancedFiltersOpen((current) => !current)}
+            >
+              {t.advancedFilters}
+              {activeAdvancedFilterCount > 0 && (
+                <span className="active-filter-count">
+                  {activeAdvancedFilterCount}
+                </span>
+              )}
+            </button>
+          </div>
+
+          {advancedFiltersOpen && (
+            <div className="advanced-filter-panel" id="advanced-property-filters">
+              <div className="advanced-filter-grid">
+                <div className="search-filter-field">
+                  <label htmlFor="search-country">{t.country}</label>
+                  <select
+                    id="search-country"
+                    value={advancedFilters.country}
+                    onChange={(e) => setAdvancedFilters((current) => ({
+                      ...current,
+                      country: e.target.value
+                    }))}
+                  >
+                    <option value="All">{t.allOptions}</option>
+                    <option value="Morocco">{t.morocco}</option>
+                    <option value="France">{t.france}</option>
+                    <option value="Unspecified">{t.unspecified}</option>
+                  </select>
+                </div>
+
+                <div className="search-filter-field">
+                  <label htmlFor="search-city">{t.city}</label>
+                  <input
+                    id="search-city"
+                    value={advancedFilters.city}
+                    onChange={(e) => setAdvancedFilters((current) => ({
+                      ...current,
+                      city: e.target.value
+                    }))}
+                  />
+                </div>
+
+                <div className="search-filter-field">
+                  <label htmlFor="search-purpose">{t.listingPurpose}</label>
+                  <select
+                    id="search-purpose"
+                    value={filter}
+                    onChange={(e) => setFilter(e.target.value)}
+                  >
+                    <option value="All">{t.allOptions}</option>
+                    {listingPurposeOptions.map(({ value, label }) => (
+                      <option key={value} value={value}>{t[label]}</option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="search-filter-field">
+                  <label htmlFor="search-property-type">{t.propertyType}</label>
+                  <select
+                    id="search-property-type"
+                    value={advancedFilters.propertyType}
+                    onChange={(e) => setAdvancedFilters((current) => ({
+                      ...current,
+                      propertyType: e.target.value
+                    }))}
+                  >
+                    <option value="All">{t.allOptions}</option>
+                    {propertyTypeValues.map((propertyType) => (
+                      <option key={propertyType} value={propertyType}>
+                        {t.propertyTypeNames[propertyType]}
+                      </option>
+                    ))}
+                    <option value="Unspecified">{t.unspecified}</option>
+                  </select>
+                </div>
+
+                <div className="search-filter-field">
+                  <label htmlFor="search-currency">{t.currency}</label>
+                  <select
+                    id="search-currency"
+                    value={advancedFilters.currency}
+                    onChange={(e) => setAdvancedFilters((current) => ({
+                      ...current,
+                      currency: e.target.value
+                    }))}
+                  >
+                    <option value="All">{t.allOptions}</option>
+                    <option value="MAD">MAD</option>
+                    <option value="EUR">EUR</option>
+                  </select>
+                </div>
+
+                <div className="search-filter-field">
+                  <label htmlFor="search-min-price">
+                    {t.minimumPrice} ({searchPriceUnit})
+                  </label>
+                  <input
+                    id="search-min-price"
+                    type="number"
+                    min="0"
+                    step="0.01"
+                    value={advancedFilters.minimumPrice}
+                    onChange={(e) => setAdvancedFilters((current) => ({
+                      ...current,
+                      minimumPrice: e.target.value
+                    }))}
+                  />
+                </div>
+
+                <div className="search-filter-field">
+                  <label htmlFor="search-max-price">
+                    {t.maximumPrice} ({searchPriceUnit})
+                  </label>
+                  <input
+                    id="search-max-price"
+                    type="number"
+                    min="0"
+                    step="0.01"
+                    value={advancedFilters.maximumPrice}
+                    onChange={(e) => setAdvancedFilters((current) => ({
+                      ...current,
+                      maximumPrice: e.target.value
+                    }))}
+                  />
+                </div>
+
+                <div className="search-filter-field">
+                  <label htmlFor="search-min-area">{t.minimumArea}</label>
+                  <input
+                    id="search-min-area"
+                    type="number"
+                    min="0"
+                    step="0.01"
+                    value={advancedFilters.minimumArea}
+                    onChange={(e) => setAdvancedFilters((current) => ({
+                      ...current,
+                      minimumArea: e.target.value
+                    }))}
+                  />
+                </div>
+
+                <div className="search-filter-field">
+                  <label htmlFor="search-max-area">{t.maximumArea}</label>
+                  <input
+                    id="search-max-area"
+                    type="number"
+                    min="0"
+                    step="0.01"
+                    value={advancedFilters.maximumArea}
+                    onChange={(e) => setAdvancedFilters((current) => ({
+                      ...current,
+                      maximumArea: e.target.value
+                    }))}
+                  />
+                </div>
+
+                <div className="search-filter-field">
+                  <label htmlFor="search-min-bedrooms">{t.minimumBedrooms}</label>
+                  <input
+                    id="search-min-bedrooms"
+                    type="number"
+                    min="0"
+                    step="1"
+                    value={advancedFilters.minimumBedrooms}
+                    onChange={(e) => setAdvancedFilters((current) => ({
+                      ...current,
+                      minimumBedrooms: e.target.value
+                    }))}
+                  />
+                </div>
+
+                <div className="search-filter-field">
+                  <label htmlFor="search-min-bathrooms">{t.minimumBathrooms}</label>
+                  <input
+                    id="search-min-bathrooms"
+                    type="number"
+                    min="0"
+                    step="1"
+                    value={advancedFilters.minimumBathrooms}
+                    onChange={(e) => setAdvancedFilters((current) => ({
+                      ...current,
+                      minimumBathrooms: e.target.value
+                    }))}
+                  />
+                </div>
+
+                <div className="search-filter-field">
+                  <label htmlFor="search-sort">{t.sortBy}</label>
+                  <select
+                    id="search-sort"
+                    value={advancedFilters.sort}
+                    onChange={(e) => setAdvancedFilters((current) => ({
+                      ...current,
+                      sort: e.target.value
+                    }))}
+                  >
+                    <option value="newest">{t.newestFirst}</option>
+                    <option value="priceAscending">{t.priceAscending}</option>
+                    <option value="priceDescending">{t.priceDescending}</option>
+                  </select>
+                </div>
+              </div>
+
+              <p className="search-currency-hint">{t.currencyPriceHint}</p>
+              <div className="advanced-filter-actions">
+                <button
+                  className="secondary"
+                  type="button"
+                  onClick={clearSearchFilters}
+                >
+                  {t.clearAllFilters}
+                </button>
+              </div>
+            </div>
+          )}
+
+          <div className="search-results-summary" aria-live="polite">
+            <strong>{searchResultCount}</strong> {t.matchingProperties}
+            {searchLoading && (
+              <span className="search-loading">{t.searchingProperties}</span>
+            )}
+          </div>
+          {searchError && <p className="search-error" role="alert">{searchError}</p>}
+
+          {loading && <p>{t.loading}</p>}
+          {message && (
+            <p className="search-error" role="alert">
+              {t.propertiesLoadError}{message}
+            </p>
+          )}
+
+          {!loading && (
+            <div className="property-grid">
+              {filtered.map((p) => (
+                <PropertyCard
+                  key={p.id}
+                  property={p}
+                  reviewSummary={propertyReviewSummaries[String(p.id)]}
+                  favorite={favorites.includes(p.id)}
+                  availabilityInfo={getAvailabilityFor(p)}
+                  onToggleFavorite={() => toggleFavorite(p.id)}
+                  onSelect={() => navigateToProperty(p)}
+                  formatPrice={formatPrice}
+                  lang={lang}
+                  t={t}
+                />
+              ))}
+            </div>
+          )}
+
+          {!loading && filtered.length === 0 && (
+            <div className="empty-state">
+              <h3>{t.noProperties}</h3>
+              <p>{supabase ? t.noPropertiesDesc : t.listingsNotConfigured}</p>
+              <button className="primary" onClick={clearSearchFilters}>
+                {t.reset}
+              </button>
+            </div>
+          )}
+        </section>
+
+        <section className="why-section">
+          <div className="why-heading">
+            <p className="eyebrow">{t.eyebrow}</p>
+            <h2>{t.whyTitle}</h2>
+            <p>{t.whyDesc}</p>
+          </div>
+          <div className="why-grid">
+            <article className="why-card">
+              <span className="why-icon" aria-hidden="true">⌂</span>
+              <h3>{t.whyLiveTitle}</h3>
+              <p>{t.whyLiveDesc}</p>
+            </article>
+            <article className="why-card">
+              <span className="why-icon" aria-hidden="true">✦</span>
+              <h3>{t.whyToolsTitle}</h3>
+              <p>{t.whyToolsDesc}</p>
+            </article>
+            <article className="why-card">
+              <span className="why-icon" aria-hidden="true">◎</span>
+              <h3>{t.whyMarketsTitle}</h3>
+              <p>{t.whyMarketsDesc}</p>
+            </article>
+          </div>
+        </section>
+
+        <section className="dashboard-section" id="dashboard">
+          {user ? (
+            <>
+              <header className="dashboard-welcome">
+                <h2>{t.dashboard}</h2>
+                <p>{t.dashboardSubtitle}</p>
+              </header>
+
+              <nav className="dashboard-nav" aria-label={t.dashboardNavigation}>
+                {(canManageListings || canRequestRentalBookings) && (
+                  <>
+                    <a href="#stays"><span aria-hidden="true">◷</span>{t.upcomingAndActive}</a>
+                    <a href="#booking-requests"><span aria-hidden="true">↗</span>{t.bookingRequests}</a>
+                    {bookingHistoryEntries.length > 0 && (
+                      <a href="#booking-history">
+                        <span aria-hidden="true">▤</span>{t.bookingHistory}
+                      </a>
+                    )}
+                  </>
+                )}
+                <a href="#messages">
+                  <span aria-hidden="true">✉</span>
+                  {t.messagesAndNotifications}
+                  {unreadMessageCount > 0 && (
+                    <span className="dashboard-nav-count">
+                      {unreadMessageCount > 99 ? "99+" : unreadMessageCount}
+                    </span>
+                  )}
+                </a>
+                {canManageListings && (
+                  <a href="#properties-dashboard"><span aria-hidden="true">⌂</span>{t.myListings}</a>
+                )}
+                {canReviewSavedProperties && (
+                  <a href="#favorites-dashboard"><span aria-hidden="true">♡</span>{t.myFavorites}</a>
+                )}
+                <a href="#profile-settings"><span aria-hidden="true">⚙</span>{t.profileSettings}</a>
+                <a href="#trust-center"><span aria-hidden="true">✓</span>{t.trustCenter}</a>
+              </nav>
+
+              {(canManageListings || canRequestRentalBookings) && (
+                <section className="dashboard-overview" id="bookings">
+                  <div className="dashboard-heading">
+                    <h3>{t.bookings}</h3>
+                    <button
+                      className="secondary dashboard-refresh"
+                      type="button"
+                      disabled={bookingsLoading}
+                      onClick={() => setBookingRefreshTick((current) => current + 1)}
+                    >
+                      {t.tryAgain}
+                    </button>
+                  </div>
+                  {bookingsError && (
+                    <p className="availability-error" role="alert">{bookingsError}</p>
+                  )}
+                  {trustDataError && (
+                    <p className="availability-error" role="alert">{trustDataError}</p>
+                  )}
+                  {bookingsLoading && (
+                    <p className="availability-state" role="status">{t.loading}</p>
+                  )}
+                  <div className="dashboard-stats">
+                    <div className="stat-card">
+                      <span className="stat-icon" aria-hidden="true">◷</span>
+                      <div>
+                        <h3>{bookingsLoading || bookingsError
+                          ? "—"
+                          : upcomingStayEntries.length}</h3>
+                        <p>{t.upcomingStays}</p>
+                      </div>
+                    </div>
+                    <div className="stat-card">
+                      <span className="stat-icon" aria-hidden="true">⌂</span>
+                      <div>
+                        <h3>{bookingsLoading || bookingsError
+                          ? "—"
+                          : activeStayEntries.length}</h3>
+                        <p>{t.activeStays}</p>
+                      </div>
+                    </div>
+                    <div className="stat-card">
+                      <span className="stat-icon" aria-hidden="true">↗</span>
+                      <div>
+                        <h3>{bookingsLoading || bookingsError
+                          ? "—"
+                          : pendingRequestEntries.length}</h3>
+                        <p>{t.bookingRequests}</p>
+                      </div>
+                    </div>
+                  </div>
+                </section>
+              )}
+
+              <section className="dashboard-role-section dashboard-profile-section" id="profile-settings">
+                <div className="dashboard-heading">
+                  <h3>{t.profileSettings}</h3>
+                </div>
+
+                <div className="profile-card">
+                  <div className="profile-avatar">
+                    <UserAvatar
+                      url={profile?.avatar_url}
+                      name={profile?.full_name || user.email}
+                      className="profile-avatar-photo"
+                      unknownLabel={t.profile}
+                    />
+                  </div>
+                  <div className="profile-card-info">
+                    <h3>{profile?.full_name || user.email}</h3>
+                    {profile?.verified_at && (
+                      <span className="trust-status approved">{t.profileVerified}</span>
+                    )}
+                    <div className="profile-card-details">
+                      <p><span>{t.phone}</span><strong>{profile?.phone || t.notSet}</strong></p>
+                      <p>
+                        <span>{t.country}</span>
+                        <strong>{profile?.country === "France" ? t.france : t.morocco}</strong>
+                      </p>
+                      <p><span>{t.city}</span><strong>{profile?.city || t.notSet}</strong></p>
+                      <p><span>{t.currency}</span><strong>{marketCurrency}</strong></p>
+                    </div>
+                    <div className="profile-role-chips">
+                      {userRoles.length > 0
+                        ? userRoles.map((role) => (
+                          <span className="profile-role-chip" key={role}>
+                            {t.roleNames[role]}
+                          </span>
+                        ))
+                        : <span>{t.rolesRequired}</span>}
+                    </div>
+                  </div>
+                  <button className="secondary" type="button" onClick={editProfile}>
+                    {t.editProfile}
+                  </button>
+                </div>
+
+                {profileLoading && <p role="status">{t.loading}</p>}
+                {profileMessage && (
+                  <p className="profile-message" role="status">{profileMessage}</p>
+                )}
+
+                {profileEditing && (
+                  <form
+                    className="property-form profile-form"
+                    id="profile-editor"
+                    onSubmit={saveProfile}
+                  >
+                    <h3>{t.myProfile}</h3>
+                    <label htmlFor="profile-name">{t.profileName}</label>
+                    <input
+                      id="profile-name"
+                      maxLength="120"
+                      value={profileDraft.full_name}
+                      onChange={(e) => setProfileDraft({
+                        ...profileDraft,
+                        full_name: e.target.value
+                      })}
+                    />
+
+                    <div className="form-row">
+                      <div>
+                        <label htmlFor="profile-phone">{t.phone}</label>
+                        <input
+                          id="profile-phone"
+                          type="tel"
+                          maxLength="40"
+                          value={profileDraft.phone}
+                          onChange={(e) => setProfileDraft({
+                            ...profileDraft,
+                            phone: e.target.value
+                          })}
+                        />
+                      </div>
+                      <div>
+                        <label htmlFor="profile-country">{t.country}</label>
+                        <select
+                          id="profile-country"
+                          value={profileDraft.country}
+                          onChange={(e) => setProfileDraft({
+                            ...profileDraft,
+                            country: e.target.value
+                          })}
+                        >
+                          <option value="Morocco">{t.morocco}</option>
+                          <option value="France">{t.france}</option>
+                        </select>
+                      </div>
+                    </div>
+
+                    <label htmlFor="profile-city">{t.city}</label>
+                    <input
+                      id="profile-city"
+                      maxLength="120"
+                      value={profileDraft.city}
+                      onChange={(e) => setProfileDraft({
+                        ...profileDraft,
+                        city: e.target.value
+                      })}
+                    />
+
+                    <div className="avatar-edit-row">
+                      <UserAvatar
+                        url={avatarPreviewUrl || profileDraft.avatar_url}
+                        name={profileDraft.full_name || user.email}
+                        className="avatar-edit-preview"
+                        unknownLabel={t.profile}
+                      />
+                      <div className="avatar-edit-controls">
+                        <label htmlFor="profile-avatar-file">{t.choosePhoto}</label>
+                        <input
+                          id="profile-avatar-file"
+                          type="file"
+                          accept="image/jpeg,image/png,image/webp"
+                          disabled={profileSaving}
+                          onChange={handleAvatarFileChange}
+                        />
+                        {(avatarPreviewUrl || profileDraft.avatar_url) && (
+                          <button
+                            className="secondary"
+                            type="button"
+                            disabled={profileSaving}
+                            onClick={removeAvatarPhoto}
+                          >
+                            {t.removeAvatar}
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                    <label htmlFor="profile-avatar">{t.avatarUrl}</label>
+                    <input
+                      id="profile-avatar"
+                      type="url"
+                      maxLength="2048"
+                      value={profileDraft.avatar_url}
+                      onChange={(e) => setProfileDraft({
+                        ...profileDraft,
+                        avatar_url: e.target.value
+                      })}
+                    />
+
+                    <fieldset className="profile-role-list">
+                      <legend>{t.selectedRoles}</legend>
+                      <div className="profile-role-options">
+                        {profileRoles.map((role) => (
+                          <label className="profile-role-option" key={role}>
+                            <input
+                              type="checkbox"
+                              checked={profileDraft.roles.includes(role)}
+                              onChange={(e) => setProfileDraft((current) => ({
+                                ...current,
+                                roles: e.target.checked
+                                  ? [...new Set([...current.roles, role])]
+                                  : current.roles.filter((item) => item !== role)
+                              }))}
+                            />
+                            <span>{t.roleNames[role]}</span>
+                          </label>
+                        ))}
+                      </div>
+                    </fieldset>
+
+                    <div className="profile-form-actions">
+                      <button className="primary" type="submit" disabled={profileSaving}>
+                        {profileSaving ? t.savingProfile : t.saveProfile}
+                      </button>
+                      <button
+                        className="secondary"
+                        type="button"
+                        disabled={profileSaving}
+                        onClick={cancelProfileEdit}
+                      >
+                        {t.close}
+                      </button>
+                    </div>
+                  </form>
+                )}
+              </section>
+
+              {canManageListings && (
+                <div
+                  className="dashboard-role-section dashboard-listings-section"
+                  id="properties-dashboard"
+                >
+                  <div className="dashboard-heading">
+                    <h3>{t.myListings}</h3>
+                    <button className="primary" onClick={openPropertyForm}>
+                      + {t.add}
+                    </button>
+                  </div>
+                  {ownedProperties.length > 0 ? (
+                    <div className="dashboard-list">
+                      {ownedProperties.map((property) => {
+                        const availability = getAvailabilityFor(property);
+                        const status = availability?.status === "rented"
+                          ? "rented"
+                          : property.availability_status || "available";
+                        return (
+                          <div className="dashboard-property-group" key={property.id}>
+                            <div className="dashboard-item">
+                              <img src={property.image} alt={property.title} />
+                              <div>
+                                <strong>{property.title}</strong>
+                                <p>{property.city}</p>
+                                <span>{formatPropertyPrice(property, formatPrice, t)}</span>
+                              </div>
+                              <button
+                                className="secondary"
+                                type="button"
+                                onClick={() => openPropertyEditor(property)}
+                              >
+                                {t.editProperty}
+                              </button>
+                              <button
+                                className="view-btn"
+                                type="button"
+                                onClick={() => navigateToProperty(property)}
+                              >
+                                {t.viewShort}
+                              </button>
+                            </div>
+                            {property.type === "Rent" && (
+                              <PropertyAvailabilityManager
+                                property={property}
+                                periods={occupancyPeriods}
+                                acceptedPeriods={acceptedBookingDates}
+                                availability={availability}
+                                status={status}
+                                loading={availabilityLoadingForCurrentProperties}
+                                error={occupancyError}
+                                onRetryAvailability={retryOccupancyLoad}
+                                lang={lang}
+                                t={t}
+                                onSetStatus={setPropertyAvailabilityStatus}
+                                onCreatePeriod={createOccupancyPeriod}
+                                onUpdatePeriod={updateOccupancyPeriod}
+                                onCancelPeriod={cancelOccupancyPeriod}
+                              />
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  ) : (
+                    <p className="dashboard-empty">{t.noListings}</p>
+                  )}
+                </div>
+              )}
+
+              {(canManageListings || canRequestRentalBookings) && (
+                <>
+                  <section
+                    className="dashboard-role-section dashboard-stays-section"
+                    id="stays"
+                  >
+                    <div className="dashboard-heading">
+                      <h3>{t.upcomingAndActive}</h3>
+                    </div>
+                    {renderBookingStatusGroup(t.activeStays, activeStayEntries)}
+                    {renderBookingStatusGroup(t.upcomingStays, upcomingStayEntries)}
+                    {activeStayEntries.length + upcomingStayEntries.length === 0
+                      && !bookingsLoading
+                      && !bookingsError
+                      && <p className="dashboard-empty">{t.noActiveStays}</p>}
+                  </section>
+
+                  <section
+                    className="dashboard-role-section dashboard-requests-section"
+                    id="booking-requests"
+                  >
+                    <div className="dashboard-heading">
+                      <h3>{t.bookingRequests}</h3>
+                    </div>
+                    {pendingRequestEntries.length > 0 ? (
+                      renderBookingCards(pendingRequestEntries)
+                    ) : (
+                      !bookingsLoading
+                      && !bookingsError
+                      && <p className="dashboard-empty">{t.noBookingRequests}</p>
+                    )}
+                  </section>
+
+                  {bookingHistoryEntries.length > 0 && (
+                    <section
+                      className="dashboard-role-section dashboard-history-section"
+                      id="booking-history"
+                    >
+                      <div className="dashboard-heading">
+                        <h3>{t.bookingHistory}</h3>
+                      </div>
+                      {renderBookingCards(bookingHistoryEntries)}
+                    </section>
+                  )}
+                </>
+              )}
+
+              {canReviewSavedProperties && (
+                <div
+                  className="dashboard-role-section dashboard-favorites-section"
+                  id="favorites-dashboard"
+                >
+                  <div className="dashboard-heading">
+                    <h3>{t.myFavorites}</h3>
+                  </div>
+                  {savedProperties.length > 0 ? (
+                    <div className="dashboard-list">
+                      {savedProperties.map((property) => (
+                        <div className="dashboard-item" key={property.id}>
+                          <img src={property.image} alt={property.title} />
+                          <div>
+                            <strong>{property.title}</strong>
+                            <p>{property.city}</p>
+                            <span>{formatPropertyPrice(property, formatPrice, t)}</span>
+                          </div>
+                          <button
+                            className="view-btn"
+                            onClick={() => navigateToProperty(property)}
+                          >
+                            {t.viewShort}
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="dashboard-empty">{t.noFavorites}</p>
+                  )}
+                </div>
+              )}
+
+              <DashboardTrustCenter
+                userId={userId}
+                t={t}
+                bookingTrustError={[
+                  trustDataError,
+                  propertyReviewSummaryError
+                ].filter(Boolean).join(" · ")}
+              />
+
+              <section className="dashboard-role-section messaging-section" id="messages">
+                <div className="dashboard-heading">
+                  <h3>{t.messagesAndNotifications}</h3>
+                  <div
+                    className="notification-menu dashboard-notification-menu"
+                    id="notifications"
+                    ref={notificationMenuRef}
+                  >
+                    <button
+                      className="notification-toggle"
+                      type="button"
+                      aria-label={`${t.notifications}${visibleNotificationUnreadCount ? ` (${visibleNotificationUnreadCount})` : ""}`}
+                      aria-expanded={notificationPanelOpen}
+                      aria-controls="notification-panel"
+                      onClick={() => {
+                        setNotificationsError("");
+                        setNotificationPanelOpen((current) => !current);
+                      }}
+                    >
+                      <span aria-hidden="true">🔔</span>
+                      <span>{t.notifications}</span>
+                      {visibleNotificationUnreadCount > 0 && (
+                        <span className="notification-count">
+                          {visibleNotificationUnreadCount > 99
+                            ? "99+"
+                            : visibleNotificationUnreadCount}
+                        </span>
+                      )}
+                    </button>
+
+                    {notificationPanelOpen && (
+                      <div
+                        className="notification-panel"
+                        id="notification-panel"
+                        role="region"
+                        aria-label={t.notifications}
+                      >
+                        <div className="notification-panel-heading">
+                          <h2>{t.notifications}</h2>
+                          {visibleNotificationUnreadCount > 0 && (
+                            <button
+                              className="notification-mark-all"
+                              type="button"
+                              disabled={notificationsUpdating}
+                              onClick={markAllNotificationsAsRead}
+                            >
+                              {t.markAllRead}
+                            </button>
+                          )}
+                        </div>
+
+                        {notificationsError && (
+                          <p className="notification-error" role="alert">
+                            {notificationsError}
+                          </p>
+                        )}
+
+                        {notificationsLoading && notificationsOwnerId !== user.id ? (
+                          <p className="notification-empty" role="status">{t.loading}</p>
+                        ) : visibleNotifications.length === 0 ? (
+                          <p className="notification-empty">{t.noNotifications}</p>
+                        ) : (
+                          <ul className="notification-list">
+                            {visibleNotifications.map((notification) => {
+                              const conversation = conversations.find(
+                                (item) => item.id === notification.conversation_id
+                              );
+                              const relatedBooking = [
+                                ...tenantBookings,
+                                ...ownerBookings
+                              ].find((item) =>
+                                String(item.id) === String(notification.booking_id)
+                              );
+                              const property = properties.find(
+                                (item) => String(item.id) === String(
+                                  conversation?.property_id || relatedBooking?.property_id
+                                )
+                              );
+                              const isBookingNotification =
+                                notification.notification_type
+                                && notification.notification_type !== "message";
+                              const isRead = Boolean(notification.read_at);
+
+                              return (
+                                <li
+                                  className={`notification-item ${isRead ? "read" : "unread"}`}
+                                  key={notification.id}
+                                >
+                                  <button
+                                    className="notification-open"
+                                    type="button"
+                                    disabled={notificationsUpdating}
+                                    onClick={() => (
+                                      isBookingNotification
+                                        ? openBookingNotification(notification)
+                                        : openMessageNotification(notification)
+                                    )}
+                                  >
+                                    <span className="notification-copy">
+                                      <strong>
+                                        {isBookingNotification
+                                          ? t.bookingNotificationTypes[
+                                            notification.notification_type
+                                          ] || t.bookings
+                                          : t.newMessageNotification}
+                                      </strong>
+                                      <span>{property?.title || t.unknownProperty}</span>
+                                      <time dateTime={notification.created_at}>
+                                        {formatMessageTimestamp(notification.created_at)}
+                                      </time>
+                                      <small>{isRead ? t.read : t.unread}</small>
+                                    </span>
+                                  </button>
+                                  {!isRead && (
+                                    <button
+                                      className="notification-mark-read"
+                                      type="button"
+                                      disabled={notificationsUpdating}
+                                      onClick={() => markNotificationAsRead(notification)}
+                                    >
+                                      {t.markRead}
+                                    </button>
+                                  )}
+                                </li>
+                              );
+                            })}
+                          </ul>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                </div>
+                {realtimeFallback && (
+                  <p className="messaging-refresh-note" role="status">
+                    {t.realtimeFallback}
+                  </p>
+                )}
+                {messageError && (
+                  <p className="messaging-error" role="alert">{messageError}</p>
+                )}
+                {conversationProfilesError && (
+                  <p className="messaging-error" role="alert">{conversationProfilesError}</p>
+                )}
+
+                <div className="messaging-layout">
+                  <div className="conversation-list" aria-label={t.messages}>
+                    {conversationsLoading && conversations.length === 0 ? (
+                      <p className="messaging-empty">{t.loading}</p>
+                    ) : conversations.length === 0 ? (
+                      <p className="messaging-empty">{t.noConversations}</p>
+                    ) : (
+                      conversations.map((conversation) => {
+                        const property = properties.find(
+                          (item) => String(item.id) === String(conversation.property_id)
+                        );
+                        const unreadCount = unreadCounts[conversation.id] || 0;
+
+                        return (
+                          <button
+                            className={`conversation-item ${selectedConversationId === conversation.id ? "active" : ""}`}
+                            type="button"
+                            key={conversation.id}
+                            aria-pressed={selectedConversationId === conversation.id}
+                            disabled={messageSending}
+                            onClick={() => setSelectedConversationId(conversation.id)}
+                          >
+                            <span className="conversation-item-heading">
+                              <UserAvatar
+                                url={conversationProfiles[conversation.id]?.avatar_url}
+                                name={conversationProfiles[conversation.id]?.full_name || t.otherParticipant}
+                                className="conversation-avatar"
+                                unknownLabel={t.otherParticipant}
+                              />
+                              <span className="conversation-item-title">
+                                <strong>{property?.title || t.unknownProperty}</strong>
+                                <span>
+                                  {conversationProfiles[conversation.id]?.full_name
+                                    || t.otherParticipant}
+                                </span>
+                              </span>
+                              {unreadCount > 0 && (
+                                <span
+                                  className="unread-badge"
+                                  aria-label={`${unreadCount} ${t.unreadMessages}`}
+                                >
+                                  {unreadCount}
+                                </span>
+                              )}
+                            </span>
+                            <span className="conversation-item-meta">
+                              {property?.city || t.otherParticipant}
+                              {" · "}
+                              {formatMessageTimestamp(
+                                conversation.updated_at || conversation.created_at
+                              )}
+                            </span>
+                          </button>
+                        );
+                      })
+                    )}
+                  </div>
+
+                  <div className="message-thread">
+                    {activeConversation ? (
+                      <>
+                        <div className="message-thread-heading">
+                          <UserAvatar
+                            url={activeConversationProfile?.avatar_url}
+                            name={activeConversationProfile?.full_name || t.otherParticipant}
+                            className="conversation-avatar"
+                            unknownLabel={t.otherParticipant}
+                          />
+                          <div>
+                            <strong>
+                              {activeConversationProperty?.title || t.unknownProperty}
+                            </strong>
+                            <span>
+                              {activeConversationProfile?.full_name
+                                || activeConversationProperty?.city
+                                || t.otherParticipant}
+                            </span>
+                          </div>
+                        </div>
+
+                        <div
+                          className="message-history"
+                          ref={messageHistoryRef}
+                          role="log"
+                          aria-live="polite"
+                          aria-relevant="additions text"
+                        >
+                          {messagesLoading && messages.length === 0 ? (
+                            <p className="messaging-empty">{t.loading}</p>
+                          ) : messages.length === 0 ? (
+                            <p className="messaging-empty">{t.noMessages}</p>
+                          ) : (
+                            messages.map((item) => {
+                              const sentByCurrentUser = item.sender_id === user.id;
+                              return (
+                                <article
+                                  className={`message-bubble ${sentByCurrentUser ? "outgoing" : "incoming"}`}
+                                  key={item.id}
+                                >
+                                  <p dir="auto">{item.body}</p>
+                                  <div className="message-metadata">
+                                    <span>
+                                      {sentByCurrentUser ? t.you : t.otherParticipant}
+                                    </span>
+                                    <time dateTime={item.created_at}>
+                                      {formatMessageTimestamp(item.created_at)}
+                                    </time>
+                                  </div>
+                                </article>
+                              );
+                            })
+                          )}
+                        </div>
+
+                        <form className="message-compose" onSubmit={sendMessage}>
+                          <label className="visually-hidden" htmlFor="message-text">
+                            {t.messagePlaceholder}
+                          </label>
+                          <textarea
+                            id="message-text"
+                            value={messageText}
+                            maxLength="10000"
+                            rows="2"
+                            placeholder={t.messagePlaceholder}
+                            onChange={(e) => setMessageText(e.target.value)}
+                            disabled={messageSending}
+                          />
+                          <button
+                            className="primary"
+                            type="submit"
+                            disabled={messageSending || !messageText.trim()}
+                          >
+                            {messageSending ? t.sendingMessage : t.sendMessage}
+                          </button>
+                        </form>
+                      </>
+                    ) : (
+                      <p className="messaging-empty message-thread-placeholder">
+                        {t.selectConversation}
+                      </p>
+                    )}
+                  </div>
+                </div>
+              </section>
+            </>
+          ) : (
+            <div className="empty-state">
+              <h2>{t.dashboard}</h2>
+              <p>{t.accountRequired}</p>
+              <button className="primary" onClick={() => {
+                setAuthMode("login");
+                setShowAuth(true);
+              }}>
+                {t.login}
+              </button>
+            </div>
+          )}
+        </section>
+
+        <section className="ai-section" id="ai">
+          <div className="ai-heading">
+            <div className="ai-icon">✦</div>
+            <p className="eyebrow">{t.assistant}</p>
+            <h2>{t.meetAI}</h2>
+            <p>{t.aiDesc}</p>
+          </div>
+          <div className="ai-chat-panel">
+            <p className="ai-rule-notice" role="note">ⓘ {t.aiRuleNotice}</p>
+            <div className="ai-chat-history" ref={assistantHistoryRef} aria-live="polite">
+              {assistantMessages.length === 0 && (
+                <article className="ai-message assistant">
+                  <p dir="auto">{t.aiWelcome}</p>
+                </article>
+              )}
+              {assistantMessages.map((chatMessage) => (
+                <article
+                  className={`ai-message ${chatMessage.role}`}
+                  key={chatMessage.id}
+                >
+                  <p dir="auto">{chatMessage.text}</p>
+                  {chatMessage.properties?.length > 0 && (
+                    <div className="ai-property-results">
+                      {chatMessage.properties.map((property) => (
+                        <article className="ai-property-card" key={property.id}>
+                          <div>
+                            <h4>{property.title}</h4>
+                            <p>
+                              📍 {property.city}
+                              {property.country
+                                ? `, ${property.country === "France" ? t.france : property.country === "Morocco" ? t.morocco : property.country}`
+                                : ""}
+                            </p>
+                            <strong>{formatPropertyPrice(property, formatPrice, t)}</strong>
+                            <span>
+                              {property.area ? ` · ${property.area} m²` : ""}
+                              {property.bedrooms ? ` · ${property.bedrooms} ${t.beds}` : ""}
+                            </span>
+                          </div>
+                          <button
+                            className="view-btn"
+                            type="button"
+                            onClick={() => navigateToProperty(property)}
+                          >
+                            {t.aiViewProperty}
+                          </button>
+                        </article>
+                      ))}
+                    </div>
+                  )}
+                  {chatMessage.comparison?.length > 0 && (
+                    <div className="ai-comparison-scroll">
+                      <table className="ai-comparison-table">
+                        <thead>
+                          <tr>
+                            <th scope="col">{t.aiLocation}</th>
+                            {chatMessage.comparison.map((property) => (
+                              <th scope="col" key={property.id}>{property.title}</th>
+                            ))}
+                          </tr>
+                        </thead>
+                        <tbody>
+                          <tr>
+                            <th scope="row">{t.price}</th>
+                            {chatMessage.comparison.map((property) => (
+                              <td key={property.id}>
+                                {formatPropertyPrice(property, formatPrice, t)}
+                              </td>
+                            ))}
+                          </tr>
+                          <tr>
+                            <th scope="row">{t.area}</th>
+                            {chatMessage.comparison.map((property) => (
+                              <td key={property.id}>
+                                {property.area ? `${property.area} m²` : t.unspecified}
+                              </td>
+                            ))}
+                          </tr>
+                          <tr>
+                            <th scope="row">{t.bedrooms}</th>
+                            {chatMessage.comparison.map((property) => (
+                              <td key={property.id}>{property.bedrooms ?? t.unspecified}</td>
+                            ))}
+                          </tr>
+                          <tr>
+                            <th scope="row">{t.bathrooms}</th>
+                            {chatMessage.comparison.map((property) => (
+                              <td key={property.id}>{property.bathrooms ?? t.unspecified}</td>
+                            ))}
+                          </tr>
+                          <tr>
+                            <th scope="row">{t.aiLocation}</th>
+                            {chatMessage.comparison.map((property) => (
+                              <td key={property.id}>
+                                {[property.city, property.country === "France"
+                                  ? t.france
+                                  : property.country === "Morocco"
+                                    ? t.morocco
+                                    : property.country]
+                                  .filter(Boolean)
+                                  .join(", ") || t.unspecified}
+                              </td>
+                            ))}
+                          </tr>
+                          <tr>
+                            <th scope="row">{t.listingPurpose}</th>
+                            {chatMessage.comparison.map((property) => (
+                              <td key={property.id}>
+                                {getPropertyPurposeLabel(property, t)}
+                              </td>
+                            ))}
+                          </tr>
+                          <tr>
+                            <th scope="row">{t.propertyType}</th>
+                            {chatMessage.comparison.map((property) => (
+                              <td key={property.id}>
+                                {t.propertyTypeNames[property.property_type] || t.unspecified}
+                              </td>
+                            ))}
+                          </tr>
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
+                  {chatMessage.estimate && (
+                    <div className="ai-estimate-card">
+                      <h4>{t.aiEstimateRange}</h4>
+                      <strong>
+                        {formatPrice(chatMessage.estimate.low, chatMessage.estimate.currency)}
+                        {" – "}
+                        {formatPrice(chatMessage.estimate.high, chatMessage.estimate.currency)}
+                        {chatMessage.estimate.rentalPeriod
+                          ? ` / ${t.rentalPeriodSuffixes[chatMessage.estimate.rentalPeriod]}`
+                          : ""}
+                      </strong>
+                      <p>
+                        {t.aiEstimateBasis
+                          .replace("{count}", String(chatMessage.estimate.count))
+                          .replace("{area}", String(chatMessage.estimate.area))
+                          .replace("{city}", chatMessage.estimate.city)}
+                      </p>
+                      <p className="ai-estimate-disclaimer">{t.aiEstimateDisclaimer}</p>
+                    </div>
+                  )}
+                  <time dateTime={chatMessage.created_at}>
+                    {formatMessageTimestamp(chatMessage.created_at)}
+                  </time>
+                </article>
+              ))}
+            </div>
+
+            <div className="ai-suggestions">
+              <p>{t.aiSuggestions}</p>
+              <div className="ai-suggestion-list">
+                <button type="button" disabled={assistantBusy} onClick={() => beginAssistantTask("budget")}>
+                  {t.aiBudgetPrompt}
+                </button>
+                <button type="button" disabled={assistantBusy} onClick={() => beginAssistantTask("city")}>
+                  {t.aiCityPrompt}
+                </button>
+                <button type="button" disabled={assistantBusy} onClick={() => beginAssistantTask("compare")}>
+                  {t.aiComparePrompt}
+                </button>
+                <button type="button" disabled={assistantBusy} onClick={() => beginAssistantTask("estimate")}>
+                  {t.aiEstimatePrompt}
+                </button>
+                <button type="button" disabled={assistantBusy} onClick={() => beginAssistantTask("procedures")}>
+                  {t.aiProcedurePrompt}
+                </button>
+              </div>
+            </div>
+
+            {assistantTask === "budget" && (
+              <form className="ai-task-form" onSubmit={searchAssistantBudget}>
+                <h3>{t.aiBudgetTitle}</h3>
+                <p>{t.aiBudgetInstruction}</p>
+                <div className="form-row">
+                  <div>
+                    <label htmlFor="ai-budget">{t.aiBudgetAmount}</label>
+                    <input
+                      id="ai-budget"
+                      type="number"
+                      min="1"
+                      step="any"
+                      required
+                      value={assistantBudget}
+                      onChange={(event) => setAssistantBudget(event.target.value)}
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="ai-budget-currency">{t.currency}</label>
+                    <select
+                      id="ai-budget-currency"
+                      value={assistantBudgetCurrency}
+                      onChange={(event) => setAssistantBudgetCurrency(event.target.value)}
+                    >
+                      <option value="MAD">MAD</option>
+                      <option value="EUR">EUR</option>
+                    </select>
+                  </div>
+                </div>
+                <button className="primary" type="submit" disabled={assistantBusy}>
+                  {t.aiFindListings}
+                </button>
+              </form>
+            )}
+
+            {assistantTask === "city" && (
+              <form className="ai-task-form" onSubmit={searchAssistantCity}>
+                <h3>{t.aiCityTitle}</h3>
+                <p>{t.aiCityInstruction}</p>
+                <label htmlFor="ai-city">{t.aiSelectCity}</label>
+                <input
+                  id="ai-city"
+                  type="text"
+                  maxLength="120"
+                  required
+                  value={assistantCity}
+                  onChange={(event) => setAssistantCity(event.target.value)}
+                />
+                <button className="primary" type="submit" disabled={assistantBusy}>
+                  {t.aiFindListings}
+                </button>
+              </form>
+            )}
+
+            {assistantTask === "compare" && (
+              <form className="ai-task-form" onSubmit={compareAssistantProperties}>
+                <h3>{t.aiCompareTitle}</h3>
+                <p>{t.aiCompareInstruction}</p>
+                {!supabase ? (
+                  <p role="status">{t.aiDataUnavailable}</p>
+                ) : liveProperties.length === 0 ? (
+                  <p role="status">{t.aiNoLiveListings}</p>
+                ) : (
+                  <div className="ai-comparison-options">
+                    {liveProperties.map((property) => (
+                      <label className="ai-comparison-option" key={property.id}>
+                        <input
+                          type="checkbox"
+                          checked={comparisonSelection.includes(String(property.id))}
+                          onChange={(event) => setComparisonSelection((current) =>
+                            event.target.checked
+                              ? [...new Set([...current, String(property.id)])]
+                              : current.filter((id) => id !== String(property.id))
+                          )}
+                        />
+                        <span>
+                          <strong>{property.title}</strong>
+                          <small>
+                            {property.city} · {formatPropertyPrice(property, formatPrice, t)}
+                          </small>
+                        </span>
+                      </label>
+                    ))}
+                  </div>
+                )}
+                <button
+                  className="primary"
+                  type="submit"
+                  disabled={assistantBusy || comparisonSelection.length < 2}
+                >
+                  {t.aiCompareSelected}
+                </button>
+              </form>
+            )}
+
+            {assistantTask === "estimate" && (
+              <form className="ai-task-form" onSubmit={estimateAssistantPrice}>
+                <h3>{t.aiEstimateTitle}</h3>
+                <p>{t.aiEstimateInstruction}</p>
+                <label htmlFor="ai-estimate-city">{t.aiSelectCity}</label>
+                <input
+                  id="ai-estimate-city"
+                  type="text"
+                  maxLength="120"
+                  required
+                  value={assistantEstimate.city}
+                  onChange={(event) => setAssistantEstimate((current) => ({
+                    ...current,
+                    city: event.target.value
+                  }))}
+                />
+                <div className="form-row">
+                  <div>
+                    <label htmlFor="ai-estimate-purpose">{t.listingPurpose}</label>
+                    <select
+                      id="ai-estimate-purpose"
+                      value={assistantEstimate.purpose}
+                      onChange={(event) => setAssistantEstimate((current) => ({
+                        ...current,
+                        purpose: event.target.value
+                      }))}
+                    >
+                      <option value="Rent">{t.rentType}</option>
+                      <option value="Buy">{t.buyType}</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label htmlFor="ai-estimate-type">{t.propertyType}</label>
+                    <select
+                      id="ai-estimate-type"
+                      value={assistantEstimate.propertyType}
+                      onChange={(event) => setAssistantEstimate((current) => ({
+                        ...current,
+                        propertyType: event.target.value
+                      }))}
+                    >
+                      <option value="All">{t.allOptions}</option>
+                      {propertyTypeValues.map((propertyType) => (
+                        <option value={propertyType} key={propertyType}>
+                          {t.propertyTypeNames[propertyType]}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+                {assistantEstimate.purpose === "Rent" && (
+                  <div>
+                    <label htmlFor="ai-estimate-rental-period">{t.rentalPeriod}</label>
+                    <select
+                      id="ai-estimate-rental-period"
+                      value={assistantEstimate.rentalPeriod}
+                      onChange={(event) => setAssistantEstimate((current) => ({
+                        ...current,
+                        rentalPeriod: event.target.value
+                      }))}
+                    >
+                      {rentalPeriodValues.map((period) => (
+                        <option value={period} key={period}>
+                          {t.rentalPeriods[period]}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                )}
+                <div className="form-row">
+                  <div>
+                    <label htmlFor="ai-estimate-area">{t.aiTargetArea}</label>
+                    <input
+                      id="ai-estimate-area"
+                      type="number"
+                      min="1"
+                      step="any"
+                      required
+                      value={assistantEstimate.area}
+                      onChange={(event) => setAssistantEstimate((current) => ({
+                        ...current,
+                        area: event.target.value
+                      }))}
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="ai-estimate-currency">{t.currency}</label>
+                    <select
+                      id="ai-estimate-currency"
+                      value={assistantEstimate.currency}
+                      onChange={(event) => setAssistantEstimate((current) => ({
+                        ...current,
+                        currency: event.target.value
+                      }))}
+                    >
+                      <option value="MAD">MAD</option>
+                      <option value="EUR">EUR</option>
+                    </select>
+                  </div>
+                </div>
+                <button className="primary" type="submit" disabled={assistantBusy}>
+                  {t.aiEstimateAction}
+                </button>
+              </form>
+            )}
+
+            {assistantBusy && <p className="ai-working" role="status">{t.searchingProperties}</p>}
+            <form className="ai-chat-compose" onSubmit={submitAssistantMessage}>
+              <label className="visually-hidden" htmlFor="ai-chat-input">
+                {t.aiPlaceholder}
+              </label>
+              <textarea
+                id="ai-chat-input"
+                rows="2"
+                maxLength="2000"
+                placeholder={t.aiPlaceholder}
+                value={assistantDraft}
+                onChange={(event) => setAssistantDraft(event.target.value)}
+                disabled={assistantBusy}
+              />
+              <button
+                className="primary"
+                type="submit"
+                disabled={assistantBusy || !assistantDraft.trim()}
+              >
+                {t.aiSend}
+              </button>
+            </form>
+          </div>
+        </section>
+          </>
+        )}
+      </main>
+
+      <footer
+        className="footer"
+        onClick={(event) => {
+          if (propertyRouteId === null) return;
+          const link = event.target.closest?.("a[href^='#']");
+          if (!link) return;
+          const target = link.getAttribute("href");
+          if (
+            ["#dashboard", "#messages"].includes(target)
+            && !requireLogin()
+          ) {
+            return;
+          }
+          event.preventDefault();
+          navigateToHome(target);
+        }}
+      >
+        <div className="footer-brand">
+          <a className="logo" href="#home">
+            <BrandLogo />
+          </a>
+          <p>{t.slogan}</p>
+          <small>© 2026 LocaHome. {t.footerRights}</small>
+        </div>
+        <div className="footer-column">
+          <h2>{t.footerExplore}</h2>
+          <a href="#properties">{t.explore}</a>
+          <a href="#categories">{t.categoriesNav}</a>
+          <a href="#ai">{t.ai}</a>
+        </div>
+        <div className="footer-column">
+          <h2>{t.footerManage}</h2>
+          <a href="#dashboard" onClick={(event) => {
+            if (!requireLogin()) event.preventDefault();
+          }}>{t.manage}</a>
+          <a href="#messages" onClick={openMessagesFromFooter}>{t.footerMessages}</a>
+        </div>
+        <div className="footer-column footer-contact">
+          <h2>{t.footerContact}</h2>
+          <p>{t.footerContactDesc}</p>
+          <a href="#properties">{t.footerBrowseListings} <span aria-hidden="true">→</span></a>
+        </div>
+        <div className="footer-language">
+          <label htmlFor="footer-language">{t.footerLanguage}</label>
+          <select
+            id="footer-language"
+            value={lang}
+            onChange={(event) => setLang(event.target.value)}
+          >
+            <option value="fr">🇫🇷 Français</option>
+            <option value="en">🇬🇧 English</option>
+            <option value="ar">🇲🇦 العربية</option>
+          </select>
+        </div>
+      </footer>
+
+      {showForm && user && (
+        <div
+          className="modal-backdrop"
+          onClick={(event) => {
+            if (event.target === event.currentTarget && !propertySaving) {
+              closePropertyForm();
+            }
+          }}
+        >
+          <div className="modal-card form-card" onClick={(e) => e.stopPropagation()}>
+            <button
+              className="close-btn"
+              type="button"
+              aria-label={t.close}
+              disabled={propertySaving}
+              onClick={closePropertyForm}
+            >
+              ×
+            </button>
+            <div className="modal-body">
+              <p className="eyebrow">{t.marketplace}</p>
+              <h2>{editingPropertyId !== null ? t.editProperty : t.addTitle}</h2>
+
+              <form className="property-form" onSubmit={addProperty}>
+                <label>{t.title}</label>
+                <input required value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} />
+
+                <label>{t.city}</label>
+                <input required value={form.city} onChange={(e) => setForm({ ...form, city: e.target.value })} placeholder="Casablanca" />
+
+                <label htmlFor="listing-country">{t.country}</label>
+                <select
+                  id="listing-country"
+                  required
+                  value={form.country}
+                  onChange={(e) => setForm({ ...form, country: e.target.value })}
+                >
+                  <option value="Morocco">{t.morocco}</option>
+                  <option value="France">{t.france}</option>
+                </select>
+
+                <label htmlFor="listing-property-type">{t.propertyType}</label>
+                <select
+                  id="listing-property-type"
+                  required
+                  value={form.property_type}
+                  onChange={(e) => setForm({
+                    ...form,
+                    property_type: e.target.value
+                  })}
+                >
+                  {propertyTypeValues.map((propertyType) => (
+                    <option key={propertyType} value={propertyType}>
+                      {t.propertyTypeNames[propertyType]}
+                    </option>
+                  ))}
+                </select>
+
+                <label htmlFor="listing-purpose">{t.listingPurpose}</label>
+                <select
+                  id="listing-purpose"
+                  required
+                  value={form.type}
+                  onChange={(e) => setForm({ ...form, type: e.target.value })}
+                >
+                  <option value="Rent">{t.rent}</option>
+                  <option value="Buy">{t.buy}</option>
+                </select>
+
+                {form.type === "Rent" && (
+                  <>
+                    <label htmlFor="listing-rental-period">{t.rentalPeriod}</label>
+                    <select
+                      id="listing-rental-period"
+                      required
+                      value={form.rental_period}
+                      onChange={(event) => setForm({
+                        ...form,
+                        rental_period: event.target.value
+                      })}
+                    >
+                      {rentalPeriodValues.map((period) => (
+                        <option key={period} value={period}>
+                          {t.rentalPeriods[period]}
+                        </option>
+                      ))}
+                    </select>
+                  </>
+                )}
+
+                {form.type === "Rent"
+                  && ["daily", "weekly"].includes(form.rental_period) && (
+                    <fieldset className="rental-availability-fields">
+                      <legend>{t.availability}</legend>
+                      <div className="form-row">
+                        <div>
+                          <label htmlFor="listing-availability-start">{t.availableFrom}</label>
+                          <input
+                            id="listing-availability-start"
+                            type="date"
+                            value={form.availability_start}
+                            onChange={(event) => setForm({
+                              ...form,
+                              availability_start: event.target.value
+                            })}
+                          />
+                        </div>
+                        <div>
+                          <label htmlFor="listing-availability-end">{t.availableUntil}</label>
+                          <input
+                            id="listing-availability-end"
+                            type="date"
+                            value={form.availability_end}
+                            onChange={(event) => setForm({
+                              ...form,
+                              availability_end: event.target.value
+                            })}
+                          />
+                        </div>
+                      </div>
+                      <div className="form-row">
+                        <div>
+                          <label htmlFor="listing-check-in">{t.checkIn}</label>
+                          <input
+                            id="listing-check-in"
+                            type="time"
+                            value={form.check_in_time}
+                            onChange={(event) => setForm({
+                              ...form,
+                              check_in_time: event.target.value
+                            })}
+                          />
+                        </div>
+                        <div>
+                          <label htmlFor="listing-check-out">{t.checkOut}</label>
+                          <input
+                            id="listing-check-out"
+                            type="time"
+                            value={form.check_out_time}
+                            onChange={(event) => setForm({
+                              ...form,
+                              check_out_time: event.target.value
+                            })}
+                          />
+                        </div>
+                      </div>
+                    </fieldset>
+                  )}
+
+                <label>
+                  {t.price} ({form.country === "France" ? "EUR" : "MAD"}
+                  {form.type === "Rent"
+                    ? `/${t.rentalPeriodSuffixes[form.rental_period]}`
+                    : ""})
+                </label>
+                <input required type="number" min="1" value={form.price} onChange={(e) => setForm({ ...form, price: e.target.value })} />
+
+                <label>{t.area}</label>
+                <input required type="number" min="1" value={form.area} onChange={(e) => setForm({ ...form, area: e.target.value })} />
+
+                <div className="form-row">
+                  <div>
+                    <label>{t.bedrooms}</label>
+                    <input type="number" min="0" value={form.bedrooms} onChange={(e) => setForm({ ...form, bedrooms: e.target.value })} />
+                  </div>
+                  <div>
+                    <label>{t.bathrooms}</label>
+                    <input type="number" min="0" value={form.bathrooms} onChange={(e) => setForm({ ...form, bathrooms: e.target.value })} />
+                  </div>
+                </div>
+
+                <fieldset className="property-photo-picker">
+                  <legend>{t.addPhotos}</legend>
+                  <p>{t.photoRequirements}</p>
+                  <label className="photo-file-control" htmlFor="property-photo-files">
+                    {t.choosePhoto}
+                  </label>
+                  <input
+                    className="photo-file-input"
+                    id="property-photo-files"
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    multiple
+                    disabled={propertySaving}
+                    onChange={handlePropertyPhotoFiles}
+                  />
+                  <label htmlFor="property-photo-url">{t.addPhotoByUrl}</label>
+                  <div className="photo-url-entry">
+                    <input
+                      id="property-photo-url"
+                      type="url"
+                      inputMode="url"
+                      value={propertyPhotoUrlDraft}
+                      disabled={propertySaving}
+                      placeholder={t.photoUrlPlaceholder}
+                      onChange={(event) => setPropertyPhotoUrlDraft(event.target.value)}
+                    />
+                    <button
+                      className="secondary"
+                      type="button"
+                      disabled={propertySaving}
+                      onClick={addPropertyPhotoUrl}
+                    >
+                      {t.addPhotoUrl}
+                    </button>
+                  </div>
+                  <p className="photo-count">
+                    {t.photoCount}: {propertyPhotos.length}/{MAX_PROPERTY_PHOTOS}
+                  </p>
+                  {propertyPhotos.length > 0 && (
+                    <div className="property-photo-grid">
+                      {propertyPhotos.map((photo, index) => (
+                        <article className="property-photo-item" key={photo.id}>
+                          <img src={photo.url} alt={`${t.addPhotos} ${index + 1}`} />
+                          {index === 0 && (
+                            <span className="cover-photo-badge">{t.coverPhoto}</span>
+                          )}
+                          <div className="property-photo-actions">
+                            <button
+                              className="secondary"
+                              type="button"
+                              disabled={propertySaving || index === 0}
+                              aria-label={t.makeCover}
+                              onClick={() => movePropertyPhoto(photo.id, -index)}
+                            >
+                              {t.makeCover}
+                            </button>
+                            <button
+                              className="secondary"
+                              type="button"
+                              disabled={propertySaving || index === 0}
+                              aria-label={t.movePhotoEarlier}
+                              onClick={() => movePropertyPhoto(photo.id, -1)}
+                            >
+                              ‹
+                            </button>
+                            <button
+                              className="secondary"
+                              type="button"
+                              disabled={
+                                propertySaving || index === propertyPhotos.length - 1
+                              }
+                              aria-label={t.movePhotoLater}
+                              onClick={() => movePropertyPhoto(photo.id, 1)}
+                            >
+                              ›
+                            </button>
+                            <button
+                              className="secondary"
+                              type="button"
+                              disabled={propertySaving}
+                              aria-label={t.removePhoto}
+                              onClick={() => removePropertyPhoto(photo.id)}
+                            >
+                              {t.removePhoto}
+                            </button>
+                          </div>
+                        </article>
+                      ))}
+                    </div>
+                  )}
+                </fieldset>
+
+                <label>{t.description}</label>
+                <textarea value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
+
+                {propertyFormError && (
+                  <p className="property-form-error" role="alert">{propertyFormError}</p>
+                )}
+                <button
+                  className="primary full-btn"
+                  type="submit"
+                  disabled={propertySaving}
+                >
+                  {propertySaving
+                    ? t.savingProperty
+                    : editingPropertyId !== null ? t.updateProperty : t.publish}
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {showAuth && (
+        <div className="modal-backdrop" onClick={() => setShowAuth(false)}>
+          <div className="modal-card form-card" onClick={(e) => e.stopPropagation()}>
+            <button className="close-btn" onClick={() => setShowAuth(false)}>×</button>
+            <div className="modal-body">
+              <BrandLogo className="auth-brand-lockup" />
+              <p className="eyebrow">{t.authEyebrow}</p>
+              <h2>
+                {authMode === "login"
+                  ? t.loginTitle
+                  : authMode === "signup"
+                    ? t.signupTitle
+                    : t.resetPasswordTitle}
+              </h2>
+
+              <form className="property-form" onSubmit={handleAuth}>
+                {authMode !== "update-password" && (
+                  <>
+                    <label htmlFor="auth-email">{t.email}</label>
+                    <input
+                      id="auth-email"
+                      type="email"
+                      required
+                      autoComplete="email"
+                      value={authEmail}
+                      onChange={(e) => setAuthEmail(e.target.value)}
+                      placeholder="name@example.com"
+                    />
+                  </>
+                )}
+
+                {!["reset-request"].includes(authMode) && (
+                  <>
+                    <label htmlFor="auth-password">
+                      {authMode === "update-password" ? t.newPassword : t.password}
+                    </label>
+                    <input
+                      id="auth-password"
+                      type="password"
+                      required
+                      minLength="6"
+                      autoComplete={authMode === "login" ? "current-password" : "new-password"}
+                      value={authPassword}
+                      onChange={(e) => setAuthPassword(e.target.value)}
+                      placeholder="••••••••"
+                    />
+                  </>
+                )}
+
+                {authMode === "update-password" && (
+                  <>
+                    <label htmlFor="auth-password-confirm">{t.confirmPassword}</label>
+                    <input
+                      id="auth-password-confirm"
+                      type="password"
+                      required
+                      minLength="6"
+                      autoComplete="new-password"
+                      value={authPasswordConfirm}
+                      onChange={(e) => setAuthPasswordConfirm(e.target.value)}
+                      placeholder="••••••••"
+                    />
+                  </>
+                )}
+
+                {authMessage && <p role="status">{authMessage}</p>}
+
+                <button
+                  className="primary full-btn"
+                  type="submit"
+                  disabled={authLoading || !authReady}
+                >
+                  {authLoading
+                    ? "..."
+                    : authMode === "login"
+                      ? t.loginButton
+                      : authMode === "signup"
+                        ? t.signupButton
+                        : authMode === "reset-request"
+                          ? t.sendResetLink
+                          : t.updatePassword}
+                </button>
+              </form>
+
+              {authMode === "login" && (
+                <>
+                  <p className="auth-mode-switch">
+                    <button
+                      className="view-btn"
+                      type="button"
+                      onClick={() => {
+                        setAuthMode("reset-request");
+                        setAuthMessage("");
+                      }}
+                    >
+                      {t.forgotPassword}
+                    </button>
+                  </p>
+                  <p>
+                    {t.noAccount}{" "}
+                    <button className="view-btn" type="button" onClick={() => {
+                      setAuthMode("signup");
+                      setAuthMessage("");
+                    }}>
+                      {t.signup}
+                    </button>
+                  </p>
+                </>
+              )}
+              {authMode === "signup" && (
+                <p>
+                  {t.haveAccount}{" "}
+                  <button className="view-btn" type="button" onClick={() => {
+                    setAuthMode("login");
+                    setAuthMessage("");
+                  }}>
+                    {t.login}
+                  </button>
+                </p>
+              )}
+              {authMode === "reset-request" && (
+                <p>
+                  {t.haveAccount}{" "}
+                  <button className="view-btn" type="button" onClick={() => {
+                    setAuthMode("login");
+                    setAuthMessage("");
+                  }}>
+                    {t.login}
+                  </button>
+                </p>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+export default App;
