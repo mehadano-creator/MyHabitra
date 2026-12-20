@@ -3605,12 +3605,14 @@ function PropertyDetailPage({
 
   useEffect(() => {
     if (!property?.id || !supabase) {
+      console.debug("PropertyDetailPage: Skipping review load - property.id:", property?.id, "supabase:", Boolean(supabase));
       return undefined;
     }
 
     let active = true;
     async function loadPropertyReviews() {
       try {
+        console.debug("PropertyDetailPage: Starting review load for property", property.id);
         const [reviewsResult, summaryResult, ownerVerificationResult] = await Promise.all([
           supabase.rpc("get_property_reviews", {
             p_property_id: String(property.id),
@@ -3629,19 +3631,32 @@ function PropertyDetailPage({
               .maybeSingle()
             : Promise.resolve({ data: null, error: null })
         ]);
-        if (reviewsResult.error) throw reviewsResult.error;
-        if (summaryResult.error) throw summaryResult.error;
-        if (ownerVerificationResult.error) throw ownerVerificationResult.error;
+        console.debug("PropertyDetailPage: Review results loaded");
+        if (reviewsResult.error) {
+          console.error("PropertyDetailPage: Reviews RPC error", reviewsResult.error);
+          throw reviewsResult.error;
+        }
+        if (summaryResult.error) {
+          console.error("PropertyDetailPage: Summary query error", summaryResult.error);
+          throw summaryResult.error;
+        }
+        if (ownerVerificationResult.error) {
+          console.error("PropertyDetailPage: Verification query error", ownerVerificationResult.error);
+          throw ownerVerificationResult.error;
+        }
         if (!active) return;
+        console.debug("PropertyDetailPage: Setting review state");
         setPropertyReviews(reviewsResult.data || []);
         setReviewSummary(summaryResult.data || null);
         setOwnerVerified(Boolean(ownerVerificationResult.data));
         setPropertyReviewsError("");
+        console.debug("PropertyDetailPage: Review load complete");
       } catch (error) {
+        console.error("PropertyDetailPage: Review load error:", error);
         if (active) {
           setPropertyReviews([]);
           setReviewSummary(null);
-          setPropertyReviewsError(t.trustDataError + error.message);
+          setPropertyReviewsError(t.trustDataError + (error?.message ?? String(error)));
         }
       } finally {
         if (active) setPropertyReviewsLoading(false);
@@ -4474,35 +4489,41 @@ function App() {
       || propertyRouteId === ""
       || !supabase
     ) {
+      console.debug("PropertyDetailPage loader: Skipping - propertyRouteId:", propertyRouteId, "supabase:", Boolean(supabase));
       return undefined;
     }
 
     let active = true;
     async function loadPropertyDetail() {
       try {
+        console.debug("Loading property detail for ID:", propertyRouteId);
         const { data, error } = await supabase
           .from("properties")
           .select("*")
           .eq("id", propertyRouteId)
           .maybeSingle();
 
+        console.debug("Property detail loaded, data:", data?.id, "error:", error?.message);
         if (error) throw error;
         if (!active) return;
         if (!data) {
+          console.debug("Property not found for ID:", propertyRouteId);
           setDetailProperty(null);
           setDetailNotFound(true);
           setDetailError("");
           return;
         }
 
+        console.debug("Setting detail property:", data.id);
         setDetailProperty(data);
         setDetailNotFound(false);
         setDetailError("");
       } catch (error) {
+        console.error("Property detail load error:", error);
         if (active) {
           setDetailProperty(null);
           setDetailNotFound(false);
-          setDetailError(t.detailLoadError + error.message);
+          setDetailError(t.detailLoadError + (error?.message ?? String(error)));
         }
       } finally {
         if (active) setDetailLoading(false);
@@ -4547,10 +4568,20 @@ function App() {
       return;
     }
 
-    supabase.auth.getSession().then(({ data }) => {
-      setUser(data.session?.user ?? null);
-      setAuthReady(true);
-    });
+    supabase.auth.getSession()
+      .then(({ data, error }) => {
+        if (error) {
+          console.error("Auth session error:", error.message);
+          setAuthReady(true);
+          return;
+        }
+        setUser(data.session?.user ?? null);
+        setAuthReady(true);
+      })
+      .catch((err) => {
+        console.error("Auth session failed:", err.message ?? String(err));
+        setAuthReady(true);
+      });
 
     const { data } = supabase.auth.onAuthStateChange(
       (event, session) => {
@@ -4564,7 +4595,11 @@ function App() {
       }
     );
 
-    return () => data.subscription.unsubscribe();
+    return () => {
+      if (data?.subscription) {
+        data.subscription.unsubscribe();
+      }
+    };
   }, []);
 
   useEffect(() => {
@@ -4630,19 +4665,23 @@ function App() {
 
     async function load() {
       if (!supabase) {
+        console.debug("Properties loader: supabase not available");
         setLoading(false);
         return;
       }
 
       try {
+        console.debug("Loading properties from Supabase");
         const { data, error } = await supabase
           .from("properties")
           .select("*")
           .order("created_at", { ascending: false });
 
+        console.debug("Properties loaded, count:", data?.length, "error:", error?.message);
         if (error) throw error;
 
         const initialProperties = data || [];
+        console.debug("Setting live properties, count:", initialProperties.length);
         setLiveProperties(initialProperties);
         setProperties(initialProperties);
         const initialResults = filterAndSortProperties(
@@ -4687,6 +4726,7 @@ function App() {
     async function loadOccupancyPeriods() {
       try {
         const propertyIds = occupancyPropertyIdsKey.split("|");
+        console.debug("Loading occupancy for properties:", propertyIds.slice(0, 3), `... (total: ${propertyIds.length})`);
         const [occupancyResult, acceptedBookingsResult] = await Promise.all([
           supabase
             .from("property_occupancy_periods")
@@ -4700,8 +4740,15 @@ function App() {
             .in("property_id", propertyIds)
         ]);
 
-        if (occupancyResult.error) throw occupancyResult.error;
-        if (acceptedBookingsResult.error) throw acceptedBookingsResult.error;
+        console.debug("Occupancy results - occupancy:", occupancyResult.data?.length, "accepted:", acceptedBookingsResult.data?.length);
+        if (occupancyResult.error) {
+          console.error("Occupancy query error:", occupancyResult.error);
+          throw occupancyResult.error;
+        }
+        if (acceptedBookingsResult.error) {
+          console.error("Accepted bookings query error:", acceptedBookingsResult.error);
+          throw acceptedBookingsResult.error;
+        }
         if (active) {
           setOccupancyPeriods(occupancyResult.data || []);
           setAcceptedBookingDates(acceptedBookingsResult.data || []);
