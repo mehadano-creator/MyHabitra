@@ -1,0 +1,5 @@
+name = "locahome"
+pages_build_output_dir = "dist"
+
+[env.production]
+vars = { ENVIRONMENT = "production" }
