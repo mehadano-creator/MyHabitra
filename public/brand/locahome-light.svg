@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 80" fill="none">
+  <!-- Light theme logo with house icon and text -->
+  <g>
+    <!-- Mark: House icon -->
+    <rect x="8" y="8" width="60" height="60" rx="16" fill="white" stroke="#101D2C" stroke-width="1.5"/>
+    <path d="M25 37L48 23L71 37" stroke="#6B46C1" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.5"/>
+    <path d="M31 35v21h34V35" stroke="#101D2C" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/>
+    <path d="M42 56V40h12v16" fill="#6B46C1"/>
+    
+    <!-- Wordmark: LocaHome -->
+    <text x="80" y="52" font-family="Inter, -apple-system, sans-serif" font-size="36" font-weight="700" fill="#101D2C">
+      Loca<tspan fill="#6B46C1">Home</tspan>
+    </text>
+  </g>
+</svg>

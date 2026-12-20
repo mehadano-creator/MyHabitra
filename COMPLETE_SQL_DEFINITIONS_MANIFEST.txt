@@ -1,0 +1,579 @@
+================================================================================
+COMPLETE SQL MIGRATION FILES - EXACT DEFINITIONS & LOCATIONS
+================================================================================
+
+All SQL migration files are ready in: /workspaces/MyHabitra/
+
+You can review them directly in your code editor.
+
+================================================================================
+MIGRATION 1: HOTEL_MIGRATIONS_PART1_CORE_TABLES.sql (15 KB)
+================================================================================
+
+TABLES CREATED:
+  • hotels
+    - Columns: id, owner_id, name, description, address, city, phone, email, 
+               website, room_management_mode, mode_locked, verification_status, 
+               verified_by_admin_id, verified_at, category, contact_name, 
+               currency (MAD only), created_at, updated_at, metadata
+    - Constraints: CHECKs on room_management_mode, verification_status, currency
+    - Indexes: owner_id, city, verification_status, category
+    - Unique: owner_id (one hotel per owner initially)
+
+  • hotel_room_types
+    - Columns: id, hotel_id, name, description, capacity, beds, 
+               price_per_night (MAD only), currency, total_rooms, 
+               amenities, photos, created_at, updated_at
+    - Constraints: CHECKs on capacity, beds, price, currency
+    - Indexes: hotel_id
+    - Unique: (hotel_id, name) per hotel
+
+  • hotel_rooms
+    - Columns: id, hotel_id, room_number, description, capacity, beds, 
+               price_per_night (MAD only), currency, status, amenities, photos, 
+               created_at, updated_at
+    - Constraints: CHECKs on capacity, beds, price, status, currency
+    - Indexes: hotel_id, status
+    - Unique: (hotel_id, room_number)
+
+  • hotel_inventory
+    - Columns: id, hotel_id, room_type_id, date, available_count, 
+               created_at, updated_at
+    - Constraints: CHECK on available_count >= 0
+    - Indexes: hotel_id, room_type_id, date
+    - Unique: (room_type_id, date)
+
+TRIGGERS:
+  • prevent_room_type_on_individual_rooms()
+    - Blocks INSERT into hotel_room_types if hotel mode='individual_rooms'
+  
+  • prevent_individual_room_on_room_types()
+    - Blocks INSERT into hotel_rooms if hotel mode='room_types'
+
+FUNCTIONS:
+  • get_hotel_by_owner(hotel_id) → BOOLEAN
+    - Checks if current user owns the hotel
+  
+  • is_hotel_verified(hotel_id) → BOOLEAN
+    - Checks if hotel verification_status = 'verified'
+
+RLS POLICIES:
+  • hotels: SELECT verified OR owner OR admin
+  • hotels: INSERT by authenticated users only
+  • hotels: UPDATE by owner OR admin
+  • hotels: DELETE by admin only
+  • hotel_room_types: SELECT verified OR owner OR admin
+  • hotel_room_types: ALL by owner OR admin
+  • hotel_rooms: SELECT verified OR owner OR admin
+  • hotel_rooms: ALL by owner OR admin
+  • hotel_inventory: SELECT verified OR owner OR admin
+  • hotel_inventory: NO direct DML (USING FALSE)
+
+================================================================================
+MIGRATION 2: HOTEL_MIGRATIONS_PART2_BOOKING_TABLES.sql (16 KB)
+================================================================================
+
+NEW TABLES:
+  • hotel_bookings (THE CORE BOOKING TABLE)
+    - Columns: id, hotel_id, guest_id, check_in, check_out, 
+               num_adults, num_children, num_rooms, status, booking_mode, 
+               room_type_id, price_per_night, num_nights (GENERATED), 
+               subtotal (GENERATED), taxes_and_fees, total_price, currency (MAD),
+               cancellation_policy, created_at, updated_at, accepted_at, 
+               rejected_at, expired_at, cancelled_at, metadata
+    - Statuses: pending, accepted, rejected, expired, cancelled, checked_in, 
+                checked_out
+    - Booking Modes: instant, request_to_book
+    - Constraints: CHECKs on dates, prices, currency (MAD only), num_nights > 0
+    - Indexes: hotel_id, guest_id, status, dates, hotel+dates (compound)
+    - Pricing: Frozen snapshot at booking time (never mutable)
+
+  • hotel_booking_rooms
+    - Columns: id, booking_id, hotel_room_id
+    - EXCLUDE CONSTRAINT: Prevents overlapping ACCEPTED bookings
+      * Constraint: exclude_overlapping_rooms
+      * Syntax: EXCLUDE USING gist (hotel_room_id WITH =, 
+                daterange(check_in, check_out, '[)') WITH &&)
+        WHERE (status = 'accepted')
+      * Only applies when status='accepted' (pending don't trigger)
+      * Uses half-open range: check_in inclusive '[', check_out exclusive ')'
+    - Indexes: booking_id, hotel_room_id
+    - Unique: (booking_id, hotel_room_id)
+
+  • hotel_booking_guests
+    - Columns: id, booking_id, first_name, last_name, email, phone, 
+               country, is_primary, created_at
+    - Privacy: Personal information protected by RLS
+    - Indexes: booking_id
+
+  • hotel_booking_status_history
+    - Columns: id, booking_id, from_status, to_status, changed_by_user_id, 
+               changed_by_role, reason, created_at
+    - Purpose: Complete audit trail of status transitions
+    - Indexes: booking_id
+
+EXTENDED TABLES:
+  • conversations
+    - New Column: hotel_id (NULLABLE, FK to hotels)
+    - New Constraint: CHECK ((property_id IS NOT NULL AND hotel_id IS NULL) 
+                              OR (property_id IS NULL AND hotel_id IS NOT NULL))
+    - Effect: Conversation references exactly one of property OR hotel
+    - New Index: hotel_id
+    - New Policies: SELECT/UPDATE for hotel owner
+
+  • notifications
+    - New Column: hotel_booking_id (NULLABLE, FK to hotel_bookings)
+    - Extended Constraint: Discriminator for 7 notification types:
+      * message: needs conversation_id + message_id
+      * booking_request/accepted/rejected: needs booking_id (rentals)
+      * hotel_booking_request/accepted/rejected/expired: needs hotel_booking_id
+    - New Index: hotel_booking_id
+    - New Policy: SELECT for guest/owner/admin
+
+RLS POLICIES (New/Extended):
+  • hotel_bookings: SELECT by guest/owner/admin/public (accepted only)
+  • hotel_bookings: INSERT via RPC only
+  • hotel_bookings: UPDATE via RPC only (direct UPDATE blocked)
+  • hotel_bookings: DELETE by admin only
+  • hotel_booking_rooms: SELECT by guest/owner/admin
+  • hotel_booking_rooms: NO direct DML
+  • hotel_booking_guests: SELECT by guest/owner/admin
+  • hotel_booking_guests: NO direct DML
+  • hotel_booking_status_history: SELECT by guest/owner/admin
+  • hotel_booking_status_history: NO direct DML
+  • conversations: Extended for hotel_id ownership
+  • notifications: Extended for hotel_booking_id visibility
+
+================================================================================
+MIGRATION 3: HOTEL_MIGRATIONS_PART3_RLS_SECURITY.sql (14 KB)
+================================================================================
+
+NEW SECURITY FUNCTIONS:
+  • get_hotel_id_from_booking(booking_id) → UUID
+    - Helper to extract hotel_id from booking
+
+  • is_hotel_owner(hotel_id) → BOOLEAN
+    - Verify current user owns this hotel
+
+  • is_hotel_booking_guest(booking_id) → BOOLEAN
+    - Verify current user is guest of this booking
+
+  • is_hotel_booking_owner(booking_id) → BOOLEAN
+    - Verify current user owns the hotel for this booking
+
+  • is_hotel_booking_owner(booking_id) → BOOLEAN
+    - Verify current user owns the hotel for this booking
+
+  • verify_hotel_ownership_or_admin(hotel_id) → BOOLEAN
+    - Central check: owner OR super admin
+
+  • verify_booking_access(booking_id) → BOOLEAN
+    - Central check: guest OR owner OR admin
+
+  • get_min_available_rooms_for_dates_and_type(room_type_id, check_in, check_out) → INT
+    - Atomically fetch MIN(available_count) for entire date range
+    - Used for inventory re-validation at request acceptance
+
+  • get_overlapping_accepted_bookings_for_individual_room(room_id, check_in, check_out)
+    - Return table of overlapping ACCEPTED bookings
+    - Used to validate instant booking for individual rooms
+
+PROTECTION TRIGGERS:
+  • prevent_hotel_owner_change()
+    - Blocks UPDATE of owner_id after creation
+    - Hotel ownership is immutable
+
+  • lock_room_management_mode_after_booking()
+    - Automatically sets mode_locked=TRUE when first booking created
+
+  • prevent_mode_change_when_locked()
+    - Blocks UPDATE of room_management_mode when mode_locked=TRUE
+    - Mode is permanently locked after first booking
+
+  • protect_hotel_verification()
+    - Only Super Admin can change verification_status
+    - Only Super Admin can assign verified_by_admin_id
+    - Blocks hotel owner attempts to verify their own hotel
+
+AUDIT TABLE & FUNCTION:
+  • audit_hotel_operations (NEW TABLE)
+    - Columns: id, operation, performed_by_id, performed_by_role, 
+               hotel_id, booking_id, details (JSONB), success, error_message, 
+               created_at
+    - Tracks: Every operation (instant_booking, request_creation, acceptance, 
+              rejection, cancellation, expiration)
+    - Operations logged: 
+      * instant_booking_created
+      * instant_booking_failed_no_inventory
+      * instant_booking_failed_room_unavailable
+      * instant_booking_error
+      * booking_request_created
+      * booking_request_accepted
+      * booking_request_auto_rejected
+      * booking_request_rejected
+      * booking_cancelled
+      * auto_expire_pending_requests
+      * auto_expire_pending_requests_error
+    - Indexes: booking_id, hotel_id, performed_by_id, operation
+
+  • log_audit_operation(operation, hotel_id, booking_id, details, success, error)
+    - Insert audit record
+    - Automatically determine user role (guest/hotel_owner/platform_admin)
+    - Return audit_id
+
+ENHANCED RLS:
+  • conversations: INSERT blocked if hotel not verified
+  • notifications: SELECT restricted to related parties only
+
+================================================================================
+MIGRATION 4: HOTEL_MIGRATIONS_PART4_BOOKING_FUNCTIONS.sql (22 KB)
+================================================================================
+
+RPC FUNCTION 1: create_instant_hotel_booking()
+  Input:
+    p_hotel_id UUID
+    p_room_type_id UUID (NULL if individual_rooms)
+    p_room_ids UUID[] (NULL if room_types)
+    p_check_in DATE
+    p_check_out DATE
+    p_num_adults INT
+    p_num_children INT (default 0)
+    p_num_rooms INT
+  
+  Output: booking_id (UUID) or NULL if failed
+  
+  Atomic Logic (All-or-nothing):
+    1. Verify hotel is verified
+    2. Lock hotel row (FOR UPDATE) — prevent concurrent mode changes
+    3. If room_types mode:
+       a. Lock room_type row (FOR UPDATE)
+       b. Call get_min_available_rooms_for_dates_and_type() — fetch MIN across date range
+       c. If MIN < requested: Log and return NULL
+    4. If individual_rooms mode:
+       a. FOR UPDATE lock each room
+       b. FOR EACH room, query overlapping ACCEPTED bookings
+       c. If ANY conflicts: Log and return NULL
+    5. INSERT booking with status='accepted' (immediately confirmed)
+    6. INSERT guest information
+    7. INSERT room assignments (if individual_rooms)
+    8. INSERT status history entry
+    9. Create notification for hotel owner
+    10. Log audit operation
+    11. RETURN booking_id
+  
+  Concurrency Safety:
+    • FOR UPDATE locks serialize concurrent attempts
+    • If EXCLUDE constraint violation during INSERT: Transaction rolls back
+    • No partial states — either complete booking or complete failure
+  
+  Error Handling:
+    • Logs all failures (no inventory, unauthorized, etc.)
+    • Exception blocks with try/catch for unexpected errors
+
+RPC FUNCTION 2: create_hotel_booking_request()
+  Input: Same as instant booking
+  Output: booking_id (never NULL — always creates request)
+  
+  Logic:
+    1. Verify hotel is verified
+    2. Get room price (snapshot)
+    3. INSERT booking with status='pending' (request mode)
+    4. INSERT guest information
+    5. INSERT room assignments
+    6. Create notification for owner
+    7. RETURN booking_id
+  
+  Key Difference: 
+    • Does NOT reserve inventory
+    • Multiple requests can exist for same dates
+    • Owner must accept for confirmation
+
+RPC FUNCTION 3: accept_hotel_booking_request()
+  Input: p_booking_id UUID
+  Output: TRUE if accepted, FALSE if auto-rejected
+  
+  Critical Logic - RE-VALIDATION:
+    1. Verify only hotel owner can accept
+    2. Lock booking row (FOR UPDATE)
+    3. Verify booking status = 'pending'
+    4. Lock hotel row (FOR UPDATE)
+    5. If room_types mode:
+       a. RE-CALL get_min_available_rooms_for_dates_and_type()
+       b. If MIN < requested:
+          • Auto-reject: UPDATE status='rejected'
+          • Record reason: "Availability changed before acceptance"
+          • Create rejection notification
+          • Log operation
+          • RETURN FALSE
+    6. If still available: 
+       a. UPDATE booking status='accepted'
+       b. Record acceptance in status_history
+       c. Create acceptance notification
+       d. Log operation
+       e. RETURN TRUE
+  
+  Why Re-validation?
+    • Multiple pending requests exist simultaneously
+    • Other requests may have been accepted
+    • First "winner" gets inventory
+    • Later requests auto-reject if unavailable
+
+RPC FUNCTION 4: reject_hotel_booking_request()
+  Input: p_booking_id UUID, p_reason TEXT (optional)
+  Output: TRUE
+  
+  Logic:
+    1. Verify only hotel owner can reject
+    2. Lock booking row (FOR UPDATE)
+    3. Verify status = 'pending'
+    4. UPDATE status='rejected', rejected_at=NOW()
+    5. Record reason in status_history
+    6. Create rejection notification for guest
+    7. Log operation
+
+RPC FUNCTION 5: cancel_hotel_booking()
+  Input: p_booking_id UUID, p_reason TEXT (optional)
+  Output: TRUE
+  
+  Logic:
+    1. Verify access: guest OR owner only
+    2. Lock booking row (FOR UPDATE)
+    3. Can only cancel if status IN ('pending', 'accepted')
+    4. UPDATE status='cancelled'
+    5. Determine who cancelled (guest or owner)
+    6. Record cancellation in status_history
+    7. Create notification for other party
+    8. Log operation
+
+RPC FUNCTION 6: execute_pending_request_expiration()
+  Purpose: Scheduled job (run every 15 minutes or hourly)
+  Input: None
+  Output: Table with (expired_count INT, error_message TEXT)
+  
+  Logic:
+    1. Find bookings with:
+       • status='pending'
+       • booking_mode='request_to_book'
+       • created_at < NOW() - INTERVAL '48 hours'
+    2. UPDATE all to status='expired', expired_at=NOW()
+    3. Create notifications for all guests
+    4. Log the cleanup operation
+    5. RETURN count of expired requests
+
+HELPER FUNCTIONS (Already listed in Migration 3):
+  • get_min_available_rooms_for_dates_and_type()
+  • get_overlapping_accepted_bookings_for_individual_room()
+  • log_audit_operation()
+  • And 8 more security functions...
+
+ALL FUNCTIONS ARE SECURITY DEFINER:
+  • Run with database role privileges
+  • Prevents SQL injection and privilege escalation
+  • Frontend cannot bypass booking logic
+  • RLS policies still apply even inside functions
+
+================================================================================
+MIGRATION 5: HOTEL_MIGRATIONS_PART5_TRIGGERS.sql (12 KB)
+================================================================================
+
+AUTO-EXPIRATION TRIGGER:
+  • lock_hotel_mode_on_first_booking()
+    - AFTER INSERT on hotel_bookings
+    - When status='accepted': Set hotel.mode_locked=TRUE
+    - Prevents mode changes after first booking
+
+MESSAGING TRIGGER:
+  • create_conversation_on_booking_accepted()
+    - AFTER UPDATE on hotel_bookings
+    - When status changes to 'accepted': Auto-create conversation
+    - Enables messaging between guest and owner
+
+NOTIFICATION TRIGGERS:
+  • notify_on_booking_status_change()
+    - AFTER UPDATE on hotel_bookings
+    - Discriminates by new status:
+      * accepted (from pending) → 'hotel_booking_accepted' to guest
+      * rejected (from pending) → 'hotel_booking_rejected' to guest
+      * expired → 'hotel_booking_expired' to guest
+      * cancelled → 'hotel_booking_cancelled' to other party
+    - Automatically creates notifications
+
+VALIDATION TRIGGERS:
+  • validate_booking_dates()
+    - BEFORE INSERT on hotel_bookings
+    - CHECKs: 
+      * check_out > check_in
+      * check_in >= CURRENT_DATE (not in past)
+      * (check_out - check_in) <= 365 days
+    - Raises exception if invalid
+
+  • validate_booking_capacity()
+    - BEFORE INSERT on hotel_bookings
+    - CHECKs:
+      * num_adults >= 1
+      * num_adults + num_children >= 1
+      * num_rooms >= 1
+      * num_adults <= 100 (reasonable limit)
+      * num_children <= 100
+      * num_rooms <= 50
+    - Raises exception if unreasonable
+
+PROTECTION TRIGGERS:
+  • protect_room_type_with_active_bookings()
+    - BEFORE DELETE on hotel_room_types
+    - Checks if room type has bookings with status IN ('pending', 'accepted', 'checked_in')
+    - Blocks deletion if active bookings exist
+
+  • protect_individual_room_with_active_bookings()
+    - BEFORE DELETE on hotel_rooms
+    - Checks if room has bookings with status IN ('pending', 'accepted', 'checked_in')
+    - Blocks deletion if active bookings exist
+
+TIMESTAMP TRIGGERS (Automatic updated_at):
+  • update_hotel_updated_at()
+    - BEFORE UPDATE on hotels
+  
+  • update_room_type_updated_at()
+    - BEFORE UPDATE on hotel_room_types
+  
+  • update_individual_room_updated_at()
+    - BEFORE UPDATE on hotel_rooms
+  
+  • update_booking_updated_at()
+    - BEFORE UPDATE on hotel_bookings
+
+EXPIRATION FUNCTION (Also in Migration 4):
+  • auto_expire_pending_hotel_requests() → void
+    - UPDATE pending requests > 48 hours to 'expired'
+    - Create notifications
+    - Log operation
+
+================================================================================
+TEST SUITE: HOTEL_SYSTEM_SQL_TEST_SUITE.sql (18 KB)
+================================================================================
+
+8 TEST SUITES WITH 20+ CONCRETE SQL TEST CASES:
+
+SUITE 1: CONCURRENCY & INVENTORY SAFETY
+  Test 1.1: Second instant booking fails when inventory exhausted
+    • Creates hotel with 1 room type (1 total rooms)
+    • Guest 1 books (succeeds, inventory reserved)
+    • Guest 2 tries same dates (fails, booking_id IS NULL)
+    • Expected: Second booking = NULL
+
+SUITE 2: ROOM MANAGEMENT MODE ENFORCEMENT
+  Test 2.1: Cannot add room_types when mode='individual_rooms'
+    • Creates hotel with mode='individual_rooms'
+    • Tries to INSERT room_type (should raise exception)
+    • Expected: Exception thrown
+
+  Test 2.2: Cannot add individual_rooms when mode='room_types'
+    • Creates hotel with mode='room_types'
+    • Tries to INSERT individual room (should raise exception)
+    • Expected: Exception thrown
+
+SUITE 3: BOOKING STATE TRANSITIONS
+  Test 3.1: Valid state transitions
+    • Creates pending booking
+    • Transitions to 'rejected'
+    • Verifies status = 'rejected'
+    • Expected: status changed correctly
+
+SUITE 4: SECURITY & AUTHORIZATION
+  Test 4.1: Hotel owner cannot access other hotels
+    • Creates Hotel A (Owner A) and Hotel B (Owner B)
+    • Owner A queries Hotel B (should return 0 rows due to RLS)
+    • Expected: 0 rows (Hotel B not verified, not visible)
+
+  Test 4.2: Only Super Admin can change verification status
+    • Creates unverified hotel
+    • Hotel owner tries to change verification_status
+    • Expected: Trigger blocks with exception
+
+  Test 4.3: Guests cannot view other guests' bookings
+    • Creates booking for guest-secret
+    • Guest-other queries booking (should return 0 due to RLS)
+    • Expected: 0 rows
+    • guest-secret queries own booking (should return 1)
+    • Expected: 1 row
+
+SUITE 5: OVERLAPPING BOOKINGS & REQUESTS
+  Test 5.1: EXCLUDE constraint prevents overlapping ACCEPTED bookings
+    • Creates individual room (room-101)
+    • Books dates [TODAY, TODAY+2) status='accepted'
+    • Tries to book overlapping [TODAY+1, TODAY+3) status='accepted'
+    • Expected: EXCLUDE constraint violation exception
+
+  Test 5.2: Pending requests do NOT block availability
+    • Creates hotel with 1 room type (1 total rooms)
+    • Creates 3 PENDING requests for same dates
+    • Expected: All 3 succeed (pending don't block inventory)
+
+SUITE 6: REQUEST ACCEPTANCE WITH RE-VALIDATION
+  Test 6.1: Accept request re-validates inventory
+    • Creates 2 pending requests for same dates
+    • Owner accepts Request 1 (succeeds)
+    • Owner tries to accept Request 2 (fails, re-validation finds no inventory)
+    • Expected: Request 2 auto-rejected with status='rejected'
+
+SUITE 7: 48-HOUR REQUEST EXPIRATION
+  Test 7.1: Pending requests expire after 48 hours
+    • Creates booking with created_at = NOW() - 49 hours
+    • Calls execute_pending_request_expiration()
+    • Expected: Booking status changed to 'expired'
+
+SUITE 8: CURRENCY ENFORCEMENT
+  Test 8.1: All prices use MAD only
+    • Creates room_type with currency='MAD'
+    • Tries to INSERT room_type with currency='USD' or other
+    • Expected: CHECK constraint violation
+
+ALL TESTS:
+  • Use BEGIN/ROLLBACK for safety
+  • No data persists after tests
+  • Print clear expected/actual results
+  • Can be run repeatedly without side effects
+
+================================================================================
+FILE LOCATIONS IN /workspaces/MyHabitra/
+================================================================================
+
+MIGRATION FILES (Ready to Apply):
+  1. HOTEL_MIGRATIONS_PART1_CORE_TABLES.sql (15 KB)
+  2. HOTEL_MIGRATIONS_PART2_BOOKING_TABLES.sql (16 KB)
+  3. HOTEL_MIGRATIONS_PART3_RLS_SECURITY.sql (14 KB)
+  4. HOTEL_MIGRATIONS_PART4_BOOKING_FUNCTIONS.sql (22 KB)
+  5. HOTEL_MIGRATIONS_PART5_TRIGGERS.sql (12 KB)
+
+TEST SUITE:
+  6. HOTEL_SYSTEM_SQL_TEST_SUITE.sql (18 KB)
+
+DOCUMENTATION:
+  7. HOTEL_MIGRATIONS_REVIEW_FOR_APPROVAL.md (17 KB) ← READ FIRST
+  8. HOTEL_MIGRATIONS_EXECUTIVE_SUMMARY.txt (this file)
+  9. COMPLETE_SQL_DEFINITIONS_MANIFEST.txt (this file)
+
+PRIOR AUDIT DOCUMENTATION:
+  10. HOTEL_SYSTEM_AUDIT.md (20 KB)
+  11. HOTEL_SYSTEM_TECHNICAL_REVIEW_PART1.md (27 KB)
+  12. HOTEL_SYSTEM_TECHNICAL_REVIEW_PART2.md (20 KB)
+  13. HOTEL_SYSTEM_TECHNICAL_REVIEW_PART3.md (19 KB)
+
+TOTAL: 13 files, ~193 KB
+
+================================================================================
+NEXT STEPS: AWAITING YOUR FINAL APPROVAL
+================================================================================
+
+1. Review this manifest and the migration files
+2. Read HOTEL_MIGRATIONS_REVIEW_FOR_APPROVAL.md for complete details
+3. Confirm all 5 business decisions are correct
+4. Give approval to apply migrations
+5. I will apply all 5 migrations to Supabase
+6. I will run full test suite (20+ tests)
+7. I will report all results
+8. Proceed to Phase 2: Frontend implementation
+
+STATUS: Ready for immediate implementation upon your approval
+
+================================================================================

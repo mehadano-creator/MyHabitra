@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LocaHome Storage Migration Test</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      overflow: hidden;
+    }
+
+    .header {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 30px;
+      text-align: center;
+    }
+
+    .header h1 {
+      font-size: 28px;
+      margin-bottom: 10px;
+    }
+
+    .header p {
+      font-size: 14px;
+      opacity: 0.9;
+    }
+
+    .content {
+      padding: 30px;
+    }
+
+    .section {
+      margin-bottom: 30px;
+    }
+
+    .section-title {
+      font-size: 18px;
+      font-weight: 600;
+      color: #333;
+      margin-bottom: 15px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .button-group {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+
+    button {
+      padding: 10px 20px;
+      border: none;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+    }
+
+    .btn-primary {
+      background: #667eea;
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: #5568d3;
+    }
+
+    .btn-secondary {
+      background: #f0f0f0;
+      color: #333;
+    }
+
+    .btn-secondary:hover {
+      background: #e0e0e0;
+    }
+
+    .btn-danger {
+      background: #ff6b6b;
+      color: white;
+    }
+
+    .btn-danger:hover {
+      background: #ff5252;
+    }
+
+    .btn-success {
+      background: #51cf66;
+      color: white;
+    }
+
+    .btn-success:hover {
+      background: #40c057;
+    }
+
+    .output-box {
+      background: #f8f9fa;
+      border: 1px solid #dee2e6;
+      border-radius: 6px;
+      padding: 15px;
+      font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+      font-size: 12px;
+      line-height: 1.6;
+      color: #333;
+      max-height: 400px;
+      overflow-y: auto;
+      word-break: break-all;
+      white-space: pre-wrap;
+    }
+
+    .output-box.empty {
+      color: #999;
+      font-style: italic;
+    }
+
+    .table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 15px;
+    }
+
+    .table th,
+    .table td {
+      padding: 12px;
+      text-align: left;
+      border-bottom: 1px solid #dee2e6;
+      font-size: 14px;
+    }
+
+    .table th {
+      background: #f8f9fa;
+      font-weight: 600;
+      color: #333;
+    }
+
+    .table tr:hover {
+      background: #f8f9fa;
+    }
+
+    .status-badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .status-success {
+      background: #d4edda;
+      color: #155724;
+    }
+
+    .status-warning {
+      background: #fff3cd;
+      color: #856404;
+    }
+
+    .status-error {
+      background: #f8d7da;
+      color: #721c24;
+    }
+
+    .status-info {
+      background: #d1ecf1;
+      color: #0c5460;
+    }
+
+    .info-box {
+      background: #e3f2fd;
+      border-left: 4px solid #2196f3;
+      padding: 15px;
+      border-radius: 4px;
+      margin-bottom: 20px;
+      font-size: 14px;
+      color: #0d47a1;
+      line-height: 1.6;
+    }
+
+    .info-box strong {
+      display: block;
+      margin-bottom: 8px;
+    }
+
+    .footer {
+      background: #f8f9fa;
+      border-top: 1px solid #dee2e6;
+      padding: 20px 30px;
+      text-align: center;
+      font-size: 12px;
+      color: #666;
+    }
+
+    .migration-status {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 15px;
+      background: #f0f0f0;
+      border-radius: 6px;
+      margin-bottom: 15px;
+    }
+
+    .migration-status.ready {
+      background: #d4edda;
+      border: 1px solid #c3e6cb;
+      color: #155724;
+    }
+
+    .migration-status.not-needed {
+      background: #d1ecf1;
+      border: 1px solid #bee5eb;
+      color: #0c5460;
+    }
+
+    .migration-status.error {
+      background: #f8d7da;
+      border: 1px solid #f5c6cb;
+      color: #721c24;
+    }
+
+    .status-icon {
+      font-size: 20px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>🏠 LocaHome Storage Migration Test</h1>
+      <p>Comprehensive testing suite for localStorage migration from MyHabitra to LocaHome</p>
+    </div>
+
+    <div class="content">
+      <div id="migration-status" class="migration-status not-needed">
+        <span class="status-icon">📋</span>
+        <div>
+          <strong>Migration Status</strong>
+          <span id="status-text">Loading...</span>
+        </div>
+      </div>
+
+      <div class="info-box">
+        <strong>ℹ️ About this test:</strong>
+        This page helps you verify that the LocaHome storage migration works correctly. 
+        It tests migration from legacy MyHabitra keys to new LocaHome keys while preserving user data.
+      </div>
+
+      <!-- Setup Section -->
+      <div class="section">
+        <div class="section-title">🔧 Setup Test Data</div>
+        <div class="button-group">
+          <button class="btn-secondary" onclick="setupLegacyData()">Setup Legacy Data</button>
+          <button class="btn-secondary" onclick="setupNewData()">Setup New Data</button>
+          <button class="btn-secondary" onclick="setupMixedData()">Setup Mixed Data</button>
+          <button class="btn-danger" onclick="clearAllData()">Clear All Data</button>
+        </div>
+      </div>
+
+      <!-- Diagnostics Section -->
+      <div class="section">
+        <div class="section-title">🔍 Storage Diagnostics</div>
+        <div class="button-group">
+          <button class="btn-primary" onclick="showDiagnostics()">View Diagnostics</button>
+          <button class="btn-secondary" onclick="showStorageContents()">View All Data</button>
+        </div>
+        <div id="diagnostics-output" class="output-box empty">Output will appear here...</div>
+      </div>
+
+      <!-- Migration Section -->
+      <div class="section">
+        <div class="section-title">▶️ Run Migration</div>
+        <div class="button-group">
+          <button class="btn-success" onclick="runMigration()">Execute Migration</button>
+          <button class="btn-primary" onclick="runMultipleMigrations()">Test Idempotency (Run 3 Times)</button>
+        </div>
+        <div id="migration-output" class="output-box empty">Output will appear here...</div>
+      </div>
+
+      <!-- Test Suite Section -->
+      <div class="section">
+        <div class="section-title">✅ Automated Test Suite</div>
+        <div class="button-group">
+          <button class="btn-success" onclick="runAllTests()">Run All Tests (12 tests)</button>
+        </div>
+        <div id="tests-output" class="output-box empty">Test results will appear here...</div>
+      </div>
+
+      <!-- Results Table -->
+      <div class="section">
+        <div class="section-title">📊 Last Migration Report</div>
+        <div id="results-table"></div>
+      </div>
+
+      <!-- Help Section -->
+      <div class="section">
+        <div class="section-title">❓ How to use</div>
+        <div style="color: #666; line-height: 1.8; font-size: 14px;">
+          <p><strong>1. Setup Test Data:</strong> Click one of the setup buttons to initialize test data.</p>
+          <p><strong>2. View Diagnostics:</strong> Check the current state of localStorage before and after migration.</p>
+          <p><strong>3. Run Migration:</strong> Execute the migration and verify it works correctly.</p>
+          <p><strong>4. Test Idempotency:</strong> Run migration multiple times to ensure it's safe to run repeatedly.</p>
+          <p><strong>5. Automated Tests:</strong> Run the full test suite to validate all scenarios.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer">
+      <p>LocaHome Storage Migration Test Suite | © 2026 | For development and testing only</p>
+    </div>
+  </div>
+
+  <script>
+    // Legacy and new key names
+    const LEGACY_KEYS = {
+      language: "myhabitra_language",
+      favorites: "myhabitra_favorites",
+    };
+
+    const NEW_KEYS = {
+      language: "locahome_language",
+      favorites: "locahome_favorites",
+    };
+
+    // Helper to format JSON output
+    function formatJSON(obj) {
+      return JSON.stringify(obj, null, 2);
+    }
+
+    // Clear all test keys
+    function clearAllData() {
+      Object.values(LEGACY_KEYS).forEach((key) => localStorage.removeItem(key));
+      Object.values(NEW_KEYS).forEach((key) => localStorage.removeItem(key));
+      showNotification("All test data cleared!");
+      updateStatus();
+    }
+
+    // Setup legacy MyHabitra data
+    function setupLegacyData() {
+      clearAllData();
+      localStorage.setItem(LEGACY_KEYS.language, '"fr"');
+      localStorage.setItem(LEGACY_KEYS.favorites, JSON.stringify([1, 2, 3, 4, 5]));
+      showNotification("Legacy MyHabitra data set up!");
+      updateStatus();
+    }
+
+    // Setup new LocaHome data
+    function setupNewData() {
+      clearAllData();
+      localStorage.setItem(NEW_KEYS.language, '"en"');
+      localStorage.setItem(NEW_KEYS.favorites, JSON.stringify([10, 20, 30]));
+      showNotification("New LocaHome data set up!");
+      updateStatus();
+    }
+
+    // Setup mixed data (both legacy and new)
+    function setupMixedData() {
+      clearAllData();
+      localStorage.setItem(LEGACY_KEYS.language, '"fr"');
+      localStorage.setItem(NEW_KEYS.language, '"en"');
+      localStorage.setItem(LEGACY_KEYS.favorites, JSON.stringify([1, 2, 3]));
+      showNotification("Mixed data (both legacy and new) set up!");
+      updateStatus();
+    }
+
+    // Show current storage state
+    function showStorageContents() {
+      const content = {
+        legacy: {},
+        new: {},
+      };
+
+      Object.entries(LEGACY_KEYS).forEach(([key, legacyKey]) => {
+        const value = localStorage.getItem(legacyKey);
+        content.legacy[key] = {
+          key: legacyKey,
+          value: value,
+          exists: value !== null,
+        };
+      });
+
+      Object.entries(NEW_KEYS).forEach(([key, newKey]) => {
+        const value = localStorage.getItem(newKey);
+        content.new[key] = {
+          key: newKey,
+          value: value,
+          exists: value !== null,
+        };
+      });
+
+      document.getElementById("diagnostics-output").textContent = formatJSON(content);
+      document.getElementById("diagnostics-output").classList.remove("empty");
+    }
+
+    // Run diagnostics
+    function showDiagnostics() {
+      const legacy = {};
+      const current = {};
+
+      Object.entries(LEGACY_KEYS).forEach(([key, legacyKey]) => {
+        const value = localStorage.getItem(legacyKey);
+        legacy[key] = {
+          exists: value !== null,
+          value: value,
+        };
+      });
+
+      Object.entries(NEW_KEYS).forEach(([key, newKey]) => {
+        const value = localStorage.getItem(newKey);
+        current[key] = {
+          exists: value !== null,
+          value: value,
+        };
+      });
+
+      const hasLegacyData = Object.values(legacy).some((item) => item.exists);
+      const hasCurrentData = Object.values(current).some((item) => item.exists);
+
+      const diagnostics = {
+        timestamp: new Date().toISOString(),
+        legacy,
+        current,
+        health: {
+          hasLegacyData,
+          hasCurrentData,
+          needsMigration: hasLegacyData && !hasCurrentData,
+        },
+      };
+
+      document.getElementById("diagnostics-output").textContent = formatJSON(diagnostics);
+      document.getElementById("diagnostics-output").classList.remove("empty");
+    }
+
+    // Simulate storage migration
+    function migrateStorage() {
+      const report = {
+        timestamp: new Date().toISOString(),
+        success: true,
+        migrations: {},
+        summary: {
+          total: 0,
+          successful: 0,
+          failed: 0,
+          skipped: 0,
+        },
+      };
+
+      // Helper function to validate language
+      function validateLanguage(value) {
+        const validLanguages = ["fr", "en", "ar", "es"];
+        if (typeof value === "string" && validLanguages.includes(value)) {
+          return value;
+        }
+        return null;
+      }
+
+      // Helper function to validate favorites
+      function validateFavorites(value) {
+        if (!Array.isArray(value)) return [];
+        return value.filter((item) => typeof item === "number" || !isNaN(item));
+      }
+
+      // Migrate language
+      function migrateLanguage() {
+        const result = {
+          key: NEW_KEYS.language,
+          status: "skipped",
+          reason: null,
+          migrated: false,
+        };
+
+        const legacyValue = localStorage.getItem(LEGACY_KEYS.language);
+        if (!legacyValue) {
+          result.reason = "No legacy data";
+          return result;
+        }
+
+        if (localStorage.getItem(NEW_KEYS.language)) {
+          result.reason = "New key already exists";
+          return result;
+        }
+
+        try {
+          let parsed = legacyValue;
+          try {
+            parsed = JSON.parse(legacyValue);
+          } catch {
+            // Use as-is
+          }
+
+          const validated = validateLanguage(parsed);
+          if (!validated) {
+            result.status = "failed";
+            result.reason = "Validation failed";
+            return result;
+          }
+
+          localStorage.setItem(NEW_KEYS.language, JSON.stringify(validated));
+          result.status = "success";
+          result.migrated = true;
+        } catch (error) {
+          result.status = "error";
+          result.reason = error.message;
+        }
+
+        return result;
+      }
+
+      // Migrate favorites
+      function migrateFavorites() {
+        const result = {
+          key: NEW_KEYS.favorites,
+          status: "skipped",
+          reason: null,
+          migrated: false,
+        };
+
+        const legacyValue = localStorage.getItem(LEGACY_KEYS.favorites);
+        if (!legacyValue) {
+          result.reason = "No legacy data";
+          return result;
+        }
+
+        if (localStorage.getItem(NEW_KEYS.favorites)) {
+          result.reason = "New key already exists";
+          return result;
+        }
+
+        try {
+          let parsed = legacyValue;
+          try {
+            parsed = JSON.parse(legacyValue);
+          } catch {
+            // Use as-is
+          }
+
+          const validated = validateFavorites(parsed);
+          if (validated.length === 0) {
+            result.status = "failed";
+            result.reason = "Validation failed or empty array";
+            return result;
+          }
+
+          localStorage.setItem(NEW_KEYS.favorites, JSON.stringify(validated));
+          result.status = "success";
+          result.migrated = true;
+        } catch (error) {
+          result.status = "error";
+          result.reason = error.message;
+        }
+
+        return result;
+      }
+
+      report.migrations.language = migrateLanguage();
+      report.migrations.favorites = migrateFavorites();
+
+      report.summary.total = 2;
+      Object.values(report.migrations).forEach((migration) => {
+        if (migration.status === "success") report.summary.successful++;
+        else if (migration.status === "failed") report.summary.failed++;
+        else if (migration.status === "skipped") report.summary.skipped++;
+      });
+
+      report.success = report.summary.failed === 0;
+
+      return report;
+    }
+
+    // Run migration once
+    function runMigration() {
+      const report = migrateStorage();
+      displayMigrationReport(report);
+      updateStatus();
+    }
+
+    // Run migration 3 times to test idempotency
+    function runMultipleMigrations() {
+      const reports = [];
+      for (let i = 0; i < 3; i++) {
+        reports.push(migrateStorage());
+      }
+
+      let output =
+        "=== Testing Idempotency (Running migration 3 times) ===\n\n";
+      reports.forEach((report, index) => {
+        output += `Run ${index + 1}:\n`;
+        output += formatJSON(report) + "\n\n";
+      });
+
+      output += "✓ Idempotency test completed!";
+      document.getElementById("migration-output").textContent = output;
+      document.getElementById("migration-output").classList.remove("empty");
+      updateStatus();
+    }
+
+    // Display migration report
+    function displayMigrationReport(report) {
+      let output = "=== Migration Report ===\n\n";
+      output += formatJSON(report);
+      document.getElementById("migration-output").textContent = output;
+      document.getElementById("migration-output").classList.remove("empty");
+
+      // Create results table
+      displayResultsTable(report);
+    }
+
+    // Display results table
+    function displayResultsTable(report) {
+      let html = `
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Key</th>
+              <th>Status</th>
+              <th>Reason</th>
+              <th>Migrated</th>
+            </tr>
+          </thead>
+          <tbody>
+      `;
+
+      Object.values(report.migrations).forEach((migration) => {
+        const statusClass =
+          migration.status === "success"
+            ? "status-success"
+            : migration.status === "failed"
+              ? "status-error"
+              : "status-warning";
+        const badge = `<span class="status-badge ${statusClass}">${migration.status.toUpperCase()}</span>`;
+
+        html += `
+          <tr>
+            <td>${migration.key}</td>
+            <td>${badge}</td>
+            <td>${migration.reason || "-"}</td>
+            <td>${migration.migrated ? "✓" : "✗"}</td>
+          </tr>
+        `;
+      });
+
+      html += `
+          </tbody>
+        </table>
+        <p><strong>Summary:</strong> ${report.summary.successful} successful, ${report.summary.failed} failed, ${report.summary.skipped} skipped</p>
+      `;
+
+      document.getElementById("results-table").innerHTML = html;
+    }
+
+    // Run all automated tests
+    function runAllTests() {
+      let output = "=== Running Storage Migration Test Suite ===\n\n";
+      let passed = 0;
+      let failed = 0;
+
+      // Test 1: No legacy data
+      output += "Test 1: Migration with no legacy data\n";
+      clearAllData();
+      let report = migrateStorage();
+      if (report.success && report.summary.failed === 0) {
+        output += "✓ PASSED\n\n";
+        passed++;
+      } else {
+        output += "✗ FAILED\n\n";
+        failed++;
+      }
+
+      // Test 2: Valid legacy data
+      output += "Test 2: Migration with valid legacy data\n";
+      clearAllData();
+      localStorage.setItem(LEGACY_KEYS.language, '"fr"');
+      localStorage.setItem(LEGACY_KEYS.favorites, "[1, 2, 3]");
+      report = migrateStorage();
+      if (
+        report.success &&
+        localStorage.getItem(NEW_KEYS.language) &&
+        localStorage.getItem(NEW_KEYS.favorites)
+      ) {
+        output += "✓ PASSED\n\n";
+        passed++;
+      } else {
+        output += "✗ FAILED\n\n";
+        failed++;
+      }
+
+      // Test 3: Idempotency
+      output += "Test 3: Idempotency (running twice)\n";
+      clearAllData();
+      localStorage.setItem(LEGACY_KEYS.language, '"en"');
+      let report1 = migrateStorage();
+      let value1 = localStorage.getItem(NEW_KEYS.language);
+      let report2 = migrateStorage();
+      let value2 = localStorage.getItem(NEW_KEYS.language);
+      if (value1 === value2 && report2.summary.skipped >= 1) {
+        output += "✓ PASSED\n\n";
+        passed++;
+      } else {
+        output += "✗ FAILED\n\n";
+        failed++;
+      }
+
+      // Test 4: Preserve new data
+      output += "Test 4: Never overwrite new data\n";
+      clearAllData();
+      localStorage.setItem(LEGACY_KEYS.language, '"en"');
+      localStorage.setItem(NEW_KEYS.language, '"fr"');
+      report = migrateStorage();
+      if (
+        localStorage.getItem(NEW_KEYS.language) === '"fr"' &&
+        report.migrations.language.status === "skipped"
+      ) {
+        output += "✓ PASSED\n\n";
+        passed++;
+      } else {
+        output += "✗ FAILED\n\n";
+        failed++;
+      }
+
+      // Test 5: Handle corrupted data
+      output += "Test 5: Handle corrupted legacy data\n";
+      clearAllData();
+      localStorage.setItem(LEGACY_KEYS.language, '"invalid_lang"');
+      localStorage.setItem(LEGACY_KEYS.favorites, "{invalid}");
+      report = migrateStorage();
+      if (!report.success || report.summary.failed >= 1) {
+        output += "✓ PASSED\n\n";
+        passed++;
+      } else {
+        output += "✗ FAILED\n\n";
+        failed++;
+      }
+
+      // Test 6: Partial migration
+      output += "Test 6: Partial migration\n";
+      clearAllData();
+      localStorage.setItem(LEGACY_KEYS.language, '"ar"');
+      report = migrateStorage();
+      if (
+        report.migrations.language.migrated &&
+        report.migrations.favorites.status === "skipped"
+      ) {
+        output += "✓ PASSED\n\n";
+        passed++;
+      } else {
+        output += "✗ FAILED\n\n";
+        failed++;
+      }
+
+      // Test 7: Fresh user
+      output += "Test 7: Fresh user (no data)\n";
+      clearAllData();
+      report = migrateStorage();
+      if (
+        report.success &&
+        report.summary.skipped === 2
+      ) {
+        output += "✓ PASSED\n\n";
+        passed++;
+      } else {
+        output += "✗ FAILED\n\n";
+        failed++;
+      }
+
+      // Test 8: Post-migration user
+      output += "Test 8: Post-migration user (new keys only)\n";
+      clearAllData();
+      localStorage.setItem(NEW_KEYS.language, '"es"');
+      localStorage.setItem(NEW_KEYS.favorites, "[5, 10]");
+      report = migrateStorage();
+      if (report.summary.skipped === 2 && !report.summary.failed) {
+        output += "✓ PASSED\n\n";
+        passed++;
+      } else {
+        output += "✗ FAILED\n\n";
+        failed++;
+      }
+
+      // Test 9: Favorites array validation
+      output += "Test 9: Favorites array validation\n";
+      clearAllData();
+      localStorage.setItem(LEGACY_KEYS.favorites, "[100, 200, 300]");
+      report = migrateStorage();
+      if (
+        report.migrations.favorites.migrated &&
+        localStorage.getItem(NEW_KEYS.favorites) === "[100,200,300]"
+      ) {
+        output += "✓ PASSED\n\n";
+        passed++;
+      } else {
+        output += "✗ FAILED\n\n";
+        failed++;
+      }
+
+      // Test 10: Empty array handling
+      output += "Test 10: Empty array handling\n";
+      clearAllData();
+      localStorage.setItem(LEGACY_KEYS.favorites, "[]");
+      report = migrateStorage();
+      if (report.migrations.favorites.status === "failed") {
+        output += "✓ PASSED\n\n";
+        passed++;
+      } else {
+        output += "✗ FAILED\n\n";
+        failed++;
+      }
+
+      // Test 11: Valid language codes
+      output += "Test 11: Language code validation (valid)\n";
+      clearAllData();
+      localStorage.setItem(LEGACY_KEYS.language, '"es"');
+      report = migrateStorage();
+      if (report.migrations.language.migrated) {
+        output += "✓ PASSED\n\n";
+        passed++;
+      } else {
+        output += "✗ FAILED\n\n";
+        failed++;
+      }
+
+      // Test 12: Invalid language code
+      output += "Test 12: Language code validation (invalid)\n";
+      clearAllData();
+      localStorage.setItem(LEGACY_KEYS.language, '"de"');
+      report = migrateStorage();
+      if (report.migrations.language.status === "failed") {
+        output += "✓ PASSED\n\n";
+        passed++;
+      } else {
+        output += "✗ FAILED\n\n";
+        failed++;
+      }
+
+      output += `\n=== Test Summary ===\n`;
+      output += `Passed: ${passed}\n`;
+      output += `Failed: ${failed}\n`;
+      output += `Total: ${passed + failed}\n`;
+
+      if (failed === 0) {
+        output += "\n✓ ALL TESTS PASSED!\n";
+      }
+
+      document.getElementById("tests-output").textContent = output;
+      document.getElementById("tests-output").classList.remove("empty");
+    }
+
+    // Update migration status
+    function updateStatus() {
+      const hasLegacy = Object.values(LEGACY_KEYS).some(
+        (key) => localStorage.getItem(key) !== null
+      );
+      const hasNew = Object.values(NEW_KEYS).some(
+        (key) => localStorage.getItem(key) !== null
+      );
+
+      const statusEl = document.getElementById("migration-status");
+      const statusText = document.getElementById("status-text");
+
+      if (!hasLegacy && !hasNew) {
+        statusEl.className = "migration-status not-needed";
+        statusText.textContent = "No data found. Ready for fresh start.";
+      } else if (hasLegacy && !hasNew) {
+        statusEl.className = "migration-status ready";
+        statusText.textContent = "Legacy data detected. Ready for migration.";
+      } else if (!hasLegacy && hasNew) {
+        statusEl.className = "migration-status not-needed";
+        statusText.textContent = "Already using LocaHome keys. No migration needed.";
+      } else {
+        statusEl.className = "migration-status not-needed";
+        statusText.textContent =
+          "Both legacy and new data present. Verify migration state.";
+      }
+    }
+
+    // Show notification
+    function showNotification(message) {
+      alert(message);
+    }
+
+    // Initialize on load
+    window.addEventListener("load", () => {
+      updateStatus();
+      showDiagnostics();
+    });
+  </script>
+</body>
+</html>

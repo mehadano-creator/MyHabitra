@@ -117,7 +117,7 @@ deleting property rows or replacing existing policies. The app's current
 properties schema has no publication-status field, so the public-read policy
 treats rows in this table as published.
 
-Afterward, rerun the policy query above. Confirm the `myhabitra_properties_*`
+Afterward, rerun the policy query above. Confirm the `locahome_properties_*`
 policies exist and inspect any pre-existing restrictive policies, which may
 further limit access. Test publishing while signed in, browsing while signed
 out, and update/delete attempts from a second account; only the owner should
