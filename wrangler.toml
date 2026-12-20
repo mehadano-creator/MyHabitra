@@ -1,6 +1,16 @@
 name = "locahome"
-pages_build_output_dir = "dist"
-build_command = "npm run build"
+type = "javascript"
+main = "src/worker.js"
+compatibility_date = "2024-12-18"
+
+# Asset bindings for the dist folder
+[build]
+command = "npm run build"
+
+# Assets configuration for serving static files
+[[env.production.routes]]
+pattern = "locahome.mehadano.workers.dev/*"
+zone_name = "mehadano.workers.dev"
 
 [env.production]
 vars = { ENVIRONMENT = "production" }
