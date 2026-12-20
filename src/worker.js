@@ -32,9 +32,23 @@ export default {
 
       // If it's a 404 (route doesn't exist as a file), serve index.html
       // This enables client-side routing in the React app
+      // Create a clean headers object to avoid invalid header values
+      const cleanHeaders = new Headers();
+      for (const [key, value] of request.headers.entries()) {
+        // Skip problematic headers that Cloudflare doesn't allow
+        if (!['host', 'connection', 'transfer-encoding', 'cf-connecting-ip', 'cf-ipcountry', 'cf-ray', 'cf-request-id', 'x-forwarded-for'].includes(key.toLowerCase())) {
+          try {
+            cleanHeaders.set(key, value);
+          } catch (e) {
+            // Skip headers that fail validation
+            console.warn(`Skipping invalid header: ${key}`);
+          }
+        }
+      }
+
       const indexRequest = new Request(new URL('/index.html', url).toString(), {
         method: 'GET',
-        headers: request.headers,
+        headers: cleanHeaders,
       });
       return fetch(indexRequest);
     } catch (error) {
