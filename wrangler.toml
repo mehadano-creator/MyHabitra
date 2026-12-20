@@ -1,5 +1,6 @@
 name = "locahome"
 pages_build_output_dir = "dist"
+build_command = "npm run build"
 
 [env.production]
 vars = { ENVIRONMENT = "production" }
