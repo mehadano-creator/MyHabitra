@@ -7287,7 +7287,7 @@ function App() {
             <div className="hero-content">
               <BrandLogo className="hero-brand-lockup" />
               <p className="eyebrow">{t.eyebrow}</p>
-              <h1>{t.slogan}</h1>
+              <h1>{t.slogan.slice(0, t.slogan.lastIndexOf(" "))} <span>{t.slogan.slice(t.slogan.lastIndexOf(" ") + 1)}</span></h1>
               <p className="description">{t.heroDesc}</p>
 
               <form className="hero-search" onSubmit={submitHeroSearch}>
@@ -7449,6 +7449,13 @@ function App() {
               <p>{supabase ? t.featuredEmpty : t.listingsNotConfigured}</p>
             </div>
           )}
+        </section>
+
+        <section className="home-trust-strip" aria-label="Les avantages LocaHome">
+          <div className="home-trust-item"><span aria-hidden="true">◎</span><div><strong>Partout dans le monde</strong><small>Des séjours et logements à découvrir</small></div></div>
+          <div className="home-trust-item"><span aria-hidden="true">◇</span><div><strong>Réservation sécurisée</strong><small>Vos demandes restent protégées</small></div></div>
+          <div className="home-trust-item"><span aria-hidden="true">◉</span><div><strong>Assistance dédiée</strong><small>Nous sommes là pour vous aider</small></div></div>
+          <div className="home-trust-item"><span aria-hidden="true">☆</span><div><strong>Une communauté de confiance</strong><small>Des annonces et avis à consulter</small></div></div>
         </section>
 
         <section className="home-pathways" aria-labelledby="home-pathways-title">
