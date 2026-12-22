@@ -127,7 +127,7 @@ BEGIN
 
   IF request_row.verification_type = 'identity' THEN
     UPDATE public.profiles
-    SET verified_at = CASE WHEN p_status = 'approved' THEN now() ELSE NULL END
+    SET identity_verified_at = CASE WHEN p_status = 'approved' THEN now() ELSE NULL END
     WHERE id = request_row.user_id;
   ELSIF request_row.verification_type = 'property' THEN
     UPDATE public.properties
