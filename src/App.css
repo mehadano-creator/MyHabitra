@@ -8442,3 +8442,66 @@ body {
     letter-spacing: -1.5px;
   }
 }
+
+
+/* Homepage: compact Moroccan-inspired shortcut dock */
+.home-quick-links {
+  position: relative;
+  z-index: 3;
+  width: min(1120px, calc(100% - 48px));
+  margin: -18px auto 34px;
+  padding: 12px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  border: 1px solid rgba(77, 139, 112, .16);
+  border-radius: 22px;
+  background: rgba(255, 253, 248, .94);
+  box-shadow: 0 16px 42px rgba(30, 48, 44, .09);
+  backdrop-filter: blur(16px);
+}
+.home-quick-link {
+  min-width: 0;
+  min-height: 66px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border: 1px solid transparent;
+  border-radius: 15px;
+  background: transparent;
+  color: #263b32;
+  text-align: start;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background .18s ease, border-color .18s ease, transform .18s ease;
+}
+.home-quick-link:hover {
+  transform: translateY(-2px);
+  border-color: rgba(77, 139, 112, .2);
+  background: #f0f7f1;
+}
+.home-quick-link-primary { background: #edf6ef; }
+.home-quick-icon {
+  flex: 0 0 40px;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: 13px;
+  background: #e1efe4;
+  color: #477d62;
+  font-size: 23px;
+  line-height: 1;
+}
+.home-quick-link strong, .home-quick-link small { display: block; }
+.home-quick-link strong { font-size: 13px; font-weight: 800; line-height: 1.35; }
+.home-quick-link small { margin-top: 3px; color: #7a887f; font-size: 10px; line-height: 1.35; }
+[dir="rtl"] .home-quick-link { text-align: right; }
+@media (max-width: 760px) {
+  .home-quick-links { width: calc(100% - 28px); margin: -12px auto 24px; padding: 8px; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; border-radius: 18px; }
+  .home-quick-link { min-height: 60px; gap: 9px; padding: 8px; }
+  .home-quick-icon { flex-basis: 34px; width: 34px; height: 34px; border-radius: 11px; font-size: 20px; }
+  .home-quick-link strong { font-size: 12px; }
+  .home-quick-link small { font-size: 9px; }
+}
