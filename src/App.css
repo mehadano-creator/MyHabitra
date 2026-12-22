@@ -8780,3 +8780,134 @@ body { background: #fff; color: var(--market-ink); }
 @media (max-width: 420px) {
   .property-grid { grid-template-columns: minmax(0, 1fr); }
 }
+
+
+/* LocaHome — stay detail and booking experience */
+.property-detail-page {
+  padding: 30px clamp(16px, 4vw, 48px) 72px;
+  background: #fff;
+}
+.detail-container { width: min(1160px, 100%); }
+.detail-back-row { margin-bottom: 16px; }
+.detail-back-button {
+  min-height: 38px;
+  padding: 7px 12px;
+  border: 1px solid #e6ebe7;
+  border-radius: 999px;
+  background: #fff;
+  color: #48544c;
+}
+.property-detail-heading {
+  align-items: center;
+  margin-bottom: 20px;
+}
+.property-detail-heading h1 {
+  color: #242c27;
+  font-size: clamp(24px, 3vw, 34px);
+  letter-spacing: -.8px;
+}
+.detail-location { color: #68736b; font-size: 13px; }
+.detail-purpose-badge, .detail-verified-badge {
+  background: #edf5ef;
+  color: #416f55;
+  border-radius: 999px;
+}
+.detail-category-badge {
+  border-color: #e4e9e5;
+  background: #fafbf9;
+  color: #4b554e;
+}
+.detail-icon-action, .detail-share-action {
+  min-height: 40px;
+  border-radius: 999px;
+  border-color: #e3e8e4;
+}
+.detail-icon-action:hover, .detail-share-action:hover { border-color: #80a990; color: #3e7658; }
+.property-detail-layout {
+  grid-template-columns: minmax(0, 1.7fr) minmax(300px, .78fr);
+  gap: 28px;
+}
+.detail-primary-column { gap: 22px; }
+.detail-gallery {
+  padding: 0;
+  border: 0;
+  border-radius: 18px;
+  background: transparent;
+  box-shadow: none;
+}
+.detail-gallery-main {
+  min-height: 300px;
+  aspect-ratio: 16 / 9;
+  border-radius: 18px;
+  background: #f0f3ef;
+}
+.detail-gallery-main > img { border-radius: 18px; }
+.detail-thumbnail {
+  width: 92px;
+  height: 68px;
+  border-radius: 10px;
+}
+.detail-thumbnail.active { border-color: var(--market-green, #4d8b70); }
+.detail-information-card, .detail-map-card, .detail-reviews-card,
+.detail-availability-card, .detail-stay-card {
+  border: 1px solid #e9ede9;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 5px 20px rgba(29,45,35,.035);
+}
+.detail-information-card h2, .detail-map-card h2,
+.detail-reviews-card h2, .detail-stay-card h2 {
+  color: #29332d;
+  font-size: 20px;
+  letter-spacing: -.4px;
+}
+.detail-description { color: #5f6b63; line-height: 1.85; }
+.detail-specifications > div {
+  border-color: #edf0ec;
+  border-radius: 13px;
+  background: #fafbf9;
+}
+.detail-specifications span { color: #7a847c; }
+.detail-specifications strong { color: #354239; }
+.detail-contact-card {
+  position: sticky;
+  top: 96px;
+  padding: 22px;
+  border: 1px solid #e6ebe7;
+  border-radius: 18px;
+  box-shadow: 0 10px 30px rgba(29,45,35,.07);
+}
+.detail-price { color: #26332b; font-size: 25px; }
+.detail-sidebar-specs { border-bottom-color: #edf0ec; }
+.detail-contact-button {
+  min-height: 46px;
+  border-radius: 12px;
+  background: var(--market-green, #4d8b70);
+}
+.detail-contact-button:hover { background: #3e755d; }
+.detail-secondary-actions { gap: 8px; }
+.detail-secondary-actions .secondary {
+  min-height: 40px;
+  border-radius: 11px;
+  border-color: #e4eae5;
+  color: #506057;
+}
+.detail-reviews-card, .detail-map-card { padding: clamp(18px, 3vw, 26px); }
+.detail-map-card iframe { border-radius: 13px; }
+.detail-similar-section { margin-top: 34px; }
+.detail-similar-section h2 { color: #29332d; }
+@media (max-width: 900px) {
+  .property-detail-layout { grid-template-columns: minmax(0, 1fr); }
+  .detail-sidebar { grid-row: auto; }
+  .detail-contact-card { position: static; }
+}
+@media (max-width: 600px) {
+  .property-detail-page { padding: 16px 14px 52px; }
+  .property-detail-heading { gap: 12px; }
+  .property-detail-heading h1 { font-size: 25px; }
+  .detail-gallery-main { min-height: 230px; aspect-ratio: 4 / 3; }
+  .detail-thumbnails { gap: 7px; }
+  .detail-thumbnail { width: 76px; height: 58px; }
+  .detail-contact-card { padding: 17px; }
+  .detail-contact-button { width: 100%; }
+}
