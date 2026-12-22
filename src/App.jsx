@@ -459,6 +459,7 @@ const translations = {
     adminUsers: "Comptes",
     adminProperties: "Annonces",
     adminBookings: "Réservations",
+    adminHotels: "Hôtels à vérifier",
     adminRejectBooking: "Refuser la demande",
     adminCancelBooking: "Annuler la réservation",
     adminCompleteBooking: "Terminer le séjour",
@@ -966,6 +967,7 @@ const translations = {
     adminUsers: "Accounts",
     adminProperties: "Listings",
     adminBookings: "Bookings",
+    adminHotels: "Hotels to review",
     adminRejectBooking: "Reject request",
     adminCancelBooking: "Cancel booking",
     adminCompleteBooking: "Complete stay",
@@ -1471,6 +1473,7 @@ const translations = {
     adminUsers: "الحسابات",
     adminProperties: "الإعلانات",
     adminBookings: "الحجوزات",
+    adminHotels: "الفنادق للمراجعة",
     adminRejectBooking: "رفض الطلب",
     adminCancelBooking: "إلغاء الحجز",
     adminCompleteBooking: "إنهاء الإقامة",
@@ -2778,14 +2781,15 @@ function DashboardTrustCenter({ userId, t, bookingTrustError }) {
         return;
       }
 
-      const [users, properties, bookings, reports, verifications] = await Promise.all([
+      const [users, properties, bookings, reports, verifications, hotels] = await Promise.all([
         supabase.rpc("admin_list_users"),
         supabase.rpc("admin_list_properties"),
         supabase.rpc("admin_list_bookings"),
         supabase.rpc("admin_list_reports"),
-        supabase.rpc("admin_list_verification_requests")
+        supabase.rpc("admin_list_verification_requests"),
+        supabase.rpc("admin_list_hotels")
       ]);
-      const results = [users, properties, bookings, reports, verifications];
+      const results = [users, properties, bookings, reports, verifications, hotels];
       const failedResult = results.find((result) => result.error);
       if (failedResult?.error) throw failedResult.error;
       setAdminData({
@@ -2793,7 +2797,8 @@ function DashboardTrustCenter({ userId, t, bookingTrustError }) {
         properties: properties.data || [],
         bookings: bookings.data || [],
         reports: reports.data || [],
-        verifications: verifications.data || []
+        verifications: verifications.data || [],
+        hotels: hotels.data || []
       });
     } catch (loadError) {
       setIsAdmin(false);
@@ -2944,6 +2949,16 @@ function DashboardTrustCenter({ userId, t, bookingTrustError }) {
       p_booking_id: booking.booking_id,
       p_action: action,
       p_reason: reason
+    });
+  }
+
+  function reviewHotel(hotel, status) {
+    const note = window.prompt(t.adminNotePrompt, "");
+    if (note === null) return;
+    runAdminAction("admin_review_hotel", {
+      p_hotel_id: hotel.hotel_id,
+      p_status: status,
+      p_review_note: note
     });
   }
 
@@ -3212,6 +3227,34 @@ function DashboardTrustCenter({ userId, t, bookingTrustError }) {
                         >
                           {account.suspended_at ? t.adminUnsuspend : t.adminSuspend}
                         </button>
+                      </article>
+                    ))
+                  )}
+                </section>
+
+                <section>
+                  <h5>{t.adminHotels} ({adminData.hotels.length})</h5>
+                  {adminData.hotels.length === 0 ? <p>{t.adminNoRecords}</p> : (
+                    adminData.hotels.map((hotel) => (
+                      <article className="admin-trust-item" key={hotel.hotel_id}>
+                        <strong>{hotel.name}</strong>
+                        <span>{hotel.city}, {hotel.country} · {hotel.category} · {hotel.currency}</span>
+                        <span>{hotel.verification_status} · {hotel.booking_mode}</span>
+                        {hotel.verification_status === "pending" && (
+                          <div className="admin-inline-actions">
+                            <button className="primary" disabled={adminBusy} onClick={() => reviewHotel(hotel, "verified")}>
+                              {t.verificationApprove}
+                            </button>
+                            <button className="secondary" disabled={adminBusy} onClick={() => reviewHotel(hotel, "rejected")}>
+                              {t.verificationReject}
+                            </button>
+                          </div>
+                        )}
+                        {hotel.verification_status === "verified" && (
+                          <button className="secondary" disabled={adminBusy} onClick={() => reviewHotel(hotel, "suspended")}>
+                            {t.adminSuspend}
+                          </button>
+                        )}
                       </article>
                     ))
                   )}
