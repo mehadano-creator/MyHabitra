@@ -318,7 +318,6 @@ const translations = {
     roleNames: {
       owner: "Propriétaire",
       tenant: "Locataire",
-      buyer: "Acheteur",
       agent: "Agent immobilier",
       agency: "Agence",
       investor: "Investisseur",
@@ -327,7 +326,6 @@ const translations = {
     roleSummaries: {
       owner: "Suivez les biens que vous publiez.",
       tenant: "Retrouvez les biens que vous avez enregistrés.",
-      buyer: "Retrouvez les biens que vous envisagez d'acheter.",
       agent: "Gérez les annonces que vous publiez.",
       agency: "Gérez les annonces que vous publiez.",
       investor: "Suivez vos annonces et vos biens favoris.",
@@ -588,7 +586,7 @@ const translations = {
     aiBudgetPrompt: "Find properties within my budget",
     aiCityPrompt: "Recommend properties in a city",
     aiComparePrompt: "Compare selected properties",
-    aiEstimatePrompt: "Estimate a rental or sale price",
+    aiEstimatePrompt: "Estimate a rental price",
     aiProcedurePrompt: "Explain real-estate procedures",
     aiBudgetTitle: "Search within your budget",
     aiCityTitle: "Search a city",
@@ -597,7 +595,7 @@ const translations = {
     aiBudgetInstruction: "Choose a maximum budget and currency. Only matching Supabase listings will be shown.",
     aiCityInstruction: "Enter a city to search published listings.",
     aiCompareInstruction: "Select at least two published properties. The comparison uses their stored listing data.",
-    aiEstimateInstruction: "Enter a city, listing purpose, area, and currency. The calculation uses stored comparable listings.",
+    aiEstimateInstruction: "Enter a city, rental period, area, and currency. The calculation uses stored comparable listings.",
     aiBudgetAmount: "Maximum budget",
     aiBudgetInvalid: "Enter a valid maximum budget greater than zero.",
     aiSelectCity: "City",
@@ -823,7 +821,6 @@ const translations = {
     roleNames: {
       owner: "Owner",
       tenant: "Tenant",
-      buyer: "Buyer",
       agent: "Agent",
       agency: "Agency",
       investor: "Investor",
@@ -832,7 +829,6 @@ const translations = {
     roleSummaries: {
       owner: "Track the properties you publish.",
       tenant: "Review properties you have saved.",
-      buyer: "Review properties you are considering.",
       agent: "Manage the listings you publish.",
       agency: "Manage the listings you publish.",
       investor: "Track your listings and saved properties.",
@@ -1326,7 +1322,6 @@ const translations = {
     roleNames: {
       owner: "مالك",
       tenant: "مستأجر",
-      buyer: "مشتري",
       agent: "وكيل عقاري",
       agency: "وكالة",
       investor: "مستثمر",
@@ -1335,7 +1330,6 @@ const translations = {
     roleSummaries: {
       owner: "تابع العقارات التي تنشرها.",
       tenant: "راجع العقارات التي حفظتها.",
-      buyer: "راجع العقارات التي تفكر في شرائها.",
       agent: "أدر الإعلانات التي تنشرها.",
       agency: "أدر الإعلانات التي تنشرها.",
       investor: "تابع إعلاناتك والعقارات المحفوظة.",
@@ -1531,7 +1525,6 @@ function BrandLogo({ className = "" }) {
 const profileRoles = [
   "owner",
   "tenant",
-  "buyer",
   "agent",
   "agency",
   "investor",
@@ -8768,19 +8761,6 @@ function App() {
                   }))}
                 />
                 <div className="form-row">
-                  <div>
-                    <label htmlFor="ai-estimate-purpose">{t.listingPurpose}</label>
-                    <select
-                      id="ai-estimate-purpose"
-                      value={assistantEstimate.purpose}
-                      onChange={(event) => setAssistantEstimate((current) => ({
-                        ...current,
-                        purpose: event.target.value
-                      }))}
-                    >
-                      <option value="Rent">{t.rentType}</option>
-                                    </select>
-                  </div>
                   <div>
                     <label htmlFor="ai-estimate-type">{t.propertyType}</label>
                     <select
