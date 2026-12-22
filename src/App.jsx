@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { supabase } from "./supabase";
 import HotelMarketplace from "./HotelMarketplace.jsx";
+import HostSettings from "./HostSettings.jsx";
 import PublicProfilePage from "./PublicProfilePage.jsx";
 import "./App.css";
 import "./locahome-theme.css";
@@ -7983,6 +7984,7 @@ function App() {
                 {canReviewSavedProperties && (
                   <a href="#favorites-dashboard"><span aria-hidden="true">♡</span>{t.myFavorites}</a>
                 )}
+                {canManageListings && <a href="#host-settings"><span aria-hidden="true">⚙</span>{lang === "ar" ? "إعدادات المضيف" : lang === "en" ? "Host settings" : "Paramètres hôte"}</a>}
                 <a href="#profile-settings"><span aria-hidden="true">⚙</span>{t.profileSettings}</a>
                 <a href="#trust-center"><span aria-hidden="true">✓</span>{t.trustCenter}</a>
               </nav>
@@ -8040,6 +8042,8 @@ function App() {
                   </div>
                 </section>
               )}
+
+              {canManageListings && <HostSettings supabase={supabase} user={user} lang={lang} />}
 
               <section className="dashboard-role-section dashboard-profile-section" id="profile-settings">
                 <div className="dashboard-heading">
