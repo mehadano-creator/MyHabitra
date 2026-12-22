@@ -154,7 +154,7 @@ export function HotelSearchBar({
         </label>
 
         <label className="search-field">
-          <span>{t.hotelSearchGuests || "Adults"}</span>
+          <span>{t.hotelSearchGuests || (lang === "ar" ? "البالغون" : lang === "en" ? "Adults" : "Adultes")}</span>
           <input
             type="number"
             min="1"
@@ -166,7 +166,7 @@ export function HotelSearchBar({
         </label>
 
         <label className="search-field">
-          <span>{t.hotelSearchChildren || "Children"}</span>
+          <span>{t.hotelSearchChildren || (lang === "ar" ? "الأطفال" : lang === "en" ? "Children" : "Enfants")}</span>
           <input
             type="number"
             min="0"
