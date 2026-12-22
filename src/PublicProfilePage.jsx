@@ -4,6 +4,7 @@ import "./PublicProfilePage.css";
 export default function PublicProfilePage({ supabase, profileId, lang = "fr", onBack }) {
   const [profile, setProfile] = useState(null);
   const [listings, setListings] = useState([]);
+  const [hotels, setHotels] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -20,6 +21,7 @@ export default function PublicProfilePage({ supabase, profileId, lang = "fr", on
       setError("");
       setProfile(null);
       setListings([]);
+      setHotels([]);
       if (!supabase || !profileId) {
         setError(copy.unavailable);
         setLoading(false);
@@ -42,6 +44,14 @@ export default function PublicProfilePage({ supabase, profileId, lang = "fr", on
             .order("created_at", { ascending: false });
           if (propertyError) throw propertyError;
           if (active) setListings(propertyRows || []);
+          const { data: hotelRows, error: hotelError } = await supabase
+            .from("hotels")
+            .select("id, name, city, country, category, description, verification_status")
+            .eq("owner_id", profileId)
+            .eq("verification_status", "verified")
+            .order("created_at", { ascending: false });
+          if (hotelError) throw hotelError;
+          if (active) setHotels(hotelRows || []);
         }
       } catch (loadError) {
         if (active) setError(loadError?.message || copy.unavailable);
@@ -71,7 +81,7 @@ export default function PublicProfilePage({ supabase, profileId, lang = "fr", on
             {isHost && (
               <section className="public-profile-listings">
                 <h2>{copy.listings}</h2>
-                {listings.length === 0 ? <p className="public-profile-state">{copy.empty}</p> : (
+                {listings.length === 0 && hotels.length === 0 ? <p className="public-profile-state">{copy.empty}</p> : (
                   <div className="public-profile-grid">
                     {listings.map((item) => {
                       const imageUrl = item.image || (Array.isArray(item.images) ? item.images[0] : "");
