@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Tajawal:wght@400;500;600;700;800&display=swap');
 
 /* Official LocaHome Branding Colors */
 :root {
@@ -8263,4 +8263,182 @@ body { color: var(--loca-ink); background: #fbfcff; }
     padding-top: 46px; padding-bottom: 46px;
   }
   .why-section { margin-inline: 12px; border-radius: 22px; }
+}
+
+
+/* LocaHome — Moroccan contemporary identity */
+:root {
+  --brand-purple: #55406f;
+  --brand-purple-light: #8c78a5;
+  --brand-purple-dark: #403052;
+  --brand-navy: #1e302c;
+  --brand-white: #fffdf8;
+  --brand-turquoise: #4d8b70;
+  --color-primary: #55406f;
+  --color-primary-hover: #403052;
+  --color-accent: #4d8b70;
+  --color-text: #1e302c;
+  --color-text-muted: #718078;
+  font-family: 'Manrope', 'Tajawal', sans-serif;
+  background: #fffdf8;
+}
+
+:lang(ar), [dir="rtl"] {
+  font-family: 'Tajawal', 'Manrope', sans-serif;
+}
+
+body {
+  background: #fffdf8;
+  color: #1e302c;
+}
+
+.hero {
+  position: relative;
+  isolation: isolate;
+  background:
+    radial-gradient(circle at 10% 15%, #dcebe1 0, transparent 34%),
+    linear-gradient(125deg, #f7f3e9 0%, #fffdf8 56%, #edf3ed 100%);
+}
+
+.hero::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+  opacity: .17;
+  background-image:
+    linear-gradient(30deg, transparent 46%, #9b855d 47%, #9b855d 49%, transparent 50%),
+    linear-gradient(150deg, transparent 46%, #9b855d 47%, #9b855d 49%, transparent 50%);
+  background-size: 42px 42px;
+  mask-image: linear-gradient(90deg, #000 0%, transparent 48%);
+  content: "";
+}
+
+.eyebrow {
+  color: #547c65;
+  letter-spacing: 2px;
+}
+
+.hero h1 {
+  color: #263b32;
+  letter-spacing: -2.5px;
+}
+
+.description {
+  color: #68766d;
+}
+
+.hero-search {
+  border: 1px solid #e8dfcd;
+  border-radius: 20px;
+  background: #fffefa;
+  box-shadow: 0 22px 58px #3f4d3d14;
+}
+
+.hero-search-fields input,
+.hero-search-fields select {
+  border-color: #e8e3d8;
+  border-radius: 11px;
+  background: #fbfaf5;
+}
+
+.hero-search-fields input:focus,
+.hero-search-fields select:focus {
+  border-color: #6a947b;
+  box-shadow: 0 0 0 3px #6a947b20;
+}
+
+.primary,
+.hero-search-button {
+  border-radius: 11px;
+  background: linear-gradient(135deg, #5c4774 0%, #403052 100%);
+}
+
+.primary:hover,
+.add-nav:hover {
+  background: #403052;
+}
+
+.secondary {
+  border-color: #5c4774;
+  color: #5c4774;
+  border-radius: 11px;
+}
+
+.hero-visual::after {
+  border-radius: 28px;
+  background: #d9e6d8;
+}
+
+.hero-visual img {
+  border: 5px solid #fffdf8;
+  border-radius: 26px;
+}
+
+.hero-visual-caption {
+  border-color: #e8dfcd;
+  border-radius: 16px;
+  background: #fffdf8f2;
+}
+
+.hero-visual-mark,
+.hero-entrypoints a > span {
+  color: #4d8b70;
+}
+
+.hero-entrypoints a > span {
+  border-color: #dce7dc;
+  background: #f5f7ef;
+}
+
+.category-card {
+  border-color: #e9e1d2;
+  border-radius: 17px;
+  background: #fffefa;
+}
+
+.category-card:hover,
+.category-card:focus-visible {
+  border-color: #7fa58a;
+  box-shadow: 0 14px 30px #344c3d12;
+}
+
+.category-card > span:first-child {
+  border-radius: 13px;
+  background: #e8efe5;
+  color: #47775d;
+}
+
+.property-card {
+  border: 1px solid #eee7db;
+  border-radius: 18px;
+  box-shadow: 0 8px 28px #283c3010;
+}
+
+.property-card:hover {
+  box-shadow: 0 18px 38px #283c3019;
+}
+
+.featured-section,
+.categories-section,
+.properties-section,
+.why-section {
+  background-color: #fffdf8;
+}
+
+@media (max-width: 760px) {
+  .hero {
+    background:
+      radial-gradient(circle at 5% 5%, #dcebe1 0, transparent 40%),
+      linear-gradient(145deg, #f7f3e9 0%, #fffdf8 75%);
+  }
+
+  .hero::before {
+    opacity: .1;
+    mask-image: linear-gradient(180deg, #000 0%, transparent 55%);
+  }
+
+  .hero h1 {
+    letter-spacing: -1.5px;
+  }
 }
