@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { supabase } from "./supabase";
 import HotelMarketplace from "./HotelMarketplace.jsx";
 import HostSettings from "./HostSettings.jsx";
+import HotelOwnerDashboard from "./HotelOwnerDashboard.jsx";
 import PublicProfilePage from "./PublicProfilePage.jsx";
 import "./App.css";
 import "./locahome-theme.css";
@@ -7506,7 +7507,7 @@ function App() {
           lang={lang}
           baseT={t}
           onRequireLogin={requireLogin}
-          isHost={userRoles.includes("owner")}
+          isHost={false}
         />
 
         <section className="featured-section" id="featured">
@@ -7979,7 +7980,7 @@ function App() {
                   )}
                 </a>
                 {canManageListings && (
-                  <a href="#properties-dashboard"><span aria-hidden="true">⌂</span>{t.myListings}</a>
+                  <a href="#properties-dashboard"><span aria-hidden="true">⌂</span>{lang === "ar" ? "منشوراتي" : lang === "en" ? "My listings" : "Mes annonces"}</a>
                 )}
                 {canReviewSavedProperties && (
                   <a href="#favorites-dashboard"><span aria-hidden="true">♡</span>{t.myFavorites}</a>
@@ -8339,6 +8340,9 @@ function App() {
                   ) : (
                     <p className="dashboard-empty">{t.noListings}</p>
                   )}
+                  <div className="host-hotel-listings-block">
+                    <HotelOwnerDashboard supabase={supabase} user={user} lang={lang} baseT={t} />
+                  </div>
                 </div>
               )}
 
