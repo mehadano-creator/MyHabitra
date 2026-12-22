@@ -49,7 +49,7 @@ CREATE TABLE public.hotel_bookings (
   price_per_night DECIMAL(10, 2) NOT NULL CHECK (price_per_night >= 0),
   num_nights INT NOT NULL GENERATED ALWAYS AS (check_out - check_in) STORED CHECK (num_nights > 0),
   subtotal DECIMAL(12, 2) NOT NULL GENERATED ALWAYS AS (
-    price_per_night * num_nights
+    price_per_night * (check_out - check_in)
   ) STORED,
   taxes_and_fees DECIMAL(10, 2) NOT NULL DEFAULT 0 CHECK (taxes_and_fees >= 0),
   total_price DECIMAL(12, 2) NOT NULL CHECK (total_price >= subtotal),
