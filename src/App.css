@@ -6648,6 +6648,12 @@ body,
 
 .trust-center {
   grid-column: 1 / -1;
+  scroll-margin-top: 112px;
+}
+
+.verification-profile-button {
+  justify-self: start;
+  min-height: 40px;
 }
 
 .trust-center .dashboard-heading p,
