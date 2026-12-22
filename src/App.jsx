@@ -447,7 +447,8 @@ const translations = {
     verificationHost: "Demander le statut Hôte",
     verificationHostHint: "Joignez votre pièce d’identité et une preuve de propriété ou une autorisation de mise en location. Pour un hôtel ou un hébergement touristique, ajoutez les autorisations exigées pour votre activité.",
     verificationHostFilesLimit: "Pour une demande Hôte, joignez au minimum 2 documents et au maximum 5.",
-    verificationProfileIncomplete: "Complétez votre profil (nom, photo, téléphone, ville, âge et numéro de CIN) avant de demander le statut Hôte. Vous devez avoir au moins 18 ans.",
+    verificationProfileIncomplete: "Complétez votre profil (nom, téléphone, ville, âge et numéro de CIN) avant de demander le statut Hôte. Vous devez avoir au moins 18 ans.",
+    verificationCompleteProfile: "Compléter mon profil",
     verificationProperty: "Vérifier un bien",
     verificationPropertyId: "Identifiant du bien",
     verificationFiles: "Documents justificatifs (PDF, JPEG, PNG ou WebP)",
@@ -962,7 +963,8 @@ const translations = {
     verificationHost: "Apply to become a host",
     verificationHostHint: "Attach your identity document and proof of ownership or written permission to rent the property. Hotels and tourist accommodation must also provide the permits required for their activity.",
     verificationHostFilesLimit: "For a host application, attach at least 2 and no more than 5 documents.",
-    verificationProfileIncomplete: "Complete your profile (name, photo, phone, city, age and national ID number) before applying. You must be at least 18.",
+    verificationProfileIncomplete: "Complete your profile (name, phone, city, age and national ID number) before applying. You must be at least 18.",
+    verificationCompleteProfile: "Complete my profile",
     verificationProperty: "Verify a property",
     verificationPropertyId: "Property ID",
     verificationFiles: "Supporting documents (PDF, JPEG, PNG, or WebP)",
@@ -1475,7 +1477,8 @@ const translations = {
     verificationHost: "طلب صفة مضيف Hôte",
     verificationHostHint: "أرفق وثيقة الهوية وإثبات الملكية أو تفويضاً بالكراء. وبالنسبة للفنادق والإيواء السياحي، أرفق التراخيص المطلوبة حسب النشاط.",
     verificationHostFilesLimit: "لطلب صفة المضيف، أرفق وثيقتين على الأقل و5 وثائق كحد أقصى.",
-    verificationProfileIncomplete: "أكمل ملفك الشخصي (الاسم والصورة والهاتف والمدينة والعمر ورقم البطاقة الوطنية) قبل طلب صفة المضيف. يجب أن يكون عمرك 18 سنة على الأقل.",
+    verificationProfileIncomplete: "أكمل ملفك الشخصي (الاسم والهاتف والمدينة والعمر ورقم البطاقة الوطنية) قبل طلب صفة المضيف. يجب أن يكون عمرك 18 سنة على الأقل.",
+    verificationCompleteProfile: "إكمال ملفي الشخصي",
     verificationProperty: "التحقق من عقار",
     verificationPropertyId: "معرّف العقار",
     verificationFiles: "المستندات الداعمة (PDF أو JPEG أو PNG أو WebP)",
@@ -2766,7 +2769,7 @@ function RentalBookingCard({
   );
 }
 
-function DashboardTrustCenter({ userId, t, bookingTrustError }) {
+function DashboardTrustCenter({ userId, t, bookingTrustError, onCompleteProfile }) {
   const [verificationType, setVerificationType] = useState("host");
   const [verificationPropertyId, setVerificationPropertyId] = useState("");
   const [verificationFiles, setVerificationFiles] = useState([]);
@@ -2894,7 +2897,6 @@ function DashboardTrustCenter({ userId, t, bookingTrustError }) {
           !profile?.full_name?.trim()
           || !profile?.phone?.trim()
           || !profile?.city?.trim()
-          || !profile?.avatar_url?.trim()
           || !privateDetails?.national_id_number?.trim()
           || privateDetails?.age == null
           || Number(privateDetails.age) < 18
@@ -3065,7 +3067,12 @@ function DashboardTrustCenter({ userId, t, bookingTrustError }) {
               </select>
             </label>
             {verificationType === "host" && (
-              <p className="verification-host-requirements">{t.verificationHostHint}</p>
+              <>
+                <p className="verification-host-requirements">{t.verificationHostHint}</p>
+                <button className="secondary verification-profile-button" type="button" onClick={onCompleteProfile}>
+                  {t.verificationCompleteProfile}
+                </button>
+              </>
             )}
             {verificationType === "property" && (
               <label>
@@ -7520,7 +7527,14 @@ function App() {
               <a href="#trust-center" onClick={(event) => {
                 event.preventDefault();
                 if (!requireLogin()) return;
-                navigateToHome("#trust-center");
+                setMobileNavOpen(false);
+                navigateToHome("#dashboard");
+                window.setTimeout(() => {
+                  document.getElementById("trust-center")?.scrollIntoView({
+                    behavior: "smooth",
+                    block: "start"
+                  });
+                }, 120);
               }}>
                 {lang === "ar" ? "طلب صفة Hôte" : lang === "en" ? "Host verification" : "Demande Hôte"}
               </a>
@@ -8280,6 +8294,7 @@ function App() {
                   trustDataError,
                   propertyReviewSummaryError
                 ].filter(Boolean).join(" · ")}
+                onCompleteProfile={openProfileEditor}
               />
 
               <nav className="dashboard-nav" aria-label={t.dashboardNavigation}>
