@@ -8321,16 +8321,6 @@ function App() {
                   <a href="#favorites-dashboard"><span aria-hidden="true">♡</span>{t.myFavorites}</a>
                 )}
                 {canManageListings && <a href="#host-settings"><span aria-hidden="true">⚙</span>{lang === "ar" ? "إعدادات المضيف" : lang === "en" ? "Host settings" : "Paramètres hôte"}</a>}
-                <a
-                  href="/my-profile"
-                  onClick={(event) => {
-                    event.preventDefault();
-                    openProfileEditor();
-                  }}
-                >
-                  <span aria-hidden="true">👤</span>
-                  {t.myProfile}
-                </a>
                 <a href="#trust-center"><span aria-hidden="true">✓</span>{t.trustCenter}</a>
               </nav>
 
