@@ -36,10 +36,12 @@ templates to use the LocaHome brand if they contain the previous name.
 
 ## Homepage experience
 
-The homepage includes a location, property type, sale/rent, budget, and
-currency search that feeds the existing property filters. Buy and rent
-pathways filter real listings, the sell action opens the existing publishing
-form, and the professional-services pathway opens the signed-in dashboard.
+The homepage is a rental-only marketplace: location, rental category, budget,
+currency, and rental-period filters search published rental listings. Property
+publishing is restricted to rentals; sale/buy controls and buyer roles have been
+removed. Hotel discovery, verified hotel details, room selection, guest booking
+history, and hotel-owner onboarding/booking management are integrated into the
+main experience.
 Category shortcuts use the existing `property_type` field. Featured properties
 are read from Supabase only. The app does not seed demo listings or ratings:
 if Supabase is unavailable or has no published rows, the page displays an
@@ -64,8 +66,8 @@ pre-existing listings receive MAD if that column is new.
 After applying the migration, sign in and open the dashboard to edit your name,
 phone, country, city, profile photo, and one or more roles. France profiles use EUR
 for newly published listings; Morocco profiles use MAD. The dashboard shows
-owned listings to owners, agents, agencies, and investors, and saved properties
-to tenants, buyers, and investors.
+owned listings to owners, agents, agencies, and investors, and saved rental
+properties to tenants and investors.
 
 ## Password recovery and user media
 
@@ -133,10 +135,10 @@ Supabase SQL Editor. The additive migration adds `country` and
 listings; their new fields remain null and can be found with the **Not
 specified** filter until their location/type is known.
 
-The app retains the existing `type` values (`Rent` and `Buy`) and uses the
+The app now enforces `type = 'Rent'` at the database boundary and uses the
 `rental_period` field to distinguish daily, weekly, monthly, and yearly rentals.
-The search purpose menu exposes **For sale**, **Daily rental**, **Weekly
-rental**, **Monthly rental**, and **Yearly rental**. Search filters are combined
+The search purpose menu exposes only **Daily rental**, **Weekly rental**,
+**Monthly rental**, and **Yearly rental**. Search filters are combined
 in the Supabase query, including city, currency, price, area, bedrooms, and
 bathrooms. Price ranges use the selected listing currency and rental period;
 sorting groups unlike currencies and price periods rather than implying an
@@ -148,10 +150,11 @@ Run
 Supabase SQL Editor after the existing property schema migrations. It
 additively adds `rental_period`, optional availability dates, and optional
 check-in/check-out times. Existing `Rent` rows are assigned a monthly period;
-existing `Buy` rows remain sales. Daily and weekly listings can optionally
-specify dates and times in the publishing form and display them on the detail
-page. No booking or payment flow is included. This migration has not been
-applied to Supabase.
+the marketplace is rental-only; legacy sale rows are not accepted by the
+current database constraints. Daily and weekly listings can optionally specify
+dates and times in the publishing form and display them on the detail page.
+Rental booking requests are supported by the existing booking tables; payment
+processing is not yet connected.
 
 ## LocaHome AI assistant
 
@@ -520,3 +523,27 @@ This repository cannot run Supabase migrations, bootstrap a real administrator,
 verify external email delivery, or test the workflows against live accounts.
 These features must not be considered live or production-verified until the
 manual migration, service configuration, and checks above are complete.
+
+
+## Hotels and hotel bookings
+
+The main app includes hotel search, verified hotel details, room selection,
+instant booking or owner-approved booking requests, guest reservation history,
+and a hotel-owner dashboard. Hotel owners can create a hotel profile, choose
+room-type or individual-room inventory, set MAD/EUR pricing, select booking
+mode, and accept or reject requests. New hotels remain hidden until a platform
+administrator verifies them.
+
+Apply these migrations in timestamp order after the existing hotel core tables
+are present:
+
+- `20261222133000_hotel_booking_workflows_secure.sql`
+- `20261222140000_international_hotel_currency_support.sql`
+- `20261222143000_remove_buyer_profile_role.sql`
+- `20261222150000_hotel_booking_mode_settings.sql`
+- `20261222153000_hotel_admin_verification_and_rls_tuning.sql`
+
+The hotel booking RPCs enforce participant authorization, date validation,
+room capacity, booking mode, inventory locks, and notification records. Direct
+client writes to hotel booking records are revoked. Hotel payments, refunds,
+and automated email delivery are not yet implemented.
