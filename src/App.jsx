@@ -5694,7 +5694,6 @@ function App() {
     setProfileEditing(false);
     setMyProfileRoute(true);
     setPublicProfileId(null);
-    setMyProfileRoute(false);
     setPropertyRouteId(null);
     setDetailProperty(null);
     setMobileNavOpen(false);
