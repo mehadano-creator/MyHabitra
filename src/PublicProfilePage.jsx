@@ -90,6 +90,16 @@ export default function PublicProfilePage({ supabase, profileId, lang = "fr", on
                         <div><h3>{item.title}</h3><p>{[item.city, item.country].filter(Boolean).join(", ")}</p>{item.price != null && <strong>{Number(item.price).toLocaleString()} {item.currency || "MAD"}{item.rental_period ? ` / ${item.rental_period}` : ""}</strong>}</div>
                       </article>;
                     })}
+                    {hotels.map((hotel) => (
+                      <article className="public-profile-listing" key={`hotel-${hotel.id}`}>
+                        <div className="public-profile-listing-placeholder">LocaHome · {hotel.category || "Hotel"}</div>
+                        <div>
+                          <h3>{hotel.name}</h3>
+                          <p>{[hotel.city, hotel.country].filter(Boolean).join(", ")}</p>
+                          <strong>{lang === "ar" ? "فندق موثّق" : lang === "en" ? "Verified hotel" : "Hôtel vérifié"}</strong>
+                        </div>
+                      </article>
+                    ))}
                   </div>
                 )}
               </section>
