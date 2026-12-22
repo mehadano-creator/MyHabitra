@@ -5611,6 +5611,8 @@ function App() {
   async function handleAuth(e) {
     e.preventDefault();
 
+    if (authLoading) return;
+
     if (!supabase) {
       setAuthMessage(t.authUnavailable);
       return;
