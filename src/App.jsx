@@ -1531,7 +1531,7 @@ const translations = {
 };
 
 function BrandLogo({ className = "" }) {
-  const logoSource = className.includes("footer") ? "/brand/locahome-official.svg" : "/brand/locahome-official-light.svg";
+  const logoSource = className.includes("footer") || className.includes("navbar") ? "/brand/locahome-official.svg" : "/brand/locahome-official-light.svg";
   return (
     <span className={`brand-lockup ${className}`.trim()}>
       <img
@@ -7131,7 +7131,7 @@ function App() {
             navigateToHome("#home");
           }}
         >
-          <BrandLogo />
+          <BrandLogo className="navbar-brand-lockup" />
         </a>
 
         <button
