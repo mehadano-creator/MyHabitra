@@ -1,22 +1,17 @@
-.hotel-marketplace-section{padding:56px clamp(18px,5vw,72px);background:var(--surface-soft,#f6f8fa);scroll-margin-top:88px}
-.hotel-section-heading{margin-bottom:24px}
-.hotel-search-bar{margin:0 0 28px;padding:18px;background:var(--surface,#fff);border:1px solid var(--border,#e5e9ee);border-radius:18px}
-.hotel-search-bar .search-fields{display:grid;grid-template-columns:2fr repeat(4,minmax(110px,1fr)) auto;gap:12px;align-items:end}
-.hotel-search-bar .search-field,.hotel-booking-form label{display:grid;gap:7px;font-size:.9rem;font-weight:600}
-.hotel-search-bar input,.hotel-booking-form select{width:100%;min-width:0;padding:11px 12px;border:1px solid var(--border,#dce2e8);border-radius:10px;background:var(--surface,#fff);color:inherit}
-.hotel-cards-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(245px,1fr));gap:20px}
-.hotel-feedback{padding:14px 16px;border-radius:12px;background:var(--surface,#fff);color:var(--text-secondary,#596575)}
-.hotel-feedback.error{color:#a42d2d;background:#fff0f0}
-.hotel-feedback.success{color:#126b50;background:#eaf8f2}
-.hotel-detail-panel{padding:22px;background:var(--surface,#fff);border:1px solid var(--border,#e5e9ee);border-radius:18px}
-.hotel-back-link{border:0;background:transparent;color:var(--accent,#138b70);font-weight:700;cursor:pointer;margin-bottom:18px}
-.hotel-detail-header{display:grid;grid-template-columns:minmax(220px,.9fr) 1.1fr;gap:24px;align-items:center}
-.hotel-detail-header img{width:100%;max-height:300px;object-fit:cover;border-radius:14px}
-.hotel-detail-header h3{font-size:1.6rem;margin:8px 0}
-.hotel-booking-form{margin-top:24px;padding-top:22px;border-top:1px solid var(--border,#e5e9ee);display:grid;gap:14px;max-width:720px}
-.hotel-booking-form select[multiple]{min-height:120px}
-.hotel-price-summary{display:flex;justify-content:space-between;gap:16px;padding:14px 0;border-top:1px solid var(--border,#e5e9ee);font-weight:600}
-.hotel-price-summary strong{font-size:1.2rem}
-.hotel-booking-actions{display:flex;flex-wrap:wrap;gap:10px}
-@media(max-width:900px){.hotel-search-bar .search-fields{grid-template-columns:repeat(2,minmax(0,1fr))}.hotel-search-bar .search-field:first-child{grid-column:1/-1}}
-@media(max-width:600px){.hotel-marketplace-section{padding:38px 16px}.hotel-detail-header{grid-template-columns:1fr}.hotel-search-bar .search-fields{grid-template-columns:1fr}.hotel-search-bar .search-field:first-child{grid-column:auto}.hotel-booking-actions button{width:100%}}
+.hotel-owner-dashboard{padding:44px clamp(18px,5vw,72px);scroll-margin-top:88px}
+.hotel-owner-form{display:grid;gap:14px;margin:18px 0;padding:22px;background:var(--surface,#fff);border:1px solid var(--border,#e5e9ee);border-radius:16px}
+.hotel-owner-form label{display:grid;gap:7px;font-size:.9rem;font-weight:600}
+.hotel-owner-form input,.hotel-owner-form textarea,.hotel-owner-form select{width:100%;min-width:0;padding:11px 12px;border:1px solid var(--border,#dce2e8);border-radius:10px;background:var(--surface,#fff);color:inherit}
+.hotel-owner-form textarea{min-height:84px;resize:vertical}
+.hotel-owner-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.hotel-owner-summary{display:flex;justify-content:space-between;align-items:center;gap:18px;padding:18px;background:var(--surface,#fff);border:1px solid var(--border,#e5e9ee);border-radius:14px}
+.hotel-owner-summary h3{margin:0 0 6px}
+.hotel-status{padding:5px 10px;border-radius:999px;background:#f2f3f5;font-size:.82rem;text-transform:capitalize}
+.hotel-status.verified{background:#e8f8f0;color:#176b4b}
+.hotel-status.rejected,.hotel-status.suspended{background:#fff0f0;color:#9b2929}
+.hotel-owner-list{display:grid;gap:8px;padding-left:20px;margin:0}
+.hotel-owner-bookings{display:grid;gap:10px}
+.hotel-owner-booking{display:flex;justify-content:space-between;align-items:center;gap:18px;padding:14px;border:1px solid var(--border,#e5e9ee);border-radius:12px}
+.hotel-owner-booking p{margin:5px 0}
+@media(max-width:600px){.hotel-owner-dashboard{padding:34px 16px}.hotel-owner-booking{align-items:stretch;flex-direction:column}}
+
