@@ -4398,6 +4398,7 @@ function App() {
   const propertyPhotoPreviewUrlsRef = useRef(new Set());
   const [loading, setLoading] = useState(true);
   const [message, setMessage] = useState("");
+  const [heroSearchSubmitted, setHeroSearchSubmitted] = useState(false);
   const [heroLocation, setHeroLocation] = useState("");
   const [heroCheckIn, setHeroCheckIn] = useState("");
   const [heroCheckOut, setHeroCheckOut] = useState("");
@@ -6896,6 +6897,7 @@ function App() {
 
   function submitHeroSearch(event) {
     event.preventDefault();
+    setHeroSearchSubmitted(true);
     const hasBudget = heroBudget.trim() !== "";
     setSearch(heroLocation.trim());
     setFilter(heroPurpose);
@@ -7122,7 +7124,7 @@ function App() {
   }
 
   return (
-    <div className="app" dir={isArabic ? "rtl" : "ltr"} lang={lang}>
+    <div className={`app ${heroSearchSubmitted ? "has-searched" : ""}`} dir={isArabic ? "rtl" : "ltr"} lang={lang}>
       <nav className="navbar">
         <a
           className="logo"
@@ -7159,10 +7161,6 @@ function App() {
               event.preventDefault();
               navigateToHome("#properties");
             }}>{t.explore}</a>
-            <a href="/#categories" onClick={(event) => {
-              event.preventDefault();
-              navigateToHome("#categories");
-            }}>{t.categoriesNav}</a>
             <a href="/#hotels" onClick={(event) => {
               event.preventDefault();
               navigateToHome("#hotels");
@@ -7175,10 +7173,6 @@ function App() {
               event.preventDefault();
               navigateToHome("#dashboard");
             }}>{t.manage}</a>
-            <a href="/#ai" onClick={(event) => {
-              event.preventDefault();
-              navigateToHome("#ai");
-            }}>{t.ai}</a>
 
             <button className="favorite-nav" type="button" onClick={() => {
               setShowFavorites(true);
@@ -7374,23 +7368,6 @@ function App() {
                 </div>
               </form>
 
-              <div className="hero-entrypoints">
-                <a href="#properties" onClick={() => setMobileNavOpen(false)}>
-                  <span aria-hidden="true">⌂</span>{t.discoverAction}
-                </a>
-                <a href="#dashboard" onClick={(event) => {
-                  if (!requireLogin()) {
-                    event.preventDefault();
-                    return;
-                  }
-                  setMobileNavOpen(false);
-                }}>
-                  <span aria-hidden="true">↗</span>{t.manageAction}
-                </a>
-                <a href="#ai" onClick={() => setMobileNavOpen(false)}>
-                  <span aria-hidden="true">✦</span>{t.aiAction}
-                </a>
-              </div>
             </div>
 
             <div className="hero-visual">
