@@ -7825,6 +7825,30 @@ function App() {
           </div>
         </section>
 
+        <nav className="home-quick-links" aria-label={lang === "ar" ? "اختصارات الصفحة الرئيسية" : lang === "en" ? "Homepage shortcuts" : "Raccourcis de la page d’accueil"}>
+          <a className="home-quick-link home-quick-link-primary" href="#properties">
+            <span className="home-quick-icon" aria-hidden="true">⌕</span>
+            <span><strong>{lang === "ar" ? "اكتشف الإقامات" : lang === "en" ? "Explore stays" : "Explorer les séjours"}</strong><small>{lang === "ar" ? "قلب على سكنك" : lang === "en" ? "Find your place" : "Trouvez votre logement"}</small></span>
+          </a>
+          <a className="home-quick-link" href="#categories">
+            <span className="home-quick-icon" aria-hidden="true">▦</span>
+            <span><strong>{lang === "ar" ? "التصنيفات" : lang === "en" ? "Categories" : "Catégories"}</strong><small>{lang === "ar" ? "شقق، دور وفيلات" : lang === "en" ? "Apartments, homes, villas" : "Appartements, maisons, villas"}</small></span>
+          </a>
+          <button className="home-quick-link" type="button" onClick={() => {
+            setShowFavorites(true);
+            window.setTimeout(() => document.getElementById("properties")?.scrollIntoView({ behavior: "smooth", block: "start" }), 0);
+          }}>
+            <span className="home-quick-icon" aria-hidden="true">♡</span>
+            <span><strong>{lang === "ar" ? "المفضلة" : lang === "en" ? "Favorites" : "Favoris"}</strong><small>{lang === "ar" ? "إقامات حفظتيها" : lang === "en" ? "Your saved stays" : "Vos séjours enregistrés"}</small></span>
+          </button>
+          <button className="home-quick-link" type="button" onClick={() => {
+            if (requireLogin()) openPropertyForm();
+          }}>
+            <span className="home-quick-icon" aria-hidden="true">＋</span>
+            <span><strong>{lang === "ar" ? "انشر عقارك" : lang === "en" ? "List your property" : "Publier un logement"}</strong><small>{lang === "ar" ? "للمضيفين" : lang === "en" ? "For hosts" : "Pour les hôtes"}</small></span>
+          </button>
+        </nav>
+
         <HotelMarketplace
           sharedDestination={heroLocation}
           sharedCheckIn={heroCheckIn}
