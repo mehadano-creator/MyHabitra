@@ -4399,6 +4399,9 @@ function App() {
   const [loading, setLoading] = useState(true);
   const [message, setMessage] = useState("");
   const [heroLocation, setHeroLocation] = useState("");
+  const [heroCheckIn, setHeroCheckIn] = useState("");
+  const [heroCheckOut, setHeroCheckOut] = useState("");
+  const [heroGuests, setHeroGuests] = useState("2");
   const [heroPurpose, setHeroPurpose] = useState("All");
   const [heroPropertyType, setHeroPropertyType] = useState("All");
   const [heroBudget, setHeroBudget] = useState("");
@@ -6903,7 +6906,7 @@ function App() {
     });
     setShowFavorites(false);
     setMobileNavOpen(false);
-    document.getElementById(heroPropertyType === "Hotels" ? "hotels" : "properties")?.scrollIntoView({
+    document.getElementById(heroPropertyType === "Hotels" || heroPropertyType === "All" ? "hotels" : "properties")?.scrollIntoView({
       behavior: "smooth",
       block: "start"
     });
@@ -7300,15 +7303,18 @@ function App() {
                       onChange={(event) => setHeroLocation(event.target.value)}
                     />
                   </label>
-                  <label htmlFor="hero-purpose">
-                    <span>{t.listingPurpose}</span>
-                    <select
-                      id="hero-purpose"
-                      value={heroPurpose}
-                      onChange={(event) => setHeroPurpose(event.target.value)}
-                    >
-                      <option value="All">{t.allOptions}</option>
-                      <option value="rent">{t.rent}</option>
+                  <label htmlFor="hero-check-in">
+                    <span>Arrivée</span>
+                    <input id="hero-check-in" type="date" value={heroCheckIn} onChange={(event) => setHeroCheckIn(event.target.value)} />
+                  </label>
+                  <label htmlFor="hero-check-out">
+                    <span>Départ</span>
+                    <input id="hero-check-out" type="date" min={heroCheckIn || undefined} value={heroCheckOut} onChange={(event) => setHeroCheckOut(event.target.value)} />
+                  </label>
+                  <label htmlFor="hero-guests">
+                    <span>Invités</span>
+                    <select id="hero-guests" value={heroGuests} onChange={(event) => setHeroGuests(event.target.value)}>
+                      <option value="1">1 adulte</option><option value="2">2 adultes</option><option value="3">3 adultes</option><option value="4">4 adultes</option><option value="5">5 adultes</option><option value="6">6+ adultes</option>
                     </select>
                   </label>
                   <label htmlFor="hero-property-type">
@@ -7320,7 +7326,8 @@ function App() {
                     >
                       <option value="All">{t.allOptions}</option>
                       <option value="Hotels">{t.hotelsNav}</option>
-                      {propertyTypeValues.map((propertyType) => (
+                      <option value="Apartment">Appartements</option>
+                      {propertyTypeValues.filter((propertyType) => propertyType !== "Apartment").map((propertyType) => (
                         <option key={propertyType} value={propertyType}>
                           {t.propertyTypeNames[propertyType]}
                         </option>
@@ -7394,6 +7401,9 @@ function App() {
 
         <HotelMarketplace
           sharedDestination={heroLocation}
+          sharedCheckIn={heroCheckIn}
+          sharedCheckOut={heroCheckOut}
+          sharedGuests={heroGuests}
           sharedStayType={heroPropertyType}
           hideSearchBar
           supabase={supabase}
