@@ -540,6 +540,9 @@ are present:
 - `20261222150000_hotel_booking_mode_settings.sql`
 - `20261222153000_hotel_admin_verification_and_rls_tuning.sql`
 - `20261222160000_admin_list_hotels.sql`
+- `20261222170000_host_application_verification.sql`
+
+The trust center also accepts host applications with private identity and ownership/authorization documents. Only an authorized platform administrator can approve an application; approval adds the `owner` role. The host verification migration extends the existing secure verification workflow.
 
 The admin dashboard includes a hotel verification queue. The `platform_admins`
 table must contain at least one explicitly authorized administrator user ID;
