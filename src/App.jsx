@@ -5766,6 +5766,7 @@ function App() {
     setProfileEditing(false);
     setMyProfileRoute(true);
     setPublicProfileId(null);
+    setMyProfileRoute(false);
     setPropertyRouteId(null);
     setDetailProperty(null);
     setMobileNavOpen(false);
@@ -7304,10 +7305,7 @@ function App() {
   function openMessagesFromFooter(event) {
     event.preventDefault();
     if (!requireLogin()) return;
-    document.getElementById("messages")?.scrollIntoView({
-      behavior: "smooth",
-      block: "start"
-    });
+    navigateToHome("#messages");
   }
 
   async function addProperty(e) {
@@ -8319,7 +8317,13 @@ function App() {
                     )}
                   </>
                 )}
-                <a href="#messages">
+                <a
+                  href="#messages"
+                  onClick={(event) => {
+                    event.preventDefault();
+                    navigateToHome("#messages");
+                  }}
+                >
                   <span aria-hidden="true">✉</span>
                   {t.messagesAndNotifications}
                   {unreadMessageCount > 0 && (
