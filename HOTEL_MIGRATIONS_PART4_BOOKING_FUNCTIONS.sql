@@ -28,7 +28,7 @@ BEGIN;
 -- ============================================================================
 CREATE OR REPLACE FUNCTION public.create_instant_hotel_booking(
   p_hotel_id UUID,
-  p_room_type_id UUID DEFAULT NULL,
+  p_room_type_id UUID,
   p_room_ids UUID[] DEFAULT NULL,
   p_check_in DATE,
   p_check_out DATE,
@@ -287,7 +287,7 @@ $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public;
 -- ============================================================================
 CREATE OR REPLACE FUNCTION public.create_hotel_booking_request(
   p_hotel_id UUID,
-  p_room_type_id UUID DEFAULT NULL,
+  p_room_type_id UUID,
   p_room_ids UUID[] DEFAULT NULL,
   p_check_in DATE,
   p_check_out DATE,
