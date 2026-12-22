@@ -180,28 +180,46 @@ export default function HotelOwnerDashboard({ supabase, user, lang = "fr", baseT
   }
 
   async function addHotelPhoto(event) {
-    event.preventDefault();
-    const value = photoUrlDraft.trim();
-    if (!hotel || !value) return;
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!hotel || !file) return;
+    const extensions = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
+    const extension = extensions[file.type];
+    if (!extension) {
+      setError(lang === "ar" ? "استعمل صورة JPG أو PNG أو WEBP." : "Use a JPG, PNG or WEBP image.");
+      return;
+    }
+    if (file.size > 10 * 1024 * 1024) {
+      setError(lang === "ar" ? "حجم الصورة يتجاوز 10 ميغابايت." : "Image must be 10 MB or smaller.");
+      return;
+    }
+    setSaving(true);
+    setError("");
+    setNotice("");
     try {
-      const parsed = new URL(value);
-      if (!["http:", "https:"].includes(parsed.protocol)) throw new Error("Invalid image URL");
+      const objectPath = `${user.id}/hotels/${crypto.randomUUID()}.${extension}`;
+      const { error: uploadError } = await supabase.storage.from("locahome-media").upload(objectPath, file, {
+        cacheControl: "3600", contentType: file.type, upsert: false
+      });
+      if (uploadError) throw uploadError;
+      const { data: publicData } = supabase.storage.from("locahome-media").getPublicUrl(objectPath);
+      const value = publicData.publicUrl;
       const metadata = hotel.metadata && typeof hotel.metadata === "object" ? hotel.metadata : {};
       const photos = Array.isArray(metadata.photos) ? metadata.photos : [];
-      const nextPhotos = [...photos, value];
       const { data, error: updateError } = await supabase
         .from("hotels")
-        .update({ metadata: { ...metadata, photos: nextPhotos, main_image_url: metadata.main_image_url || value } })
+        .update({ metadata: { ...metadata, photos: [...photos, value], main_image_url: metadata.main_image_url || value } })
         .eq("id", hotel.id)
         .eq("owner_id", user.id)
         .select("*")
         .single();
       if (updateError) throw updateError;
       setHotel((current) => ({ ...current, ...data }));
-      setPhotoUrlDraft("");
       setNotice(lang === "ar" ? "تمت إضافة الصورة." : lang === "fr" ? "Photo ajoutée." : "Photo added.");
     } catch (err) {
       setError(err?.message || "Could not add photo.");
+    } finally {
+      setSaving(false);
     }
   }
 
@@ -391,10 +409,11 @@ export default function HotelOwnerDashboard({ supabase, user, lang = "fr", baseT
               </form>
             )}
             <h4>{lang === "ar" ? "صور المنشور" : lang === "fr" ? "Photos de l'annonce" : "Listing photos"}</h4>
-            <form onSubmit={addHotelPhoto} className="hotel-owner-grid">
-              <label>{lang === "ar" ? "رابط الصورة" : lang === "fr" ? "URL de la photo" : "Photo URL"}<input type="url" required value={photoUrlDraft} onChange={(e) => setPhotoUrlDraft(e.target.value)} placeholder="https://..." /></label>
-              <button className="secondary" type="submit">{lang === "ar" ? "إضافة صورة" : lang === "fr" ? "Ajouter une photo" : "Add photo"}</button>
-            </form>
+            <label className="hotel-photo-upload">
+              {lang === "ar" ? "إضافة صورة من الهاتف أو الحاسوب" : lang === "fr" ? "Ajouter une photo depuis votre appareil" : "Add a photo from your device"}
+              <input type="file" accept="image/jpeg,image/png,image/webp" disabled={saving} onChange={addHotelPhoto} />
+              <small>{lang === "ar" ? "JPG أو PNG أو WEBP، بحد أقصى 10 ميغابايت." : "JPG, PNG or WEBP · max 10 MB."}</small>
+            </label>
             <div className="hotel-owner-photo-grid">
               {(Array.isArray(hotel.metadata?.photos) ? hotel.metadata.photos : []).map((url) => (
                 <div key={url} className="hotel-owner-photo-item">
