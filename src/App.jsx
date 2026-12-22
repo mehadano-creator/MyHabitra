@@ -28,15 +28,9 @@ const translations = {
     featuredEmpty: "Aucune annonce publiée pour le moment. Les nouvelles annonces apparaîtront ici.",
     journeyEyebrow: "VOTRE PROJET IMMOBILIER",
     journeyTitle: "Un espace pour chaque étape de votre projet.",
-    buyPathwayTitle: "Acheter un bien",
-    buyPathwayDesc: "Explorez les annonces à vendre publiées sur LocaHome.",
-    buyPathwayAction: "Voir les biens à vendre",
     rentPathwayTitle: "Louer un bien",
     rentPathwayDesc: "Choisissez parmi les locations à la journée, à la semaine, au mois ou à l'année.",
     rentPathwayAction: "Parcourir les locations",
-    sellPathwayTitle: "Vendre ou publier",
-    sellPathwayDesc: "Présentez votre bien avec une annonce détaillée publiée depuis votre espace.",
-    sellPathwayAction: "Publier un bien",
     servicesPathwayTitle: "Services immobiliers",
     servicesPathwayDesc: "Les prestataires peuvent présenter leur profil et gérer leur activité depuis leur espace personnel.",
     servicesPathwayAction: "Espace professionnel",
@@ -541,15 +535,9 @@ const translations = {
     featuredEmpty: "There are no published listings yet. New listings will appear here.",
     journeyEyebrow: "YOUR PROPERTY JOURNEY",
     journeyTitle: "One place for every step of your property journey.",
-    buyPathwayTitle: "Buy a property",
-    buyPathwayDesc: "Explore real properties listed for sale on LocaHome.",
-    buyPathwayAction: "Explore properties for sale",
     rentPathwayTitle: "Rent a property",
     rentPathwayDesc: "Browse daily, weekly, monthly, and yearly rentals.",
     rentPathwayAction: "Explore rentals",
-    sellPathwayTitle: "Sell or list a property",
-    sellPathwayDesc: "Present your property with a detailed listing from your account.",
-    sellPathwayAction: "List a property",
     servicesPathwayTitle: "Property services",
     servicesPathwayDesc: "Service providers can present their profile and manage their activity from their account.",
     servicesPathwayAction: "Professional space",
@@ -1053,15 +1041,9 @@ const translations = {
     featuredEmpty: "لا توجد إعلانات منشورة حالياً. ستظهر الإعلانات الجديدة هنا.",
     journeyEyebrow: "رحلتك العقارية",
     journeyTitle: "مساحة واحدة لكل خطوة في مشروعك العقاري.",
-    buyPathwayTitle: "شراء عقار",
-    buyPathwayDesc: "استكشف العقارات المعروضة للبيع على LocaHome.",
-    buyPathwayAction: "استكشف عقارات للبيع",
     rentPathwayTitle: "استئجار عقار",
     rentPathwayDesc: "تصفح خيارات الإيجار اليومي والأسبوعي والشهري والسنوي.",
     rentPathwayAction: "استكشف العقارات للإيجار",
-    sellPathwayTitle: "بيع أو عرض عقار",
-    sellPathwayDesc: "اعرض عقارك من خلال إعلان مفصل في حسابك.",
-    sellPathwayAction: "أضف إعلاناً",
     servicesPathwayTitle: "الخدمات العقارية",
     servicesPathwayDesc: "يمكن لمقدمي الخدمات عرض ملفاتهم المهنية وإدارة نشاطهم من مساحتهم الشخصية.",
     servicesPathwayAction: "المساحة المهنية",
@@ -1569,7 +1551,6 @@ const propertyTypeValues = [
   "House",
   "Villa",
   "Studio",
-  "Land",
   "Commercial",
   "Other"
 ];
@@ -1578,7 +1559,6 @@ const MEDIA_BUCKET = "locahome-media";
 const MAX_IMAGE_FILE_SIZE = 10 * 1024 * 1024;
 const MAX_PROPERTY_PHOTOS = 12;
 const listingPurposeOptions = [
-  { value: "sale", label: "forSale" },
   { value: "rent", label: "rent" },
   { value: "daily", label: "dailyRental" },
   { value: "weekly", label: "weeklyRental" },
@@ -7244,7 +7224,6 @@ function App() {
                       onChange={(event) => setHeroPurpose(event.target.value)}
                     >
                       <option value="All">{t.allOptions}</option>
-                      <option value="sale">{t.buy}</option>
                       <option value="rent">{t.rent}</option>
                     </select>
                   </label>
@@ -7373,18 +7352,6 @@ function App() {
           </div>
           <div className="home-pathways-grid">
             <article className="home-pathway-card">
-              <span className="home-pathway-icon" aria-hidden="true">⌂</span>
-              <h3>{t.buyPathwayTitle}</h3>
-              <p>{t.buyPathwayDesc}</p>
-              <button
-                type="button"
-                className="home-pathway-action"
-                onClick={() => selectHomepagePurpose("sale")}
-              >
-                {t.buyPathwayAction}<span aria-hidden="true">→</span>
-              </button>
-            </article>
-            <article className="home-pathway-card">
               <span className="home-pathway-icon" aria-hidden="true">⌑</span>
               <h3>{t.rentPathwayTitle}</h3>
               <p>{t.rentPathwayDesc}</p>
@@ -7394,20 +7361,6 @@ function App() {
                 onClick={() => selectHomepagePurpose("rent")}
               >
                 {t.rentPathwayAction}<span aria-hidden="true">→</span>
-              </button>
-            </article>
-            <article className="home-pathway-card">
-              <span className="home-pathway-icon" aria-hidden="true">↗</span>
-              <h3>{t.sellPathwayTitle}</h3>
-              <p>{t.sellPathwayDesc}</p>
-              <button
-                type="button"
-                className="home-pathway-action"
-                onClick={() => {
-                  if (requireLogin()) openPropertyForm();
-                }}
-              >
-                {t.sellPathwayAction}<span aria-hidden="true">→</span>
               </button>
             </article>
             <article className="home-pathway-card">
@@ -7440,7 +7393,6 @@ function App() {
               { value: "House", icon: "⌂" },
               { value: "Villa", icon: "◇" },
               { value: "Studio", icon: "▣" },
-              { value: "Land", icon: "⌗" },
               { value: "Commercial", icon: "▦" }
             ].map((category) => (
               <button
