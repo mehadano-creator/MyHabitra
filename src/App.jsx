@@ -7183,6 +7183,49 @@ function App() {
             </select>
 
             {user && (
+              <>
+                <button
+                  className="inbox-nav"
+                  type="button"
+                  title={lang === "ar" ? "الرسائل الجديدة" : lang === "en" ? "New messages" : "Messages non lus"}
+                  aria-label={lang === "ar" ? "الرسائل الجديدة" : lang === "en" ? "New messages" : "Messages non lus"}
+                  onClick={() => {
+                    setMobileNavOpen(false);
+                    navigateToHome("#messages");
+                  }}
+                >
+                  <span aria-hidden="true">✉</span>
+                  {unreadMessageCount > 0 && <span className="nav-count">{unreadMessageCount > 99 ? "99+" : unreadMessageCount}</span>}
+                </button>
+                <button
+                  className="inbox-nav"
+                  type="button"
+                  title={lang === "ar" ? "الحجوزات والإشعارات" : lang === "en" ? "Reservations and updates" : "Réservations et notifications"}
+                  aria-label={lang === "ar" ? "الحجوزات والإشعارات" : lang === "en" ? "Reservations and updates" : "Réservations et notifications"}
+                  onClick={() => {
+                    setMobileNavOpen(false);
+                    navigateToHome(canManageListings ? "#booking-requests" : "#bookings");
+                  }}
+                >
+                  <span aria-hidden="true">▣</span>
+                  {(pendingRequestEntries.length + visibleNotificationUnreadCount) > 0 && <span className="nav-count">{(pendingRequestEntries.length + visibleNotificationUnreadCount) > 99 ? "99+" : pendingRequestEntries.length + visibleNotificationUnreadCount}</span>}
+                </button>
+                {canManageListings && (
+                  <button
+                    className="host-publish-nav"
+                    type="button"
+                    onClick={() => {
+                      setMobileNavOpen(false);
+                      if (propertyRouteId !== null) navigateToHome("#dashboard");
+                      openPropertyForm();
+                    }}
+                  >
+                    + {lang === "ar" ? "نشر عقار" : lang === "en" ? "Publish a listing" : "Publier un bien"}
+                  </button>
+                )}
+              </>
+            )}
+            {user && (
               <button
                 className="profile-nav"
                 type="button"
