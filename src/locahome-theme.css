@@ -122,3 +122,50 @@
 @media (prefers-reduced-motion: reduce) {
   .app *, .app *::before, .app *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
 }
+
+/* Premium LocaHome stay-search homepage */
+.app .navbar{position:relative;min-height:92px;padding:10px clamp(18px,3.5vw,56px);background:#080b27;border-bottom:1px solid rgba(255,255,255,.12);box-shadow:0 8px 30px rgba(4,5,25,.2)}
+.app .navbar .brand-logo-image{width:286px;max-width:31vw;height:70px;max-height:70px}
+.app .navbar .logo,.app .navbar .nav-links a,.app .navbar .favorite-nav{color:#fff}
+.app .navbar .nav-links a.active,.app .navbar .nav-links a[aria-current=page]{color:#fff;background:linear-gradient(120deg,#7a20d7,#5312a8);border-radius:999px}
+.app .navbar .add-nav{border-radius:999px;background:linear-gradient(120deg,#a51cff,#7414d2);color:#fff}
+.app .hero{position:relative;padding:44px clamp(22px,4.5vw,70px) 28px;min-height:410px;overflow:visible;background:#080b2c;color:#fff}
+.app .hero-layout{display:block;position:relative;max-width:none;min-height:350px}
+.app .hero-visual{position:absolute;inset:-44px calc(clamp(22px,4.5vw,70px)*-1) -28px;width:auto;height:auto;min-height:0;border-radius:0;overflow:hidden;z-index:0;background:#080b2c}
+.app .hero-visual img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 53%;opacity:.96}
+.app .hero-visual:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(5,9,42,.98) 0%,rgba(7,12,52,.91) 34%,rgba(8,10,43,.38) 65%,rgba(8,10,43,.08) 100%),linear-gradient(0deg,rgba(6,8,37,.5),transparent 40%)}
+.app .hero-visual-caption,.app .hero-brand-lockup{display:none}
+.app .hero-content{position:relative;z-index:2;width:100%;max-width:none;color:#fff;padding:0}
+.app .hero .eyebrow{display:inline-flex;align-items:center;width:max-content;margin:0 0 12px;padding:9px 16px;border-radius:999px;color:#071a35;background:#43e3c3;font-weight:800;letter-spacing:0;font-size:13px}
+.app .hero h1{max-width:760px;margin:0 0 10px;color:#fff;font-size:clamp(2.7rem,5vw,4.3rem);line-height:1.04;letter-spacing:-2.2px}
+.app .hero h1 strong,.app .hero h1 span{color:#a328ef}
+.app .hero .description{max-width:680px;margin:0 0 20px;color:#f4f0ff;font-size:clamp(16px,1.5vw,21px);line-height:1.5}
+.app .hero-entrypoints{display:flex;flex-wrap:wrap;gap:24px;margin:18px 0 0;padding:0}
+.app .hero-entrypoints a{color:#fff;font-size:13px;font-weight:750;text-decoration:none;border:0;padding:7px 16px 7px 0;border-right:1px solid rgba(255,255,255,.35)}
+.app .hero-entrypoints a span{color:#42e1c0;font-size:21px;margin-right:8px}
+.app .hero-search{position:relative;z-index:3;width:100%;margin:26px 0 -54px;padding:14px 18px;border:1px solid rgba(255,255,255,.72);border-radius:24px;background:#fff;box-shadow:0 18px 42px rgba(43,20,92,.2)}
+.app .hero-search h2{display:none}
+.app .hero-search-fields{display:grid;grid-template-columns:minmax(135px,1.3fr) minmax(115px,.78fr) minmax(115px,.78fr) minmax(115px,.8fr) minmax(185px,1.35fr) auto;align-items:center;gap:0}
+.app .hero-search-fields>label{min-height:52px;padding:2px 14px;border-right:1px solid #e5dff0;color:#29213e;font-size:12px;gap:4px}
+.app .hero-search-fields>label span{color:#29213e;font-size:12px;font-weight:800}
+.app .hero-search-fields input,.app .hero-search-fields select{min-height:30px;padding:2px 0;border:0;border-radius:0;background:transparent;color:#5b536d;font-size:13px;box-shadow:none}
+.app .hero-search-fields input:focus,.app .hero-search-fields select:focus{outline:0;box-shadow:none}
+.app .hero-search-fields .hero-search-location{padding-left:8px}
+.app .hero-search-fields label[for=hero-budget]{display:none}
+.app .hero-search-fields label[for=hero-property-type]{border-right:0}
+.app .hero-search-fields .hero-search-button{min-height:52px;padding:0 24px;border-radius:15px;background:linear-gradient(120deg,#a51cf0,#6e12d5);color:#fff;font-size:15px;font-weight:800;white-space:nowrap}
+.app .hotel-marketplace-section,.app .featured-section{padding:74px clamp(20px,3.5vw,56px) 24px;background:#fbfaff}
+.app .hotel-section-heading,.app .featured-section .section-heading{margin-bottom:18px}
+.app .hotel-section-heading h2,.app .featured-section .section-heading h2{color:#171333;font-size:clamp(22px,2vw,29px);font-weight:850;letter-spacing:-.8px}
+.app .hotel-section-heading .eyebrow,.app .featured-section .section-heading .eyebrow{color:#7d24d8}
+.app .hotel-cards-grid,.app .featured-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.app .hotel-card,.app .property-card{overflow:hidden;border:1px solid #e8e1f1;border-radius:17px;background:#fff;box-shadow:0 5px 18px rgba(42,24,76,.09)}
+.app .hotel-card .property-image,.app .property-card .property-image{aspect-ratio:1.62/1}
+.app .property-card .property-info,.app .hotel-card .property-info{padding:13px 15px 15px}
+.app .property-card h3,.app .hotel-card h3{color:#1a1533;font-size:17px;font-weight:850}
+.app .property-card .price,.app .hotel-card .price{color:#7e19d9;font-size:21px}
+.app .featured-section{padding-top:30px}
+.app .featured-section .section-heading p:not(.eyebrow){color:#766d83}
+.app .footer{background:#090b2d;border-top:3px solid #8b28e8}
+@media(max-width:1000px){.app .hero-search-fields{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:8px}.app .hero-search-fields>label{border-right:0;border-bottom:1px solid #eee8f5}.app .hero-search-fields .hero-search-button{grid-column:1/-1}.app .navbar .brand-logo-image{width:220px}}
+@media(max-width:680px){.app .navbar{min-height:68px;padding:8px 12px}.app .navbar .brand-logo-image{width:175px;max-width:55vw;height:48px}.app .hero{padding:30px 16px 20px;min-height:520px}.app .hero-visual{inset:-30px -16px -20px}.app .hero-visual:after{background:linear-gradient(90deg,rgba(5,9,42,.93),rgba(7,12,52,.58)),linear-gradient(0deg,rgba(6,8,37,.55),transparent 55%)}.app .hero h1{font-size:clamp(2.35rem,10vw,3.2rem);letter-spacing:-1.2px}.app .hero .description{font-size:16px}.app .hero-entrypoints{gap:8px;margin-top:12px}.app .hero-entrypoints a{padding:4px 8px 4px 0;font-size:11px}.app .hero-search{margin-top:18px;margin-bottom:-70px;padding:12px;border-radius:18px}.app .hero-search-fields{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}.app .hero-search-fields>label{padding:8px;min-height:55px}.app .hero-search-fields .hero-search-button{grid-column:1/-1}.app .hotel-marketplace-section,.app .featured-section{padding:88px 14px 20px}.app .hotel-cards-grid,.app .featured-grid{grid-template-columns:1fr;gap:14px}}
