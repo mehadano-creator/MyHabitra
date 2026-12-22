@@ -542,6 +542,11 @@ are present:
 - `20261222143000_remove_buyer_profile_role.sql`
 - `20261222150000_hotel_booking_mode_settings.sql`
 - `20261222153000_hotel_admin_verification_and_rls_tuning.sql`
+- `20261222160000_admin_list_hotels.sql`
+
+The admin dashboard includes a hotel verification queue. The `platform_admins`
+table must contain at least one explicitly authorized administrator user ID;
+the project does not silently promote the first registrant.
 
 The hotel booking RPCs enforce participant authorization, date validation,
 room capacity, booking mode, inventory locks, and notification records. Direct
