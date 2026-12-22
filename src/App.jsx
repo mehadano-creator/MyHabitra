@@ -4,6 +4,7 @@ import HotelMarketplace from "./HotelMarketplace.jsx";
 import HostSettings from "./HostSettings.jsx";
 import HotelOwnerDashboard from "./HotelOwnerDashboard.jsx";
 import PublicProfilePage from "./PublicProfilePage.jsx";
+import MoroccoMapPicker from "./MoroccoMapPicker.jsx";
 import "./App.css";
 import "./locahome-theme.css";
 
@@ -4520,6 +4521,7 @@ function App() {
   const [comparisonSelection, setComparisonSelection] = useState([]);
 
   const [form, setForm] = useState(emptyPropertyForm);
+  const [mapLocation, setMapLocation] = useState({ latitude: null, longitude: null });
   const userId = user?.id;
 
   useEffect(() => () => {
@@ -7102,6 +7104,7 @@ function App() {
     clearPropertyPhotoPreviews();
     setEditingPropertyId(null);
     setForm({ ...emptyPropertyForm, country: profile?.country || "Morocco" });
+    setMapLocation({ latitude: null, longitude: null });
     setPropertyPhotos([]);
     setPropertyPhotoUrlDraft("");
     setPropertyFormError("");
@@ -7141,6 +7144,7 @@ function App() {
       bathrooms: property.bathrooms ?? "1",
       description: property.description || ""
     });
+    setMapLocation({ latitude: property.latitude ?? null, longitude: property.longitude ?? null });
     setPropertyPhotos(getPropertyImageUrls(property).map((url, index) => ({
       id: `existing-${index}-${url}`,
       url,
@@ -7370,6 +7374,8 @@ function App() {
           : null,
         price: Number(form.price),
         area: Number(form.area),
+        latitude: mapLocation.latitude === null ? null : Number(mapLocation.latitude),
+        longitude: mapLocation.longitude === null ? null : Number(mapLocation.longitude),
         bedrooms: Number(form.bedrooms),
         bathrooms: Number(form.bathrooms),
         currency: form.country === "France" ? "EUR" : "MAD",
@@ -9344,6 +9350,17 @@ function App() {
                   <option value="Morocco">{t.morocco}</option>
                   <option value="France">{t.france}</option>
                 </select>
+
+                {form.country === "Morocco" && (
+                  <MoroccoMapPicker
+                    lang={lang}
+                    value={mapLocation}
+                    onChange={(next) => {
+                      setMapLocation({ latitude: next.latitude, longitude: next.longitude });
+                      if (next.city) setForm((current) => ({ ...current, city: next.city }));
+                    }}
+                  />
+                )}
 
                 <label htmlFor="listing-property-type">{t.propertyType}</label>
                 <select
