@@ -7305,26 +7305,26 @@ function App() {
                     />
                   </label>
                   <label htmlFor="hero-check-in">
-                    <span>Arrivée</span>
+                    <span>{lang === "ar" ? "الوصول" : lang === "en" ? "Check-in" : "Arrivée"}</span>
                     <input id="hero-check-in" type="date" value={heroCheckIn} onChange={(event) => setHeroCheckIn(event.target.value)} />
                   </label>
                   <label htmlFor="hero-check-out">
-                    <span>Départ</span>
+                    <span>{lang === "ar" ? "المغادرة" : lang === "en" ? "Check-out" : "Départ"}</span>
                     <input id="hero-check-out" type="date" min={heroCheckIn || undefined} value={heroCheckOut} onChange={(event) => setHeroCheckOut(event.target.value)} />
                   </label>
                   <label htmlFor="hero-guests">
-                    <span>Adultes</span>
+                    <span>{lang === "ar" ? "البالغون" : lang === "en" ? "Adults" : "Adultes"}</span>
                     <select id="hero-guests" value={heroGuests} onChange={(event) => setHeroGuests(event.target.value)}>
                       {Array.from({ length: 12 }, (_, index) => index + 1).map((count) => (
-                        <option key={count} value={String(count)}>{count} {count === 1 ? "adulte" : "adultes"}</option>
+                        <option key={count} value={String(count)}>{count} {lang === "ar" ? (count === 1 ? "بالغ" : "بالغون") : lang === "en" ? (count === 1 ? "adult" : "adults") : (count === 1 ? "adulte" : "adultes")}</option>
                       ))}
                     </select>
                   </label>
                   <label htmlFor="hero-children">
-                    <span>Enfants</span>
+                    <span>{lang === "ar" ? "الأطفال" : lang === "en" ? "Children" : "Enfants"}</span>
                     <select id="hero-children" value={heroChildren} onChange={(event) => setHeroChildren(event.target.value)}>
                       {Array.from({ length: 11 }, (_, count) => count).map((count) => (
-                        <option key={count} value={String(count)}>{count === 0 ? "Aucun enfant" : count === 1 ? "1 enfant" : count + " enfants"}</option>
+                        <option key={count} value={String(count)}>{count === 0 ? (lang === "ar" ? "بدون أطفال" : lang === "en" ? "No children" : "Aucun enfant") : lang === "ar" ? (count + " أطفال") : lang === "en" ? (count + (count === 1 ? " child" : " children")) : (count === 1 ? "1 enfant" : count + " enfants")}</option>
                       ))}
                     </select>
                   </label>
