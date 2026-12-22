@@ -37,6 +37,8 @@ export default function PublicProfilePage({ supabase, profileId, lang = "fr", on
             .from("properties")
             .select("*")
             .eq("owner_id", profileId)
+            .eq("type", "Rent")
+            .eq("moderation_status", "published")
             .order("created_at", { ascending: false });
           if (propertyError) throw propertyError;
           if (active) setListings(propertyRows || []);
@@ -72,10 +74,10 @@ export default function PublicProfilePage({ supabase, profileId, lang = "fr", on
                 {listings.length === 0 ? <p className="public-profile-state">{copy.empty}</p> : (
                   <div className="public-profile-grid">
                     {listings.map((item) => {
-                      const imageUrl = item.image_url || item.cover_image_url || (Array.isArray(item.images) ? item.images[0] : "");
+                      const imageUrl = item.image || (Array.isArray(item.images) ? item.images[0] : "");
                       return <article className="public-profile-listing" key={item.id}>
                         {imageUrl ? <img src={imageUrl} alt="" loading="lazy" /> : <div className="public-profile-listing-placeholder">LocaHome</div>}
-                        <div><h3>{item.title}</h3><p>{[item.city, item.country].filter(Boolean).join(", ")}</p>{item.price != null && <strong>{Number(item.price).toLocaleString()} {item.currency || "MAD"}</strong>}</div>
+                        <div><h3>{item.title}</h3><p>{[item.city, item.country].filter(Boolean).join(", ")}</p>{item.price != null && <strong>{Number(item.price).toLocaleString()} {item.currency || "MAD"}{item.rental_period ? ` / ${item.rental_period}` : ""}</strong>}</div>
                       </article>;
                     })}
                   </div>
