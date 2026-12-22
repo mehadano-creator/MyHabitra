@@ -318,7 +318,7 @@ const translations = {
     noListings: "Vous n'avez pas encore publié de bien.",
     noFavorites: "Aucun favori enregistré pour le moment.",
     roleNames: {
-      owner: "Propriétaire",
+      owner: "Hôte — propriétaire d’un logement ou hôtel",
       tenant: "Locataire",
       agent: "Agent immobilier",
       agency: "Agence",
@@ -826,7 +826,7 @@ const translations = {
     noListings: "You have not published a property yet.",
     noFavorites: "You have no saved properties yet.",
     roleNames: {
-      owner: "Owner",
+      owner: "Host — apartment or hotel owner",
       tenant: "Tenant",
       agent: "Agent",
       agency: "Agency",
@@ -1332,7 +1332,7 @@ const translations = {
     noListings: "لم تنشر أي عقار بعد.",
     noFavorites: "لا توجد عقارات مفضلة محفوظة بعد.",
     roleNames: {
-      owner: "مالك",
+      owner: "مضيف — مالك شقة أو فندق",
       tenant: "مستأجر",
       agent: "وكيل عقاري",
       agency: "وكالة",
@@ -1545,17 +1545,12 @@ function BrandLogo({ className = "" }) {
   );
 }
 
-const profileRoles = [
-  "owner",
-  "tenant",
-  "agent",
-  "agency",
-  "investor",
-  "service_provider"
-];
-
-const listingRoles = ["owner", "agent", "agency", "investor"];
-const savedPropertyRoles = ["tenant", "investor"];
+// LocaHome has three account categories:
+// super admin is granted only in public.platform_admins by a trusted administrator;
+// owner is the host for apartments and hotels; tenant is the renter.
+const profileRoles = ["owner", "tenant"];
+const listingRoles = ["owner"];
+const savedPropertyRoles = ["tenant"];
 const propertyTypeValues = [
   "Apartment",
   "House",
@@ -5666,7 +5661,7 @@ function App() {
     e.preventDefault();
     if (!user || !supabase) return;
 
-    if (profileDraft.roles.length === 0) {
+    if (profileDraft.roles.length !== 1 || !profileRoles.includes(profileDraft.roles[0])) {
       setProfileMessage(t.rolesRequired);
       return;
     }
@@ -7391,6 +7386,7 @@ function App() {
           lang={lang}
           baseT={t}
           onRequireLogin={requireLogin}
+          isHost={userRoles.includes("owner")}
         />
 
         <section className="featured-section" id="featured">
@@ -8075,20 +8071,30 @@ function App() {
 
                     <fieldset className="profile-role-list">
                       <legend>{t.selectedRoles}</legend>
+                      <p className="profile-role-hint">
+                        {lang === "ar"
+                          ? "اختر نوع حساب واحد. حساب المشرف العام يُمنح من إدارة LocaHome فقط."
+                          : lang === "en"
+                            ? "Choose one account type. Super admin access is granted only by LocaHome administrators."
+                            : "Choisissez un seul type de compte. Le rôle super administrateur est attribué uniquement par LocaHome."}
+                      </p>
                       <div className="profile-role-options">
                         {profileRoles.map((role) => (
                           <label className="profile-role-option" key={role}>
                             <input
-                              type="checkbox"
+                              type="radio"
+                              name="locahome-account-role"
+                              value={role}
                               checked={profileDraft.roles.includes(role)}
-                              onChange={(e) => setProfileDraft((current) => ({
+                              onChange={() => setProfileDraft((current) => ({
                                 ...current,
-                                roles: e.target.checked
-                                  ? [...new Set([...current.roles, role])]
-                                  : current.roles.filter((item) => item !== role)
+                                roles: [role]
                               }))}
                             />
-                            <span>{t.roleNames[role]}</span>
+                            <span>
+                              <strong>{t.roleNames[role]}</strong>
+                              <small>{t.roleSummaries[role]}</small>
+                            </span>
                           </label>
                         ))}
                       </div>
