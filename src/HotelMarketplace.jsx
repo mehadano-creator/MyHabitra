@@ -31,15 +31,15 @@ function mapHotel(row) {
   };
 }
 
-export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = {}, onRequireLogin, sharedDestination = "", sharedStayType = "All", hideSearchBar = false }) {
+export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = {}, onRequireLogin, sharedDestination = "", sharedCheckIn = "", sharedCheckOut = "", sharedGuests = "2", sharedStayType = "All", hideSearchBar = false }) {
   const t = { ...(hotelTranslations[lang] || hotelTranslations.fr), ...baseT };
   const [hotels, setHotels] = useState([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
   const [destination, setDestination] = useState(sharedDestination);
-  const [checkIn, setCheckIn] = useState("");
-  const [checkOut, setCheckOut] = useState("");
-  const [guests, setGuests] = useState("1");
+  const [checkIn, setCheckIn] = useState(sharedCheckIn);
+  const [checkOut, setCheckOut] = useState(sharedCheckOut);
+  const [guests, setGuests] = useState(sharedGuests);
   const [rooms, setRooms] = useState("1");
   const [selectedHotel, setSelectedHotel] = useState(null);
   const [selectedRoomTypeId, setSelectedRoomTypeId] = useState("");
@@ -53,7 +53,10 @@ export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = 
 
   useEffect(() => {
     setDestination(sharedDestination);
-  }, [sharedDestination]);
+    setCheckIn(sharedCheckIn);
+    setCheckOut(sharedCheckOut);
+    setGuests(sharedGuests);
+  }, [sharedDestination, sharedCheckIn, sharedCheckOut, sharedGuests]);
 
   useEffect(() => {
     let active = true;
