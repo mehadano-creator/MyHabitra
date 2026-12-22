@@ -208,3 +208,31 @@
  .app .home-promo-banner{margin:0 14px 22px;padding:10px 14px}
  .app .home-promo-banner .brand-logo-image{width:86px;height:46px;max-width:86px}
 }
+
+/* Readable guest search controls: adults and children are independent */
+.app .hero-search-fields{
+ grid-template-columns:minmax(145px,1.3fr) minmax(108px,.82fr) minmax(108px,.82fr) minmax(92px,.7fr) minmax(92px,.7fr) minmax(150px,1.15fr) auto;
+}
+.app .hero-search-fields>label{min-width:0;overflow:hidden}
+.app .hero-search-fields>label span{display:block;line-height:1.35;color:#21163c;font-weight:850;letter-spacing:.01em}
+.app .hero-search-fields input,.app .hero-search-fields select{width:100%;min-width:0;color:#4d4560;font-weight:600}
+.app .hero-search-fields input::placeholder{color:#766d83;opacity:1}
+.app .hero-search-fields input[type=date]{font-size:12px}
+.app .hero-search-fields label[for=hero-guests],.app .hero-search-fields label[for=hero-children]{border-right:1px solid #e5dff0}
+.app .hero-search-fields label[for=hero-property-type]{border-right:0}
+.app .hero-search-fields .hero-search-button{padding-inline:20px;min-width:138px}
+.app .hotel-booking-guest-counts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0}
+.app .hotel-booking-guest-counts label{display:grid;gap:6px;color:#28213d;font-size:13px;font-weight:800}
+.app .hotel-booking-guest-counts input{width:100%;min-height:42px;padding:8px 12px;border:1px solid #dcd3e9;border-radius:10px;background:#fff;color:#21163c;font-weight:650}
+.app .hotel-booking-form label{color:#241b3b;font-weight:750}
+.app .hotel-booking-form select,.app .hotel-booking-form input{color:#28213d;background:#fff}
+.app .hotel-feedback{color:#4e4561;font-weight:600}
+.app .hotel-feedback.error{color:#b42318}
+.app .hotel-feedback.success{color:#087f65}
+@media(max-width:1000px){.app .hero-search-fields{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:680px){
+ .app .hero-search-fields{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .app .hero-search-fields label[for=hero-guests],.app .hero-search-fields label[for=hero-children]{border-right:0}
+ .app .hero-search-fields label[for=hero-property-type]{grid-column:1/-1}
+ .app .hero-search-fields .hero-search-button{grid-column:1/-1;min-width:0}
+}
