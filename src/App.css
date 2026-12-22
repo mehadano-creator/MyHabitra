@@ -7823,3 +7823,48 @@ body { background: #fff; color: #222; }
   .property-grid { gap: 20px; }
   .property-card .property-image, .hotel-card .property-image { aspect-ratio: 1 / .9; }
 }
+
+/* Clear host publishing and inbox shortcuts */
+.nav-actions .inbox-nav,
+.nav-actions .host-publish-nav {
+  position: relative;
+  min-height: 42px;
+  border: 1px solid rgba(107, 70, 193, .18);
+  border-radius: 14px;
+  background: #fff;
+  color: #5a389f;
+  padding: 0 13px;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.nav-actions .inbox-nav {
+  min-width: 42px;
+  padding: 0 10px;
+  font-size: 19px;
+}
+.nav-actions .host-publish-nav {
+  background: linear-gradient(135deg, #b7f3d9, #d8c8ff);
+  color: #30204f;
+  border-color: transparent;
+}
+.nav-actions .nav-count {
+  position: absolute;
+  top: -7px;
+  right: -7px;
+  min-width: 19px;
+  height: 19px;
+  display: grid;
+  place-items: center;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: #6b46c1;
+  color: #fff;
+  font-size: 11px;
+  line-height: 1;
+}
+@media (max-width: 760px) {
+  .nav-actions .inbox-nav,
+  .nav-actions .host-publish-nav { min-height: 40px; }
+  .nav-actions .host-publish-nav { width: 100%; }
+}
