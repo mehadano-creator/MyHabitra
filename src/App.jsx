@@ -1533,8 +1533,13 @@ const translations = {
 function BrandLogo({ className = "" }) {
   return (
     <span className={`brand-lockup ${className}`.trim()}>
-      <img className="brand-mark" src="/locahome-mark.svg" alt="" aria-hidden="true" />
-      <span className="brand-wordmark">Loca<span>Home</span></span>
+      <img
+        className="brand-logo-image"
+        src="/brand/locahome-light.svg"
+        alt="LocaHome"
+        width="160"
+        height="40"
+      />
     </span>
   );
 }
