@@ -7316,6 +7316,24 @@ function App() {
     if (!requireLogin()) return;
 
     if (
+      mapLocation.latitude === null
+      || mapLocation.latitude === undefined
+      || mapLocation.longitude === null
+      || mapLocation.longitude === undefined
+      || !Number.isFinite(Number(mapLocation.latitude))
+      || !Number.isFinite(Number(mapLocation.longitude))
+    ) {
+      setPropertyFormError(
+        lang === "ar"
+          ? "خاصك تحدد الموقع الدقيق ديال العقار على الخريطة قبل النشر."
+          : lang === "en"
+            ? "Pin the exact property location on the map before publishing."
+            : "Veuillez placer le repère exact du logement sur la carte avant de publier."
+      );
+      return;
+    }
+
+    if (
       form.type === "Rent"
       && ["daily", "weekly"].includes(form.rental_period)
       && form.availability_start
@@ -9357,22 +9375,22 @@ function App() {
                   id="listing-country"
                   required
                   value={form.country}
-                  onChange={(e) => setForm({ ...form, country: e.target.value })}
+                  onChange={(e) => { setForm({ ...form, country: e.target.value }); setMapLocation({ latitude: null, longitude: null }); }}
                 >
                   <option value="Morocco">{t.morocco}</option>
                   <option value="France">{t.france}</option>
                 </select>
 
-                {form.country === "Morocco" && (
-                  <MoroccoMapPicker
-                    lang={lang}
-                    value={mapLocation}
-                    onChange={(next) => {
-                      setMapLocation({ latitude: next.latitude, longitude: next.longitude });
-                      if (next.city) setForm((current) => ({ ...current, city: next.city }));
-                    }}
-                  />
-                )}
+                <MoroccoMapPicker
+                  key={form.country}
+                  country={form.country}
+                  lang={lang}
+                  value={mapLocation}
+                  onChange={(next) => {
+                    setMapLocation({ latitude: next.latitude, longitude: next.longitude });
+                    if (next.city) setForm((current) => ({ ...current, city: next.city }));
+                  }}
+                />
 
                 <label htmlFor="listing-property-type">{t.propertyType}</label>
                 <select
