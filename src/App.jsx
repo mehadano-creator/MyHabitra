@@ -1531,11 +1531,12 @@ const translations = {
 };
 
 function BrandLogo({ className = "" }) {
+  const logoSource = className.includes("footer") ? "/brand/locahome-dark.svg" : "/brand/locahome-light.svg";
   return (
     <span className={`brand-lockup ${className}`.trim()}>
       <img
         className="brand-logo-image"
-        src="/brand/locahome-light.svg"
+        src={logoSource}
         alt="LocaHome"
         width="160"
         height="40"
@@ -8977,7 +8978,7 @@ function App() {
       >
         <div className="footer-brand">
           <a className="logo" href="#home">
-            <BrandLogo />
+            <BrandLogo className="footer-brand-lockup" />
           </a>
           <p>{t.slogan}</p>
           <small>© 2026 LocaHome. {t.footerRights}</small>
