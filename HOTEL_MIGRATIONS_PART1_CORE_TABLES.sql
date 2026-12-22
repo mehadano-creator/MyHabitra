@@ -88,7 +88,7 @@ CREATE TABLE public.hotel_room_types (
   updated_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT NOW(),
   
   CONSTRAINT unique_room_type_name_per_hotel UNIQUE(hotel_id, name),
-  CONSTRAINT price_currency_mar check_constraint CHECK (price_per_night > 0)
+  CONSTRAINT hotel_room_types_positive_price CHECK (price_per_night > 0)
 );
 
 CREATE INDEX idx_hotel_room_types_hotel_id ON public.hotel_room_types(hotel_id);
