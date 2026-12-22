@@ -1,0 +1,135 @@
+import { useEffect, useRef, useState } from "react";
+
+const CITIES = [
+  ["Casablanca", 33.5731, -7.5898], ["Rabat", 34.0209, -6.8416],
+  ["Marrakech", 31.6295, -7.9811], ["Fès", 34.0181, -5.0078],
+  ["Meknès", 33.8935, -5.5473], ["Tanger", 35.7595, -5.8340],
+  ["Agadir", 30.4278, -9.5981], ["Oujda", 34.6814, -1.9086],
+  ["Tétouan", 35.5889, -5.3626], ["Essaouira", 31.5085, -9.7595],
+  ["El Jadida", 33.2316, -8.5007], ["Béni Mellal", 32.3373, -6.3498],
+  ["Nador", 35.1681, -2.9335], ["Kenitra", 34.2610, -6.5802],
+  ["Laâyoune", 27.1536, -13.2033], ["Dakhla", 23.6848, -15.9570]
+];
+
+export default function MoroccoMapPicker({ value, onChange, lang = "fr" }) {
+  const mapNode = useRef(null);
+  const mapRef = useRef(null);
+  const markerRef = useRef(null);
+  const [ready, setReady] = useState(false);
+  const [loadingAddress, setLoadingAddress] = useState(false);
+  const [error, setError] = useState("");
+  const ar = lang === "ar";
+  const label = ar ? "حدد الموقع على خريطة المغرب" : lang === "en" ? "Choose a location on Morocco's map" : "Choisissez l’emplacement sur la carte du Maroc";
+  const hint = ar ? "اضغط على الخريطة لتحديد موقع العقار بدقة." : lang === "en" ? "Tap the map to pin the property's location." : "Cliquez sur la carte pour placer le repère du logement.";
+
+  useEffect(() => {
+    let cancelled = false;
+    const load = async () => {
+      if (!document.querySelector('link[data-locahome-leaflet]')) {
+        const link = document.createElement("link");
+        link.rel = "stylesheet";
+        link.href = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css";
+        link.dataset.locahomeLeaflet = "true";
+        document.head.appendChild(link);
+      }
+      if (!window.L) {
+        let script = document.querySelector('script[data-locahome-leaflet]');
+        if (!script) {
+          script = document.createElement("script");
+          script.src = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js";
+          script.async = true;
+          script.dataset.locahomeLeaflet = "true";
+          document.body.appendChild(script);
+        }
+        await new Promise((resolve, reject) => {
+          if (window.L) return resolve();
+          script.addEventListener("load", resolve, { once: true });
+          script.addEventListener("error", reject, { once: true });
+        });
+      }
+      if (!cancelled && mapNode.current && !mapRef.current) {
+        const L = window.L;
+        const map = L.map(mapNode.current, {
+          scrollWheelZoom: false,
+          maxBounds: [[20.5, -18.5], [36.5, -0.5]],
+          maxBoundsViscosity: 0.85
+        }).setView(
+          value?.latitude && value?.longitude
+            ? [Number(value.latitude), Number(value.longitude)]
+            : [31.9, -6.3],
+          value?.latitude && value?.longitude ? 11 : 5.5
+        );
+        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+          attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+          maxZoom: 18
+        }).addTo(map);
+        mapRef.current = map;
+        if (value?.latitude && value?.longitude) {
+          markerRef.current = L.marker([Number(value.latitude), Number(value.longitude)]).addTo(map);
+        }
+        map.on("click", async (event) => {
+          const { lat, lng } = event.latlng;
+          if (markerRef.current) markerRef.current.setLatLng(event.latlng);
+          else markerRef.current = L.marker(event.latlng).addTo(map);
+          onChange({ latitude: Number(lat.toFixed(6)), longitude: Number(lng.toFixed(6)), city: "" });
+          setLoadingAddress(true);
+          setError("");
+          try {
+            const response = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}&zoom=10`);
+            if (!response.ok) throw new Error("Reverse geocoding unavailable");
+            const data = await response.json();
+            const address = data.address || {};
+            const city = address.city || address.town || address.village || address.municipality || address.county || "";
+            if (city) onChange({ latitude: Number(lat.toFixed(6)), longitude: Number(lng.toFixed(6)), city });
+          } catch {
+            setError(ar ? "حدد المدينة يدوياً إذا لم تظهر تلقائياً." : lang === "en" ? "Enter the city manually if it is not detected." : "Saisissez la ville manuellement si elle n’est pas détectée.");
+          } finally {
+            setLoadingAddress(false);
+          }
+        });
+        setReady(true);
+        setTimeout(() => map.invalidateSize(), 100);
+      }
+    };
+    load().catch(() => setError(ar ? "تعذر تحميل الخريطة. تحقق من الاتصال بالإنترنت." : lang === "en" ? "Map could not load. Check your internet connection." : "La carte n’a pas pu être chargée. Vérifiez votre connexion."));
+    return () => {
+      cancelled = true;
+      if (mapRef.current) {
+        mapRef.current.remove();
+        mapRef.current = null;
+        markerRef.current = null;
+      }
+    };
+  }, []);
+
+  function chooseCity(event) {
+    const city = CITIES.find(([name]) => name === event.target.value);
+    if (!city || !mapRef.current || !window.L) return;
+    const [, lat, lng] = city;
+    mapRef.current.setView([lat, lng], 11);
+    if (markerRef.current) markerRef.current.setLatLng([lat, lng]);
+    else markerRef.current = window.L.marker([lat, lng]).addTo(mapRef.current);
+    onChange({ latitude: lat, longitude: lng, city: city[0] });
+  }
+
+  return (
+    <section className="morocco-map-picker">
+      <div className="morocco-map-heading">
+        <div><strong>{label}</strong><p>{hint}</p></div>
+        <span aria-hidden="true">🇲🇦</span>
+      </div>
+      <select aria-label={ar ? "اختر مدينة" : lang === "en" ? "Choose a city" : "Choisir une ville"} defaultValue="" onChange={chooseCity}>
+        <option value="">{ar ? "انتقل إلى مدينة..." : lang === "en" ? "Jump to a city..." : "Aller à une ville..."}</option>
+        {CITIES.map(([city]) => <option key={city} value={city}>{city}</option>)}
+      </select>
+      <div className="morocco-map-canvas" ref={mapNode} role="application" aria-label={label}>
+        {!ready && <div className="morocco-map-loading">{ar ? "جاري تحميل الخريطة..." : lang === "en" ? "Loading map..." : "Chargement de la carte..."}</div>}
+      </div>
+      <div className="morocco-map-footer">
+        <span>{value?.latitude && value?.longitude ? `${Number(value.latitude).toFixed(5)}, ${Number(value.longitude).toFixed(5)}` : (ar ? "لم يتم تحديد نقطة بعد" : lang === "en" ? "No point selected yet" : "Aucun point sélectionné")}</span>
+        {loadingAddress && <small>{ar ? "تحديد المدينة..." : lang === "en" ? "Finding city..." : "Recherche de la ville..."}</small>}
+      </div>
+      {error && <p className="morocco-map-error" role="status">{error}</p>}
+    </section>
+  );
+}
