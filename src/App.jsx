@@ -8027,6 +8027,8 @@ function App() {
                         <strong>{profile?.country === "France" ? t.france : t.morocco}</strong>
                       </p>
                       <p><span>{t.city}</span><strong>{profile?.city || t.notSet}</strong></p>
+                      <p><span>{t.age}</span><strong>{privateProfileDraft.age || t.notSet}</strong></p>
+                      <p><span>{t.nationalId}</span><strong>{privateProfileDraft.national_id_number ? "••••••" : t.notSet}</strong></p>
                       <p><span>{t.currency}</span><strong>{marketCurrency}</strong></p>
                     </div>
                     <div className="profile-role-chips">
