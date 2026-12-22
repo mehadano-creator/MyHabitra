@@ -1,0 +1,13 @@
+.host-settings-section { scroll-margin-top: 100px; }
+.host-settings-intro { color: #64748b; margin: -8px 0 18px; font-size: 14px; }
+.host-settings-card { display: grid; gap: 18px; padding: 22px; border: 1px solid #e3eae8; border-radius: 16px; background: #fff; box-shadow: 0 10px 30px #101d2c0a; color: #101d2c; }
+.host-settings-card > label, .host-settings-fields label { display: grid; gap: 8px; color: #435161; font-size: 13px; font-weight: 700; }
+.host-settings-card select, .host-settings-card input:not([type="checkbox"]) { width: 100%; min-height: 44px; padding: 9px 12px; border: 1px solid #dce6e2; border-radius: 9px; background: #fbfdfc; color: #101d2c; }
+.host-settings-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.host-settings-card fieldset { display: grid; gap: 12px; padding: 14px; border: 1px solid #e3eae8; border-radius: 10px; }
+.host-settings-card legend { padding: 0 6px; color: #101d2c; font-size: 13px; font-weight: 800; }
+.host-settings-toggle { display: flex; align-items: center; gap: 10px; color: #435161; font-size: 13px; }
+.host-settings-toggle input { width: 17px; height: 17px; accent-color: #31c6a0; }
+.host-settings-error { color: #b42336; font-size: 13px; }
+.host-settings-success { color: #087a58; font-size: 13px; }
+@media (max-width: 560px) { .host-settings-card { padding: 16px; } .host-settings-fields { grid-template-columns: 1fr; } }
