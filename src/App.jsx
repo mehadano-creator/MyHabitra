@@ -310,7 +310,7 @@ const translations = {
     choosePhoto: "Choisir une photo",
     removeAvatar: "Supprimer la photo",
     avatarCleanupWarning: "La photo a été enregistrée, mais l'ancienne image n'a pas pu être supprimée : ",
-    selectedRoles: "Vos rôles",
+    selectedRoles: "Type de compte",
     rolesRequired: "Sélectionnez au moins un rôle qui vous correspond.",
     currency: "Devise",
     myListings: "Mes biens publiés",
@@ -326,7 +326,7 @@ const translations = {
       service_provider: "Prestataire de services"
     },
     roleSummaries: {
-      owner: "Suivez les biens que vous publiez.",
+      owner: "Publiez et gérez vos appartements et hôtels.",
       tenant: "Retrouvez les biens que vous avez enregistrés.",
       agent: "Gérez les annonces que vous publiez.",
       agency: "Gérez les annonces que vous publiez.",
@@ -818,7 +818,7 @@ const translations = {
     choosePhoto: "Choose a photo",
     removeAvatar: "Remove photo",
     avatarCleanupWarning: "The photo was saved, but the previous image could not be removed: ",
-    selectedRoles: "Your roles",
+    selectedRoles: "Account type",
     rolesRequired: "Select at least one role that applies to you.",
     currency: "Currency",
     myListings: "My published properties",
@@ -834,7 +834,7 @@ const translations = {
       service_provider: "Service provider"
     },
     roleSummaries: {
-      owner: "Track the properties you publish.",
+      owner: "Publish and manage your apartments and hotels.",
       tenant: "Review properties you have saved.",
       agent: "Manage the listings you publish.",
       agency: "Manage the listings you publish.",
@@ -1324,7 +1324,7 @@ const translations = {
     choosePhoto: "اختيار صورة",
     removeAvatar: "حذف الصورة",
     avatarCleanupWarning: "تم حفظ الصورة، لكن تعذر حذف الصورة السابقة: ",
-    selectedRoles: "أدوارك",
+    selectedRoles: "نوع الحساب",
     rolesRequired: "اختر دوراً واحداً على الأقل يناسبك.",
     currency: "العملة",
     myListings: "عقاراتي المنشورة",
@@ -1340,7 +1340,7 @@ const translations = {
       service_provider: "مقدم خدمات"
     },
     roleSummaries: {
-      owner: "تابع العقارات التي تنشرها.",
+      owner: "انشر وأدر الشقق والفنادق ديالك.",
       tenant: "راجع العقارات التي حفظتها.",
       agent: "أدر الإعلانات التي تنشرها.",
       agency: "أدر الإعلانات التي تنشرها.",
