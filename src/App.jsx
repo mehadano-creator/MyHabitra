@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { supabase } from "./supabase";
+import HotelMarketplace from "./HotelMarketplace.jsx";
 import "./App.css";
 
 const translations = {
   fr: {
-    home: "Accueil", explore: "Explorer", manage: "Gestion",
+    home: "Accueil", explore: "Explorer", hotelsNav: "Hôtels", manage: "Gestion",
     ai: "LocaHome AI", favorites: "Favoris", add: "Ajouter un bien",
     categoriesNav: "Catégories",
     openMenu: "Ouvrir le menu", closeMenu: "Fermer le menu",
@@ -508,7 +509,7 @@ const translations = {
     }
   },
   en: {
-    home: "Home", explore: "Explore", manage: "Manage",
+    home: "Home", explore: "Explore", hotelsNav: "Hotels", manage: "Manage",
     ai: "LocaHome AI", favorites: "Favorites", add: "Add Property",
     categoriesNav: "Categories",
     openMenu: "Open menu", closeMenu: "Close menu",
@@ -7076,6 +7077,10 @@ function App() {
               event.preventDefault();
               navigateToHome("#categories");
             }}>{t.categoriesNav}</a>
+            <a href="/#hotels" onClick={(event) => {
+              event.preventDefault();
+              navigateToHome("#hotels");
+            }}>{t.hotelsNav}</a>
             <a href="#dashboard" onClick={(event) => {
               if (!requireLogin()) {
                 event.preventDefault();
@@ -7303,6 +7308,14 @@ function App() {
             </div>
           </div>
         </section>
+
+        <HotelMarketplace
+          supabase={supabase}
+          user={user}
+          lang={lang}
+          baseT={t}
+          onRequireLogin={requireLogin}
+        />
 
         <section className="featured-section" id="featured">
           <div className="section-heading">
