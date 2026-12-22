@@ -31,7 +31,7 @@ function mapHotel(row) {
   };
 }
 
-export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = {}, onRequireLogin, sharedDestination = "", sharedCheckIn = "", sharedCheckOut = "", sharedGuests = "2", sharedChildren = "0", sharedStayType = "All", hideSearchBar = false }) {
+export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = {}, onRequireLogin, sharedDestination = "", sharedCheckIn = "", sharedCheckOut = "", sharedGuests = "2", sharedChildren = "0", sharedStayType = "All", hideSearchBar = false, isHost = false }) {
   const t = { ...(hotelTranslations[lang] || hotelTranslations.fr), ...baseT };
   const [hotels, setHotels] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -349,12 +349,14 @@ export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = 
           )}
         </div>
       )}
-      <HotelOwnerDashboard
-        supabase={supabase}
-        user={user}
-        lang={lang}
-        baseT={baseT}
-      />
+      {isHost && (
+        <HotelOwnerDashboard
+          supabase={supabase}
+          user={user}
+          lang={lang}
+          baseT={baseT}
+        />
+      )}
     </section>
   );
 }
