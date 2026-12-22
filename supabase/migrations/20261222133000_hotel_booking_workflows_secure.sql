@@ -157,3 +157,14 @@ REVOKE ALL ON FUNCTION public.cancel_hotel_booking(uuid) FROM PUBLIC,anon;
 GRANT EXECUTE ON FUNCTION public.create_hotel_booking(uuid,date,date,integer,integer,integer,text,uuid,uuid[]) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.respond_to_hotel_booking(uuid,text) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.cancel_hotel_booking(uuid) TO authenticated;
+
+
+-- Preserve the combined capacity of individually selected rooms.
+DO $$
+DECLARE v_definition text;
+BEGIN
+  SELECT pg_get_functiondef('public.create_hotel_booking(uuid,date,date,integer,integer,integer,text,uuid,uuid[])'::regprocedure)
+    INTO v_definition;
+  v_definition := replace(v_definition, 'SELECT min(capacity),sum(price_per_night)', 'SELECT sum(capacity),sum(price_per_night)');
+  EXECUTE v_definition;
+END $$;
