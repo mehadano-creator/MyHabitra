@@ -7484,7 +7484,7 @@ function App() {
   }
 
   return (
-    <div className={`app ${heroSearchSubmitted ? "has-searched" : ""}`} dir={isArabic ? "rtl" : "ltr"} lang={lang}>
+    <div className={`app ${user ? "is-authenticated" : ""} ${heroSearchSubmitted ? "has-searched" : ""}`} dir={isArabic ? "rtl" : "ltr"} lang={lang}>
       <nav className="navbar">
         <a
           className="logo"
