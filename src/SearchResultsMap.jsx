@@ -33,6 +33,7 @@ export default function SearchResultsMap({ properties = [], onSelect, onBoundsCh
   const markersRef = useRef([]);
   const hasInitialFitRef = useRef(false);
   const [error, setError] = useState("");
+  const [mapReady, setMapReady] = useState(false);
   const copy = lang === "ar"
     ? { loading: "جاري تحميل الخريطة...", empty: "لا توجد إعلانات بموقع محدد لعرضها على الخريطة.", error: "تعذر تحميل الخريطة. تحقق من الاتصال." }
     : lang === "en"
@@ -50,6 +51,7 @@ export default function SearchResultsMap({ properties = [], onSelect, onBoundsCh
         maxZoom: 18
       }).addTo(map);
       mapRef.current = map;
+      setMapReady(true);
       map.on("moveend", () => {
         const bounds = map.getBounds();
         onBoundsChange?.({
@@ -100,7 +102,7 @@ export default function SearchResultsMap({ properties = [], onSelect, onBoundsCh
       map.fitBounds(bounds.pad(0.16), { maxZoom: 13 });
       hasInitialFitRef.current = true;
     }
-  }, [properties, onSelect, formatPrice, lang]);
+  }, [properties, onSelect, formatPrice, lang, mapReady]);
 
   return (
     <div className="search-results-map-wrap">
