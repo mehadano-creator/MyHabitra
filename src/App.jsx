@@ -395,6 +395,7 @@ const translations = {
     bookingConflict: "Ces dates ne sont plus disponibles. Choisissez d'autres dates.",
     bookingUnavailable: "Ce bien n'accepte pas de réservation pour ces dates.",
     bookingLoginRequired: "Connectez-vous pour envoyer une demande de réservation.",
+    bookingIdentityRequired: "Pour réserver, envoyez une photo claire de votre carte nationale dans Vérification d’identité. Votre réservation sera disponible après validation par LocaHome.",
     bookingPriceInvalid: "Le tarif de cette annonce ne permet pas de calculer un total.",
     noBookings: "Aucune réservation pour le moment.",
     tenantDetails: "Profil du locataire",
@@ -911,6 +912,7 @@ const translations = {
     bookingConflict: "Those dates are no longer available. Choose different dates.",
     bookingUnavailable: "This property cannot be booked for those dates.",
     bookingLoginRequired: "Sign in to request a booking.",
+    bookingIdentityRequired: "To book, upload a clear photo of your national ID in Identity verification. Booking will be enabled after LocaHome approves it.",
     bookingPriceInvalid: "This listing does not have a valid price for a total.",
     noBookings: "There are no bookings yet.",
     tenantDetails: "Tenant profile",
@@ -1425,6 +1427,7 @@ const translations = {
     bookingConflict: "لم تعد هذه التواريخ متاحة. اختر تواريخ أخرى.",
     bookingUnavailable: "لا يمكن حجز هذا العقار في هذه التواريخ.",
     bookingLoginRequired: "سجل الدخول لإرسال طلب حجز.",
+    bookingIdentityRequired: "باش تحجز، خاصك ترفع صورة واضحة للبطاقة الوطنية فخانة التحقق من الهوية. الحجز غادي يتفتح من بعد ما LocaHome تصادق على الوثيقة.",
     bookingPriceInvalid: "لا يحتوي الإعلان على سعر صالح لحساب الإجمالي.",
     noBookings: "لا توجد حجوزات بعد.",
     tenantDetails: "ملف المستأجر",
@@ -6260,6 +6263,14 @@ function App() {
   }) {
     if (!requireLogin()) throw new Error(t.bookingLoginRequired);
     if (!supabase) throw new Error(t.bookingRequestError + t.demoMode);
+
+    const { data: identityProfile, error: identityError } = await supabase
+      .from("profiles")
+      .select("identity_verified_at")
+      .eq("id", user.id)
+      .maybeSingle();
+    if (identityError) throw identityError;
+    if (!identityProfile?.identity_verified_at) throw new Error(t.bookingIdentityRequired);
 
     const { data, error } = await supabase.rpc("request_rental_booking", {
       p_property_id: propertyId,
