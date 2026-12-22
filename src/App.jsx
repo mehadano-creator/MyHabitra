@@ -1531,15 +1531,15 @@ const translations = {
 };
 
 function BrandLogo({ className = "" }) {
-  const logoSource = className.includes("footer") ? "/brand/locahome-dark.svg" : "/brand/locahome-light.svg";
+  const logoSource = "/brand/locahome-official.svg";
   return (
     <span className={`brand-lockup ${className}`.trim()}>
       <img
         className="brand-logo-image"
         src={logoSource}
         alt="LocaHome"
-        width="160"
-        height="40"
+        width="215"
+        height="56"
       />
     </span>
   );
@@ -6897,13 +6897,13 @@ function App() {
     setFilter(heroPurpose);
     setAdvancedFilters({
       ...defaultSearchFilters,
-      propertyType: heroPropertyType,
+      propertyType: heroPropertyType === "Hotels" ? "All" : heroPropertyType,
       currency: hasBudget ? heroCurrency : "All",
       maximumPrice: heroBudget
     });
     setShowFavorites(false);
     setMobileNavOpen(false);
-    document.getElementById("properties")?.scrollIntoView({
+    document.getElementById(heroPropertyType === "Hotels" ? "hotels" : "properties")?.scrollIntoView({
       behavior: "smooth",
       block: "start"
     });
@@ -7319,6 +7319,7 @@ function App() {
                       onChange={(event) => setHeroPropertyType(event.target.value)}
                     >
                       <option value="All">{t.allOptions}</option>
+                      <option value="Hotels">Hôtels</option>
                       {propertyTypeValues.map((propertyType) => (
                         <option key={propertyType} value={propertyType}>
                           {t.propertyTypeNames[propertyType]}
@@ -7392,6 +7393,9 @@ function App() {
         </section>
 
         <HotelMarketplace
+          sharedDestination={heroLocation}
+          sharedStayType={heroPropertyType}
+          hideSearchBar
           supabase={supabase}
           user={user}
           lang={lang}
