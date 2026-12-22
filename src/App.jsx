@@ -290,6 +290,7 @@ const translations = {
     signupTitle: "Créer votre compte LocaHome",
     loginButton: "Se connecter", signupButton: "Créer mon compte",
     authError: "Une erreur est survenue : ",
+    authEmailRateLimited: "Le service d'e-mail a atteint sa limite d'envoi. Réessayez plus tard ou contactez l'assistance.",
     checkEmail: "Vérifiez votre e-mail pour confirmer votre inscription.",
     accountRequired: "Connectez-vous pour publier un bien.",
     accountWelcome: "Connecté en tant que",
@@ -806,6 +807,7 @@ const translations = {
     loginTitle: "Welcome to LocaHome", signupTitle: "Create your LocaHome account",
     loginButton: "Sign in", signupButton: "Create account",
     authError: "An error occurred: ",
+    authEmailRateLimited: "Email sending has reached its limit. Please try again later or contact support.",
     checkEmail: "Check your email to confirm your registration.",
     accountRequired: "Sign in to publish a property.",
     accountWelcome: "Signed in as",
@@ -1320,6 +1322,7 @@ const translations = {
     loginTitle: "مرحباً بك في LocaHome", signupTitle: "أنشئ حسابك في LocaHome",
     loginButton: "دخول", signupButton: "إنشاء الحساب",
     authError: "حدث خطأ: ",
+    authEmailRateLimited: "وصلت خدمة البريد الإلكتروني إلى حد الإرسال. حاول لاحقاً أو تواصل مع الدعم.",
     checkEmail: "تحقق من بريدك الإلكتروني لتأكيد التسجيل.",
     accountRequired: "سجل الدخول لنشر عقار.",
     accountWelcome: "متصل باسم",
@@ -5681,7 +5684,12 @@ function App() {
 
       setAuthPassword("");
     } catch (error) {
-      setAuthMessage(t.authError + error.message);
+      const errorText = String(error?.message || "");
+      if (/email rate limit exceeded|over_email_send_rate_limit/i.test(errorText)) {
+        setAuthMessage(t.authEmailRateLimited);
+      } else {
+        setAuthMessage(t.authError + errorText);
+      }
     } finally {
       setAuthLoading(false);
     }
