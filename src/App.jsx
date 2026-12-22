@@ -200,7 +200,6 @@ const translations = {
       House: "Maison",
       Villa: "Villa",
       Studio: "Studio",
-      Land: "Terrain",
       Commercial: "Local commercial",
       Other: "Autre"
     },
@@ -707,7 +706,6 @@ const translations = {
       House: "House",
       Villa: "Villa",
       Studio: "Studio",
-      Land: "Land",
       Commercial: "Commercial",
       Other: "Other"
     },
@@ -1213,7 +1211,6 @@ const translations = {
       House: "منزل",
       Villa: "فيلا",
       Studio: "استوديو",
-      Land: "أرض",
       Commercial: "محل تجاري",
       Other: "أخرى"
     },
@@ -1668,20 +1665,17 @@ function getPropertyRentalPeriod(property) {
 }
 
 function getPropertyPurposeValue(property) {
-  if (property?.type === "Buy") return "sale";
-  if (property?.type === "Rent") return getPropertyRentalPeriod(property);
-  return "";
+  return property?.type === "Rent" ? getPropertyRentalPeriod(property) : "";
 }
 
 function getPropertyPurposeLabel(property, t) {
   const purposeLabels = {
-    sale: t.forSale,
     daily: t.dailyRental,
     weekly: t.weeklyRental,
     monthly: t.monthlyRental,
     yearly: t.yearlyRental
   };
-  return purposeLabels[getPropertyPurposeValue(property)] || property?.type || t.unspecified;
+  return purposeLabels[getPropertyPurposeValue(property)] || t.unspecified;
 }
 
 function formatPropertyPrice(property, formatPrice, t) {
@@ -4847,9 +4841,7 @@ function App() {
             `title.ilike."%${escapedSearchTerm}%",city.ilike."%${escapedSearchTerm}%"`
           );
         }
-        if (filter === "sale") {
-          query = query.eq("type", "Buy");
-        } else if (filter === "rent") {
+        if (filter === "rent") {
           query = query.eq("type", "Rent");
         } else if (rentalPeriodValues.includes(filter)) {
           query = query
