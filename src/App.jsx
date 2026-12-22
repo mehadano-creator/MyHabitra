@@ -2896,7 +2896,8 @@ function DashboardTrustCenter({ userId, t, bookingTrustError }) {
           || !profile?.city?.trim()
           || !profile?.avatar_url?.trim()
           || !privateDetails?.national_id_number?.trim()
-          || Number(privateDetails?.age) < 18
+          || privateDetails?.age == null
+          || Number(privateDetails.age) < 18
         ) {
           throw new Error(t.verificationProfileIncomplete);
         }
@@ -7515,6 +7516,15 @@ function App() {
               event.preventDefault();
               navigateToHome("#dashboard");
             }}>{t.manage}</a>
+            {user && (
+              <a href="#trust-center" onClick={(event) => {
+                event.preventDefault();
+                if (!requireLogin()) return;
+                navigateToHome("#trust-center");
+              }}>
+                {lang === "ar" ? "طلب صفة Hôte" : lang === "en" ? "Host verification" : "Demande Hôte"}
+              </a>
+            )}
 
             <button className="favorite-nav" type="button" onClick={() => {
               setShowFavorites(true);
@@ -8263,6 +8273,15 @@ function App() {
                 <p>{t.dashboardSubtitle}</p>
               </header>
 
+              <DashboardTrustCenter
+                userId={userId}
+                t={t}
+                bookingTrustError={[
+                  trustDataError,
+                  propertyReviewSummaryError
+                ].filter(Boolean).join(" · ")}
+              />
+
               <nav className="dashboard-nav" aria-label={t.dashboardNavigation}>
                 {(canManageListings || canRequestRentalBookings) && (
                   <>
@@ -8303,15 +8322,6 @@ function App() {
                 </a>
                 <a href="#trust-center"><span aria-hidden="true">✓</span>{t.trustCenter}</a>
               </nav>
-
-              <DashboardTrustCenter
-                userId={userId}
-                t={t}
-                bookingTrustError={[
-                  trustDataError,
-                  propertyReviewSummaryError
-                ].filter(Boolean).join(" · ")}
-              />
 
               {(canManageListings || canRequestRentalBookings) && (
                 <section className="dashboard-overview" id="bookings">
