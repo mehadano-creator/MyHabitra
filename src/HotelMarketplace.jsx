@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { HotelListingCard, HotelSearchBar } from "./HotelComponents.jsx";
 import { hotelTranslations } from "./hotelTranslations.js";
+import HotelOwnerDashboard from "./HotelOwnerDashboard.jsx";
 import "./HotelMarketplace.css";
 
 function nightsBetween(checkIn, checkOut) {
@@ -260,6 +261,12 @@ export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = 
           ))}
         </div>
       )}
+      <HotelOwnerDashboard
+        supabase={supabase}
+        user={user}
+        lang={lang}
+        baseT={baseT}
+      />
     </section>
   );
 }
