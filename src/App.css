@@ -8553,3 +8553,230 @@ body {
   .category-card { min-height: 96px; padding: 11px; }
   .why-section { padding: 22px 16px; }
 }
+
+
+/* LocaHome stay marketplace refresh — Airbnb-inspired UX, original Moroccan identity */
+:root {
+  --market-ink: #242b28;
+  --market-muted: #717873;
+  --market-line: #e7e9e6;
+  --market-green: #4d8b70;
+  --market-plum: #55406f;
+}
+html { scroll-behavior: smooth; }
+body { background: #fff; color: var(--market-ink); }
+.navbar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  min-height: 78px;
+  padding: 10px clamp(18px, 4vw, 56px);
+  background: rgba(255,255,255,.96);
+  border-bottom: 1px solid var(--market-line);
+  box-shadow: 0 2px 14px rgba(20,30,25,.035);
+  backdrop-filter: blur(18px);
+}
+.nav-content { gap: clamp(18px, 2.8vw, 42px); }
+.nav-links { gap: clamp(14px, 2vw, 28px); }
+.nav-links a, .favorite-nav {
+  color: #3f4842;
+  font-size: 13px;
+  font-weight: 650;
+}
+.nav-links a:hover, .favorite-nav:hover { color: var(--market-green); }
+.nav-actions { gap: 9px; }
+.nav-actions .profile-nav {
+  min-height: 42px;
+  padding: 0 16px;
+  border: 1px solid #dfe7e1;
+  border-radius: 999px;
+  background: #f7faf7;
+  color: #355c49;
+  box-shadow: none;
+}
+.nav-actions .profile-nav:hover { background: #edf4ef; }
+.nav-actions .add-nav {
+  min-height: 42px;
+  border-radius: 999px;
+  padding-inline: 16px;
+}
+.hero {
+  padding: 34px 24px 30px;
+  background: #fff;
+}
+.hero::before { display: none; }
+.hero-layout { display: block; max-width: 1120px; }
+.hero-content { width: 100%; max-width: 100%; text-align: center; }
+.hero-brand-lockup, .hero-visual { display: none !important; }
+.hero-content > .eyebrow { margin: 0 0 7px; color: var(--market-green); }
+.hero h1 {
+  margin: 0 auto 8px;
+  color: #252c28;
+  font-size: clamp(27px, 3vw, 38px);
+  line-height: 1.16;
+  letter-spacing: -1.2px;
+}
+.hero h1 span { color: var(--market-green); }
+.hero-content > .description {
+  margin: 0 auto 20px;
+  color: var(--market-muted);
+  font-size: 14px;
+}
+.hero-search {
+  width: min(100%, 1000px);
+  margin: 0 auto;
+  padding: 18px 20px 20px;
+  border: 1px solid #e1e5e1;
+  border-radius: 24px;
+  background: #fff;
+  box-shadow: 0 10px 32px rgba(30,48,40,.07);
+  text-align: start;
+}
+.hero-search h2 {
+  margin: 0 0 13px;
+  color: #303a34;
+  font-size: 14px;
+  font-weight: 750;
+}
+.hero-search-fields {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 11px;
+}
+.hero-search-fields label {
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid #e8ece8;
+  border-radius: 13px;
+  background: #fafcf9;
+}
+.hero-search-fields label > span {
+  display: block;
+  margin-bottom: 4px;
+  color: #626d65;
+  font-size: 10px;
+  font-weight: 750;
+}
+.hero-search-fields input, .hero-search-fields select {
+  width: 100%;
+  min-width: 0;
+  min-height: 24px;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: #26332b;
+  font-size: 12px;
+  box-shadow: none;
+}
+.hero-search-fields input:focus, .hero-search-fields select:focus {
+  border: 0;
+  box-shadow: none;
+}
+.hero-budget-control { display: flex; gap: 5px; }
+.hero-search-button {
+  min-height: 48px;
+  align-self: stretch;
+  border: 0;
+  border-radius: 13px;
+  background: var(--market-green);
+  color: white;
+  font-weight: 750;
+  box-shadow: none;
+}
+.hero-search-button:hover { background: #3e755d; }
+.home-quick-links, .home-trust-strip { display: none !important; }
+.hotel-marketplace-section, .featured-section, .categories-section, .properties-section {
+  width: min(1440px, calc(100% - 64px));
+  margin-inline: auto;
+  padding: 34px 0 24px;
+  background: #fff;
+}
+.hotel-marketplace-section { border-top: 1px solid #f0f1ef; }
+.section-heading { max-width: none; margin-bottom: 20px; }
+.section-heading h2 {
+  color: #242b28;
+  font-size: clamp(21px, 2.2vw, 28px);
+  letter-spacing: -.65px;
+  font-weight: 750;
+}
+.section-heading p:not(.eyebrow) { color: #727b75; font-size: 13px; }
+.eyebrow { color: var(--market-green); letter-spacing: .08em; }
+.category-grid {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  padding: 2px 1px 12px;
+  scrollbar-width: thin;
+}
+.category-card {
+  flex: 1 0 150px;
+  min-height: 84px;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+  border: 1px solid var(--market-line);
+  border-radius: 16px;
+  background: #fff;
+  color: #303a34;
+  box-shadow: none;
+}
+.category-card:hover {
+  border-color: #9ab9a6;
+  background: #f8fbf8;
+  transform: translateY(-2px);
+}
+.category-card > span:first-child {
+  flex: 0 0 38px;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: #edf4ee;
+  color: var(--market-green);
+}
+.category-arrow { margin-inline-start: auto; }
+.property-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 22px 16px; }
+.property-card, .hotel-card {
+  overflow: hidden;
+  border: 0;
+  border-radius: 15px;
+  background: #fff;
+  box-shadow: none;
+}
+.property-card:hover, .hotel-card:hover { box-shadow: none; }
+.property-card .property-image, .hotel-card .property-image {
+  aspect-ratio: 1 / .94;
+  border-radius: 15px;
+  overflow: hidden;
+}
+.property-card h3, .hotel-card h3 { color: #303832; font-size: 14px; }
+.property-card p, .hotel-card p { color: #747d76; font-size: 12px; }
+.why-section { display: none; }
+.footer { margin-top: 36px; }
+@media (max-width: 1050px) {
+  .property-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 760px) {
+  .navbar { min-height: 64px; padding: 8px 14px; }
+  .hero { padding: 24px 14px 22px; }
+  .hero h1 { font-size: 27px; }
+  .hero-content > .description { font-size: 12px; margin-bottom: 15px; }
+  .hero-search { padding: 14px; border-radius: 18px; }
+  .hero-search-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .hero-search-fields label { padding: 9px; }
+  .hero-search-button { grid-column: 1 / -1; min-height: 46px; }
+  .hotel-marketplace-section, .featured-section, .categories-section, .properties-section {
+    width: calc(100% - 28px);
+    padding: 26px 0 18px;
+  }
+  .section-heading { margin-bottom: 15px; }
+  .section-heading h2 { font-size: 22px; }
+  .category-grid { margin-inline: -2px; gap: 8px; }
+  .category-card { flex-basis: 138px; min-height: 72px; padding: 10px; font-size: 12px; }
+  .property-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 10px; }
+  .property-card .property-image, .hotel-card .property-image { aspect-ratio: 1 / 1; }
+}
+@media (max-width: 420px) {
+  .property-grid { grid-template-columns: minmax(0, 1fr); }
+}
