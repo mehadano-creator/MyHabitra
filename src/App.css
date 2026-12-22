@@ -9379,3 +9379,12 @@ body { background: #fff; color: var(--market-ink); }
   .listing-amenities-options, .listing-amenities-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .listing-amenities-fieldset { padding: 14px 12px; }
 }
+
+
+/* Grouped rental amenities */
+.listing-amenity-group { margin: 18px 0; }
+.listing-amenity-group h4 { margin: 0 0 10px; color: var(--text-primary, #263b35); font-size: .94rem; font-weight: 750; }
+.listing-amenity-group .listing-amenities-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 9px; }
+.listing-amenity-group .listing-amenity-option { min-height: 44px; padding: 10px 12px; border: 1px solid rgba(65, 105, 87, .18); border-radius: 12px; background: rgba(255,255,255,.72); display: flex; align-items: center; gap: 9px; }
+.listing-amenity-group .listing-amenity-option:has(input:checked) { border-color: #4d8b70; background: rgba(77,139,112,.10); }
+.listing-amenity-group .listing-amenity-option input { accent-color: #4d8b70; }
