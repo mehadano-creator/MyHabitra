@@ -1531,7 +1531,7 @@ const translations = {
 };
 
 function BrandLogo({ className = "" }) {
-  const logoSource = className.includes("footer") || className.includes("navbar") ? "/brand/locahome-official.svg" : "/brand/locahome-official-light.svg";
+  const logoSource = className.includes("footer") || className.includes("navbar") || className.includes("promo") ? "/brand/locahome-official.svg" : "/brand/locahome-official-light.svg";
   return (
     <span className={`brand-lockup ${className}`.trim()}>
       <img
