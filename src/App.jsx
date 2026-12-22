@@ -4226,14 +4226,27 @@ function App() {
   const hasPasswordRecoveryError = (
     authRedirectParams.has("error") || authRedirectParams.has("error_code")
   );
+  // Supabase can return a recovery link as either an implicit-flow hash
+  // (type=recovery) or a PKCE query parameter (code=...). Open the password
+  // form immediately instead of waiting for the auth event to arrive.
+  const hasPasswordRecoveryLink = (
+    authRedirectParams.get("type") === "recovery" ||
+    authRedirectParams.has("code")
+  );
 
   const [user, setUser] = useState(null);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [authReady, setAuthReady] = useState(false);
   const [authMode, setAuthMode] = useState(() =>
-    hasPasswordRecoveryError ? "reset-request" : "login"
+    hasPasswordRecoveryError
+      ? "reset-request"
+      : hasPasswordRecoveryLink
+        ? "update-password"
+        : "login"
   );
-  const [showAuth, setShowAuth] = useState(hasPasswordRecoveryError);
+  const [showAuth, setShowAuth] = useState(
+    hasPasswordRecoveryError || hasPasswordRecoveryLink
+  );
   const [authEmail, setAuthEmail] = useState("");
   const [authPassword, setAuthPassword] = useState("");
   const [authPasswordConfirm, setAuthPasswordConfirm] = useState("");
