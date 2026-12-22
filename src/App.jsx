@@ -505,7 +505,11 @@ const translations = {
       booking_accepted: "Votre réservation a été acceptée",
       booking_rejected: "Votre demande de réservation a été refusée",
       booking_cancelled: "Une réservation a été annulée",
-      booking_completed: "Votre réservation est terminée"
+      booking_completed: "Votre réservation est terminée",
+      hotel_booking_request: "Nouvelle demande de réservation d’hôtel",
+      hotel_booking_accepted: "Réservation d’hôtel confirmée",
+      hotel_booking_rejected: "Demande de réservation d’hôtel refusée",
+      hotel_booking_cancelled: "Réservation d’hôtel annulée"
     }
   },
   en: {
@@ -1008,7 +1012,11 @@ const translations = {
       booking_accepted: "Your booking was accepted",
       booking_rejected: "Your booking request was rejected",
       booking_cancelled: "A booking was cancelled",
-      booking_completed: "Your booking is complete"
+      booking_completed: "Your booking is complete",
+      hotel_booking_request: "New hotel booking request",
+      hotel_booking_accepted: "Hotel booking confirmed",
+      hotel_booking_rejected: "Hotel booking request rejected",
+      hotel_booking_cancelled: "Hotel booking cancelled"
     }
   },
   ar: {
@@ -1509,7 +1517,11 @@ const translations = {
       booking_accepted: "تم قبول حجزك",
       booking_rejected: "تم رفض طلب الحجز",
       booking_cancelled: "تم إلغاء حجز",
-      booking_completed: "اكتمل حجزك"
+      booking_completed: "اكتمل حجزك",
+      hotel_booking_request: "طلب حجز فندق جديد",
+      hotel_booking_accepted: "تم تأكيد حجز الفندق",
+      hotel_booking_rejected: "تم رفض طلب حجز الفندق",
+      hotel_booking_cancelled: "تم إلغاء حجز الفندق"
     }
   }
 };
@@ -6020,8 +6032,28 @@ function App() {
   }
 
   async function openBookingNotification(notification) {
-    if (!user || !supabase || !notification.booking_id) return;
+    if (!user || !supabase) return;
 
+    if (notification.hotel_booking_id) {
+      setNotificationsError("");
+      try {
+        const { data, error } = await supabase
+          .from("hotel_bookings")
+          .select("id, hotel_id, guest_id")
+          .eq("id", notification.hotel_booking_id)
+          .maybeSingle();
+        if (error) throw error;
+        if (!data) throw new Error("Hotel booking is no longer available.");
+        const markedRead = await markNotificationAsRead(notification);
+        setNotificationPanelOpen(!markedRead);
+        navigateToHome(data.guest_id === user.id ? "#hotels" : "#hotel-owner-dashboard");
+      } catch (error) {
+        setNotificationsError(t.notificationOpenError + error.message);
+      }
+      return;
+    }
+
+    if (!notification.booking_id) return;
     setNotificationsError("");
     try {
       let booking = [...tenantBookings, ...ownerBookings].find(
@@ -8293,7 +8325,7 @@ function App() {
                                           ] || t.bookings
                                           : t.newMessageNotification}
                                       </strong>
-                                      <span>{property?.title || t.unknownProperty}</span>
+                                      <span>{notification.hotel_booking_id ? t.hotelsNav : (property?.title || t.unknownProperty)}</span>
                                       <time dateTime={notification.created_at}>
                                         {formatMessageTimestamp(notification.created_at)}
                                       </time>
