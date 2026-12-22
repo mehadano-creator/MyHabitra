@@ -6418,16 +6418,7 @@ function App() {
       const markedRead = await markNotificationAsRead(notification);
       setNotificationPanelOpen(!markedRead);
       setSelectedConversationId(conversation.id);
-      if (propertyRouteId !== null) {
-        navigateToHome("#messages");
-        return;
-      }
-      window.requestAnimationFrame(() => {
-        document.getElementById("messages")?.scrollIntoView({
-          behavior: "smooth",
-          block: "start"
-        });
-      });
+      navigateToHome("#messages");
     } catch (error) {
       setNotificationsError(t.notificationOpenError + error.message);
     }
@@ -6917,6 +6908,7 @@ function App() {
     const hash = target.startsWith("#") ? target : `#${target}`;
     window.history.pushState(null, "", `/${hash}`);
     setPublicProfileId(null);
+    setMyProfileRoute(false);
     setPropertyRouteId(null);
     setDetailProperty(null);
     setDetailLoading(false);
