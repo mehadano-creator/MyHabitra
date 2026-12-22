@@ -3611,6 +3611,7 @@ function PropertyDetailPage({
   onRetry,
   onToggleFavorite,
   onContact,
+  onViewHostProfile,
   onShare,
   onCopyLink,
   onSelectSimilar,
@@ -4082,6 +4083,15 @@ function PropertyDetailPage({
                   >
                     {conversationOpening ? t.contactingOwner : t.contactOwner}
                   </button>
+                  {property.owner_id && (
+                    <button
+                      className="secondary detail-contact-button"
+                      type="button"
+                      onClick={() => onViewHostProfile?.(property.owner_id)}
+                    >
+                      {lang === "ar" ? "عرض صفحة المضيف" : lang === "en" ? "View host profile" : "Voir le profil de l’hôte"}
+                    </button>
+                  )}
                   {!property.owner_id && (
                     <p className="detail-contact-note">{t.ownerUnavailable}</p>
                   )}
@@ -7362,6 +7372,7 @@ function App() {
               if (property) toggleFavorite(property.id);
             }}
             onContact={openConversation}
+            onViewHostProfile={navigateToPublicProfile}
             onShare={() => shareProperty(detailProperty)}
             onCopyLink={() => detailProperty && copyPropertyLink(detailProperty)}
             onSelectSimilar={navigateToProperty}
