@@ -7878,3 +7878,32 @@ body { background: #fff; color: #222; }
   .nav-actions .host-publish-nav { min-height: 40px; }
   .nav-actions .host-publish-nav { width: 100%; }
 }
+
+
+/* Keep host verification visible at the top of every signed-in dashboard. */
+.dashboard-section > .trust-center {
+  order: 1;
+  grid-column: 1 / -1;
+  width: min(100%, 1180px);
+  margin: 14px auto 22px;
+  scroll-margin-top: 110px;
+}
+.dashboard-section > .dashboard-nav {
+  order: 2;
+}
+.dashboard-section > .dashboard-overview {
+  order: 3;
+}
+.trust-center .dashboard-heading h3 {
+  color: #101d2c;
+}
+.trust-center .trust-card {
+  border-color: #d9eee7;
+  border-radius: 18px;
+}
+@media (max-width: 760px) {
+  .dashboard-section > .trust-center {
+    width: 100%;
+    margin: 10px auto 16px;
+  }
+}
