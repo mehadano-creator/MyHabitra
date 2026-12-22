@@ -283,10 +283,10 @@ export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = 
               </label>
             )}
             <div className="hotel-booking-guest-counts">
-              <label>{t.hotelSearchGuests || "Adults"}
+              <label>{t.hotelSearchGuests || (lang === "ar" ? "البالغون" : lang === "en" ? "Adults" : "Adultes")}
                 <input type="number" min="1" max="100" value={guests} onChange={(event) => setGuests(event.target.value)} />
               </label>
-              <label>{t.hotelSearchChildren || "Children"}
+              <label>{t.hotelSearchChildren || (lang === "ar" ? "الأطفال" : lang === "en" ? "Children" : "Enfants")}
                 <input type="number" min="0" max="100" value={children} onChange={(event) => setChildren(event.target.value)} />
               </label>
             </div>
