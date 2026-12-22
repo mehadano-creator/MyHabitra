@@ -2816,7 +2816,7 @@ function RentalBookingCard({
 }
 
 function DashboardTrustCenter({ userId, t, bookingTrustError, onCompleteProfile }) {
-  const [verificationType, setVerificationType] = useState("host");
+  const [verificationType, setVerificationType] = useState("identity");
   const [verificationPropertyId, setVerificationPropertyId] = useState("");
   const [verificationFiles, setVerificationFiles] = useState([]);
   const [verificationRequests, setVerificationRequests] = useState([]);
@@ -4822,7 +4822,7 @@ function App() {
       try {
         const { data, error } = await supabase
           .from("profiles")
-          .select("id, full_name, phone, country, city, avatar_url, roles, verified_at")
+          .select("id, full_name, phone, country, city, avatar_url, roles, verified_at, identity_verified_at")
           .eq("id", userId)
           .maybeSingle();
 
@@ -5854,6 +5854,11 @@ function App() {
                     {profile?.verified_at && (
                       <span className="trust-status approved">{t.profileVerified}</span>
                     )}
+                    {profile?.identity_verified_at && (
+                      <span className="trust-status approved">
+                        {lang === "ar" ? "الهوية مؤكدة" : lang === "en" ? "Identity verified" : "Identité vérifiée"}
+                      </span>
+                    )}
                     <div className="profile-card-details">
                       <p><span>{t.phone}</span><strong>{profile?.phone || t.notSet}</strong></p>
                       <p>
@@ -6122,7 +6127,7 @@ function App() {
       const { data, error } = await supabase
         .from("profiles")
         .upsert(profileUpdate, { onConflict: "id" })
-        .select("id, full_name, phone, country, city, avatar_url, roles")
+        .select("id, full_name, phone, country, city, avatar_url, roles, verified_at, identity_verified_at")
         .single();
 
       if (error) throw error;
