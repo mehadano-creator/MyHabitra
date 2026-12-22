@@ -47,6 +47,9 @@ export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = 
   const [bookingBusy, setBookingBusy] = useState(false);
   const [bookingMessage, setBookingMessage] = useState("");
   const [bookingError, setBookingError] = useState("");
+  const [guestBookings, setGuestBookings] = useState([]);
+  const [guestBookingsError, setGuestBookingsError] = useState("");
+  const [cancellingBookingId, setCancellingBookingId] = useState("");
 
   useEffect(() => {
     let active = true;
@@ -78,6 +81,45 @@ export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = 
     loadHotels();
     return () => { active = false; };
   }, [supabase, t.listingsNotConfigured]);
+
+  useEffect(() => {
+    let active = true;
+    async function loadGuestBookings() {
+      if (!user || !supabase) {
+        setGuestBookings([]);
+        return;
+      }
+      const { data, error } = await supabase
+        .from("hotel_bookings")
+        .select("*, hotels(name, city, country)")
+        .eq("guest_id", user.id)
+        .order("created_at", { ascending: false });
+      if (!active) return;
+      if (error) setGuestBookingsError(error.message);
+      else {
+        setGuestBookings(data || []);
+        setGuestBookingsError("");
+      }
+    }
+    loadGuestBookings();
+    return () => { active = false; };
+  }, [supabase, user?.id]);
+
+  async function cancelGuestBooking(bookingId) {
+    setCancellingBookingId(bookingId);
+    setGuestBookingsError("");
+    try {
+      const { error } = await supabase.rpc("cancel_hotel_booking", { p_booking_id: bookingId });
+      if (error) throw error;
+      setGuestBookings((current) => current.map((booking) =>
+        booking.id === bookingId ? { ...booking, status: "cancelled" } : booking
+      ));
+    } catch (error) {
+      setGuestBookingsError(error?.message || "Could not cancel booking.");
+    } finally {
+      setCancellingBookingId("");
+    }
+  }
 
   useEffect(() => {
     if (!selectedHotel) return;
@@ -259,6 +301,30 @@ export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = 
               formatPrice={(price) => Number(price).toLocaleString() + " " + hotel.currency}
             />
           ))}
+        </div>
+      )}
+      {user && (
+        <div className="hotel-guest-bookings">
+          <h3>{t.myHotelBookings || "My hotel reservations"}</h3>
+          {guestBookingsError && <p className="hotel-feedback error" role="alert">{guestBookingsError}</p>}
+          {guestBookings.length === 0 ? <p>{t.noHotelBookings || "No hotel reservations yet."}</p> : (
+            <div className="hotel-owner-bookings">
+              {guestBookings.map((booking) => (
+                <article className="hotel-owner-booking" key={booking.id}>
+                  <div>
+                    <strong>{booking.hotels?.name || (t.hotelsNav || "Hotel")}</strong>
+                    <p>{booking.check_in} → {booking.check_out} · {booking.num_rooms} {t.rooms || "rooms"}</p>
+                    <small>{booking.total_price} {booking.currency} · {(t.bookingStatusLabels?.[booking.status] || booking.status)}</small>
+                  </div>
+                  {(booking.status === "pending" || booking.status === "accepted") && (
+                    <button type="button" className="secondary" disabled={cancellingBookingId === booking.id} onClick={() => cancelGuestBooking(booking.id)}>
+                      {t.cancel || "Cancel"}
+                    </button>
+                  )}
+                </article>
+              ))}
+            </div>
+          )}
         </div>
       )}
       <HotelOwnerDashboard
