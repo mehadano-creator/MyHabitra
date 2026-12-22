@@ -2767,7 +2767,7 @@ function RentalBookingCard({
 }
 
 function DashboardTrustCenter({ userId, t, bookingTrustError }) {
-  const [verificationType, setVerificationType] = useState("identity");
+  const [verificationType, setVerificationType] = useState("host");
   const [verificationPropertyId, setVerificationPropertyId] = useState("");
   const [verificationFiles, setVerificationFiles] = useState([]);
   const [verificationRequests, setVerificationRequests] = useState([]);
@@ -2809,25 +2809,32 @@ function DashboardTrustCenter({ userId, t, bookingTrustError }) {
         return;
       }
 
-      const [users, properties, bookings, reports, verifications, hotels] = await Promise.all([
-        supabase.rpc("admin_list_users"),
-        supabase.rpc("admin_list_properties"),
-        supabase.rpc("admin_list_bookings"),
-        supabase.rpc("admin_list_reports"),
-        supabase.rpc("admin_list_verification_requests"),
-        supabase.rpc("admin_list_hotels")
-      ]);
-      const results = [users, properties, bookings, reports, verifications, hotels];
-      const failedResult = results.find((result) => result.error);
-      if (failedResult?.error) throw failedResult.error;
-      setAdminData({
-        users: users.data || [],
-        properties: properties.data || [],
-        bookings: bookings.data || [],
-        reports: reports.data || [],
-        verifications: verifications.data || [],
-        hotels: hotels.data || []
-      });
+      setIsAdmin(true);
+      const adminLists = [
+        ["users", "admin_list_users"],
+        ["properties", "admin_list_properties"],
+        ["bookings", "admin_list_bookings"],
+        ["reports", "admin_list_reports"],
+        ["verifications", "admin_list_verification_requests"],
+        ["hotels", "admin_list_hotels"]
+      ];
+      const listResults = await Promise.all(adminLists.map(async ([key, rpcName]) => {
+        const { data, error: listError } = await supabase.rpc(rpcName);
+        if (listError) return { key, error: listError.message, data: [] };
+        return { key, data: data || [] };
+      }));
+      const nextAdminData = {
+        users: [], properties: [], bookings: [], reports: [], verifications: [], hotels: []
+      };
+      const failedLists = [];
+      for (const result of listResults) {
+        nextAdminData[result.key] = result.data;
+        if (result.error) failedLists.push(result.key + ": " + result.error);
+      }
+      setAdminData(nextAdminData);
+      setAdminError(failedLists.length
+        ? t.adminError + failedLists.join(" · ")
+        : "");
     } catch (loadError) {
       setIsAdmin(false);
       setAdminData(null);
@@ -8297,6 +8304,15 @@ function App() {
                 <a href="#trust-center"><span aria-hidden="true">✓</span>{t.trustCenter}</a>
               </nav>
 
+              <DashboardTrustCenter
+                userId={userId}
+                t={t}
+                bookingTrustError={[
+                  trustDataError,
+                  propertyReviewSummaryError
+                ].filter(Boolean).join(" · ")}
+              />
+
               {(canManageListings || canRequestRentalBookings) && (
                 <section className="dashboard-overview" id="bookings">
                   <div className="dashboard-heading">
@@ -8509,14 +8525,7 @@ function App() {
                 </div>
               )}
 
-              <DashboardTrustCenter
-                userId={userId}
-                t={t}
-                bookingTrustError={[
-                  trustDataError,
-                  propertyReviewSummaryError
-                ].filter(Boolean).join(" · ")}
-              />
+
 
               <section className="dashboard-role-section messaging-section" id="messages">
                 <div className="dashboard-heading">
