@@ -8978,16 +8978,6 @@ function App() {
                   ))}
                 </select>
 
-                <label htmlFor="listing-purpose">{t.listingPurpose}</label>
-                <select
-                  id="listing-purpose"
-                  required
-                  value={form.type}
-                  onChange={(e) => setForm({ ...form, type: e.target.value })}
-                >
-                  <option value="Rent">{t.rent}</option>
-                </select>
-
                 {form.type === "Rent" && (
                   <>
                     <label htmlFor="listing-rental-period">{t.rentalPeriod}</label>
