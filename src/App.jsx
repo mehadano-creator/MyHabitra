@@ -1852,6 +1852,7 @@ function AvailabilityCalendar({
   t
 }) {
   const [month, setMonth] = useState(initialAvailabilityCalendarMonth);
+  const isArabic = lang === "ar";
   const locale = lang === "fr" ? "fr-FR" : lang === "ar" ? "ar-MA" : "en-US";
   const monthName = new Intl.DateTimeFormat(locale, {
     month: "long",
