@@ -1619,27 +1619,42 @@ const emptyProfile = {
   avatar_url: "",
   roles: []
 };
-const PROPERTY_AMENITIES = [
-  { id: "wifi" },
-  { id: "breakfast" },
-  { id: "lunch" },
-  { id: "dinner" },
-  { id: "electricity" },
-  { id: "water" },
-  { id: "parking" }
+const PROPERTY_AMENITY_GROUPS = [
+  { id: "essentials", items: ["wifi", "electricity", "water", "hot_water", "heating", "air_conditioning", "kitchen"] },
+  { id: "comfort", items: ["tv", "washer", "dryer", "iron", "hair_dryer", "linens", "towels", "workspace", "balcony", "terrace", "garden", "pool", "hot_tub", "bbq", "elevator", "crib", "pets"] },
+  { id: "services", items: ["breakfast", "lunch", "dinner", "parking", "free_parking", "self_checkin", "reception", "housekeeping", "luggage_storage", "airport_shuttle", "room_service"] },
+  { id: "safety", items: ["smoke_alarm", "co_alarm", "fire_extinguisher", "first_aid"] }
 ];
-
+const PROPERTY_AMENITIES = PROPERTY_AMENITY_GROUPS.flatMap((group) => group.items.map((id) => ({ id, group: group.id })));
 function amenityLabel(id, lang = "fr") {
   const labels = {
-    wifi: { ar: "واي فاي", fr: "Wi-Fi", en: "Wi-Fi" },
-    breakfast: { ar: "الفطور", fr: "Petit-déjeuner", en: "Breakfast" },
-    lunch: { ar: "الغداء", fr: "Déjeuner", en: "Lunch" },
-    dinner: { ar: "العشاء", fr: "Dîner", en: "Dinner" },
-    electricity: { ar: "الكهرباء", fr: "Électricité", en: "Electricity" },
-    water: { ar: "الماء", fr: "Eau", en: "Water" },
-    parking: { ar: "موقف السيارات", fr: "Parking", en: "Parking" }
+    wifi:["واي فاي","Wi-Fi","Wi-Fi"], electricity:["الكهرباء","Électricité","Electricity"], water:["الماء","Eau","Water"],
+    hot_water:["الماء الساخن","Eau chaude","Hot water"], heating:["التدفئة","Chauffage","Heating"], air_conditioning:["مكيف الهواء","Climatisation","Air conditioning"],
+    kitchen:["مطبخ مجهز","Cuisine équipée","Equipped kitchen"], tv:["تلفاز","Télévision","TV"], washer:["غسالة الملابس","Lave-linge","Washing machine"],
+    dryer:["مجفف الملابس","Sèche-linge","Dryer"], iron:["مكواة","Fer à repasser","Iron"], hair_dryer:["مجفف الشعر","Sèche-cheveux","Hair dryer"],
+    linens:["أغطية وأفرشة","Draps et linge de lit","Bed linen"], towels:["مناشف","Serviettes","Towels"], workspace:["مكان للعمل","Espace de travail","Workspace"],
+    balcony:["شرفة","Balcon","Balcony"], terrace:["تراس","Terrasse","Terrace"], garden:["حديقة","Jardin","Garden"], pool:["مسبح","Piscine","Swimming pool"],
+    hot_tub:["جاكوزي","Jacuzzi","Hot tub"], bbq:["شواية","Barbecue","BBQ grill"], elevator:["مصعد","Ascenseur","Elevator"], crib:["سرير للأطفال","Lit bébé","Crib"],
+    pets:["الحيوانات الأليفة مسموح بها","Animaux acceptés","Pets allowed"], breakfast:["الفطور","Petit-déjeuner","Breakfast"], lunch:["الغداء","Déjeuner","Lunch"],
+    dinner:["العشاء","Dîner","Dinner"], parking:["موقف سيارات","Parking","Parking"], free_parking:["موقف مجاني","Parking gratuit","Free parking"],
+    self_checkin:["دخول ذاتي","Arrivée autonome","Self check-in"], reception:["استقبال","Réception","Reception"], housekeeping:["خدمة التنظيف","Ménage","Housekeeping"],
+    luggage_storage:["حفظ الأمتعة","Consigne à bagages","Luggage storage"], airport_shuttle:["النقل من وإلى المطار","Navette aéroport","Airport shuttle"],
+    room_service:["خدمة الغرف","Service en chambre","Room service"], smoke_alarm:["كاشف الدخان","Détecteur de fumée","Smoke alarm"],
+    co_alarm:["كاشف أول أكسيد الكربون","Détecteur de monoxyde de carbone","Carbon monoxide alarm"],
+    fire_extinguisher:["طفاية الحريق","Extincteur","Fire extinguisher"], first_aid:["إسعافات أولية","Trousse de premiers secours","First-aid kit"]
   };
-  return labels[id]?.[lang] || labels[id]?.fr || id;
+  const index = lang === "ar" ? 0 : lang === "en" ? 2 : 1;
+  return labels[id]?.[index] || id;
+}
+function amenityGroupLabel(id, lang = "fr") {
+  const labels = {
+    essentials:["الأساسيات","Équipements essentiels","Essentials"],
+    comfort:["الراحة والتجهيزات","Confort et équipements","Comfort & facilities"],
+    services:["الخدمات المتوفرة","Services proposés","Available services"],
+    safety:["السلامة","Sécurité","Safety"]
+  };
+  const index = lang === "ar" ? 0 : lang === "en" ? 2 : 1;
+  return labels[id]?.[index] || id;
 }
 
 const emptyPropertyForm = {
@@ -9552,20 +9567,27 @@ function App() {
                   <legend>{lang === "ar" ? "التجهيزات والخدمات المتوفرة" : lang === "en" ? "Available amenities & services" : "Équipements et services disponibles"}</legend>
                   <p className="property-role-hint">{lang === "ar" ? "علّم فقط على الخدمات والتجهيزات الموجودة فعلاً في العقار." : lang === "en" ? "Select only amenities and services actually available at this property." : "Cochez uniquement les équipements et services réellement disponibles."}</p>
                   <div className="listing-amenities-options">
-                    {PROPERTY_AMENITIES.map((amenity) => (
-                      <label className="listing-amenity-option" key={amenity.id}>
-                        <input
-                          type="checkbox"
-                          checked={form.amenities.includes(amenity.id)}
-                          onChange={(event) => setForm((current) => ({
-                            ...current,
-                            amenities: event.target.checked
-                              ? [...new Set([...current.amenities, amenity.id])]
-                              : current.amenities.filter((item) => item !== amenity.id)
-                          }))}
-                        />
-                        <span>{amenityLabel(amenity.id, lang)}</span>
-                      </label>
+                    {PROPERTY_AMENITY_GROUPS.map((group) => (
+                      <section className="listing-amenity-group" key={group.id}>
+                        <h4>{amenityGroupLabel(group.id, lang)}</h4>
+                        <div className="listing-amenities-options">
+                          {group.items.map((amenityId) => (
+                            <label className="listing-amenity-option" key={amenityId}>
+                              <input
+                                type="checkbox"
+                                checked={form.amenities.includes(amenityId)}
+                                onChange={(event) => setForm((current) => ({
+                                  ...current,
+                                  amenities: event.target.checked
+                                    ? [...new Set([...current.amenities, amenityId])]
+                                    : current.amenities.filter((item) => item !== amenityId)
+                                }))}
+                              />
+                              <span>{amenityLabel(amenityId, lang)}</span>
+                            </label>
+                          ))}
+                        </div>
+                      </section>
                     ))}
                   </div>
                 </fieldset>
