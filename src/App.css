@@ -9218,3 +9218,33 @@ body { background: #fff; color: var(--market-ink); }
   .search-results-map-wrap { margin: 12px 0 16px; padding: 7px; border-radius: 14px; }
   .search-results-map { height: 350px; border-radius: 10px; }
 }
+
+
+.map-area-search-status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 10px 2px 14px;
+  padding: 10px 13px;
+  border: 1px solid #dfe9df;
+  border-radius: 12px;
+  background: #f3f8f2;
+  color: #42644c;
+  font-size: 12px;
+  font-weight: 650;
+}
+.map-area-search-status button {
+  flex: 0 0 auto;
+  padding: 7px 11px;
+  border: 1px solid #cddfce;
+  border-radius: 9px;
+  background: #fff;
+  color: #356247;
+  font-size: 11px;
+  font-weight: 750;
+  cursor: pointer;
+}
+@media (max-width: 560px) {
+  .map-area-search-status { align-items: flex-start; flex-direction: column; }
+}
