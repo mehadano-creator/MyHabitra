@@ -1,45 +1,13 @@
 /**
- * LocaHome Cloudflare Worker
- * Serves the SPA (Single Page Application) built from Vite to dist/
- * Routes all non-asset requests to index.html for client-side routing
+ * LocaHome Cloudflare Worker.
+ * Static files and SPA fallback are handled by the Workers Assets binding.
  */
-
 export default {
-  async fetch(request, env, ctx) {
-    const url = new URL(request.url);
-    const pathname = url.pathname;
-
-    // Define static asset patterns to serve directly
-    const isAsset =
-      pathname.startsWith('/assets/') ||
-      pathname.startsWith('/brand/') ||
-      /\.[a-z0-9]+$/i.test(pathname); // Matches any file with extension
-
-    try {
-      // If it's an asset request, fetch it directly
-      if (isAsset) {
-        return fetch(request);
-      }
-
-      // For all other requests (SPA routes), try to fetch the requested path first
-      // This allows direct access to actual files if they exist
-      const response = await fetch(request);
-
-      // If the file exists, return it
-      if (response.status !== 404) {
-        return response;
-      }
-
-      // If it's a 404 (route doesn't exist as a file), serve index.html
-      // This enables client-side routing in the React app
-      const indexRequest = new Request(new URL('/index.html', url).toString(), {
-        method: 'GET',
-      });
-      return fetch(indexRequest);
-    } catch (error) {
-      console.error('Worker error:', error);
-      // Return a 500 error response
-      return new Response('Internal Server Error', { status: 500 });
+  async fetch(request, env) {
+    if (!env.ASSETS) {
+      return new Response("LocaHome assets are not configured.", { status: 500 });
     }
+
+    return env.ASSETS.fetch(request);
   },
 };
