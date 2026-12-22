@@ -1,0 +1,265 @@
+import { useEffect, useMemo, useState } from "react";
+import { HotelListingCard, HotelSearchBar } from "./HotelComponents.jsx";
+import { hotelTranslations } from "./hotelTranslations.js";
+import "./HotelMarketplace.css";
+
+function nightsBetween(checkIn, checkOut) {
+  if (!checkIn || !checkOut) return 0;
+  const start = new Date(checkIn + "T00:00:00");
+  const end = new Date(checkOut + "T00:00:00");
+  return Math.max(0, Math.round((end - start) / 86400000));
+}
+
+function mapHotel(row) {
+  const roomTypes = row.hotel_room_types || [];
+  const rooms = row.hotel_rooms || [];
+  const prices = [...roomTypes.map((item) => Number(item.price_per_night)), ...rooms.map((item) => Number(item.price_per_night))]
+    .filter((value) => Number.isFinite(value) && value > 0);
+  const photos = [
+    ...(Array.isArray(row.metadata?.photos) ? row.metadata.photos : []),
+    ...roomTypes.flatMap((item) => item.photos || []),
+    ...rooms.flatMap((item) => item.photos || [])
+  ];
+  return {
+    ...row,
+    hotel_category: row.category,
+    price_per_night: prices.length ? Math.min(...prices) : 0,
+    main_image_url: row.metadata?.main_image_url || photos[0] || "",
+    hotel_room_types: roomTypes,
+    hotel_rooms: rooms
+  };
+}
+
+export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = {}, onRequireLogin }) {
+  const t = { ...(hotelTranslations[lang] || hotelTranslations.fr), ...baseT };
+  const [hotels, setHotels] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState("");
+  const [destination, setDestination] = useState("");
+  const [checkIn, setCheckIn] = useState("");
+  const [checkOut, setCheckOut] = useState("");
+  const [guests, setGuests] = useState("1");
+  const [rooms, setRooms] = useState("1");
+  const [selectedHotel, setSelectedHotel] = useState(null);
+  const [selectedRoomTypeId, setSelectedRoomTypeId] = useState("");
+  const [selectedRoomIds, setSelectedRoomIds] = useState([]);
+  const [bookingBusy, setBookingBusy] = useState(false);
+  const [bookingMessage, setBookingMessage] = useState("");
+  const [bookingError, setBookingError] = useState("");
+
+  useEffect(() => {
+    let active = true;
+    async function loadHotels() {
+      if (!supabase) {
+        setHotels([]);
+        setLoadError(t.listingsNotConfigured || "Hotel service is unavailable.");
+        setLoading(false);
+        return;
+      }
+      setLoading(true);
+      try {
+        const { data, error } = await supabase
+          .from("hotels")
+          .select("*, hotel_room_types(*), hotel_rooms(*)")
+          .eq("verification_status", "verified")
+          .order("created_at", { ascending: false });
+        if (error) throw error;
+        if (active) {
+          setHotels((data || []).map(mapHotel));
+          setLoadError("");
+        }
+      } catch (error) {
+        if (active) setLoadError(error?.message || "Could not load hotels.");
+      } finally {
+        if (active) setLoading(false);
+      }
+    }
+    loadHotels();
+    return () => { active = false; };
+  }, [supabase, t.listingsNotConfigured]);
+
+  useEffect(() => {
+    if (!selectedHotel) return;
+    setSelectedRoomTypeId(selectedHotel.hotel_room_types?.[0]?.id || "");
+    setSelectedRoomIds([]);
+    setBookingMessage("");
+    setBookingError("");
+  }, [selectedHotel]);
+
+  const filteredHotels = useMemo(() => {
+    const query = destination.trim().toLocaleLowerCase();
+    if (!query) return hotels;
+    return hotels.filter((hotel) =>
+      [hotel.name, hotel.city, hotel.country, hotel.address]
+        .filter(Boolean)
+        .some((value) => String(value).toLocaleLowerCase().includes(query))
+    );
+  }, [hotels, destination]);
+
+  const selectedRoomType = selectedHotel?.hotel_room_types?.find((item) => item.id === selectedRoomTypeId);
+  const selectedRooms = selectedHotel?.hotel_rooms?.filter((item) => selectedRoomIds.includes(item.id)) || [];
+  const roomCount = Math.max(1, Number.parseInt(rooms, 10) || 1);
+  const nights = nightsBetween(checkIn, checkOut);
+  const pricePerNight = selectedHotel?.room_management_mode === "individual_rooms"
+    ? selectedRooms.reduce((sum, item) => sum + Number(item.price_per_night || 0), 0)
+    : Number(selectedRoomType?.price_per_night || 0) * roomCount;
+  const totalPrice = pricePerNight * nights;
+  const bookingMode = selectedHotel?.booking_mode || "request_to_book";
+
+  async function submitBooking(mode) {
+    setBookingMessage("");
+    setBookingError("");
+    if (!user) {
+      onRequireLogin?.();
+      return;
+    }
+    if (!selectedHotel) return;
+    if (!checkIn || !checkOut || nights < 1) {
+      setBookingError(t.selectDates || "Choose valid check-in and check-out dates.");
+      return;
+    }
+    if (selectedHotel.room_management_mode === "room_types" && !selectedRoomTypeId) {
+      setBookingError(t.selectRoom || "Choose a room type.");
+      return;
+    }
+    if (selectedHotel.room_management_mode === "individual_rooms" && selectedRoomIds.length !== roomCount) {
+      setBookingError(t.selectRoom || "Choose the requested number of rooms.");
+      return;
+    }
+    setBookingBusy(true);
+    try {
+      const { error } = await supabase.rpc("create_hotel_booking", {
+        p_hotel_id: selectedHotel.id,
+        p_check_in: checkIn,
+        p_check_out: checkOut,
+        p_num_adults: Math.max(1, Number.parseInt(guests, 10) || 1),
+        p_num_children: 0,
+        p_num_rooms: roomCount,
+        p_booking_mode: mode,
+        p_room_type_id: selectedHotel.room_management_mode === "room_types" ? selectedRoomTypeId : null,
+        p_room_ids: selectedHotel.room_management_mode === "individual_rooms" ? selectedRoomIds : null
+      });
+      if (error) throw error;
+      setBookingMessage(mode === "instant"
+        ? (t.hotelBookingConfirmed || "Your booking is confirmed.")
+        : (t.hotelBookingRequestSent || "Your booking request has been sent."));
+      setSelectedRoomIds([]);
+    } catch (error) {
+      setBookingError(error?.message || "Booking could not be completed.");
+    } finally {
+      setBookingBusy(false);
+    }
+  }
+
+  return (
+    <section className="hotel-marketplace-section" id="hotels">
+      <div className="section-heading hotel-section-heading">
+        <div>
+          <p className="eyebrow">{t.hotelsNav || "Hotels"}</p>
+          <h2>{t.hotelSearchTitle || "Find your stay"}</h2>
+          <p>{t.hotelSectionDescription || "Verified hotels, riads and serviced stays."}</p>
+        </div>
+      </div>
+
+      <HotelSearchBar
+        destination={destination}
+        checkIn={checkIn}
+        checkOut={checkOut}
+        guests={guests}
+        rooms={rooms}
+        onDestinationChange={setDestination}
+        onCheckInChange={setCheckIn}
+        onCheckOutChange={setCheckOut}
+        onGuestsChange={setGuests}
+        onRoomsChange={setRooms}
+        onSearch={() => setSelectedHotel(null)}
+        lang={lang}
+        t={t}
+      />
+
+      {loading && <p className="hotel-feedback">{t.loading || "Loading hotels..."}</p>}
+      {!loading && loadError && <p className="hotel-feedback error" role="alert">{loadError}</p>}
+      {!loading && !loadError && filteredHotels.length === 0 && (
+        <p className="hotel-feedback">{t.noHotelsFound || "No verified hotels found for this destination yet."}</p>
+      )}
+
+      {selectedHotel ? (
+        <div className="hotel-detail-panel">
+          <button type="button" className="hotel-back-link" onClick={() => setSelectedHotel(null)}>
+            ← {t.hotelsNav || "All hotels"}
+          </button>
+          <div className="hotel-detail-header">
+            {selectedHotel.main_image_url && <img src={selectedHotel.main_image_url} alt={selectedHotel.name} />}
+            <div>
+              <p className="eyebrow">{t["hotelCategory_" + selectedHotel.category] || selectedHotel.category}</p>
+              <h3>{selectedHotel.name}</h3>
+              <p>{[selectedHotel.address, selectedHotel.city, selectedHotel.country].filter(Boolean).join(", ")}</p>
+              <p>{selectedHotel.description}</p>
+            </div>
+          </div>
+
+          <div className="hotel-booking-form">
+            <h3>{t.bookYourStay || "Book your stay"}</h3>
+            <p>{checkIn && checkOut ? (nights + " " + (t.nights || "nights")) : (t.selectDates || "Choose dates to continue.")}</p>
+            {selectedHotel.room_management_mode === "room_types" ? (
+              <label>
+                {t.selectRoom || "Room type"}
+                <select value={selectedRoomTypeId} onChange={(event) => setSelectedRoomTypeId(event.target.value)}>
+                  <option value="">{t.selectRoom || "Select a room"}</option>
+                  {selectedHotel.hotel_room_types.map((roomType) => (
+                    <option key={roomType.id} value={roomType.id}>
+                      {roomType.name} · {roomType.capacity} {t.guests || "guests"} · {roomType.price_per_night} {selectedHotel.currency}/{t.nightPrice || "night"}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            ) : (
+              <label>
+                {t.selectRoom || "Select rooms"}
+                <select multiple value={selectedRoomIds} onChange={(event) => setSelectedRoomIds(Array.from(event.target.selectedOptions, (option) => option.value))}>
+                  {selectedHotel.hotel_rooms.filter((room) => room.status === "available").map((room) => (
+                    <option key={room.id} value={room.id}>
+                      {room.room_number} · {room.capacity} {t.guests || "guests"} · {room.price_per_night} {selectedHotel.currency}/{t.nightPrice || "night"}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
+            <div className="hotel-price-summary">
+              <span>{t.totalPrice || "Total"} ({nights} × {pricePerNight.toLocaleString()} {selectedHotel.currency})</span>
+              <strong>{totalPrice.toLocaleString()} {selectedHotel.currency}</strong>
+            </div>
+            {bookingError && <p className="hotel-feedback error" role="alert">{bookingError}</p>}
+            {bookingMessage && <p className="hotel-feedback success" role="status">{bookingMessage}</p>}
+            <div className="hotel-booking-actions">
+              {(bookingMode === "instant" || bookingMode === "both") && (
+                <button type="button" className="primary" disabled={bookingBusy} onClick={() => submitBooking("instant")}>
+                  {bookingBusy ? (t.processing || "Processing...") : (t.bookNow || "Book now")}
+                </button>
+              )}
+              {(bookingMode === "request_to_book" || bookingMode === "both") && (
+                <button type="button" className="secondary" disabled={bookingBusy} onClick={() => submitBooking("request_to_book")}>
+                  {bookingBusy ? (t.processing || "Processing...") : (t.sendRequest || "Request to book")}
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      ) : (
+        <div className="hotel-cards-grid">
+          {filteredHotels.map((hotel) => (
+            <HotelListingCard
+              key={hotel.id}
+              hotel={hotel}
+              onSelect={setSelectedHotel}
+              onToggleFavorite={() => {}}
+              lang={lang}
+              t={t}
+              formatPrice={(price) => Number(price).toLocaleString() + " " + hotel.currency}
+            />
+          ))}
+        </div>
+      )}
+    </section>
+  );
+}
