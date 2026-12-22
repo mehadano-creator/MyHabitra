@@ -1,0 +1,90 @@
+import { useEffect, useState } from "react";
+import "./PublicProfilePage.css";
+
+export default function PublicProfilePage({ supabase, profileId, lang = "fr", onBack }) {
+  const [profile, setProfile] = useState(null);
+  const [listings, setListings] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  const copy = lang === "ar"
+    ? { back: "العودة", host: "مضيف", tenant: "مكتري", listings: "الإعلانات المنشورة", empty: "لا توجد إعلانات منشورة حالياً.", city: "المدينة غير محددة", unavailable: "هذا الملف الشخصي غير متاح.", loading: "جاري تحميل الصفحة..." }
+    : lang === "en"
+      ? { back: "Back", host: "Host", tenant: "Renter", listings: "Published listings", empty: "No listings published yet.", city: "Location not specified", unavailable: "This profile is unavailable.", loading: "Loading profile..." }
+      : { back: "Retour", host: "Hôte", tenant: "Locataire", listings: "Annonces publiées", empty: "Aucune annonce publiée pour le moment.", city: "Ville non renseignée", unavailable: "Ce profil n’est pas disponible.", loading: "Chargement du profil..." };
+
+  useEffect(() => {
+    let active = true;
+    async function load() {
+      setLoading(true);
+      setError("");
+      setProfile(null);
+      setListings([]);
+      if (!supabase || !profileId) {
+        setError(copy.unavailable);
+        setLoading(false);
+        return;
+      }
+      try {
+        const { data, error: profileError } = await supabase.rpc("get_public_profile", { p_user_id: profileId });
+        if (profileError) throw profileError;
+        const publicProfile = Array.isArray(data) ? data[0] : data;
+        if (!publicProfile) throw new Error(copy.unavailable);
+        if (!active) return;
+        setProfile(publicProfile);
+        if ((publicProfile.roles || []).includes("owner")) {
+          const { data: propertyRows, error: propertyError } = await supabase
+            .from("properties")
+            .select("*")
+            .eq("owner_id", profileId)
+            .order("created_at", { ascending: false });
+          if (propertyError) throw propertyError;
+          if (active) setListings(propertyRows || []);
+        }
+      } catch (loadError) {
+        if (active) setError(loadError?.message || copy.unavailable);
+      } finally {
+        if (active) setLoading(false);
+      }
+    }
+    load();
+    return () => { active = false; };
+  }, [supabase, profileId]);
+
+  const isHost = (profile?.roles || []).includes("owner");
+  return (
+    <main className="public-profile-page">
+      <div className="public-profile-shell">
+        <button className="public-profile-back" type="button" onClick={onBack}>← {copy.back}</button>
+        {loading ? <p className="public-profile-state">{copy.loading}</p> : error ? <p className="public-profile-state" role="alert">{error}</p> : profile ? (
+          <>
+            <section className="public-profile-hero">
+              {profile.avatar_url ? <img className="public-profile-avatar" src={profile.avatar_url} alt="" /> : <div className="public-profile-avatar public-profile-avatar-fallback">{(profile.full_name || "?").slice(0, 1).toUpperCase()}</div>}
+              <div className="public-profile-identity">
+                <span className="public-profile-role">{isHost ? copy.host : copy.tenant}</span>
+                <h1>{profile.full_name || (isHost ? copy.host : copy.tenant)}</h1>
+                <p>{[profile.city, profile.country].filter(Boolean).join(", ") || copy.city}</p>
+              </div>
+            </section>
+            {isHost && (
+              <section className="public-profile-listings">
+                <h2>{copy.listings}</h2>
+                {listings.length === 0 ? <p className="public-profile-state">{copy.empty}</p> : (
+                  <div className="public-profile-grid">
+                    {listings.map((item) => {
+                      const imageUrl = item.image_url || item.cover_image_url || (Array.isArray(item.images) ? item.images[0] : "");
+                      return <article className="public-profile-listing" key={item.id}>
+                        {imageUrl ? <img src={imageUrl} alt="" loading="lazy" /> : <div className="public-profile-listing-placeholder">LocaHome</div>}
+                        <div><h3>{item.title}</h3><p>{[item.city, item.country].filter(Boolean).join(", ")}</p>{item.price != null && <strong>{Number(item.price).toLocaleString()} {item.currency || "MAD"}</strong>}</div>
+                      </article>;
+                    })}
+                  </div>
+                )}
+              </section>
+            )}
+          </>
+        ) : null}
+      </div>
+    </main>
+  );
+}
