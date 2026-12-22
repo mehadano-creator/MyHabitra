@@ -194,6 +194,8 @@ CHECK (
   OR (notification_type = 'booking_request' AND booking_id IS NOT NULL AND message_id IS NULL AND conversation_id IS NULL AND hotel_booking_id IS NULL)
   OR (notification_type = 'booking_accepted' AND booking_id IS NOT NULL AND message_id IS NULL AND conversation_id IS NULL AND hotel_booking_id IS NULL)
   OR (notification_type = 'booking_rejected' AND booking_id IS NOT NULL AND message_id IS NULL AND conversation_id IS NULL AND hotel_booking_id IS NULL)
+  OR (notification_type = 'booking_cancelled' AND booking_id IS NOT NULL AND message_id IS NULL AND conversation_id IS NULL AND hotel_booking_id IS NULL)
+  OR (notification_type = 'booking_completed' AND booking_id IS NOT NULL AND message_id IS NULL AND conversation_id IS NULL AND hotel_booking_id IS NULL)
   OR (notification_type = 'hotel_booking_request' AND hotel_booking_id IS NOT NULL AND message_id IS NULL AND conversation_id IS NULL AND booking_id IS NULL)
   OR (notification_type = 'hotel_booking_accepted' AND hotel_booking_id IS NOT NULL AND message_id IS NULL AND conversation_id IS NULL AND booking_id IS NULL)
   OR (notification_type = 'hotel_booking_rejected' AND hotel_booking_id IS NOT NULL AND message_id IS NULL AND conversation_id IS NULL AND booking_id IS NULL)
