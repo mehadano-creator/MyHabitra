@@ -4705,16 +4705,23 @@ function App() {
         const loadedProfile = normalizeProfile(data);
         setProfile(data ? loadedProfile : null);
         setProfileDraft(loadedProfile);
+        // Private identity details are optional and must never block the main profile.
         const { data: privateData, error: privateError } = await supabase
           .from("profile_private_details")
           .select("age, national_id_number")
           .eq("user_id", userId)
           .maybeSingle();
-        if (privateError) throw privateError;
-        if (active) setPrivateProfileDraft({
-          age: privateData?.age == null ? "" : String(privateData.age),
-          national_id_number: privateData?.national_id_number || ""
-        });
+        if (active) {
+          if (privateError) {
+            console.warn("Private profile details could not be loaded:", privateError.message);
+            setPrivateProfileDraft({ age: "", national_id_number: "" });
+          } else {
+            setPrivateProfileDraft({
+              age: privateData?.age == null ? "" : String(privateData.age),
+              national_id_number: privateData?.national_id_number || ""
+            });
+          }
+        }
       } catch (error) {
         if (active) setProfileMessage(t.profileLoadError + error.message);
       } finally {
