@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { supabase } from "./supabase";
 import HotelMarketplace from "./HotelMarketplace.jsx";
 import "./App.css";
+import "./locahome-theme.css";
 
 const translations = {
   fr: {
@@ -45,8 +46,8 @@ const translations = {
     whyLiveDesc: "Les biens affichés proviennent des annonces publiées dans la base LocaHome.",
     whyToolsTitle: "Tout au même endroit",
     whyToolsDesc: "Recherche avancée, favoris, profil, messagerie et assistant réunis dans un espace unique.",
-    whyMarketsTitle: "Deux marchés, une expérience",
-    whyMarketsDesc: "Une expérience pensée pour la France et le Maroc, avec MAD et EUR selon chaque annonce.",
+    whyMarketsTitle: "Un marché, une expérience fluide",
+    whyMarketsDesc: "Une expérience de location claire et cohérente, pensée autour du marché marocain.",
     propertiesLoadError: "Impossible de charger les annonces : ",
     listingsNotConfigured: "Connectez Supabase pour afficher les annonces réelles.",
     noImage: "Aucune photo fournie",
@@ -84,7 +85,7 @@ const translations = {
     aiBudgetPrompt: "Trouver des biens dans mon budget",
     aiCityPrompt: "Recommander des biens dans une ville",
     aiComparePrompt: "Comparer des biens sélectionnés",
-    aiEstimatePrompt: "Estimer un prix de location ou de vente",
+    aiEstimatePrompt: "Estimer un prix de location",
     aiProcedurePrompt: "Expliquer les démarches immobilières",
     aiBudgetTitle: "Recherche selon votre budget",
     aiCityTitle: "Rechercher dans une ville",
@@ -553,8 +554,8 @@ const translations = {
     whyLiveDesc: "Properties shown here come from listings published in the LocaHome database.",
     whyToolsTitle: "One connected space",
     whyToolsDesc: "Advanced search, favorites, profiles, messaging, and the assistant in one place.",
-    whyMarketsTitle: "Two markets, one experience",
-    whyMarketsDesc: "Designed for France and Morocco, with MAD and EUR shown in each listing's currency.",
+    whyMarketsTitle: "One marketplace, a smoother experience",
+    whyMarketsDesc: "A clear rental experience designed around the Moroccan market.",
     propertiesLoadError: "Could not load listings: ",
     listingsNotConfigured: "Connect Supabase to display real property listings.",
     noImage: "No photo provided",
@@ -1060,8 +1061,8 @@ const translations = {
     whyLiveDesc: "العقارات المعروضة مأخوذة من الإعلانات المنشورة في قاعدة LocaHome.",
     whyToolsTitle: "مساحة متكاملة",
     whyToolsDesc: "بحث متقدم ومفضلة وملفات شخصية ورسائل ومساعد في مكان واحد.",
-    whyMarketsTitle: "سوقان وتجربة واحدة",
-    whyMarketsDesc: "مصممة لفرنسا والمغرب، مع عرض العملة المسجلة لكل إعلان MAD أو EUR.",
+    whyMarketsTitle: "سوق واحد وتجربة سلسة",
+    whyMarketsDesc: "تجربة كراء واضحة وسهلة مصممة حول السوق المغربي.",
     propertiesLoadError: "تعذر تحميل الإعلانات: ",
     listingsNotConfigured: "اربط Supabase لعرض إعلانات عقارية حقيقية.",
     noImage: "لم يتم توفير صورة",
