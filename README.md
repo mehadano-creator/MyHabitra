@@ -4,15 +4,12 @@ LocaHome is a React and Vite real-estate marketplace prototype.
 
 ## Supabase configuration
 
-Vite reads the project's environment file from `.env/.env`. Set:
+The production build receives the public Supabase project URL and publishable client key from the deployment workflow. For local development, create a root-level `.env.local` file with:
 
-- `VITE_SUPABASE_URL` to the Supabase project URL (for example,
-  `https://<project-ref>.supabase.co`), without `/rest/v1`.
-- `VITE_SUPABASE_ANON_KEY` to the project's publishable/anon client key.
+- `VITE_SUPABASE_URL` = the project URL (without `/rest/v1`).
+- `VITE_SUPABASE_PUBLISHABLE_KEY` = the project's publishable key (or the legacy `VITE_SUPABASE_ANON_KEY`).
 
-Only publishable client keys belong in `VITE_*` variables, because Vite embeds
-them in the browser bundle. Never put a `service_role` or other secret key here.
-Restart the Vite server after changing environment variables.
+Only publishable client keys belong in `VITE_*` variables because Vite embeds them in the browser bundle. Never use a `service_role` or secret key in frontend code.
 
 ## Development
 
