@@ -444,6 +444,9 @@ const translations = {
     reasonOther: "Autre",
     verificationTitle: "Demander une vérification",
     verificationIdentity: "Vérifier mon identité",
+    verificationHost: "Demander le statut Hôte",
+    verificationHostHint: "Joignez votre pièce d’identité et une preuve de propriété ou une autorisation de mise en location. Pour un hôtel ou un hébergement touristique, ajoutez les autorisations exigées pour votre activité.",
+    verificationHostFilesLimit: "Pour une demande Hôte, joignez au minimum 2 documents et au maximum 5.",
     verificationProperty: "Vérifier un bien",
     verificationPropertyId: "Identifiant du bien",
     verificationFiles: "Documents justificatifs (PDF, JPEG, PNG ou WebP)",
@@ -955,6 +958,9 @@ const translations = {
     reasonOther: "Other",
     verificationTitle: "Request verification",
     verificationIdentity: "Verify my identity",
+    verificationHost: "Apply to become a host",
+    verificationHostHint: "Attach your identity document and proof of ownership or written permission to rent the property. Hotels and tourist accommodation must also provide the permits required for their activity.",
+    verificationHostFilesLimit: "For a host application, attach at least 2 and no more than 5 documents.",
     verificationProperty: "Verify a property",
     verificationPropertyId: "Property ID",
     verificationFiles: "Supporting documents (PDF, JPEG, PNG, or WebP)",
@@ -1464,6 +1470,9 @@ const translations = {
     reasonOther: "أخرى",
     verificationTitle: "طلب التحقق",
     verificationIdentity: "التحقق من هويتي",
+    verificationHost: "طلب صفة مضيف Hôte",
+    verificationHostHint: "أرفق وثيقة الهوية وإثبات الملكية أو تفويضاً بالكراء. وبالنسبة للفنادق والإيواء السياحي، أرفق التراخيص المطلوبة حسب النشاط.",
+    verificationHostFilesLimit: "لطلب صفة المضيف، أرفق وثيقتين على الأقل و5 وثائق كحد أقصى.",
     verificationProperty: "التحقق من عقار",
     verificationPropertyId: "معرّف العقار",
     verificationFiles: "المستندات الداعمة (PDF أو JPEG أو PNG أو WebP)",
@@ -2837,8 +2846,9 @@ function DashboardTrustCenter({ userId, t, bookingTrustError }) {
       setError(t.verificationSubmitError + t.authUnavailable);
       return;
     }
-    if (verificationFiles.length < 1 || verificationFiles.length > 5) {
-      setError(t.verificationSubmitError + t.verificationFilesLimit);
+    const minimumFiles = verificationType === "host" ? 2 : 1;
+    if (verificationFiles.length < minimumFiles || verificationFiles.length > 5) {
+      setError(t.verificationSubmitError + (verificationType === "host" ? t.verificationHostFilesLimit : t.verificationFilesLimit));
       return;
     }
     if (verificationType === "property" && !verificationPropertyId.trim()) {
@@ -3012,10 +3022,14 @@ function DashboardTrustCenter({ userId, t, bookingTrustError }) {
                 value={verificationType}
                 onChange={(event) => setVerificationType(event.target.value)}
               >
+                <option value="host">{t.verificationHost}</option>
                 <option value="identity">{t.verificationIdentity}</option>
                 <option value="property">{t.verificationProperty}</option>
               </select>
             </label>
+            {verificationType === "host" && (
+              <p className="verification-host-requirements">{t.verificationHostHint}</p>
+            )}
             {verificationType === "property" && (
               <label>
                 {t.verificationPropertyId}
@@ -3056,7 +3070,9 @@ function DashboardTrustCenter({ userId, t, bookingTrustError }) {
                 <span>
                   {request.verification_type === "identity"
                     ? t.verificationIdentity
-                    : `${t.verificationProperty} · ${request.property_id}`}
+                    : request.verification_type === "host"
+                      ? t.verificationHost
+                      : `${t.verificationProperty} · ${request.property_id}`}
                 </span>
                 <span className={`trust-status ${request.status}`}>
                   {t[`verification${request.status[0].toUpperCase()}${request.status.slice(1)}`]}
@@ -3096,7 +3112,9 @@ function DashboardTrustCenter({ userId, t, bookingTrustError }) {
                         <span>
                           {request.verification_type === "identity"
                             ? t.verificationIdentity
-                            : t.verificationProperty}
+                            : request.verification_type === "host"
+                              ? t.verificationHost
+                              : t.verificationProperty}
                           {" · "}
                           {t[`verification${request.status[0].toUpperCase()}${request.status.slice(1)}`]}
                         </span>
