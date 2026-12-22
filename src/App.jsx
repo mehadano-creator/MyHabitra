@@ -5689,19 +5689,15 @@ function App() {
   }
 
   function openProfileEditor() {
-    editProfile();
-
-    if (propertyRouteId !== null) {
-      navigateToHome("#profile-settings");
-    } else {
-      navigateToHome("#profile-settings");
-    }
-
+    // The main "My profile" navigation opens the profile information card.
+    // Editing remains available through the dedicated button inside that card.
+    setProfileEditing(false);
+    navigateToHome("#profile-settings");
     window.requestAnimationFrame(() => {
       window.requestAnimationFrame(() => {
-        document.getElementById("profile-editor")?.scrollIntoView({
+        document.getElementById("profile-settings")?.scrollIntoView({
           behavior: "smooth",
-          block: "center"
+          block: "start"
         });
       });
     });
