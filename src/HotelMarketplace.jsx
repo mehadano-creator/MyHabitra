@@ -31,7 +31,7 @@ function mapHotel(row) {
   };
 }
 
-export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = {}, onRequireLogin, sharedDestination = "", sharedCheckIn = "", sharedCheckOut = "", sharedGuests = "2", sharedStayType = "All", hideSearchBar = false }) {
+export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = {}, onRequireLogin, sharedDestination = "", sharedCheckIn = "", sharedCheckOut = "", sharedGuests = "2", sharedChildren = "0", sharedStayType = "All", hideSearchBar = false }) {
   const t = { ...(hotelTranslations[lang] || hotelTranslations.fr), ...baseT };
   const [hotels, setHotels] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -40,6 +40,7 @@ export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = 
   const [checkIn, setCheckIn] = useState(sharedCheckIn);
   const [checkOut, setCheckOut] = useState(sharedCheckOut);
   const [guests, setGuests] = useState(sharedGuests);
+  const [children, setChildren] = useState(sharedChildren);
   const [rooms, setRooms] = useState("1");
   const [selectedHotel, setSelectedHotel] = useState(null);
   const [selectedRoomTypeId, setSelectedRoomTypeId] = useState("");
@@ -56,7 +57,8 @@ export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = 
     setCheckIn(sharedCheckIn);
     setCheckOut(sharedCheckOut);
     setGuests(sharedGuests);
-  }, [sharedDestination, sharedCheckIn, sharedCheckOut, sharedGuests]);
+    setChildren(sharedChildren);
+  }, [sharedDestination, sharedCheckIn, sharedCheckOut, sharedGuests, sharedChildren]);
 
   useEffect(() => {
     let active = true;
@@ -184,7 +186,7 @@ export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = 
         p_check_in: checkIn,
         p_check_out: checkOut,
         p_num_adults: Math.max(1, Number.parseInt(guests, 10) || 1),
-        p_num_children: 0,
+        p_num_children: Math.max(0, Number.parseInt(children, 10) || 0),
         p_num_rooms: roomCount,
         p_booking_mode: mode,
         p_room_type_id: selectedHotel.room_management_mode === "room_types" ? selectedRoomTypeId : null,
@@ -219,11 +221,13 @@ export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = 
         checkIn={checkIn}
         checkOut={checkOut}
         guests={guests}
+        children={children}
         rooms={rooms}
         onDestinationChange={setDestination}
         onCheckInChange={setCheckIn}
         onCheckOutChange={setCheckOut}
         onGuestsChange={setGuests}
+        onChildrenChange={setChildren}
         onRoomsChange={setRooms}
         onSearch={() => setSelectedHotel(null)}
         lang={lang}
@@ -278,6 +282,14 @@ export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = 
                 </select>
               </label>
             )}
+            <div className="hotel-booking-guest-counts">
+              <label>{t.hotelSearchGuests || "Adults"}
+                <input type="number" min="1" max="100" value={guests} onChange={(event) => setGuests(event.target.value)} />
+              </label>
+              <label>{t.hotelSearchChildren || "Children"}
+                <input type="number" min="0" max="100" value={children} onChange={(event) => setChildren(event.target.value)} />
+              </label>
+            </div>
             <div className="hotel-price-summary">
               <span>{t.totalPrice || "Total"} ({nights} × {pricePerNight.toLocaleString()} {selectedHotel.currency})</span>
               <strong>{totalPrice.toLocaleString()} {selectedHotel.currency}</strong>
