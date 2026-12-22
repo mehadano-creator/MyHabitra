@@ -22,6 +22,9 @@ export default function HotelOwnerDashboard({ supabase, user, lang = "fr", baseT
   const [individualRoomDraft, setIndividualRoomDraft] = useState(emptyIndividualRoom);
   const [bookings, setBookings] = useState([]);
   const [bookingBusyId, setBookingBusyId] = useState("");
+  const [editingHotel, setEditingHotel] = useState(false);
+  const [hotelEditDraft, setHotelEditDraft] = useState(emptyHotel);
+  const [photoUrlDraft, setPhotoUrlDraft] = useState("");
 
   async function refreshHotel() {
     if (!user || !supabase) {
@@ -119,6 +122,135 @@ export default function HotelOwnerDashboard({ supabase, user, lang = "fr", baseT
       await refreshHotel();
     } catch (err) {
       setError(err?.message || "Could not create hotel.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  function beginHotelEdit() {
+    setHotelEditDraft({
+      name: hotel?.name || "",
+      description: hotel?.description || "",
+      address: hotel?.address || "",
+      city: hotel?.city || "",
+      country: hotel?.country || "Morocco",
+      currency: hotel?.currency || "MAD",
+      category: hotel?.category || "hotel",
+      room_management_mode: hotel?.room_management_mode || "room_types",
+      booking_mode: hotel?.booking_mode || "request_to_book"
+    });
+    setEditingHotel(true);
+    setError("");
+    setNotice("");
+  }
+
+  async function saveHotelDetails(event) {
+    event.preventDefault();
+    if (!hotel || !user) return;
+    setSaving(true);
+    setError("");
+    setNotice("");
+    try {
+      const { data, error: updateError } = await supabase
+        .from("hotels")
+        .update({
+          name: hotelEditDraft.name.trim(),
+          description: hotelEditDraft.description.trim() || null,
+          address: hotelEditDraft.address.trim(),
+          city: hotelEditDraft.city.trim(),
+          country: hotelEditDraft.country.trim() || "Morocco",
+          currency: hotelEditDraft.currency,
+          category: hotelEditDraft.category,
+          room_management_mode: hotelEditDraft.room_management_mode,
+          booking_mode: hotelEditDraft.booking_mode
+        })
+        .eq("id", hotel.id)
+        .eq("owner_id", user.id)
+        .select("*")
+        .single();
+      if (updateError) throw updateError;
+      setHotel((current) => ({ ...current, ...data }));
+      setEditingHotel(false);
+      setNotice(lang === "ar" ? "تم تحديث المنشور بنجاح." : lang === "fr" ? "Annonce mise à jour." : "Listing updated.");
+    } catch (err) {
+      setError(err?.message || "Could not update hotel listing.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function addHotelPhoto(event) {
+    event.preventDefault();
+    const value = photoUrlDraft.trim();
+    if (!hotel || !value) return;
+    try {
+      const parsed = new URL(value);
+      if (!["http:", "https:"].includes(parsed.protocol)) throw new Error("Invalid image URL");
+      const metadata = hotel.metadata && typeof hotel.metadata === "object" ? hotel.metadata : {};
+      const photos = Array.isArray(metadata.photos) ? metadata.photos : [];
+      const nextPhotos = [...photos, value];
+      const { data, error: updateError } = await supabase
+        .from("hotels")
+        .update({ metadata: { ...metadata, photos: nextPhotos, main_image_url: metadata.main_image_url || value } })
+        .eq("id", hotel.id)
+        .eq("owner_id", user.id)
+        .select("*")
+        .single();
+      if (updateError) throw updateError;
+      setHotel((current) => ({ ...current, ...data }));
+      setPhotoUrlDraft("");
+      setNotice(lang === "ar" ? "تمت إضافة الصورة." : lang === "fr" ? "Photo ajoutée." : "Photo added.");
+    } catch (err) {
+      setError(err?.message || "Could not add photo.");
+    }
+  }
+
+  async function removeHotelPhoto(photoUrl) {
+    if (!hotel || !user) return;
+    const metadata = hotel.metadata && typeof hotel.metadata === "object" ? hotel.metadata : {};
+    const photos = (Array.isArray(metadata.photos) ? metadata.photos : []).filter((url) => url !== photoUrl);
+    const nextMain = metadata.main_image_url === photoUrl ? (photos[0] || null) : metadata.main_image_url;
+    setSaving(true);
+    setError("");
+    try {
+      const { data, error: updateError } = await supabase
+        .from("hotels")
+        .update({ metadata: { ...metadata, photos, main_image_url: nextMain } })
+        .eq("id", hotel.id)
+        .eq("owner_id", user.id)
+        .select("*")
+        .single();
+      if (updateError) throw updateError;
+      setHotel((current) => ({ ...current, ...data }));
+      setNotice(lang === "ar" ? "تم حذف الصورة من المنشور." : lang === "fr" ? "Photo retirée de l'annonce." : "Photo removed from listing.");
+    } catch (err) {
+      setError(err?.message || "Could not remove photo.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function updateRoomPrice(table, room) {
+    const label = lang === "ar" ? "الثمن الجديد" : lang === "fr" ? "Nouveau prix" : "New price";
+    const value = window.prompt(label, String(room.price_per_night ?? ""));
+    if (value === null) return;
+    const price = Number(value);
+    if (!Number.isFinite(price) || price <= 0) {
+      setError(lang === "ar" ? "أدخل ثمناً صحيحاً." : "Enter a valid price.");
+      return;
+    }
+    setSaving(true);
+    setError("");
+    try {
+      const { error: updateError } = await supabase.from(table)
+        .update({ price_per_night: price })
+        .eq("id", room.id)
+        .eq(table === "hotel_room_types" ? "hotel_id" : "hotel_id", hotel.id);
+      if (updateError) throw updateError;
+      setNotice(lang === "ar" ? "تم تحديث الثمن." : lang === "fr" ? "Prix mis à jour." : "Price updated.");
+      await refreshHotel();
+    } catch (err) {
+      setError(err?.message || "Could not update price.");
     } finally {
       setSaving(false);
     }
@@ -236,6 +368,48 @@ export default function HotelOwnerDashboard({ supabase, user, lang = "fr", baseT
             <div><h3>{hotel.name}</h3><p>{hotel.city}, {hotel.country} · {hotel.currency}</p></div>
             <span className={"hotel-status " + hotel.verification_status}>{hotel.verification_status}</span>
           </div>
+          <div className="hotel-owner-form">
+            <div className="section-heading">
+              <h3>{lang === "ar" ? "تعديل المنشور" : lang === "fr" ? "Modifier l'annonce" : "Edit listing"}</h3>
+              <button type="button" className="secondary" onClick={() => editingHotel ? setEditingHotel(false) : beginHotelEdit()}>
+                {editingHotel ? (lang === "ar" ? "إغلاق" : "Close") : (lang === "ar" ? "تعديل المنشور" : lang === "fr" ? "Modifier" : "Edit listing")}
+              </button>
+            </div>
+            {editingHotel && (
+              <form className="hotel-owner-form" onSubmit={saveHotelDetails}>
+                <label>{t.name || "Name"}<input required value={hotelEditDraft.name} onChange={(e) => setHotelEditDraft({ ...hotelEditDraft, name: e.target.value })} /></label>
+                <label>{t.description || "Description"}<textarea value={hotelEditDraft.description} onChange={(e) => setHotelEditDraft({ ...hotelEditDraft, description: e.target.value })} /></label>
+                <label>{t.address || "Address"}<input required value={hotelEditDraft.address} onChange={(e) => setHotelEditDraft({ ...hotelEditDraft, address: e.target.value })} /></label>
+                <div className="hotel-owner-grid">
+                  <label>{t.city || "City"}<input required value={hotelEditDraft.city} onChange={(e) => setHotelEditDraft({ ...hotelEditDraft, city: e.target.value })} /></label>
+                  <label>{t.country || "Country"}<input required value={hotelEditDraft.country} onChange={(e) => setHotelEditDraft({ ...hotelEditDraft, country: e.target.value })} /></label>
+                  <label>{t.currency || "Currency"}<select value={hotelEditDraft.currency} onChange={(e) => setHotelEditDraft({ ...hotelEditDraft, currency: e.target.value })}><option value="MAD">MAD</option><option value="EUR">EUR</option></select></label>
+                  <label>{t.hotelCategory || "Category"}<select value={hotelEditDraft.category} onChange={(e) => setHotelEditDraft({ ...hotelEditDraft, category: e.target.value })}><option value="hotel">Hotel</option><option value="riad">Riad</option><option value="guesthouse">Guest house</option><option value="resort">Resort</option><option value="boutique_hotel">Boutique hotel</option><option value="serviced_apartment">Serviced apartment</option></select></label>
+                  <label>{t.bookingMode || "Booking mode"}<select value={hotelEditDraft.booking_mode} onChange={(e) => setHotelEditDraft({ ...hotelEditDraft, booking_mode: e.target.value })}><option value="request_to_book">{t.requestToBook || "Request to book"}</option><option value="instant">{t.instantBooking || "Instant booking"}</option><option value="both">{t.bothBookingModes || "Both"}</option></select></label>
+                </div>
+                <button className="primary" type="submit" disabled={saving}>{saving ? (t.processing || "Saving...") : (lang === "ar" ? "حفظ التعديلات" : lang === "fr" ? "Enregistrer" : "Save changes")}</button>
+              </form>
+            )}
+            <h4>{lang === "ar" ? "صور المنشور" : lang === "fr" ? "Photos de l'annonce" : "Listing photos"}</h4>
+            <form onSubmit={addHotelPhoto} className="hotel-owner-grid">
+              <label>{lang === "ar" ? "رابط الصورة" : lang === "fr" ? "URL de la photo" : "Photo URL"}<input type="url" required value={photoUrlDraft} onChange={(e) => setPhotoUrlDraft(e.target.value)} placeholder="https://..." /></label>
+              <button className="secondary" type="submit">{lang === "ar" ? "إضافة صورة" : lang === "fr" ? "Ajouter une photo" : "Add photo"}</button>
+            </form>
+            <div className="hotel-owner-photo-grid">
+              {(Array.isArray(hotel.metadata?.photos) ? hotel.metadata.photos : []).map((url) => (
+                <div key={url} className="hotel-owner-photo-item">
+                  <img src={url} alt={hotel.name} loading="lazy" />
+                  <button type="button" className="secondary" disabled={saving} onClick={() => removeHotelPhoto(url)}>{lang === "ar" ? "حذف" : lang === "fr" ? "Supprimer" : "Remove"}</button>
+                </div>
+              ))}
+              {hotel.metadata?.main_image_url && !(hotel.metadata?.photos || []).includes(hotel.metadata.main_image_url) && (
+                <div className="hotel-owner-photo-item">
+                  <img src={hotel.metadata.main_image_url} alt={hotel.name} loading="lazy" />
+                  <button type="button" className="secondary" disabled={saving} onClick={() => removeHotelPhoto(hotel.metadata.main_image_url)}>{lang === "ar" ? "حذف" : lang === "fr" ? "Supprimer" : "Remove"}</button>
+                </div>
+              )}
+            </div>
+          </div>
           {hotel.verification_status !== "verified" && (
             <p className="hotel-feedback">{t.hotelVerificationPending || "Your hotel is waiting for platform verification. It will appear publicly after approval."}</p>
           )}
@@ -252,7 +426,7 @@ export default function HotelOwnerDashboard({ supabase, user, lang = "fr", baseT
               </div>
               <label>{t.description || "Description"}<textarea value={roomDraft.description} onChange={(e) => setRoomDraft({ ...roomDraft, description: e.target.value })} /></label>
               <button className="primary" type="submit" disabled={saving}>{t.addRoomType || "Save room type"}</button>
-              <ul className="hotel-owner-list">{(hotel.hotel_room_types || []).map((item) => <li key={item.id}>{item.name} · {item.total_rooms} · {item.price_per_night} {hotel.currency}</li>)}</ul>
+              <ul className="hotel-owner-list">{(hotel.hotel_room_types || []).map((item) => <li key={item.id}>{item.name} · {item.total_rooms} · {item.price_per_night} {hotel.currency} <button type="button" className="secondary" disabled={saving} onClick={() => updateRoomPrice("hotel_room_types", item)}>{lang === "ar" ? "تعديل الثمن" : lang === "fr" ? "Modifier le prix" : "Edit price"}</button></li>)}</ul>
             </form>
           ) : (
             <form className="hotel-owner-form" onSubmit={createIndividualRoom}>
@@ -265,7 +439,7 @@ export default function HotelOwnerDashboard({ supabase, user, lang = "fr", baseT
               </div>
               <label>{t.description || "Description"}<textarea value={individualRoomDraft.description} onChange={(e) => setIndividualRoomDraft({ ...individualRoomDraft, description: e.target.value })} /></label>
               <button className="primary" type="submit" disabled={saving}>{t.addRoom || "Save room"}</button>
-              <ul className="hotel-owner-list">{(hotel.hotel_rooms || []).map((item) => <li key={item.id}>{item.room_number} · {item.capacity} · {item.price_per_night} {hotel.currency} · {item.status}</li>)}</ul>
+              <ul className="hotel-owner-list">{(hotel.hotel_rooms || []).map((item) => <li key={item.id}>{item.room_number} · {item.capacity} · {item.price_per_night} {hotel.currency} · {item.status} <button type="button" className="secondary" disabled={saving} onClick={() => updateRoomPrice("hotel_rooms", item)}>{lang === "ar" ? "تعديل الثمن" : lang === "fr" ? "Modifier le prix" : "Edit price"}</button></li>)}</ul>
             </form>
           )}
 
