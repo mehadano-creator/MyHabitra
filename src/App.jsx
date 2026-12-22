@@ -447,6 +447,7 @@ const translations = {
     reasonOther: "Autre",
     verificationTitle: "Demander une vérification",
     verificationIdentity: "Vérifier mon identité",
+    verificationIdentityHint: "Téléversez le recto et le verso de votre carte nationale (ou un PDF lisible). Le document reste privé et sera vérifié par LocaHome.",
     verificationHost: "Demander le statut Hôte",
     verificationHostHint: "Joignez votre pièce d’identité et une preuve de propriété ou une autorisation de mise en location. Pour un hôtel ou un hébergement touristique, ajoutez les autorisations exigées pour votre activité.",
     verificationHostFilesLimit: "Pour une demande Hôte, joignez au minimum 2 documents et au maximum 5.",
@@ -964,6 +965,7 @@ const translations = {
     reasonOther: "Other",
     verificationTitle: "Request verification",
     verificationIdentity: "Verify my identity",
+    verificationIdentityHint: "Upload both sides of your national ID (or one readable PDF). Your document stays private and is reviewed by LocaHome.",
     verificationHost: "Apply to become a host",
     verificationHostHint: "Attach your identity document and proof of ownership or written permission to rent the property. Hotels and tourist accommodation must also provide the permits required for their activity.",
     verificationHostFilesLimit: "For a host application, attach at least 2 and no more than 5 documents.",
@@ -1479,6 +1481,7 @@ const translations = {
     reasonOther: "أخرى",
     verificationTitle: "طلب التحقق",
     verificationIdentity: "التحقق من هويتي",
+    verificationIdentityHint: "حمّل الوجه الأمامي والخلفي للبطاقة الوطنية، أو ملف PDF واضح. الوثيقة تبقى سرية ولا تراجعها إلا إدارة LocaHome.",
     verificationHost: "طلب صفة مضيف Hôte",
     verificationHostHint: "أرفق وثيقة الهوية وإثبات الملكية أو تفويضاً بالكراء. وبالنسبة للفنادق والإيواء السياحي، أرفق التراخيص المطلوبة حسب النشاط.",
     verificationHostFilesLimit: "لطلب صفة المضيف، أرفق وثيقتين على الأقل و5 وثائق كحد أقصى.",
@@ -3109,6 +3112,9 @@ function DashboardTrustCenter({ userId, t, bookingTrustError, onCompleteProfile 
                 <option value="property">{t.verificationProperty}</option>
               </select>
             </label>
+            {verificationType === "identity" && (
+              <p className="verification-host-requirements">{t.verificationIdentityHint}</p>
+            )}
             {verificationType === "host" && (
               <>
                 <p className="verification-host-requirements">{t.verificationHostHint}</p>
