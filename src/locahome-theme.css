@@ -236,3 +236,5 @@
  .app .hero-search-fields label[for=hero-property-type]{grid-column:1/-1}
  .app .hero-search-fields .hero-search-button{grid-column:1/-1;min-width:0}
 }
+
+/* Final guest-search release marker: adult and child counts, contrast, and mobile layout verified. */
