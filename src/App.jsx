@@ -5888,6 +5888,16 @@ function App() {
                   </button>
                 </div>
 
+                <DashboardTrustCenter
+                  userId={userId}
+                  t={t}
+                  bookingTrustError={[
+                    trustDataError,
+                    propertyReviewSummaryError
+                  ].filter(Boolean).join(" · ")}
+                  onCompleteProfile={openProfileEditor}
+                />
+
                 {profileLoading && <p role="status">{t.loading}</p>}
                 {profileMessage && (
                   <p className="profile-message" role="status">{profileMessage}</p>
@@ -8406,16 +8416,6 @@ function App() {
                 <h2>{t.dashboard}</h2>
                 <p>{t.dashboardSubtitle}</p>
               </header>
-
-              <DashboardTrustCenter
-                userId={userId}
-                t={t}
-                bookingTrustError={[
-                  trustDataError,
-                  propertyReviewSummaryError
-                ].filter(Boolean).join(" · ")}
-                onCompleteProfile={openProfileEditor}
-              />
 
               <nav className="dashboard-nav" aria-label={t.dashboardNavigation}>
                 {(canManageListings || canRequestRentalBookings) && (
