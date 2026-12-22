@@ -1531,7 +1531,7 @@ const translations = {
 };
 
 function BrandLogo({ className = "" }) {
-  const logoSource = "/brand/locahome-official.svg";
+  const logoSource = className.includes("footer") ? "/brand/locahome-official.svg" : "/brand/locahome-official-light.svg";
   return (
     <span className={`brand-lockup ${className}`.trim()}>
       <img
@@ -7319,7 +7319,7 @@ function App() {
                       onChange={(event) => setHeroPropertyType(event.target.value)}
                     >
                       <option value="All">{t.allOptions}</option>
-                      <option value="Hotels">Hôtels</option>
+                      <option value="Hotels">{t.hotelsNav}</option>
                       {propertyTypeValues.map((propertyType) => (
                         <option key={propertyType} value={propertyType}>
                           {t.propertyTypeNames[propertyType]}
