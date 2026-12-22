@@ -36,3 +36,20 @@ END; $$;
 DROP TRIGGER IF EXISTS validate_hotel_currency_change ON public.hotels;
 CREATE TRIGGER validate_hotel_currency_change BEFORE UPDATE OF currency ON public.hotels
 FOR EACH ROW EXECUTE FUNCTION public.validate_hotel_currency_change();
+
+
+-- Keep room prices in sync if the hotel owner changes the hotel's currency.
+
+CREATE OR REPLACE FUNCTION public.validate_hotel_currency_change()
+RETURNS trigger LANGUAGE plpgsql SECURITY INVOKER SET search_path=public,pg_temp AS $$
+BEGIN
+ UPDATE public.hotel_room_types SET currency=NEW.currency
+ WHERE hotel_id=NEW.id AND currency<>NEW.currency;
+ UPDATE public.hotel_rooms SET currency=NEW.currency
+ WHERE hotel_id=NEW.id AND currency<>NEW.currency;
+ RETURN NEW;
+END; $$;
+DROP TRIGGER IF EXISTS validate_hotel_currency_change ON public.hotels;
+CREATE TRIGGER validate_hotel_currency_change AFTER UPDATE OF currency ON public.hotels
+FOR EACH ROW EXECUTE FUNCTION public.validate_hotel_currency_change();
+
