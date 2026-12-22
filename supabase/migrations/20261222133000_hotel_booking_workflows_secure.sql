@@ -168,3 +168,15 @@ BEGIN
   v_definition := replace(v_definition, 'SELECT min(capacity),sum(price_per_night)', 'SELECT sum(capacity),sum(price_per_night)');
   EXECUTE v_definition;
 END $$;
+
+
+-- Multiply room-type nightly prices by the requested room quantity.
+DO $$
+DECLARE v_definition text;
+BEGIN
+ SELECT pg_get_functiondef('public.create_hotel_booking(uuid,date,date,integer,integer,integer,text,uuid,uuid[])'::regprocedure) INTO v_definition;
+ v_definition := replace(v_definition,
+   'v_total:=v_price*v_nights;',
+   'v_total:=v_price*v_nights*CASE WHEN v_hotel.room_management_mode=''room_types'' THEN p_num_rooms ELSE 1 END;');
+ EXECUTE v_definition;
+END $$;
