@@ -19,14 +19,21 @@ const errorMessages = {
 };
 
 export default class AppErrorBoundary extends Component {
-  state = { hasError: false };
+  state = { hasError: false, errorMessage: "", componentStack: "" };
 
-  static getDerivedStateFromError() {
-    return { hasError: true };
+  static getDerivedStateFromError(error) {
+    return {
+      hasError: true,
+      errorMessage: error?.message ?? String(error)
+    };
   }
 
   componentDidCatch(error, info) {
     console.error("LocaHome render failure:", error, info.componentStack);
+    this.setState({
+      errorMessage: error?.message ?? String(error),
+      componentStack: info.componentStack ?? ""
+    });
 
     if (import.meta.env.DEV) {
       console.error("LocaHome development diagnostics:", {
@@ -52,6 +59,11 @@ export default class AppErrorBoundary extends Component {
         <section className="app-error-boundary__card" role="alert">
           <h1>{messages.title}</h1>
           <p>{messages.description}</p>
+          <details className="app-error-boundary__diagnostics">
+            <summary>Diagnostic technique</summary>
+            <pre>{this.state.errorMessage}</pre>
+            <pre>{this.state.componentStack}</pre>
+          </details>
           <button
             className="app-error-boundary__button"
             type="button"
