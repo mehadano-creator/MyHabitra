@@ -6679,6 +6679,16 @@ body,
   font-size: 16px;
 }
 
+.verification-host-requirements {
+  padding: 12px 14px;
+  border: 1px solid #d9eee7;
+  border-radius: 12px;
+  background: #f1fbf7;
+  color: #315b50;
+  font-size: 12px;
+  line-height: 1.65;
+}
+
 .trust-card input[type="file"] {
   max-width: 100%;
   color: #64748b;
