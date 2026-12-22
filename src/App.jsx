@@ -302,6 +302,9 @@ const translations = {
     invalidAvatar: "Saisissez une URL de photo HTTP ou HTTPS valide.",
     notSet: "Non renseigné",
     profileName: "Nom complet",
+    age: "Âge",
+    nationalId: "Numéro de la carte nationale",
+    privateDetailsNote: "Ces informations restent privées et ne sont visibles que par vous.",
     phone: "Téléphone",
     country: "Pays",
     morocco: "Maroc",
@@ -810,6 +813,9 @@ const translations = {
     invalidAvatar: "Enter a valid HTTP or HTTPS photo URL.",
     notSet: "Not set",
     profileName: "Full name",
+    age: "Age",
+    nationalId: "National ID number",
+    privateDetailsNote: "These details are private and visible only to you.",
     phone: "Phone",
     country: "Country",
     morocco: "Morocco",
@@ -1316,6 +1322,9 @@ const translations = {
     invalidAvatar: "أدخل رابط صورة صالحاً يبدأ بـ HTTP أو HTTPS.",
     notSet: "غير محدد",
     profileName: "الاسم الكامل",
+    age: "العمر",
+    nationalId: "رقم البطاقة الوطنية",
+    privateDetailsNote: "هذه المعلومات خاصة ولا تظهر إلا لك.",
     phone: "الهاتف",
     country: "البلد",
     morocco: "المغرب",
@@ -4312,6 +4321,7 @@ function App() {
   const [conversationProfilesError, setConversationProfilesError] = useState("");
   const [profile, setProfile] = useState(null);
   const [profileDraft, setProfileDraft] = useState(emptyProfile);
+  const [privateProfileDraft, setPrivateProfileDraft] = useState({ age: "", national_id_number: "" });
   const [profileLoading, setProfileLoading] = useState(false);
   const [profileSaving, setProfileSaving] = useState(false);
   const [profileEditing, setProfileEditing] = useState(false);
@@ -4649,6 +4659,7 @@ function App() {
     if (!userId || !supabase) {
       setProfile(null);
       setProfileDraft(emptyProfile);
+      setPrivateProfileDraft({ age: "", national_id_number: "" });
       setProfileLoading(false);
       setProfileEditing(false);
       setProfileMessage("");
@@ -4673,6 +4684,16 @@ function App() {
         const loadedProfile = normalizeProfile(data);
         setProfile(data ? loadedProfile : null);
         setProfileDraft(loadedProfile);
+        const { data: privateData, error: privateError } = await supabase
+          .from("profile_private_details")
+          .select("age, national_id_number")
+          .eq("user_id", userId)
+          .maybeSingle();
+        if (privateError) throw privateError;
+        if (active) setPrivateProfileDraft({
+          age: privateData?.age == null ? "" : String(privateData.age),
+          national_id_number: privateData?.national_id_number || ""
+        });
       } catch (error) {
         if (active) setProfileMessage(t.profileLoadError + error.message);
       } finally {
@@ -5720,6 +5741,20 @@ function App() {
         .single();
 
       if (error) throw error;
+
+      const privateDetails = {
+        user_id: user.id,
+        age: privateProfileDraft.age === "" ? null : Number(privateProfileDraft.age),
+        national_id_number: privateProfileDraft.national_id_number.trim() || null,
+        updated_at: new Date().toISOString()
+      };
+      if (privateDetails.age !== null && (!Number.isInteger(privateDetails.age) || privateDetails.age < 18 || privateDetails.age > 120)) {
+        throw new Error(lang === "ar" ? "العمر يجب أن يكون بين 18 و120 سنة." : lang === "en" ? "Age must be between 18 and 120." : "L’âge doit être compris entre 18 et 120 ans.");
+      }
+      const { error: privateSaveError } = await supabase
+        .from("profile_private_details")
+        .upsert(privateDetails, { onConflict: "user_id" });
+      if (privateSaveError) throw privateSaveError;
 
       const savedProfile = normalizeProfile(data);
       setProfile(savedProfile);
@@ -8061,6 +8096,33 @@ function App() {
                         </select>
                       </div>
                     </div>
+
+                    <div className="form-row">
+                      <div>
+                        <label htmlFor="profile-age">{t.age}</label>
+                        <input
+                          id="profile-age"
+                          type="number"
+                          min="18"
+                          max="120"
+                          inputMode="numeric"
+                          value={privateProfileDraft.age}
+                          onChange={(e) => setPrivateProfileDraft((current) => ({ ...current, age: e.target.value }))}
+                        />
+                      </div>
+                      <div>
+                        <label htmlFor="profile-national-id">{t.nationalId}</label>
+                        <input
+                          id="profile-national-id"
+                          type="password"
+                          autoComplete="off"
+                          maxLength="40"
+                          value={privateProfileDraft.national_id_number}
+                          onChange={(e) => setPrivateProfileDraft((current) => ({ ...current, national_id_number: e.target.value }))}
+                        />
+                      </div>
+                    </div>
+                    <p className="profile-role-hint">{t.privateDetailsNote}</p>
 
                     <label htmlFor="profile-city">{t.city}</label>
                     <input
