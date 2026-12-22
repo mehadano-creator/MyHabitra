@@ -51,7 +51,7 @@ const translations = {
     noImage: "Aucune photo fournie",
     addFavoriteLabel: "Ajouter aux favoris",
     removeFavoriteLabel: "Retirer des favoris",
-    all: "Tous les biens", rent: "À louer", buy: "À vendre",
+    all: "Tous les biens", rent: "À louer",
     showAll: "Tout afficher", loading: "Chargement des biens...",
     beds: "Chambres", baths: "Salles de bain",
     view: "Voir les détails", noProperties: "Aucun bien trouvé",
@@ -224,8 +224,7 @@ const translations = {
     publishError: "Impossible de publier : ",
     deleteError: "Erreur : ",
     demoMode: "Mode démo : vérifiez la connexion à la base de données.",
-    rentType: "Location", buyType: "Vente",
-    forSale: "À vendre",
+    rentType: "Location",
     dailyRental: "Location à la journée",
     weeklyRental: "Location à la semaine",
     monthlyRental: "Location au mois",
@@ -557,7 +556,7 @@ const translations = {
     noImage: "No photo provided",
     addFavoriteLabel: "Add to favorites",
     removeFavoriteLabel: "Remove from favorites",
-    all: "All properties", rent: "For rent", buy: "For sale",
+    all: "All rental properties", rent: "For rent",
     showAll: "Show all", loading: "Loading properties...",
     beds: "Beds", baths: "Baths",
     view: "View details", noProperties: "No properties found",
@@ -730,8 +729,7 @@ const translations = {
     publishError: "Could not publish: ",
     deleteError: "Error: ",
     demoMode: "Demo mode: database connection needs checking.",
-    rentType: "Rent", buyType: "Sale",
-    forSale: "For sale",
+    rentType: "Rent",
     dailyRental: "Daily rental",
     weeklyRental: "Weekly rental",
     monthlyRental: "Monthly rental",
@@ -1062,7 +1060,7 @@ const translations = {
     noImage: "لم يتم توفير صورة",
     addFavoriteLabel: "أضف إلى المفضلة",
     removeFavoriteLabel: "أزل من المفضلة",
-    all: "جميع العقارات", rent: "للكراء", buy: "للبيع",
+    all: "جميع عقارات الكراء", rent: "للكراء",
     showAll: "عرض الكل", loading: "جاري تحميل العقارات...",
     beds: "غرف النوم", baths: "الحمامات",
     view: "عرض التفاصيل", noProperties: "لم يتم العثور على عقارات",
@@ -1234,8 +1232,7 @@ const translations = {
     confirmDelete: "هل تريد فعلاً حذف هذا العقار؟",
     publishError: "تعذر النشر: ", deleteError: "خطأ: ",
     demoMode: "وضع تجريبي: تحقق من الاتصال بقاعدة البيانات.",
-    rentType: "كراء", buyType: "بيع",
-    forSale: "للبيع",
+    rentType: "كراء",
     dailyRental: "كراء يومي",
     weeklyRental: "كراء أسبوعي",
     monthlyRental: "كراء شهري",
@@ -1542,7 +1539,7 @@ const profileRoles = [
 ];
 
 const listingRoles = ["owner", "agent", "agency", "investor"];
-const savedPropertyRoles = ["tenant", "buyer", "investor"];
+const savedPropertyRoles = ["tenant", "investor"];
 const propertyTypeValues = [
   "Apartment",
   "House",
@@ -6275,7 +6272,7 @@ function App() {
         .from("properties")
         .select("id, title, city, country, type, rental_period, property_type, price, area, currency")
         .ilike("city", safeCityPattern)
-        .eq("type", assistantEstimate.purpose)
+        .eq("type", "Rent")
         .eq("currency", assistantEstimate.currency)
         .order("created_at", { ascending: false })
         .limit(100);
@@ -8782,8 +8779,7 @@ function App() {
                       }))}
                     >
                       <option value="Rent">{t.rentType}</option>
-                      <option value="Buy">{t.buyType}</option>
-                    </select>
+                                    </select>
                   </div>
                   <div>
                     <label htmlFor="ai-estimate-type">{t.propertyType}</label>
@@ -9010,7 +9006,6 @@ function App() {
                   onChange={(e) => setForm({ ...form, type: e.target.value })}
                 >
                   <option value="Rent">{t.rent}</option>
-                  <option value="Buy">{t.buy}</option>
                 </select>
 
                 {form.type === "Rent" && (
