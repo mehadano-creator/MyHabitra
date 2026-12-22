@@ -15,3 +15,11 @@
 .hotel-owner-booking p{margin:5px 0}
 @media(max-width:600px){.hotel-owner-dashboard{padding:34px 16px}.hotel-owner-booking{align-items:stretch;flex-direction:column}}
 
+
+.hotel-owner-photo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px}
+.hotel-owner-photo-item{display:grid;gap:8px;min-width:0}
+.hotel-owner-photo-item img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:12px;border:1px solid var(--border,#e5e9ee)}
+.hotel-photo-upload{padding:14px;border:1px dashed var(--border,#cbd5df);border-radius:12px;background:var(--surface,#fff)}
+.hotel-photo-upload input{padding:8px 0;border:0}
+.hotel-photo-upload small{font-weight:400;opacity:.72}
+.hotel-owner-list li{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
