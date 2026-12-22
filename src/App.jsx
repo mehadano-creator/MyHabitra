@@ -4484,6 +4484,7 @@ function App() {
   const [detailRefreshTick, setDetailRefreshTick] = useState(0);
   const [shareStatus, setShareStatus] = useState("");
   const [showForm, setShowForm] = useState(false);
+  const [showListingPreview, setShowListingPreview] = useState(false);
   const [editingPropertyId, setEditingPropertyId] = useState(null);
   const [propertyPhotos, setPropertyPhotos] = useState([]);
   const [propertyPhotoUrlDraft, setPropertyPhotoUrlDraft] = useState("");
@@ -9610,6 +9611,15 @@ function App() {
                   <p className="property-form-error" role="alert">{propertyFormError}</p>
                 )}
                 <button
+                  className="secondary full-btn listing-preview-trigger"
+                  type="button"
+                  disabled={propertySaving}
+                  onClick={() => setShowListingPreview(true)}
+                >
+                  <span aria-hidden="true">◉</span>
+                  {lang === "ar" ? "معاينة الإعلان قبل النشر" : lang === "en" ? "Preview listing" : "Prévisualiser l’annonce"}
+                </button>
+                <button
                   className="primary full-btn"
                   type="submit"
                   disabled={propertySaving}
@@ -9621,6 +9631,46 @@ function App() {
               </form>
             </div>
           </div>
+        </div>
+      )}
+
+      {showListingPreview && showForm && (
+        <div className="modal-backdrop listing-preview-backdrop" onClick={() => setShowListingPreview(false)}>
+          <section className="modal-card listing-preview-modal" role="dialog" aria-modal="true" aria-labelledby="listing-preview-title" onClick={(event) => event.stopPropagation()}>
+            <button className="close-btn" type="button" aria-label={lang === "ar" ? "إغلاق المعاينة" : "Close preview"} onClick={() => setShowListingPreview(false)}>×</button>
+            <div className="listing-preview-content">
+              <p className="eyebrow">{lang === "ar" ? "كما سيظهر للمكتري" : lang === "en" ? "RENTER VIEW" : "APERÇU CÔTÉ LOCATAIRE"}</p>
+              <h2 id="listing-preview-title">{lang === "ar" ? "معاينة إعلانك" : lang === "en" ? "Your listing preview" : "Aperçu de votre annonce"}</h2>
+              <div className="listing-preview-gallery">
+                {propertyPhotos.length ? (
+                  propertyPhotos.slice(0, 5).map((photo, index) => <img key={photo.id} src={photo.url} alt={form.title || "Property"} className={index === 0 ? "listing-preview-cover" : ""} />)
+                ) : <div className="listing-preview-no-photo">{lang === "ar" ? "أضف صوراً ليظهر العقار هنا" : lang === "en" ? "Add photos to show your property here" : "Ajoutez des photos pour présenter le logement"}</div>}
+              </div>
+              <div className="listing-preview-heading">
+                <div>
+                  <h3>{form.title.trim() || (lang === "ar" ? "عنوان العقار" : lang === "en" ? "Property title" : "Titre du logement")}</h3>
+                  <p>{[form.city, form.country === "France" ? "France" : "Maroc"].filter(Boolean).join(", ")}</p>
+                </div>
+                <strong>{form.price ? formatPrice(Number(form.price), form.country === "France" ? "EUR" : "MAD") : "—"}<small> / {t.rentalPeriodSuffixes[form.rental_period] || ""}</small></strong>
+              </div>
+              <div className="listing-preview-facts">
+                <span>{t.propertyTypeNames[form.property_type] || form.property_type}</span>
+                <span>{form.area || "—"} m²</span>
+                <span>{form.bedrooms || "0"} {t.bedrooms}</span>
+                <span>{form.bathrooms || "0"} {t.bathrooms}</span>
+              </div>
+              <p className="listing-preview-description">{form.description.trim() || (lang === "ar" ? "الوصف ديال العقار غادي يبان هنا." : lang === "en" ? "Your property description will appear here." : "La description de votre logement apparaîtra ici.")}</p>
+              <div className="listing-preview-location">
+                <span aria-hidden="true">⌖</span>
+                {mapLocation.latitude !== null && mapLocation.longitude !== null
+                  ? `${Number(mapLocation.latitude).toFixed(5)}, ${Number(mapLocation.longitude).toFixed(5)}`
+                  : (lang === "ar" ? "لم يتم تحديد الموقع بعد" : lang === "en" ? "Location not pinned yet" : "Emplacement non défini")}
+              </div>
+              <button className="primary full-btn" type="button" onClick={() => setShowListingPreview(false)}>
+                {lang === "ar" ? "العودة للتعديل" : lang === "en" ? "Back to editing" : "Retour à la modification"}
+              </button>
+            </div>
+          </section>
         </div>
       )}
 
