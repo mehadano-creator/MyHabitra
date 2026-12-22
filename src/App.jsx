@@ -447,6 +447,7 @@ const translations = {
     verificationHost: "Demander le statut Hôte",
     verificationHostHint: "Joignez votre pièce d’identité et une preuve de propriété ou une autorisation de mise en location. Pour un hôtel ou un hébergement touristique, ajoutez les autorisations exigées pour votre activité.",
     verificationHostFilesLimit: "Pour une demande Hôte, joignez au minimum 2 documents et au maximum 5.",
+    verificationProfileIncomplete: "Complétez votre profil (nom, photo, téléphone, ville, âge et numéro de CIN) avant de demander le statut Hôte. Vous devez avoir au moins 18 ans.",
     verificationProperty: "Vérifier un bien",
     verificationPropertyId: "Identifiant du bien",
     verificationFiles: "Documents justificatifs (PDF, JPEG, PNG ou WebP)",
@@ -961,6 +962,7 @@ const translations = {
     verificationHost: "Apply to become a host",
     verificationHostHint: "Attach your identity document and proof of ownership or written permission to rent the property. Hotels and tourist accommodation must also provide the permits required for their activity.",
     verificationHostFilesLimit: "For a host application, attach at least 2 and no more than 5 documents.",
+    verificationProfileIncomplete: "Complete your profile (name, photo, phone, city, age and national ID number) before applying. You must be at least 18.",
     verificationProperty: "Verify a property",
     verificationPropertyId: "Property ID",
     verificationFiles: "Supporting documents (PDF, JPEG, PNG, or WebP)",
@@ -1473,6 +1475,7 @@ const translations = {
     verificationHost: "طلب صفة مضيف Hôte",
     verificationHostHint: "أرفق وثيقة الهوية وإثبات الملكية أو تفويضاً بالكراء. وبالنسبة للفنادق والإيواء السياحي، أرفق التراخيص المطلوبة حسب النشاط.",
     verificationHostFilesLimit: "لطلب صفة المضيف، أرفق وثيقتين على الأقل و5 وثائق كحد أقصى.",
+    verificationProfileIncomplete: "أكمل ملفك الشخصي (الاسم والصورة والهاتف والمدينة والعمر ورقم البطاقة الوطنية) قبل طلب صفة المضيف. يجب أن يكون عمرك 18 سنة على الأقل.",
     verificationProperty: "التحقق من عقار",
     verificationPropertyId: "معرّف العقار",
     verificationFiles: "المستندات الداعمة (PDF أو JPEG أو PNG أو WebP)",
@@ -2865,6 +2868,32 @@ function DashboardTrustCenter({ userId, t, bookingTrustError }) {
     setMessage("");
     const uploadedPaths = [];
     try {
+      if (verificationType === "host") {
+        const [profileResult, privateResult] = await Promise.all([
+          supabase.from("profiles")
+            .select("full_name, phone, city, avatar_url")
+            .eq("id", userId)
+            .maybeSingle(),
+          supabase.from("profile_private_details")
+            .select("age, national_id_number")
+            .eq("user_id", userId)
+            .maybeSingle()
+        ]);
+        if (profileResult.error) throw profileResult.error;
+        if (privateResult.error) throw privateResult.error;
+        const profile = profileResult.data;
+        const privateDetails = privateResult.data;
+        if (
+          !profile?.full_name?.trim()
+          || !profile?.phone?.trim()
+          || !profile?.city?.trim()
+          || !profile?.avatar_url?.trim()
+          || !privateDetails?.national_id_number?.trim()
+          || Number(privateDetails?.age) < 18
+        ) {
+          throw new Error(t.verificationProfileIncomplete);
+        }
+      }
       for (const file of verificationFiles) {
         const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
         const objectPath = `${userId}/verification/${crypto.randomUUID()}-${safeName}`;
