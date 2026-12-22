@@ -3585,6 +3585,7 @@ function PropertyDetailPage({
   similarProperties,
   similarLoading,
   similarError,
+  propertyReviewSummaries = {},
   availability,
   occupancyPeriods,
   availabilityLoading,
@@ -7247,6 +7248,7 @@ function App() {
             notFound={detailNotFound || propertyRouteId === ""}
             similarProperties={similarProperties}
             similarLoading={loading}
+            propertyReviewSummaries={propertyReviewSummaries}
             similarError={message}
             availability={getAvailabilityFor(detailProperty)}
             occupancyPeriods={[...occupancyPeriods, ...acceptedBookingDates]}
