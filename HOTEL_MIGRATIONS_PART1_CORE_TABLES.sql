@@ -31,7 +31,7 @@ CREATE TABLE public.hotels (
   
   -- Hotel verification (Super Admin only)
   verification_status TEXT NOT NULL DEFAULT 'pending' CHECK (verification_status IN ('pending', 'verified', 'rejected', 'suspended')),
-  verified_by_admin_id UUID REFERENCES public.platform_admins(id),
+  verified_by_admin_id UUID REFERENCES public.platform_admins(user_id),
   verified_at TIMESTAMP,
   
   -- Hotel category (from LocaHome approved list)
