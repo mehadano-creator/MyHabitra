@@ -1619,6 +1619,29 @@ const emptyProfile = {
   avatar_url: "",
   roles: []
 };
+const PROPERTY_AMENITIES = [
+  { id: "wifi" },
+  { id: "breakfast" },
+  { id: "lunch" },
+  { id: "dinner" },
+  { id: "electricity" },
+  { id: "water" },
+  { id: "parking" }
+];
+
+function amenityLabel(id, lang = "fr") {
+  const labels = {
+    wifi: { ar: "واي فاي", fr: "Wi-Fi", en: "Wi-Fi" },
+    breakfast: { ar: "الفطور", fr: "Petit-déjeuner", en: "Breakfast" },
+    lunch: { ar: "الغداء", fr: "Déjeuner", en: "Lunch" },
+    dinner: { ar: "العشاء", fr: "Dîner", en: "Dinner" },
+    electricity: { ar: "الكهرباء", fr: "Électricité", en: "Electricity" },
+    water: { ar: "الماء", fr: "Eau", en: "Water" },
+    parking: { ar: "موقف السيارات", fr: "Parking", en: "Parking" }
+  };
+  return labels[id]?.[lang] || labels[id]?.fr || id;
+}
+
 const emptyPropertyForm = {
   title: "",
   city: "",
@@ -1634,6 +1657,7 @@ const emptyPropertyForm = {
   area: "",
   bedrooms: "1",
   bathrooms: "1",
+  amenities: [],
   description: ""
 };
 
@@ -4000,6 +4024,16 @@ function PropertyDetailPage({
                       <strong>{countryName || t.unspecified}</strong>
                     </div>
                   </div>
+                  {Array.isArray(property.amenities) && property.amenities.length > 0 && (
+                    <div className="listing-amenities">
+                      <h3>{lang === "ar" ? "التجهيزات والخدمات" : lang === "en" ? "Amenities & services" : "Équipements et services"}</h3>
+                      <div className="listing-amenities-grid">
+                        {property.amenities.map((amenity) => (
+                          <span className="listing-amenity-chip" key={amenity}>{amenityLabel(amenity, lang)}</span>
+                        ))}
+                      </div>
+                    </div>
+                  )}
                 </section>
 
                 <section className="detail-reviews-card" aria-labelledby="property-reviews-title">
@@ -7150,6 +7184,7 @@ function App() {
       area: property.area ?? "",
       bedrooms: property.bedrooms ?? "1",
       bathrooms: property.bathrooms ?? "1",
+      amenities: Array.isArray(property.amenities) ? property.amenities : [],
       description: property.description || ""
     });
     setMapLocation({ latitude: property.latitude ?? null, longitude: property.longitude ?? null });
@@ -7404,6 +7439,7 @@ function App() {
         longitude: mapLocation.longitude === null ? null : Number(mapLocation.longitude),
         bedrooms: Number(form.bedrooms),
         bathrooms: Number(form.bathrooms),
+        amenities: Array.isArray(form.amenities) ? form.amenities : [],
         currency: form.country === "France" ? "EUR" : "MAD",
         image: photoUrls[0] || "",
         images: photoUrls,
@@ -9512,6 +9548,28 @@ function App() {
                   </div>
                 </div>
 
+                <fieldset className="listing-amenities-fieldset">
+                  <legend>{lang === "ar" ? "التجهيزات والخدمات المتوفرة" : lang === "en" ? "Available amenities & services" : "Équipements et services disponibles"}</legend>
+                  <p className="property-role-hint">{lang === "ar" ? "علّم فقط على الخدمات والتجهيزات الموجودة فعلاً في العقار." : lang === "en" ? "Select only amenities and services actually available at this property." : "Cochez uniquement les équipements et services réellement disponibles."}</p>
+                  <div className="listing-amenities-options">
+                    {PROPERTY_AMENITIES.map((amenity) => (
+                      <label className="listing-amenity-option" key={amenity.id}>
+                        <input
+                          type="checkbox"
+                          checked={form.amenities.includes(amenity.id)}
+                          onChange={(event) => setForm((current) => ({
+                            ...current,
+                            amenities: event.target.checked
+                              ? [...new Set([...current.amenities, amenity.id])]
+                              : current.amenities.filter((item) => item !== amenity.id)
+                          }))}
+                        />
+                        <span>{amenityLabel(amenity.id, lang)}</span>
+                      </label>
+                    ))}
+                  </div>
+                </fieldset>
+
                 <fieldset className="property-photo-picker">
                   <legend>{t.addPhotos}</legend>
                   <p>{t.photoRequirements}</p>
@@ -9646,6 +9704,14 @@ function App() {
                   propertyPhotos.slice(0, 5).map((photo, index) => <img key={photo.id} src={photo.url} alt={form.title || "Property"} className={index === 0 ? "listing-preview-cover" : ""} />)
                 ) : <div className="listing-preview-no-photo">{lang === "ar" ? "أضف صوراً ليظهر العقار هنا" : lang === "en" ? "Add photos to show your property here" : "Ajoutez des photos pour présenter le logement"}</div>}
               </div>
+              {form.amenities.length > 0 && (
+                <div className="listing-amenities listing-preview-amenities">
+                  <h3>{lang === "ar" ? "التجهيزات والخدمات" : lang === "en" ? "Amenities & services" : "Équipements et services"}</h3>
+                  <div className="listing-amenities-grid">
+                    {form.amenities.map((amenity) => <span className="listing-amenity-chip" key={amenity}>{amenityLabel(amenity, lang)}</span>)}
+                  </div>
+                </div>
+              )}
               <div className="listing-preview-heading">
                 <div>
                   <h3>{form.title.trim() || (lang === "ar" ? "عنوان العقار" : lang === "en" ? "Property title" : "Titre du logement")}</h3>
