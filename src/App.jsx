@@ -4408,6 +4408,7 @@ function App() {
   const [showFavorites, setShowFavorites] = useState(false);
   const [propertyRouteId, setPropertyRouteId] = useState(getPropertyIdFromPath);
   const [publicProfileId, setPublicProfileId] = useState(getPublicProfileIdFromPath);
+  const [myProfileRoute, setMyProfileRoute] = useState(() => window.location.pathname === "/my-profile");
   const [detailProperty, setDetailProperty] = useState(null);
   const [detailLoading, setDetailLoading] = useState(() => {
     const propertyId = getPropertyIdFromPath();
@@ -4544,6 +4545,7 @@ function App() {
     function syncPropertyRoute() {
       const propertyId = getPropertyIdFromPath();
       setPublicProfileId(getPublicProfileIdFromPath());
+      setMyProfileRoute(window.location.pathname === "/my-profile");
       setPropertyRouteId(propertyId);
       setDetailProperty(null);
       setDetailLoading(propertyId !== null && propertyId !== "");
@@ -5689,19 +5691,245 @@ function App() {
   }
 
   function openProfileEditor() {
-    // Open the dashboard first, then move to the profile card after the
-    // dashboard and mobile navigation have finished updating.
     setProfileEditing(false);
-    navigateToHome("#dashboard");
-    window.setTimeout(() => {
-      const profileSection = document.getElementById("profile-settings");
-      if (!profileSection) return;
-      window.history.replaceState(null, "", "/#profile-settings");
-      profileSection.scrollIntoView({ behavior: "auto", block: "start" });
-      window.requestAnimationFrame(() => {
-        profileSection.scrollIntoView({ behavior: "smooth", block: "start" });
-      });
-    }, 250);
+    setMyProfileRoute(true);
+    setPublicProfileId(null);
+    setPropertyRouteId(null);
+    setDetailProperty(null);
+    setMobileNavOpen(false);
+    window.history.pushState(null, "", "/my-profile");
+    window.scrollTo({ top: 0, behavior: "auto" });
+  }
+
+  function renderProfileSection() {
+    return (
+              <section className="dashboard-role-section dashboard-profile-section" id="profile-settings">
+                <div className="dashboard-heading">
+                  <h3>{t.profileSettings}</h3>
+                </div>
+
+                <div className="profile-card">
+                  <div className="profile-avatar">
+                    <UserAvatar
+                      url={profile?.avatar_url}
+                      name={profile?.full_name || user.email}
+                      className="profile-avatar-photo"
+                      unknownLabel={t.profile}
+                    />
+                  </div>
+                  <div className="profile-card-info">
+                    <h3>{profile?.full_name || user.email}</h3>
+                    {profile?.verified_at && (
+                      <span className="trust-status approved">{t.profileVerified}</span>
+                    )}
+                    <div className="profile-card-details">
+                      <p><span>{t.phone}</span><strong>{profile?.phone || t.notSet}</strong></p>
+                      <p>
+                        <span>{t.country}</span>
+                        <strong>{profile?.country === "France" ? t.france : t.morocco}</strong>
+                      </p>
+                      <p><span>{t.city}</span><strong>{profile?.city || t.notSet}</strong></p>
+                      <p><span>{t.age}</span><strong>{privateProfileDraft.age || t.notSet}</strong></p>
+                      <p><span>{t.nationalId}</span><strong>{privateProfileDraft.national_id_number ? "••••••" : t.notSet}</strong></p>
+                      <p><span>{t.currency}</span><strong>{marketCurrency}</strong></p>
+                    </div>
+                    <div className="profile-role-chips">
+                      {userRoles.length > 0
+                        ? userRoles.map((role) => (
+                          <span className="profile-role-chip" key={role}>
+                            {t.roleNames[role]}
+                          </span>
+                        ))
+                        : <span>{t.rolesRequired}</span>}
+                    </div>
+                  </div>
+                  <button className="secondary" type="button" onClick={() => navigateToPublicProfile(user.id)}>
+                    {lang === "ar" ? "عرض صفحتي الشخصية" : lang === "en" ? "View public profile" : "Voir mon profil public"}
+                  </button>
+                  <button className="secondary" type="button" onClick={editProfile}>
+                    {t.editProfile}
+                  </button>
+                </div>
+
+                {profileLoading && <p role="status">{t.loading}</p>}
+                {profileMessage && (
+                  <p className="profile-message" role="status">{profileMessage}</p>
+                )}
+
+                {profileEditing && (
+                  <form
+                    className="property-form profile-form"
+                    id="profile-editor"
+                    onSubmit={saveProfile}
+                  >
+                    <h3>{t.myProfile}</h3>
+                    <label htmlFor="profile-name">{t.profileName}</label>
+                    <input
+                      id="profile-name"
+                      maxLength="120"
+                      value={profileDraft.full_name}
+                      onChange={(e) => setProfileDraft({
+                        ...profileDraft,
+                        full_name: e.target.value
+                      })}
+                    />
+
+                    <div className="form-row">
+                      <div>
+                        <label htmlFor="profile-phone">{t.phone}</label>
+                        <input
+                          id="profile-phone"
+                          type="tel"
+                          maxLength="40"
+                          value={profileDraft.phone}
+                          onChange={(e) => setProfileDraft({
+                            ...profileDraft,
+                            phone: e.target.value
+                          })}
+                        />
+                      </div>
+                      <div>
+                        <label htmlFor="profile-country">{t.country}</label>
+                        <select
+                          id="profile-country"
+                          value={profileDraft.country}
+                          onChange={(e) => setProfileDraft({
+                            ...profileDraft,
+                            country: e.target.value
+                          })}
+                        >
+                          <option value="Morocco">{t.morocco}</option>
+                          <option value="France">{t.france}</option>
+                        </select>
+                      </div>
+                    </div>
+
+                    <div className="form-row">
+                      <div>
+                        <label htmlFor="profile-age">{t.age}</label>
+                        <input
+                          id="profile-age"
+                          type="number"
+                          min="18"
+                          max="120"
+                          inputMode="numeric"
+                          value={privateProfileDraft.age}
+                          onChange={(e) => setPrivateProfileDraft((current) => ({ ...current, age: e.target.value }))}
+                        />
+                      </div>
+                      <div>
+                        <label htmlFor="profile-national-id">{t.nationalId}</label>
+                        <input
+                          id="profile-national-id"
+                          type="password"
+                          autoComplete="off"
+                          maxLength="40"
+                          value={privateProfileDraft.national_id_number}
+                          onChange={(e) => setPrivateProfileDraft((current) => ({ ...current, national_id_number: e.target.value }))}
+                        />
+                      </div>
+                    </div>
+                    <p className="profile-role-hint">{t.privateDetailsNote}</p>
+
+                    <label htmlFor="profile-city">{t.city}</label>
+                    <input
+                      id="profile-city"
+                      maxLength="120"
+                      value={profileDraft.city}
+                      onChange={(e) => setProfileDraft({
+                        ...profileDraft,
+                        city: e.target.value
+                      })}
+                    />
+
+                    <div className="avatar-edit-row">
+                      <UserAvatar
+                        url={avatarPreviewUrl || profileDraft.avatar_url}
+                        name={profileDraft.full_name || user.email}
+                        className="avatar-edit-preview"
+                        unknownLabel={t.profile}
+                      />
+                      <div className="avatar-edit-controls">
+                        <label htmlFor="profile-avatar-file">{t.choosePhoto}</label>
+                        <input
+                          id="profile-avatar-file"
+                          type="file"
+                          accept="image/jpeg,image/png,image/webp"
+                          disabled={profileSaving}
+                          onChange={handleAvatarFileChange}
+                        />
+                        {(avatarPreviewUrl || profileDraft.avatar_url) && (
+                          <button
+                            className="secondary"
+                            type="button"
+                            disabled={profileSaving}
+                            onClick={removeAvatarPhoto}
+                          >
+                            {t.removeAvatar}
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                    <label htmlFor="profile-avatar">{t.avatarUrl}</label>
+                    <input
+                      id="profile-avatar"
+                      type="url"
+                      maxLength="2048"
+                      value={profileDraft.avatar_url}
+                      onChange={(e) => setProfileDraft({
+                        ...profileDraft,
+                        avatar_url: e.target.value
+                      })}
+                    />
+
+                    <fieldset className="profile-role-list">
+                      <legend>{t.selectedRoles}</legend>
+                      <p className="profile-role-hint">
+                        {lang === "ar"
+                          ? "اختر نوع حساب واحد. حساب المشرف العام يُمنح من إدارة LocaHome فقط."
+                          : lang === "en"
+                            ? "Choose one account type. Super admin access is granted only by LocaHome administrators."
+                            : "Choisissez un seul type de compte. Le rôle super administrateur est attribué uniquement par LocaHome."}
+                      </p>
+                      <div className="profile-role-options">
+                        {profileRoles.map((role) => (
+                          <label className="profile-role-option" key={role}>
+                            <input
+                              type="radio"
+                              name="locahome-account-role"
+                              value={role}
+                              checked={profileDraft.roles.includes(role)}
+                              onChange={() => setProfileDraft((current) => ({
+                                ...current,
+                                roles: [role]
+                              }))}
+                            />
+                            <span>
+                              <strong>{t.roleNames[role]}</strong>
+                              <small>{t.roleSummaries[role]}</small>
+                            </span>
+                          </label>
+                        ))}
+                      </div>
+                    </fieldset>
+
+                    <div className="profile-form-actions">
+                      <button className="primary" type="submit" disabled={profileSaving}>
+                        {profileSaving ? t.savingProfile : t.saveProfile}
+                      </button>
+                      <button
+                        className="secondary"
+                        type="button"
+                        disabled={profileSaving}
+                        onClick={cancelProfileEdit}
+                      >
+                        {t.close}
+                      </button>
+                    </div>
+                  </form>
+                )}
+              </section>
+    );
   }
 
   async function saveProfile(e) {
@@ -7334,7 +7562,24 @@ function App() {
       </nav>
 
       <main>
-        {publicProfileId !== null ? (
+        {myProfileRoute ? (
+          user ? (
+            <div className="my-profile-page" style={{ maxWidth: "1080px", margin: "0 auto", padding: "36px 20px 72px" }}>
+              <button className="secondary" type="button" onClick={() => navigateToHome("#home")}>
+                {lang === "ar" ? "العودة للرئيسية" : lang === "en" ? "Back to home" : "Retour à l’accueil"}
+              </button>
+              {renderProfileSection()}
+            </div>
+          ) : (
+            <section className="my-profile-page" style={{ maxWidth: "720px", margin: "0 auto", padding: "72px 20px", textAlign: "center" }}>
+              <h1>{t.myProfile}</h1>
+              <p>{lang === "ar" ? "سجّل الدخول لعرض معلوماتك الشخصية." : lang === "en" ? "Sign in to view your personal information." : "Connectez-vous pour consulter vos informations personnelles."}</p>
+              <button className="primary" type="button" onClick={() => { setAuthMode("login"); setAuthMessage(""); setShowAuth(true); }}>
+                {t.login}
+              </button>
+            </section>
+          )
+        ) : publicProfileId !== null ? (
           <PublicProfilePage
             key={publicProfileId}
             supabase={supabase}
@@ -8050,232 +8295,8 @@ function App() {
 
               {canManageListings && <HostSettings supabase={supabase} user={user} lang={lang} />}
 
-              <section className="dashboard-role-section dashboard-profile-section" id="profile-settings">
-                <div className="dashboard-heading">
-                  <h3>{t.profileSettings}</h3>
-                </div>
+              {renderProfileSection()}
 
-                <div className="profile-card">
-                  <div className="profile-avatar">
-                    <UserAvatar
-                      url={profile?.avatar_url}
-                      name={profile?.full_name || user.email}
-                      className="profile-avatar-photo"
-                      unknownLabel={t.profile}
-                    />
-                  </div>
-                  <div className="profile-card-info">
-                    <h3>{profile?.full_name || user.email}</h3>
-                    {profile?.verified_at && (
-                      <span className="trust-status approved">{t.profileVerified}</span>
-                    )}
-                    <div className="profile-card-details">
-                      <p><span>{t.phone}</span><strong>{profile?.phone || t.notSet}</strong></p>
-                      <p>
-                        <span>{t.country}</span>
-                        <strong>{profile?.country === "France" ? t.france : t.morocco}</strong>
-                      </p>
-                      <p><span>{t.city}</span><strong>{profile?.city || t.notSet}</strong></p>
-                      <p><span>{t.age}</span><strong>{privateProfileDraft.age || t.notSet}</strong></p>
-                      <p><span>{t.nationalId}</span><strong>{privateProfileDraft.national_id_number ? "••••••" : t.notSet}</strong></p>
-                      <p><span>{t.currency}</span><strong>{marketCurrency}</strong></p>
-                    </div>
-                    <div className="profile-role-chips">
-                      {userRoles.length > 0
-                        ? userRoles.map((role) => (
-                          <span className="profile-role-chip" key={role}>
-                            {t.roleNames[role]}
-                          </span>
-                        ))
-                        : <span>{t.rolesRequired}</span>}
-                    </div>
-                  </div>
-                  <button className="secondary" type="button" onClick={() => navigateToPublicProfile(user.id)}>
-                    {lang === "ar" ? "عرض صفحتي الشخصية" : lang === "en" ? "View public profile" : "Voir mon profil public"}
-                  </button>
-                  <button className="secondary" type="button" onClick={editProfile}>
-                    {t.editProfile}
-                  </button>
-                </div>
-
-                {profileLoading && <p role="status">{t.loading}</p>}
-                {profileMessage && (
-                  <p className="profile-message" role="status">{profileMessage}</p>
-                )}
-
-                {profileEditing && (
-                  <form
-                    className="property-form profile-form"
-                    id="profile-editor"
-                    onSubmit={saveProfile}
-                  >
-                    <h3>{t.myProfile}</h3>
-                    <label htmlFor="profile-name">{t.profileName}</label>
-                    <input
-                      id="profile-name"
-                      maxLength="120"
-                      value={profileDraft.full_name}
-                      onChange={(e) => setProfileDraft({
-                        ...profileDraft,
-                        full_name: e.target.value
-                      })}
-                    />
-
-                    <div className="form-row">
-                      <div>
-                        <label htmlFor="profile-phone">{t.phone}</label>
-                        <input
-                          id="profile-phone"
-                          type="tel"
-                          maxLength="40"
-                          value={profileDraft.phone}
-                          onChange={(e) => setProfileDraft({
-                            ...profileDraft,
-                            phone: e.target.value
-                          })}
-                        />
-                      </div>
-                      <div>
-                        <label htmlFor="profile-country">{t.country}</label>
-                        <select
-                          id="profile-country"
-                          value={profileDraft.country}
-                          onChange={(e) => setProfileDraft({
-                            ...profileDraft,
-                            country: e.target.value
-                          })}
-                        >
-                          <option value="Morocco">{t.morocco}</option>
-                          <option value="France">{t.france}</option>
-                        </select>
-                      </div>
-                    </div>
-
-                    <div className="form-row">
-                      <div>
-                        <label htmlFor="profile-age">{t.age}</label>
-                        <input
-                          id="profile-age"
-                          type="number"
-                          min="18"
-                          max="120"
-                          inputMode="numeric"
-                          value={privateProfileDraft.age}
-                          onChange={(e) => setPrivateProfileDraft((current) => ({ ...current, age: e.target.value }))}
-                        />
-                      </div>
-                      <div>
-                        <label htmlFor="profile-national-id">{t.nationalId}</label>
-                        <input
-                          id="profile-national-id"
-                          type="password"
-                          autoComplete="off"
-                          maxLength="40"
-                          value={privateProfileDraft.national_id_number}
-                          onChange={(e) => setPrivateProfileDraft((current) => ({ ...current, national_id_number: e.target.value }))}
-                        />
-                      </div>
-                    </div>
-                    <p className="profile-role-hint">{t.privateDetailsNote}</p>
-
-                    <label htmlFor="profile-city">{t.city}</label>
-                    <input
-                      id="profile-city"
-                      maxLength="120"
-                      value={profileDraft.city}
-                      onChange={(e) => setProfileDraft({
-                        ...profileDraft,
-                        city: e.target.value
-                      })}
-                    />
-
-                    <div className="avatar-edit-row">
-                      <UserAvatar
-                        url={avatarPreviewUrl || profileDraft.avatar_url}
-                        name={profileDraft.full_name || user.email}
-                        className="avatar-edit-preview"
-                        unknownLabel={t.profile}
-                      />
-                      <div className="avatar-edit-controls">
-                        <label htmlFor="profile-avatar-file">{t.choosePhoto}</label>
-                        <input
-                          id="profile-avatar-file"
-                          type="file"
-                          accept="image/jpeg,image/png,image/webp"
-                          disabled={profileSaving}
-                          onChange={handleAvatarFileChange}
-                        />
-                        {(avatarPreviewUrl || profileDraft.avatar_url) && (
-                          <button
-                            className="secondary"
-                            type="button"
-                            disabled={profileSaving}
-                            onClick={removeAvatarPhoto}
-                          >
-                            {t.removeAvatar}
-                          </button>
-                        )}
-                      </div>
-                    </div>
-                    <label htmlFor="profile-avatar">{t.avatarUrl}</label>
-                    <input
-                      id="profile-avatar"
-                      type="url"
-                      maxLength="2048"
-                      value={profileDraft.avatar_url}
-                      onChange={(e) => setProfileDraft({
-                        ...profileDraft,
-                        avatar_url: e.target.value
-                      })}
-                    />
-
-                    <fieldset className="profile-role-list">
-                      <legend>{t.selectedRoles}</legend>
-                      <p className="profile-role-hint">
-                        {lang === "ar"
-                          ? "اختر نوع حساب واحد. حساب المشرف العام يُمنح من إدارة LocaHome فقط."
-                          : lang === "en"
-                            ? "Choose one account type. Super admin access is granted only by LocaHome administrators."
-                            : "Choisissez un seul type de compte. Le rôle super administrateur est attribué uniquement par LocaHome."}
-                      </p>
-                      <div className="profile-role-options">
-                        {profileRoles.map((role) => (
-                          <label className="profile-role-option" key={role}>
-                            <input
-                              type="radio"
-                              name="locahome-account-role"
-                              value={role}
-                              checked={profileDraft.roles.includes(role)}
-                              onChange={() => setProfileDraft((current) => ({
-                                ...current,
-                                roles: [role]
-                              }))}
-                            />
-                            <span>
-                              <strong>{t.roleNames[role]}</strong>
-                              <small>{t.roleSummaries[role]}</small>
-                            </span>
-                          </label>
-                        ))}
-                      </div>
-                    </fieldset>
-
-                    <div className="profile-form-actions">
-                      <button className="primary" type="submit" disabled={profileSaving}>
-                        {profileSaving ? t.savingProfile : t.saveProfile}
-                      </button>
-                      <button
-                        className="secondary"
-                        type="button"
-                        disabled={profileSaving}
-                        onClick={cancelProfileEdit}
-                      >
-                        {t.close}
-                      </button>
-                    </div>
-                  </form>
-                )}
-              </section>
 
               {canManageListings && (
                 <div
