@@ -496,3 +496,9 @@
   .app .hero-content > .description { font-size: 12px !important; margin-bottom: 10px !important; }
   .app .hero-search { margin-top: 10px !important; }
 }
+
+
+/* Authenticated dashboard: keep account tools reachable on the search-first homepage. */
+.app.is-authenticated .dashboard-section {
+  display: block !important;
+}
