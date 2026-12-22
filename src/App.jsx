@@ -5644,34 +5644,22 @@ function App() {
   }
 
   function openProfileEditor() {
-    if (profileEditing) {
-      if (propertyRouteId !== null) {
-        navigateToHome("#profile-editor");
-        window.requestAnimationFrame(() => {
-          document.getElementById("profile-editor")?.scrollIntoView({
-            behavior: "smooth",
-            block: "start"
-          });
-        });
-        return;
-      }
-      document.getElementById("profile-editor")?.scrollIntoView({
-        behavior: "smooth",
-        block: "start"
-      });
-      return;
+    editProfile();
+
+    if (propertyRouteId !== null) {
+      navigateToHome("#profile-settings");
+    } else {
+      navigateToHome("#profile-settings");
     }
 
-    editProfile();
-    if (propertyRouteId !== null) {
-      navigateToHome("#profile-editor");
+    window.requestAnimationFrame(() => {
       window.requestAnimationFrame(() => {
         document.getElementById("profile-editor")?.scrollIntoView({
           behavior: "smooth",
-          block: "start"
+          block: "center"
         });
       });
-    }
+    });
   }
 
   async function saveProfile(e) {
