@@ -26,11 +26,14 @@ jobs:
       - name: Lint project
         run: npm run lint
 
-      - name: Build project
+      - name: Build project with public Supabase client configuration
         env:
-          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
-          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
-        run: npm run build
+          VITE_SUPABASE_URL: https://zrmjxixfxzjfopanhfje.supabase.co
+          VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_y_dWTva7vyr4NCwBc2cXPA_ZebznmqO
+        run: |
+          test -n "$VITE_SUPABASE_URL"
+          test -n "$VITE_SUPABASE_PUBLISHABLE_KEY"
+          npm run build
 
       - name: Validate Cloudflare credentials
         shell: bash
