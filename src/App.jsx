@@ -5694,6 +5694,7 @@ function App() {
     setProfileEditing(false);
     setMyProfileRoute(true);
     setPublicProfileId(null);
+    setMyProfileRoute(false);
     setPropertyRouteId(null);
     setDetailProperty(null);
     setMobileNavOpen(false);
@@ -6868,6 +6869,7 @@ function App() {
     const path = `/profile/${encodeURIComponent(String(profileId))}`;
     window.history.pushState(null, "", path);
     setPublicProfileId(String(profileId));
+    setMyProfileRoute(false);
     setPropertyRouteId(null);
     setDetailProperty(null);
     setMobileNavOpen(false);
@@ -6880,6 +6882,7 @@ function App() {
     if (window.location.pathname !== path) {
       window.history.pushState(null, "", path);
     }
+    setMyProfileRoute(false);
     setPropertyRouteId(String(property.id));
     setDetailProperty(null);
     setDetailLoading(true);
