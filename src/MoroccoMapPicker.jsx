@@ -11,7 +11,7 @@ const CITIES = [
   ["Laâyoune", 27.1536, -13.2033], ["Dakhla", 23.6848, -15.9570]
 ];
 
-export default function MoroccoMapPicker({ value, onChange, lang = "fr" }) {
+export default function MoroccoMapPicker({ value, onChange, lang = "fr", country = "Morocco" }) {
   const mapNode = useRef(null);
   const mapRef = useRef(null);
   const markerRef = useRef(null);
@@ -19,8 +19,8 @@ export default function MoroccoMapPicker({ value, onChange, lang = "fr" }) {
   const [loadingAddress, setLoadingAddress] = useState(false);
   const [error, setError] = useState("");
   const ar = lang === "ar";
-  const label = ar ? "حدد الموقع على خريطة المغرب" : lang === "en" ? "Choose a location on Morocco's map" : "Choisissez l’emplacement sur la carte du Maroc";
-  const hint = ar ? "اضغط على الخريطة لتحديد موقع العقار بدقة." : lang === "en" ? "Tap the map to pin the property's location." : "Cliquez sur la carte pour placer le repère du logement.";
+  const label = ar ? "حدد الموقع الدقيق للعقار على الخريطة" : lang === "en" ? "Pin the exact property location on the map" : "Placez le logement précisément sur la carte";
+  const hint = ar ? "اختار المدينة ثم اضغط على موقع العقار بالضبط. تحديد الموقع إجباري للنشر." : lang === "en" ? "Choose a city, then tap the exact property location. A pin is required to publish." : "Choisissez une ville puis placez le repère à l’emplacement exact. Le point est obligatoire pour publier.";
 
   useEffect(() => {
     let cancelled = false;
@@ -49,22 +49,18 @@ export default function MoroccoMapPicker({ value, onChange, lang = "fr" }) {
       }
       if (!cancelled && mapNode.current && !mapRef.current) {
         const L = window.L;
-        const map = L.map(mapNode.current, {
-          scrollWheelZoom: false,
-          maxBounds: [[20.5, -18.5], [36.5, -0.5]],
-          maxBoundsViscosity: 0.85
-        }).setView(
-          value?.latitude && value?.longitude
-            ? [Number(value.latitude), Number(value.longitude)]
-            : [31.9, -6.3],
-          value?.latitude && value?.longitude ? 11 : 5.5
+        const hasPoint = value?.latitude !== null && value?.latitude !== undefined && value?.longitude !== null && value?.longitude !== undefined;
+        const defaultCenter = country === "France" ? [46.6, 2.2] : [31.9, -6.3];
+        const map = L.map(mapNode.current, { scrollWheelZoom: false }).setView(
+          hasPoint ? [Number(value.latitude), Number(value.longitude)] : defaultCenter,
+          hasPoint ? 12 : 5.5
         );
         L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
           attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
           maxZoom: 18
         }).addTo(map);
         mapRef.current = map;
-        if (value?.latitude && value?.longitude) {
+        if (hasPoint) {
           markerRef.current = L.marker([Number(value.latitude), Number(value.longitude)]).addTo(map);
         }
         map.on("click", async (event) => {
@@ -100,7 +96,7 @@ export default function MoroccoMapPicker({ value, onChange, lang = "fr" }) {
         markerRef.current = null;
       }
     };
-  }, []);
+  }, [country]);
 
   function chooseCity(event) {
     const city = CITIES.find(([name]) => name === event.target.value);
@@ -116,17 +112,17 @@ export default function MoroccoMapPicker({ value, onChange, lang = "fr" }) {
     <section className="morocco-map-picker">
       <div className="morocco-map-heading">
         <div><strong>{label}</strong><p>{hint}</p></div>
-        <span aria-hidden="true">🇲🇦</span>
+        <span aria-hidden="true">⌖</span>
       </div>
-      <select aria-label={ar ? "اختر مدينة" : lang === "en" ? "Choose a city" : "Choisir une ville"} defaultValue="" onChange={chooseCity}>
+      {country === "Morocco" && <select aria-label={ar ? "اختر مدينة" : lang === "en" ? "Choose a city" : "Choisir une ville"} defaultValue="" onChange={chooseCity}>
         <option value="">{ar ? "انتقل إلى مدينة..." : lang === "en" ? "Jump to a city..." : "Aller à une ville..."}</option>
         {CITIES.map(([city]) => <option key={city} value={city}>{city}</option>)}
-      </select>
+      </select>}
       <div className="morocco-map-canvas" ref={mapNode} role="application" aria-label={label}>
         {!ready && <div className="morocco-map-loading">{ar ? "جاري تحميل الخريطة..." : lang === "en" ? "Loading map..." : "Chargement de la carte..."}</div>}
       </div>
       <div className="morocco-map-footer">
-        <span>{value?.latitude && value?.longitude ? `${Number(value.latitude).toFixed(5)}, ${Number(value.longitude).toFixed(5)}` : (ar ? "لم يتم تحديد نقطة بعد" : lang === "en" ? "No point selected yet" : "Aucun point sélectionné")}</span>
+        <span>{value?.latitude !== null && value?.latitude !== undefined && value?.longitude !== null && value?.longitude !== undefined ? `${Number(value.latitude).toFixed(5)}, ${Number(value.longitude).toFixed(5)}` : (ar ? "لم يتم تحديد نقطة بعد" : lang === "en" ? "No point selected yet" : "Aucun point sélectionné")}</span>
         {loadingAddress && <small>{ar ? "تحديد المدينة..." : lang === "en" ? "Finding city..." : "Recherche de la ville..."}</small>}
       </div>
       {error && <p className="morocco-map-error" role="status">{error}</p>}
