@@ -181,6 +181,16 @@ export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = 
     }
     setBookingBusy(true);
     try {
+      const { data: identityProfile, error: identityError } = await supabase
+        .from("profiles")
+        .select("identity_verified_at")
+        .eq("id", user.id)
+        .maybeSingle();
+      if (identityError) throw identityError;
+      if (!identityProfile?.identity_verified_at) {
+        throw new Error(t.bookingIdentityRequired || "Identity verification is required before booking.");
+      }
+
       const { error } = await supabase.rpc("create_hotel_booking", {
         p_hotel_id: selectedHotel.id,
         p_check_in: checkIn,
