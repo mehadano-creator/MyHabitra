@@ -7913,3 +7913,130 @@ body { background: #fff; color: #222; }
     margin: 10px auto 16px;
   }
 }
+
+
+/* LocaHome experience refinement */
+:root {
+  --brand-turquoise: #39d7b0;
+  --brand-purple: #7452d5;
+  --brand-purple-dark: #5b3db2;
+  --loca-ink: #17233a;
+  --loca-muted: #718096;
+  --loca-border: #e7eaf2;
+  --loca-surface: #f7f8fc;
+}
+body { color: var(--loca-ink); background: #fbfcff; }
+.navbar {
+  min-height: 76px;
+  padding-inline: clamp(16px, 4vw, 64px);
+  border-bottom-color: #eceef5;
+  box-shadow: 0 8px 28px rgba(30, 36, 70, .055);
+}
+.nav-links { gap: clamp(10px, 1.8vw, 24px); font-size: 13px; }
+.nav-links a { font-weight: 700; }
+.hero {
+  padding-block: clamp(38px, 5vw, 76px);
+  background:
+    radial-gradient(circle at 12% 12%, rgba(57,215,176,.14), transparent 30%),
+    radial-gradient(circle at 88% 12%, rgba(116,82,213,.11), transparent 32%),
+    linear-gradient(135deg,#fbfcff 0%,#f4f5ff 52%,#f2fcf9 100%);
+}
+.hero h1 { letter-spacing: -2.8px; line-height: 1.08; }
+.hero-search {
+  border: 1px solid rgba(116,82,213,.14);
+  border-radius: 22px;
+  box-shadow: 0 22px 60px rgba(42,45,91,.10);
+}
+.hero-search-fields input, .hero-search-fields select {
+  border-radius: 12px; min-height: 48px; background: #fff;
+}
+.hero-search-button, .primary {
+  border-radius: 13px;
+  background: linear-gradient(135deg,#7452d5,#5b3db2);
+  box-shadow: 0 8px 20px rgba(116,82,213,.18);
+}
+.primary:hover, .add-nav:hover { background: #5b3db2; }
+.secondary { border-radius: 13px; }
+.featured-section, .properties-section, .categories-section, .why-section {
+  padding-inline: clamp(18px, 5vw, 76px);
+}
+.section-heading { margin-bottom: 34px; }
+.section-heading h2 { letter-spacing: -.8px; }
+.category-grid { gap: 16px; }
+.category-card {
+  min-height: 168px; padding: 20px; border-radius: 18px;
+  border-color: #e9eaf4; box-shadow: 0 5px 18px rgba(36,42,77,.035);
+}
+.category-card > span:first-child {
+  border-radius: 14px; background: linear-gradient(135deg,#e8e2ff,#e1fbf4);
+  color: #6547bd;
+}
+.property-card {
+  border-radius: 18px; border-color: #e9eaf2;
+  box-shadow: 0 8px 26px rgba(35,42,77,.07);
+}
+.property-card:hover { box-shadow: 0 18px 38px rgba(65,52,125,.13); }
+.dashboard-section, .dashboard-role-section {
+  border-radius: 22px;
+}
+.dashboard-heading h2 { color: #6547bd; }
+.modal-backdrop { padding: 16px; backdrop-filter: blur(7px); }
+.modal-card {
+  border: 1px solid rgba(116,82,213,.12);
+  border-radius: 24px; box-shadow: 0 28px 90px rgba(24,29,56,.22);
+}
+.form-card .modal-body { padding: clamp(20px, 4vw, 34px); }
+.property-form label { color: #34415b; font-weight: 700; }
+.property-form input, .property-form select, .property-form textarea {
+  border: 1px solid #e3e7f0; border-radius: 12px; min-height: 46px;
+}
+.property-form input:focus, .property-form select:focus, .property-form textarea:focus {
+  border-color: #7452d5; box-shadow: 0 0 0 3px rgba(116,82,213,.11);
+}
+.morocco-map-picker {
+  display: grid; gap: 12px; margin: 14px 0 20px; padding: 16px;
+  border: 1px solid #e4e5f1; border-radius: 18px;
+  background: linear-gradient(145deg,#fbfaff,#f4fcf9);
+}
+.morocco-map-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.morocco-map-heading strong { color:#25314b; font-size:14px; }
+.morocco-map-heading p { margin-top:5px; color:#718096; font-size:12px; line-height:1.5; }
+.morocco-map-heading > span { font-size:26px; }
+.morocco-map-picker > select {
+  width:100%; min-height:44px; padding:0 12px; border:1px solid #dfe4ed;
+  border-radius:11px; background:#fff; color:#17233a;
+}
+.morocco-map-canvas {
+  position:relative; width:100%; height:310px; overflow:hidden;
+  border:1px solid #dfe5e9; border-radius:14px; background:#e8f2f2;
+  z-index:0;
+}
+.morocco-map-loading {
+  position:absolute; inset:0; display:grid; place-items:center;
+  color:#617080; font-size:13px; background:#eef5f3;
+}
+.morocco-map-footer { display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; color:#58667a; font-size:11px; }
+.morocco-map-footer small { color:#6547bd; }
+.morocco-map-error { color:#a33a4b; font-size:12px; }
+.leaflet-container { font: inherit; }
+@media (max-width: 760px) {
+  .navbar { min-height:66px; padding-inline:14px; }
+  .hero { padding-inline:16px; }
+  .hero-layout { grid-template-columns:minmax(0,1fr); }
+  .hero-visual { display:none; }
+  .hero h1 { font-size:clamp(38px,11vw,56px); letter-spacing:-1.8px; }
+  .hero-search { padding:16px; }
+  .hero-search-fields { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .hero-search-button { grid-column:1 / -1; width:100%; }
+  .category-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .category-card { min-height:142px; padding:15px; }
+  .section-heading { align-items:flex-start; flex-direction:column; }
+  .morocco-map-picker { padding:12px; }
+  .morocco-map-canvas { height:260px; }
+  .modal-card { max-height:calc(100dvh - 24px); overflow-y:auto; }
+}
+@media (min-width: 761px) and (max-width: 1050px) {
+  .category-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .hero-layout { grid-template-columns:minmax(0,1fr) minmax(280px,.8fr); }
+  .hero-search-fields { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
