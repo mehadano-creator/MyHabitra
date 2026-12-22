@@ -4402,6 +4402,7 @@ function App() {
   const [heroCheckIn, setHeroCheckIn] = useState("");
   const [heroCheckOut, setHeroCheckOut] = useState("");
   const [heroGuests, setHeroGuests] = useState("2");
+  const [heroChildren, setHeroChildren] = useState("0");
   const [heroPurpose, setHeroPurpose] = useState("All");
   const [heroPropertyType, setHeroPropertyType] = useState("All");
   const [heroBudget, setHeroBudget] = useState("");
@@ -7312,9 +7313,19 @@ function App() {
                     <input id="hero-check-out" type="date" min={heroCheckIn || undefined} value={heroCheckOut} onChange={(event) => setHeroCheckOut(event.target.value)} />
                   </label>
                   <label htmlFor="hero-guests">
-                    <span>Invités</span>
+                    <span>Adultes</span>
                     <select id="hero-guests" value={heroGuests} onChange={(event) => setHeroGuests(event.target.value)}>
-                      <option value="1">1 adulte</option><option value="2">2 adultes</option><option value="3">3 adultes</option><option value="4">4 adultes</option><option value="5">5 adultes</option><option value="6">6+ adultes</option>
+                      {Array.from({ length: 12 }, (_, index) => index + 1).map((count) => (
+                        <option key={count} value={String(count)}>{count} {count === 1 ? "adulte" : "adultes"}</option>
+                      ))}
+                    </select>
+                  </label>
+                  <label htmlFor="hero-children">
+                    <span>Enfants</span>
+                    <select id="hero-children" value={heroChildren} onChange={(event) => setHeroChildren(event.target.value)}>
+                      {Array.from({ length: 11 }, (_, count) => count).map((count) => (
+                        <option key={count} value={String(count)}>{count === 0 ? "Aucun enfant" : count === 1 ? "1 enfant" : count + " enfants"}</option>
+                      ))}
                     </select>
                   </label>
                   <label htmlFor="hero-property-type">
@@ -7404,6 +7415,7 @@ function App() {
           sharedCheckIn={heroCheckIn}
           sharedCheckOut={heroCheckOut}
           sharedGuests={heroGuests}
+          sharedChildren={heroChildren}
           sharedStayType={heroPropertyType}
           hideSearchBar
           supabase={supabase}
