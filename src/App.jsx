@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { supabase } from "./supabase";
 import HotelMarketplace from "./HotelMarketplace.jsx";
+import PublicProfilePage from "./PublicProfilePage.jsx";
 import "./App.css";
 import "./locahome-theme.css";
 
@@ -4264,6 +4265,12 @@ function PropertyDetailPage({
   );
 }
 
+function getPublicProfileIdFromPath() {
+  const match = window.location.pathname.match(/^\/profile\/([^/]*)\/?$/);
+  if (!match) return null;
+  try { return decodeURIComponent(match[1]); } catch { return match[1]; }
+}
+
 function getPropertyIdFromPath() {
   const match = window.location.pathname.match(/^\/properties\/([^/]*)\/?$/);
   if (!match) return null;
@@ -4388,6 +4395,7 @@ function App() {
   const [advancedFiltersOpen, setAdvancedFiltersOpen] = useState(false);
   const [showFavorites, setShowFavorites] = useState(false);
   const [propertyRouteId, setPropertyRouteId] = useState(getPropertyIdFromPath);
+  const [publicProfileId, setPublicProfileId] = useState(getPublicProfileIdFromPath);
   const [detailProperty, setDetailProperty] = useState(null);
   const [detailLoading, setDetailLoading] = useState(() => {
     const propertyId = getPropertyIdFromPath();
@@ -4523,6 +4531,7 @@ function App() {
   useEffect(() => {
     function syncPropertyRoute() {
       const propertyId = getPropertyIdFromPath();
+      setPublicProfileId(getPublicProfileIdFromPath());
       setPropertyRouteId(propertyId);
       setDetailProperty(null);
       setDetailLoading(propertyId !== null && propertyId !== "");
@@ -6590,6 +6599,7 @@ function App() {
   function navigateToHome(target = "#home") {
     const hash = target.startsWith("#") ? target : `#${target}`;
     window.history.pushState(null, "", `/${hash}`);
+    setPublicProfileId(null);
     setPropertyRouteId(null);
     setDetailProperty(null);
     setDetailLoading(false);
@@ -6607,6 +6617,17 @@ function App() {
         });
       });
     });
+  }
+
+  function navigateToPublicProfile(profileId) {
+    if (!profileId) return;
+    const path = `/profile/${encodeURIComponent(String(profileId))}`;
+    window.history.pushState(null, "", path);
+    setPublicProfileId(String(profileId));
+    setPropertyRouteId(null);
+    setDetailProperty(null);
+    setMobileNavOpen(false);
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
   function navigateToProperty(property) {
@@ -7297,7 +7318,15 @@ function App() {
       </nav>
 
       <main>
-        {propertyRouteId !== null ? (
+        {publicProfileId !== null ? (
+          <PublicProfilePage
+            key={publicProfileId}
+            supabase={supabase}
+            profileId={publicProfileId}
+            lang={lang}
+            onBack={() => navigateToHome("#home")}
+          />
+        ) : propertyRouteId !== null ? (
           <PropertyDetailPage
             key={propertyRouteId}
             property={detailProperty}
@@ -8041,6 +8070,9 @@ function App() {
                         : <span>{t.rolesRequired}</span>}
                     </div>
                   </div>
+                  <button className="secondary" type="button" onClick={() => navigateToPublicProfile(user.id)}>
+                    {lang === "ar" ? "عرض صفحتي الشخصية" : lang === "en" ? "View public profile" : "Voir mon profil public"}
+                  </button>
                   <button className="secondary" type="button" onClick={editProfile}>
                     {t.editProfile}
                   </button>
