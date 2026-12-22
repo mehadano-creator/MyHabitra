@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import "./HostSettings.css";
 
 const defaults = {
   booking_mode: "request",
