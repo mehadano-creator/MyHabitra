@@ -4469,6 +4469,7 @@ function App() {
   const [advancedFilters, setAdvancedFilters] = useState(defaultSearchFilters);
   const [advancedFiltersOpen, setAdvancedFiltersOpen] = useState(false);
   const [searchMapOpen, setSearchMapOpen] = useState(false);
+  const [mapSearchBounds, setMapSearchBounds] = useState(null);
   const [showFavorites, setShowFavorites] = useState(false);
   const [propertyRouteId, setPropertyRouteId] = useState(getPropertyIdFromPath);
   const [publicProfileId, setPublicProfileId] = useState(getPublicProfileIdFromPath);
@@ -6785,7 +6786,16 @@ function App() {
     { dateStyle: "medium", timeStyle: "short" }
   ).format(new Date(timestamp));
 
-  const filtered = searchResults;
+  const filtered = searchMapOpen && mapSearchBounds
+    ? searchResults.filter((property) => {
+        const latitude = Number(property.latitude);
+        const longitude = Number(property.longitude);
+        return property.latitude !== null && property.longitude !== null
+          && Number.isFinite(latitude) && Number.isFinite(longitude)
+          && latitude >= mapSearchBounds.south && latitude <= mapSearchBounds.north
+          && longitude >= mapSearchBounds.west && longitude <= mapSearchBounds.east;
+      })
+    : searchResults;
   const activeAdvancedFilterCount = [
     filter !== "All",
     advancedFilters.country !== "All",
@@ -8211,11 +8221,20 @@ function App() {
 
           {searchMapOpen && (
             <SearchResultsMap
-              properties={filtered}
+              properties={liveProperties}
               onSelect={navigateToProperty}
+              onBoundsChange={setMapSearchBounds}
               formatPrice={formatPrice}
               lang={lang}
             />
+          )}
+          {searchMapOpen && mapSearchBounds && (
+            <div className="map-area-search-status" aria-live="polite">
+              <span>{lang === "ar" ? "النتائج داخل المنطقة الظاهرة على الخريطة" : lang === "en" ? "Results in the visible map area" : "Résultats dans la zone visible de la carte"}</span>
+              <button type="button" onClick={() => setMapSearchBounds(null)}>
+                {lang === "ar" ? "إظهار جميع النتائج" : lang === "en" ? "Show all results" : "Afficher tous les résultats"}
+              </button>
+            </div>
           )}
 
           <div className="search-results-summary" aria-live="polite">
