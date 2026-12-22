@@ -206,7 +206,6 @@ const translations = {
       House: "Maison",
       Villa: "Villa",
       Studio: "Studio",
-      Commercial: "Local commercial",
       Other: "Autre"
     },
     minimumPrice: "Prix minimum",
@@ -723,7 +722,6 @@ const translations = {
       House: "House",
       Villa: "Villa",
       Studio: "Studio",
-      Commercial: "Commercial",
       Other: "Other"
     },
     minimumPrice: "Minimum price",
@@ -1239,7 +1237,6 @@ const translations = {
       House: "منزل",
       Villa: "فيلا",
       Studio: "استوديو",
-      Commercial: "محل تجاري",
       Other: "أخرى"
     },
     minimumPrice: "السعر الأدنى",
@@ -1587,7 +1584,6 @@ const propertyTypeValues = [
   "House",
   "Villa",
   "Studio",
-  "Commercial",
   "Other"
 ];
 const rentalPeriodValues = ["daily", "weekly", "monthly", "yearly"];
@@ -7938,7 +7934,6 @@ function App() {
               { value: "House", icon: "⌂" },
               { value: "Villa", icon: "◇" },
               { value: "Studio", icon: "▣" },
-              { value: "Commercial", icon: "▦" }
             ].map((category) => (
               <button
                 className="category-card"
