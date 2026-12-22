@@ -7903,46 +7903,11 @@ function App() {
           )}
         </section>
 
-        <section className="home-trust-strip" aria-label="Les avantages LocaHome">
-          <div className="home-trust-item"><span aria-hidden="true">◎</span><div><strong>Partout dans le monde</strong><small>Des séjours et logements à découvrir</small></div></div>
-          <div className="home-trust-item"><span aria-hidden="true">◇</span><div><strong>Réservation sécurisée</strong><small>Vos demandes restent protégées</small></div></div>
-          <div className="home-trust-item"><span aria-hidden="true">◉</span><div><strong>Assistance dédiée</strong><small>Nous sommes là pour vous aider</small></div></div>
-          <div className="home-trust-item"><span aria-hidden="true">☆</span><div><strong>Une communauté de confiance</strong><small>Des annonces et avis à consulter</small></div></div>
-        </section>
-
-        <section className="home-pathways" aria-labelledby="home-pathways-title">
-          <div className="home-pathways-heading">
-            <p className="eyebrow">{t.journeyEyebrow}</p>
-            <h2 id="home-pathways-title">{t.journeyTitle}</h2>
-          </div>
-          <div className="home-pathways-grid">
-            <article className="home-pathway-card">
-              <span className="home-pathway-icon" aria-hidden="true">⌑</span>
-              <h3>{t.rentPathwayTitle}</h3>
-              <p>{t.rentPathwayDesc}</p>
-              <button
-                type="button"
-                className="home-pathway-action"
-                onClick={() => selectHomepagePurpose("rent")}
-              >
-                {t.rentPathwayAction}<span aria-hidden="true">→</span>
-              </button>
-            </article>
-            <article className="home-pathway-card">
-              <span className="home-pathway-icon" aria-hidden="true">✦</span>
-              <h3>{t.servicesPathwayTitle}</h3>
-              <p>{t.servicesPathwayDesc}</p>
-              <a className="home-pathway-action" href="#dashboard" onClick={(event) => {
-                if (!requireLogin()) {
-                  event.preventDefault();
-                  return;
-                }
-                setMobileNavOpen(false);
-              }}>
-                {t.servicesPathwayAction}<span aria-hidden="true">→</span>
-              </a>
-            </article>
-          </div>
+        <section className="home-trust-strip" aria-label={lang === "ar" ? "مميزات LocaHome" : lang === "en" ? "LocaHome benefits" : "Les avantages LocaHome"}>
+          <div className="home-trust-item"><span aria-hidden="true">◎</span><strong>{lang === "ar" ? "وجهات متنوعة" : lang === "en" ? "Many destinations" : "Plusieurs destinations"}</strong></div>
+          <div className="home-trust-item"><span aria-hidden="true">◇</span><strong>{lang === "ar" ? "طلبات آمنة" : lang === "en" ? "Secure requests" : "Demandes sécurisées"}</strong></div>
+          <div className="home-trust-item"><span aria-hidden="true">◉</span><strong>{lang === "ar" ? "مساعدة متواصلة" : lang === "en" ? "Dedicated support" : "Assistance dédiée"}</strong></div>
+          <div className="home-trust-item"><span aria-hidden="true">☆</span><strong>{lang === "ar" ? "مجتمع موثوق" : lang === "en" ? "Trusted community" : "Communauté de confiance"}</strong></div>
         </section>
 
         <section className="categories-section" id="categories">
