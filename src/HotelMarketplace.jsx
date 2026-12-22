@@ -31,12 +31,12 @@ function mapHotel(row) {
   };
 }
 
-export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = {}, onRequireLogin }) {
+export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = {}, onRequireLogin, sharedDestination = "", sharedStayType = "All", hideSearchBar = false }) {
   const t = { ...(hotelTranslations[lang] || hotelTranslations.fr), ...baseT };
   const [hotels, setHotels] = useState([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
-  const [destination, setDestination] = useState("");
+  const [destination, setDestination] = useState(sharedDestination);
   const [checkIn, setCheckIn] = useState("");
   const [checkOut, setCheckOut] = useState("");
   const [guests, setGuests] = useState("1");
@@ -50,6 +50,10 @@ export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = 
   const [guestBookings, setGuestBookings] = useState([]);
   const [guestBookingsError, setGuestBookingsError] = useState("");
   const [cancellingBookingId, setCancellingBookingId] = useState("");
+
+  useEffect(() => {
+    setDestination(sharedDestination);
+  }, [sharedDestination]);
 
   useEffect(() => {
     let active = true;
@@ -130,6 +134,7 @@ export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = 
   }, [selectedHotel]);
 
   const filteredHotels = useMemo(() => {
+    if (sharedStayType !== "All" && sharedStayType !== "Hotels") return [];
     const query = destination.trim().toLocaleLowerCase();
     if (!query) return hotels;
     return hotels.filter((hotel) =>
@@ -137,7 +142,7 @@ export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = 
         .filter(Boolean)
         .some((value) => String(value).toLocaleLowerCase().includes(query))
     );
-  }, [hotels, destination]);
+  }, [hotels, destination, sharedStayType]);
 
   const selectedRoomType = selectedHotel?.hotel_room_types?.find((item) => item.id === selectedRoomTypeId);
   const selectedRooms = selectedHotel?.hotel_rooms?.filter((item) => selectedRoomIds.includes(item.id)) || [];
@@ -194,6 +199,8 @@ export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = 
     }
   }
 
+  if (sharedStayType !== "All" && sharedStayType !== "Hotels") return null;
+
   return (
     <section className="hotel-marketplace-section" id="hotels">
       <div className="section-heading hotel-section-heading">
@@ -204,7 +211,7 @@ export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = 
         </div>
       </div>
 
-      <HotelSearchBar
+      {!hideSearchBar && <HotelSearchBar
         destination={destination}
         checkIn={checkIn}
         checkOut={checkOut}
@@ -218,7 +225,7 @@ export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = 
         onSearch={() => setSelectedHotel(null)}
         lang={lang}
         t={t}
-      />
+      />}
 
       {loading && <p className="hotel-feedback">{t.loading || "Loading hotels..."}</p>}
       {!loading && loadError && <p className="hotel-feedback error" role="alert">{loadError}</p>}
