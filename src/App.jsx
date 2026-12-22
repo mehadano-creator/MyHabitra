@@ -5689,18 +5689,19 @@ function App() {
   }
 
   function openProfileEditor() {
-    // The main "My profile" navigation opens the profile information card.
-    // Editing remains available through the dedicated button inside that card.
+    // Open the dashboard first, then move to the profile card after the
+    // dashboard and mobile navigation have finished updating.
     setProfileEditing(false);
-    navigateToHome("#profile-settings");
-    window.requestAnimationFrame(() => {
+    navigateToHome("#dashboard");
+    window.setTimeout(() => {
+      const profileSection = document.getElementById("profile-settings");
+      if (!profileSection) return;
+      window.history.replaceState(null, "", "/#profile-settings");
+      profileSection.scrollIntoView({ behavior: "auto", block: "start" });
       window.requestAnimationFrame(() => {
-        document.getElementById("profile-settings")?.scrollIntoView({
-          behavior: "smooth",
-          block: "start"
-        });
+        profileSection.scrollIntoView({ behavior: "smooth", block: "start" });
       });
-    });
+    }, 250);
   }
 
   async function saveProfile(e) {
