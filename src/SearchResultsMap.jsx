@@ -27,10 +27,11 @@ function loadLeaflet() {
   return leafletPromise;
 }
 
-export default function SearchResultsMap({ properties = [], onSelect, formatPrice, lang = "fr" }) {
+export default function SearchResultsMap({ properties = [], onSelect, onBoundsChange, formatPrice, lang = "fr" }) {
   const nodeRef = useRef(null);
   const mapRef = useRef(null);
   const markersRef = useRef([]);
+  const hasInitialFitRef = useRef(false);
   const [error, setError] = useState("");
   const copy = lang === "ar"
     ? { loading: "جاري تحميل الخريطة...", empty: "لا توجد إعلانات بموقع محدد لعرضها على الخريطة.", error: "تعذر تحميل الخريطة. تحقق من الاتصال." }
@@ -49,6 +50,15 @@ export default function SearchResultsMap({ properties = [], onSelect, formatPric
         maxZoom: 18
       }).addTo(map);
       mapRef.current = map;
+      map.on("moveend", () => {
+        const bounds = map.getBounds();
+        onBoundsChange?.({
+          south: bounds.getSouth(),
+          north: bounds.getNorth(),
+          west: bounds.getWest(),
+          east: bounds.getEast()
+        });
+      });
       setTimeout(() => map.invalidateSize(), 80);
     }).catch(() => { if (active) setError(copy.error); });
     return () => {
@@ -85,11 +95,10 @@ export default function SearchResultsMap({ properties = [], onSelect, formatPric
       marker.bindPopup(popup);
       return marker;
     });
-    if (mapped.length) {
+    if (mapped.length && !hasInitialFitRef.current) {
       const bounds = L.latLngBounds(mapped.map((p) => [Number(p.latitude), Number(p.longitude)]));
       map.fitBounds(bounds.pad(0.16), { maxZoom: 13 });
-    } else {
-      map.setView([31.9, -6.3], 5.5);
+      hasInitialFitRef.current = true;
     }
   }, [properties, onSelect, formatPrice, lang]);
 
