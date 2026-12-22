@@ -4230,8 +4230,8 @@ function App() {
   // (type=recovery) or a PKCE query parameter (code=...). Open the password
   // form immediately instead of waiting for the auth event to arrive.
   const hasPasswordRecoveryLink = (
-    authRedirectParams.get("type") === "recovery" ||
-    authRedirectParams.has("code")
+    authRedirectParams.get("flow") === "password-recovery" ||
+    authRedirectParams.get("type") === "recovery"
   );
 
   const [user, setUser] = useState(null);
@@ -5452,7 +5452,9 @@ function App() {
 
     try {
       if (authMode === "reset-request") {
-        const redirectTo = new URL("/", window.location.origin).toString();
+        const redirectUrl = new URL("/", window.location.origin);
+        redirectUrl.searchParams.set("flow", "password-recovery");
+        const redirectTo = redirectUrl.toString();
         const { error } = await supabase.auth.resetPasswordForEmail(
           authEmail.trim(),
           { redirectTo }
