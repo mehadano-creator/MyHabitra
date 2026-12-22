@@ -9044,3 +9044,177 @@ body { background: #fff; color: var(--market-ink); }
 @media (prefers-reduced-motion: reduce) {
   .property-card, .property-card .property-image img, .category-card { transition: none; }
 }
+
+
+/* LocaHome search v2 — practical map-first discovery */
+.search-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 9px;
+  padding: 10px;
+  border: 1px solid #e7ebe5;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 8px 24px rgba(35, 52, 41, .045);
+}
+.search-bar > input {
+  flex: 1 1 260px;
+  min-width: 180px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid #e7ebe5;
+  border-radius: 12px;
+  background: #fbfcfa;
+}
+.search-bar > select,
+.search-bar > button {
+  min-height: 44px;
+  border-radius: 12px;
+}
+.search-bar .advanced-filter-toggle,
+.search-bar .search-map-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding-inline: 14px;
+  border: 1px solid #e3e9e2;
+  background: #fff;
+  color: #425c49;
+  font-weight: 700;
+}
+.search-bar .search-map-toggle.is-active {
+  border-color: #7da58a;
+  background: #edf5ee;
+  color: #315e43;
+}
+.search-bar .active-filter-count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 21px;
+  height: 21px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: #e5efe5;
+  color: #315e43;
+  font-size: 11px;
+  font-weight: 800;
+}
+.advanced-filter-panel {
+  margin-top: 12px;
+  padding: 18px;
+  border: 1px solid #e7ebe5;
+  border-radius: 17px;
+  background: #fbfcfa;
+  box-shadow: 0 8px 24px rgba(35, 52, 41, .035);
+}
+.advanced-filter-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+.search-filter-field { min-width: 0; }
+.search-filter-field label {
+  display: block;
+  margin-bottom: 6px;
+  color: #5b685e;
+  font-size: 11px;
+  font-weight: 750;
+}
+.search-filter-field input,
+.search-filter-field select {
+  width: 100%;
+  min-width: 0;
+  min-height: 42px;
+  padding: 8px 10px;
+  border: 1px solid #e3e9e2;
+  border-radius: 10px;
+  background: #fff;
+  color: #2f3b33;
+}
+.search-results-map-wrap {
+  position: relative;
+  margin: 16px 0 20px;
+  padding: 10px;
+  border: 1px solid #e6ebe4;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 10px 28px rgba(35, 52, 41, .06);
+}
+.search-results-map {
+  position: relative;
+  z-index: 0;
+  width: 100%;
+  height: clamp(300px, 48vw, 510px);
+  overflow: hidden;
+  border-radius: 13px;
+  background: #edf1eb;
+}
+.map-loading-label {
+  position: absolute;
+  z-index: 500;
+  top: 12px;
+  inset-inline-start: 12px;
+  padding: 7px 10px;
+  border-radius: 8px;
+  background: rgba(255,255,255,.94);
+  color: #657268;
+  font-size: 11px;
+  pointer-events: none;
+}
+.map-empty-note {
+  margin: 4px 6px 10px;
+  color: #78847a;
+  font-size: 12px;
+}
+.map-attribution-note {
+  margin: 7px 4px 0;
+  color: #879087;
+  font-size: 10px;
+}
+.listing-map-popup {
+  display: grid;
+  gap: 5px;
+  min-width: 145px;
+  color: #2c3a30;
+  font-family: inherit;
+}
+.listing-map-popup strong { font-size: 12px; }
+.listing-map-popup span { color: #78847a; font-size: 11px; }
+.listing-map-popup b { color: #3e7657; font-size: 12px; }
+.listing-map-popup button {
+  margin-top: 4px;
+  padding: 7px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: #4d8b70;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.search-results-summary {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+  margin: 17px 2px 13px;
+  color: #758077;
+  font-size: 12px;
+}
+.search-results-summary strong { color: #26382d; font-size: 15px; }
+@media (max-width: 900px) {
+  .advanced-filter-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  .search-bar { gap: 7px; padding: 8px; border-radius: 15px; }
+  .search-bar > input { flex-basis: 100%; min-height: 43px; }
+  .search-bar > select { flex: 1 1 100%; }
+  .search-bar .advanced-filter-toggle,
+  .search-bar .search-map-toggle { flex: 1 1 0; min-width: 0; padding-inline: 8px; font-size: 11px; }
+  .advanced-filter-panel { padding: 12px; }
+  .advanced-filter-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+  .search-results-map-wrap { margin: 12px 0 16px; padding: 7px; border-radius: 14px; }
+  .search-results-map { height: 350px; border-radius: 10px; }
+}
