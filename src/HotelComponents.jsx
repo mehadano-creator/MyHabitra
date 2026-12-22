@@ -101,11 +101,13 @@ export function HotelSearchBar({
   checkIn = "",
   checkOut = "",
   guests = "1",
+  children = "0",
   rooms = "1",
   onDestinationChange = () => {},
   onCheckInChange = () => {},
   onCheckOutChange = () => {},
   onGuestsChange = () => {},
+  onChildrenChange = () => {},
   onRoomsChange = () => {},
   onSearch = () => {},
   disabled = false,
@@ -152,12 +154,25 @@ export function HotelSearchBar({
         </label>
 
         <label className="search-field">
-          <span>{t.hotelSearchGuests || "Guests"}</span>
+          <span>{t.hotelSearchGuests || "Adults"}</span>
           <input
             type="number"
             min="1"
+            max="100"
             value={guests}
             onChange={(e) => onGuestsChange(e.target.value)}
+            disabled={disabled}
+          />
+        </label>
+
+        <label className="search-field">
+          <span>{t.hotelSearchChildren || "Children"}</span>
+          <input
+            type="number"
+            min="0"
+            max="100"
+            value={children}
+            onChange={(e) => onChildrenChange(e.target.value)}
             disabled={disabled}
           />
         </label>
