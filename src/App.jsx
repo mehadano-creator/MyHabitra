@@ -5,6 +5,7 @@ import HostSettings from "./HostSettings.jsx";
 import HotelOwnerDashboard from "./HotelOwnerDashboard.jsx";
 import PublicProfilePage from "./PublicProfilePage.jsx";
 import MoroccoMapPicker from "./MoroccoMapPicker.jsx";
+import SearchResultsMap from "./SearchResultsMap.jsx";
 import "./App.css";
 import "./locahome-theme.css";
 
@@ -4467,6 +4468,7 @@ function App() {
   const [filter, setFilter] = useState("All");
   const [advancedFilters, setAdvancedFilters] = useState(defaultSearchFilters);
   const [advancedFiltersOpen, setAdvancedFiltersOpen] = useState(false);
+  const [searchMapOpen, setSearchMapOpen] = useState(false);
   const [showFavorites, setShowFavorites] = useState(false);
   const [propertyRouteId, setPropertyRouteId] = useState(getPropertyIdFromPath);
   const [publicProfileId, setPublicProfileId] = useState(getPublicProfileIdFromPath);
@@ -5011,7 +5013,7 @@ function App() {
         let query = supabase
           .from("properties")
           .select(
-            "id, title, city, country, property_type, type, rental_period, availability_status, availability_start, availability_end, check_in_time, check_out_time, price, area, bedrooms, bathrooms, currency, image, description, owner_id, created_at",
+            "id, title, city, country, latitude, longitude, property_type, type, rental_period, availability_status, availability_start, availability_end, check_in_time, check_out_time, price, area, bedrooms, bathrooms, currency, image, description, owner_id, created_at",
             { count: "exact" }
           );
 
@@ -7990,6 +7992,15 @@ function App() {
                 </span>
               )}
             </button>
+            <button
+              className={`secondary search-map-toggle${searchMapOpen ? " is-active" : ""}`}
+              type="button"
+              aria-pressed={searchMapOpen}
+              onClick={() => setSearchMapOpen((current) => !current)}
+            >
+              <span aria-hidden="true">⌖</span>
+              {lang === "ar" ? "الخريطة" : lang === "en" ? "Map" : "Carte"}
+            </button>
           </div>
 
           {advancedFiltersOpen && (
@@ -8196,6 +8207,15 @@ function App() {
                 </button>
               </div>
             </div>
+          )}
+
+          {searchMapOpen && (
+            <SearchResultsMap
+              properties={filtered}
+              onSelect={navigateToProperty}
+              formatPrice={formatPrice}
+              lang={lang}
+            />
           )}
 
           <div className="search-results-summary" aria-live="polite">
