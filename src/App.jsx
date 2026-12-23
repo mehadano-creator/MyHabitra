@@ -4822,16 +4822,16 @@ function App() {
       setShowAuth(true);
       return;
     }
-    setAppView("manage-trust");
     setMyProfileRoute(false);
-    window.requestAnimationFrame(() => {
-      window.requestAnimationFrame(() => {
-        document.getElementById("trust-center")?.scrollIntoView({
-          behavior: "smooth",
-          block: "start"
-        });
-      });
-    });
+    setAppView("manage-trust");
+    window.setTimeout(() => {
+      const section = document.getElementById("trust-center");
+      if (section) {
+        section.scrollIntoView({ behavior: "smooth", block: "start" });
+      } else {
+        document.getElementById("dashboard")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    }, 220);
   }, [authReady, user]);
 
   useEffect(() => {
@@ -8042,13 +8042,15 @@ function App() {
     setAppView(view);
     window.history.pushState(null, "", `/#${targetId}`);
 
-    // Wait for React to render the selected dashboard page before scrolling.
+    // Wait for React to mount the selected dashboard section before scrolling.
     window.setTimeout(() => {
-      document.getElementById(targetId)?.scrollIntoView({
-        behavior: "smooth",
-        block: "start"
-      });
-    }, 120);
+      const section = document.getElementById(targetId);
+      if (section) {
+        section.scrollIntoView({ behavior: "smooth", block: "start" });
+      } else {
+        document.getElementById("dashboard")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    }, 240);
   }
 
   return (
@@ -8115,20 +8117,7 @@ function App() {
                 event.preventDefault();
                 if (!requireLogin()) return;
                 setMobileNavOpen(false);
-                setPublicProfileId(null);
-                setMyProfileRoute(false);
-                setPropertyRouteId(null);
-                setDetailProperty(null);
-                setAppView("manage-trust");
-                window.history.pushState(null, "", "/#trust-center");
-                window.requestAnimationFrame(() => {
-                  window.requestAnimationFrame(() => {
-                    document.getElementById("trust-center")?.scrollIntoView({
-                      behavior: "smooth",
-                      block: "start"
-                    });
-                  });
-                });
+                openDashboardPage("manage-trust", "trust-center");
               }}>
                 {lang === "ar" ? "طلب صفة Hôte" : lang === "en" ? "Host verification" : "Demande Hôte"}
               </a>
