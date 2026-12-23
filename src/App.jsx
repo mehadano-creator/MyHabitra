@@ -4833,9 +4833,12 @@ function getPropertyIdFromPath() {
 }
 
 function App() {
-  const [lang, setLang] = useState(() =>
-    localStorage.getItem("myhabitra_language") || "fr"
-  );
+  const [lang, setLang] = useState(() => {
+    const storedLanguage = localStorage.getItem("locahome_language")
+      || localStorage.getItem("myhabitra_language")
+      || "fr";
+    return ["fr", "en", "ar"].includes(storedLanguage) ? storedLanguage : "fr";
+  });
   const t = translations[lang] || translations.fr;
   const isArabic = lang === "ar";
   const authRedirectParams = new URLSearchParams(
@@ -5045,71 +5048,64 @@ function App() {
   }, [authReady, user]);
 
   useEffect(() => {
-    localStorage.setItem("myhabitra_language", lang);
-    document.documentElement.lang = lang;
+    localStorage.setItem("locahome_language", lang);
+    localStorage.removeItem("myhabitra_language");
+    document.documentElement.lang = lang === "ar" ? "ar-MA" : lang === "fr" ? "fr" : "en";
     document.documentElement.dir = isArabic ? "rtl" : "ltr";
   }, [lang, isArabic]);
 
   useEffect(() => {
-    const propertyTitle = propertyRouteId !== null && detailProperty?.title
+    const isPropertyPage = propertyRouteId !== null;
+    const isProfilePage = publicProfileId !== null;
+    const pageTitle = isPropertyPage && detailProperty?.title
       ? `${detailProperty.title} | LocaHome`
-      : "LocaHome";
-    const propertyDescription = detailProperty?.description
-      ?.replace(/\s+/g, " ")
-      .trim()
-      .slice(0, 300);
-    const description = propertyRouteId !== null && propertyDescription
-      ? propertyDescription
-      : t.heroDesc;
+      : isProfilePage
+        ? (lang === "ar" ? "الملف العام | LocaHome" : lang === "en" ? "Public profile | LocaHome" : "Profil public | LocaHome")
+        : (lang === "ar" ? "LocaHome — اعثر على إقامتك في كل مكان" : lang === "en" ? "LocaHome — Find your place, anywhere" : "LocaHome — Trouvez votre séjour, partout");
+    const propertyDescription = detailProperty?.description?.replace(/\\s+/g, " ").trim().slice(0, 300);
+    const description = isPropertyPage && propertyDescription ? propertyDescription : t.heroDesc;
     const canonicalUrl = `${window.location.origin}${window.location.pathname}`;
-    const propertyImage = propertyRouteId !== null && detailProperty
-      ? getPropertyImageUrls(detailProperty)[0]
-      : "";
+    const propertyImage = isPropertyPage && detailProperty ? getPropertyImageUrls(detailProperty)[0] : "";
     const imageUrl = propertyImage
       ? new URL(propertyImage, window.location.origin).toString()
-      : "";
+      : `${window.location.origin}/brand/locahome-dark.svg`;
+    const locale = lang === "ar" ? "ar_MA" : lang === "en" ? "en_US" : "fr_FR";
 
-    document.title = propertyTitle;
+    document.title = pageTitle;
     const setMeta = (selector, attribute, value) => {
       let element = document.head.querySelector(selector);
       if (!element) {
-        element = document.createElement(selector.startsWith("meta") ? "meta" : "link");
+        element = document.createElement("meta");
         document.head.appendChild(element);
       }
       element.setAttribute(attribute, value);
     };
     setMeta('meta[name="description"]', "name", "description");
-    document.head.querySelector('meta[name="description"]')
-      ?.setAttribute("content", description);
+    document.head.querySelector('meta[name="description"]')?.setAttribute("content", description);
     setMeta('meta[property="og:title"]', "property", "og:title");
-    document.head.querySelector('meta[property="og:title"]')
-      ?.setAttribute("content", propertyTitle);
+    document.head.querySelector('meta[property="og:title"]')?.setAttribute("content", pageTitle);
     setMeta('meta[property="og:description"]', "property", "og:description");
-    document.head.querySelector('meta[property="og:description"]')
-      ?.setAttribute("content", description);
+    document.head.querySelector('meta[property="og:description"]')?.setAttribute("content", description);
     setMeta('meta[property="og:url"]', "property", "og:url");
-    document.head.querySelector('meta[property="og:url"]')
-      ?.setAttribute("content", canonicalUrl);
+    document.head.querySelector('meta[property="og:url"]')?.setAttribute("content", canonicalUrl);
     setMeta('meta[property="og:type"]', "property", "og:type");
-    document.head.querySelector('meta[property="og:type"]')
-      ?.setAttribute("content", "website");
-    const canonical = document.head.querySelector('link[rel="canonical"]')
-      || document.createElement("link");
+    document.head.querySelector('meta[property="og:type"]')?.setAttribute("content", isPropertyPage ? "product" : "website");
+    setMeta('meta[property="og:locale"]', "property", "og:locale");
+    document.head.querySelector('meta[property="og:locale"]')?.setAttribute("content", locale);
+    setMeta('meta[name="twitter:title"]', "name", "twitter:title");
+    document.head.querySelector('meta[name="twitter:title"]')?.setAttribute("content", pageTitle);
+    setMeta('meta[name="twitter:description"]', "name", "twitter:description");
+    document.head.querySelector('meta[name="twitter:description"]')?.setAttribute("content", description);
+    setMeta('meta[name="twitter:image"]', "name", "twitter:image");
+    document.head.querySelector('meta[name="twitter:image"]')?.setAttribute("content", imageUrl);
+    setMeta('meta[property="og:image"]', "property", "og:image");
+    document.head.querySelector('meta[property="og:image"]')?.setAttribute("content", imageUrl);
+
+    const canonical = document.head.querySelector('link[rel="canonical"]') || document.createElement("link");
     canonical.rel = "canonical";
     canonical.href = canonicalUrl;
     if (!canonical.isConnected) document.head.appendChild(canonical);
-    let imageMeta = document.head.querySelector('meta[property="og:image"]');
-    if (imageUrl) {
-      if (!imageMeta) {
-        imageMeta = document.createElement("meta");
-        imageMeta.setAttribute("property", "og:image");
-        document.head.appendChild(imageMeta);
-      }
-      imageMeta.setAttribute("content", imageUrl);
-    } else {
-      imageMeta?.remove();
-    }
-  }, [propertyRouteId, detailProperty, t.heroDesc]);
+  }, [propertyRouteId, publicProfileId, detailProperty, t.heroDesc, lang]);
 
   useEffect(() => {
     function syncPropertyRoute() {
