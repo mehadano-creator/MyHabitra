@@ -231,7 +231,12 @@ const translations = {
     listingDeleteConfirm: "Supprimer définitivement cette annonce ? Cette action est irréversible.",
     listingDeleting: "Suppression…",
     listingDeleteError: "Impossible de supprimer cette annonce : ",
-    listingHasBookings: "Cette annonce est liée à des réservations. Annulez ou traitez les réservations avant de la supprimer.",
+    listingHasBookings: "Suppression définitive impossible : cette annonce est liée à des réservations.",
+    listingArchiveConfirm: "Cette annonce possède un historique de réservation. La retirer de vos annonces actives tout en conservant les réservations ?",
+    listingArchivedNotice: "Annonce archivée. Son historique de réservation est conservé.",
+    listingRestoredNotice: "Annonce restaurée dans vos annonces actives.",
+    archivedListings: "Annonces archivées",
+    restoreListing: "Restaurer",
     publishError: "Impossible de publier : ",
     deleteError: "Erreur : ",
     demoMode: "Mode démo : vérifiez la connexion à la base de données.",
@@ -753,7 +758,12 @@ const translations = {
     listingDeleteConfirm: "Permanently delete this listing? This action cannot be undone.",
     listingDeleting: "Deleting…",
     listingDeleteError: "Could not delete this listing: ",
-    listingHasBookings: "This listing is linked to bookings. Resolve the bookings before deleting it.",
+    listingHasBookings: "Permanent deletion is blocked because this listing has booking history.",
+    listingArchiveConfirm: "This listing has booking history. Remove it from active listings while keeping its bookings?",
+    listingArchivedNotice: "Listing archived. Its booking history has been preserved.",
+    listingRestoredNotice: "Listing restored to your active listings.",
+    archivedListings: "Archived listings",
+    restoreListing: "Restore",
     publishError: "Could not publish: ",
     deleteError: "Error: ",
     demoMode: "Demo mode: database connection needs checking.",
@@ -1274,7 +1284,12 @@ const translations = {
     listingDeleteConfirm: "واش متأكد بغيتي تحذف هاد الإعلان نهائياً؟ هاد العملية ما يمكنش التراجع عليها.",
     listingDeleting: "جارٍ الحذف…",
     listingDeleteError: "تعذر حذف الإعلان: ",
-    listingHasBookings: "هاد الإعلان مرتبط بحجوزات. خاص معالجة الحجوزات قبل الحذف.",
+    listingHasBookings: "ما يمكنش نحذفو نهائياً حيث مرتبط بسجل الحجوزات.",
+    listingArchiveConfirm: "هاد الإعلان مرتبط بحجوزات. واش بغيتي تحيدو من الإعلانات النشيطة وتخلي سجل الحجوزات محفوظ؟",
+    listingArchivedNotice: "تأرشف الإعلان، وبقى سجل الحجوزات محفوظ.",
+    listingRestoredNotice: "ترجع الإعلان لقائمة الإعلانات النشيطة.",
+    archivedListings: "الإعلانات المؤرشفة",
+    restoreListing: "استرجاع",
     publishError: "تعذر النشر: ", deleteError: "خطأ: ",
     demoMode: "وضع تجريبي: تحقق من الاتصال بقاعدة البيانات.",
     rentType: "كراء",
@@ -4569,6 +4584,7 @@ function App() {
   const [propertySaving, setPropertySaving] = useState(false);
   const [deletingPropertyId, setDeletingPropertyId] = useState(null);
   const [propertyDeleteError, setPropertyDeleteError] = useState("");
+  const [propertyDeleteNotice, setPropertyDeleteNotice] = useState("");
   const propertyPhotoPreviewUrlsRef = useRef(new Set());
   const [loading, setLoading] = useState(true);
   const [message, setMessage] = useState("");
@@ -4921,11 +4937,12 @@ function App() {
         if (error) throw error;
 
         const initialProperties = data || [];
-        console.debug("Setting live properties, count:", initialProperties.length);
-        setLiveProperties(initialProperties);
+        const activeProperties = initialProperties.filter((property) => !property.owner_archived_at);
+        console.debug("Setting live properties, count:", activeProperties.length);
+        setLiveProperties(activeProperties);
         setProperties(initialProperties);
         const initialResults = filterAndSortProperties(
-          initialProperties,
+          activeProperties,
           "",
           "All",
           defaultSearchFilters,
@@ -5096,7 +5113,8 @@ function App() {
           .select(
             "id, title, city, country, latitude, longitude, property_type, type, rental_period, availability_status, availability_start, availability_end, check_in_time, check_out_time, price, area, bedrooms, bathrooms, currency, image, description, owner_id, created_at",
             { count: "exact" }
-          );
+          )
+          .is("owner_archived_at", null);
 
         const searchTerm = search.trim();
         if (searchTerm) {
@@ -6684,6 +6702,7 @@ function App() {
       const { data, error } = await supabase
         .from("properties")
         .select("*")
+        .is("owner_archived_at", null)
         .eq("currency", assistantBudgetCurrency)
         .lte("price", budget)
         .order("price", { ascending: true })
@@ -6724,6 +6743,7 @@ function App() {
       const { data, error } = await supabase
         .from("properties")
         .select("*")
+        .is("owner_archived_at", null)
         .ilike("city", safeCityPattern)
         .order("created_at", { ascending: false })
         .limit(12);
@@ -6793,6 +6813,7 @@ function App() {
       let query = supabase
         .from("properties")
         .select("id, title, city, country, type, rental_period, property_type, price, area, currency")
+        .is("owner_archived_at", null)
         .ilike("city", safeCityPattern)
         .eq("type", "Rent")
         .eq("currency", assistantEstimate.currency)
@@ -6959,10 +6980,13 @@ function App() {
     0
   );
   const ownedProperties = user
-    ? properties.filter((property) => property.owner_id === user.id)
+    ? properties.filter((property) => property.owner_id === user.id && !property.owner_archived_at)
+    : [];
+  const archivedOwnedProperties = user
+    ? properties.filter((property) => property.owner_id === user.id && Boolean(property.owner_archived_at))
     : [];
   const savedProperties = properties.filter((property) =>
-    favorites.includes(property.id)
+    favorites.includes(property.id) && !property.owner_archived_at
   );
   const activeConversation = conversations.find(
     (conversation) => conversation.id === selectedConversationId
@@ -7088,6 +7112,7 @@ function App() {
 
     setDeletingPropertyId(String(property.id));
     setPropertyDeleteError("");
+    setPropertyDeleteNotice("");
     try {
       const { data, error } = await supabase
         .from("properties")
@@ -7097,12 +7122,32 @@ function App() {
         .select("id")
         .single();
 
-      if (error) {
-        if (error.code === "23503") {
+      if (error?.code === "23503") {
+        if (!window.confirm(t.listingArchiveConfirm)) {
           throw new Error(t.listingHasBookings);
         }
-        throw error;
+        const { data: archived, error: archiveError } = await supabase
+          .from("properties")
+          .update({ owner_archived_at: new Date().toISOString() })
+          .eq("id", property.id)
+          .eq("owner_id", user.id)
+          .select("id, owner_archived_at")
+          .single();
+        if (archiveError) throw archiveError;
+        const updateArchived = (item) => (
+          String(item.id) === String(archived.id) ? { ...item, owner_archived_at: archived.owner_archived_at } : item
+        );
+        setProperties((current) => current.map(updateArchived));
+        const keepActive = (item) => String(item.id) !== String(archived.id);
+        setLiveProperties((current) => current.filter(keepActive));
+        setSearchResults((current) => current.filter(keepActive));
+        setDetailProperty((current) => (
+          current && String(current.id) === String(archived.id) ? null : current
+        ));
+        setPropertyDeleteNotice(t.listingArchivedNotice);
+        return;
       }
+      if (error) throw error;
       if (!data) throw new Error(t.listingDeleteError);
 
       const isDeleted = (item) => String(item.id) !== String(data.id);
@@ -7114,11 +7159,43 @@ function App() {
       ));
       setPropertyDeleteError("");
     } catch (error) {
+      setPropertyDeleteNotice("");
       setPropertyDeleteError(
         error.message === t.listingHasBookings
           ? error.message
           : t.listingDeleteError + error.message
       );
+    } finally {
+      setDeletingPropertyId(null);
+    }
+  }
+
+  async function restoreOwnedProperty(property) {
+    if (!user || !supabase || !property?.id || property.owner_id !== user.id) return;
+    setDeletingPropertyId(String(property.id));
+    setPropertyDeleteError("");
+    setPropertyDeleteNotice("");
+    try {
+      const { data, error } = await supabase
+        .from("properties")
+        .update({ owner_archived_at: null })
+        .eq("id", property.id)
+        .eq("owner_id", user.id)
+        .select("*")
+        .single();
+      if (error) throw error;
+      setProperties((current) => current.map((item) =>
+        String(item.id) === String(data.id) ? data : item
+      ));
+      setLiveProperties((current) => [
+        data,
+        ...current.filter((item) => String(item.id) !== String(data.id))
+      ].sort((first, second) =>
+        (Date.parse(second.created_at || "") || 0) - (Date.parse(first.created_at || "") || 0)
+      ));
+      setPropertyDeleteNotice(t.listingRestoredNotice);
+    } catch (error) {
+      setPropertyDeleteError(t.listingDeleteError + error.message);
     } finally {
       setDeletingPropertyId(null);
     }
@@ -8636,6 +8713,7 @@ function App() {
                     </button>
                   </div>
                   {propertyDeleteError && <p className="property-form-error" role="alert">{propertyDeleteError}</p>}
+                  {propertyDeleteNotice && <p className="property-form-success" role="status">{propertyDeleteNotice}</p>}
                   {ownedProperties.length > 0 ? (
                     <div className="dashboard-list">
                       {ownedProperties.map((property) => {
@@ -8699,6 +8777,29 @@ function App() {
                     </div>
                   ) : (
                     <p className="dashboard-empty">{t.noListings}</p>
+                  )}
+                  {archivedOwnedProperties.length > 0 && (
+                    <details className="dashboard-archived-list">
+                      <summary>{t.archivedListings} ({archivedOwnedProperties.length})</summary>
+                      <div className="dashboard-list">
+                        {archivedOwnedProperties.map((property) => (
+                          <div className="dashboard-item" key={property.id}>
+                            <div>
+                              <strong>{property.title}</strong>
+                              <p>{property.city}</p>
+                            </div>
+                            <button
+                              className="secondary"
+                              type="button"
+                              disabled={deletingPropertyId !== null}
+                              onClick={() => restoreOwnedProperty(property)}
+                            >
+                              {deletingPropertyId === String(property.id) ? t.listingDeleting : t.restoreListing}
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                    </details>
                   )}
                   <div className="host-hotel-listings-block">
                     <HotelOwnerDashboard supabase={supabase} user={user} lang={lang} baseT={t} />
