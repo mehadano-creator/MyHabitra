@@ -9470,3 +9470,34 @@ body { background: #fff; color: var(--market-ink); }
   .contact-preview-card { padding: 12px; }
   .contact-preview-actions { flex-direction: column; }
 }
+
+
+/* Keep inbox profile photos constrained to avatar dimensions on every screen */
+.app .messaging-section .user-avatar,
+.app .messaging-section .conversation-avatar {
+  display: inline-grid !important;
+  position: relative;
+  width: 48px !important;
+  min-width: 48px !important;
+  max-width: 48px !important;
+  height: 48px !important;
+  min-height: 48px !important;
+  max-height: 48px !important;
+  flex: 0 0 48px !important;
+  overflow: hidden !important;
+  border-radius: 50% !important;
+  aspect-ratio: 1 / 1;
+}
+.app .messaging-section .user-avatar > img,
+.app .messaging-section .conversation-avatar > img {
+  display: block !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  max-height: 100% !important;
+  flex: none !important;
+  object-fit: cover !important;
+  border-radius: 50% !important;
+}
