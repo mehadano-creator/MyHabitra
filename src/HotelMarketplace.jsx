@@ -54,6 +54,8 @@ export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = 
   const [availabilityIds, setAvailabilityIds] = useState(null);
   const [availabilityError, setAvailabilityError] = useState("");
   const [minimumStars, setMinimumStars] = useState("0");
+  const [minimumPrice, setMinimumPrice] = useState("");
+  const [maximumPrice, setMaximumPrice] = useState("");
   const [sortOrder, setSortOrder] = useState("recommended");
   const [destination, setDestination] = useState(sharedDestination);
   const [checkIn, setCheckIn] = useState(sharedCheckIn);
@@ -228,7 +230,9 @@ export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = 
         .some((value) => String(value).toLocaleLowerCase().includes(query))
     ) : hotels).filter((hotel) =>
       (!availabilityIds || availabilityIds.has(String(hotel.id))) &&
-      Number(hotel.star_rating || 0) >= Number(minimumStars)
+      Number(hotel.star_rating || 0) >= Number(minimumStars) &&
+      (!minimumPrice || Number(hotel.price_per_night || 0) >= Number(minimumPrice)) &&
+      (!maximumPrice || Number(hotel.price_per_night || 0) <= Number(maximumPrice))
     );
     const sortedHotels = [...matchingHotels].sort((a, b) => {
       if (sortOrder === "price_asc") return Number(a.price_per_night || 0) - Number(b.price_per_night || 0);
@@ -239,7 +243,7 @@ export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = 
     return favoritesOnly
       ? sortedHotels.filter((hotel) => favorites.map(String).includes(String(hotel.id)))
       : sortedHotels;
-  }, [hotels, destination, sharedStayType, favoritesOnly, favorites, availabilityIds, minimumStars, sortOrder]);
+  }, [hotels, destination, sharedStayType, favoritesOnly, favorites, availabilityIds, minimumStars, minimumPrice, maximumPrice, sortOrder]);
 
   const selectedRoomType = selectedHotel?.hotel_room_types?.find((item) => item.id === selectedRoomTypeId);
   const selectedRooms = selectedHotel?.hotel_rooms?.filter((item) => selectedRoomIds.includes(item.id)) || [];
@@ -419,6 +423,14 @@ export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = 
               <option value="0">{lang === "ar" ? "الكل" : lang === "en" ? "Any" : "Toutes"}</option>
               {[1, 2, 3, 4, 5].map((stars) => <option key={stars} value={String(stars)}>{stars} ★+</option>)}
             </select>
+          </label>
+          <label>
+            {lang === "ar" ? "الثمن الأدنى / الليلة" : lang === "en" ? "Min price / night" : "Prix min. / nuit"}
+            <input type="number" min="0" value={minimumPrice} onChange={(event) => setMinimumPrice(event.target.value)} placeholder="0" />
+          </label>
+          <label>
+            {lang === "ar" ? "الثمن الأقصى / الليلة" : lang === "en" ? "Max price / night" : "Prix max. / nuit"}
+            <input type="number" min="0" value={maximumPrice} onChange={(event) => setMaximumPrice(event.target.value)} placeholder="—" />
           </label>
           <label>
             {lang === "ar" ? "ترتيب حسب" : lang === "en" ? "Sort by" : "Trier par"}
