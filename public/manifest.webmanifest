@@ -11,7 +11,7 @@
   "display_override": ["standalone", "minimal-ui"],
   "orientation": "portrait-primary",
   "background_color": "#F7F5FC",
-  "theme_color": "#4E3788",
+  "theme_color": "#101d2c",
   "categories": ["travel", "lifestyle"],
   "icons": [
     {
