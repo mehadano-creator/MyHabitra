@@ -5853,7 +5853,7 @@ function App() {
 
     let active = true;
     const channel = supabase
-      .channel(`myhabitra-messaging-${userId}`)
+      .channel(`locahome-messaging-${userId}`)
       .on(
         "postgres_changes",
         { event: "*", schema: "public", table: "conversations" },
