@@ -1478,3 +1478,384 @@
   .app .navbar .nav-links > *,
   .app .navbar .nav-actions > * { min-height: 38px !important; padding-inline: 10px !important; font-size: 11px !important; }
 }
+
+
+/* LocaHome owner workspace and publishing forms: final responsive pass. */
+.app .dashboard-section {
+  min-width: 0;
+  max-width: 1260px;
+}
+.app .dashboard-welcome {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 18px;
+}
+.app .dashboard-welcome > div { min-width: 0; }
+.app .dashboard-nav {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 9px;
+  max-width: 100%;
+}
+.app .dashboard-nav > * {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-width: 0;
+  max-width: 100%;
+  white-space: normal;
+  line-height: 1.35;
+}
+.app .dashboard-overview,
+.app .dashboard-role-section,
+.app .dashboard-listings-section,
+.app .dashboard-reservations-page,
+.app .dashboard-hotel-management-page,
+.app .hotel-management-page {
+  min-width: 0;
+  max-width: 100%;
+}
+.app .dashboard-stats,
+.app .dashboard-reservations-stats,
+.app .hotel-owner-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+.app .dashboard-list,
+.app .dashboard-reservations-results,
+.app .hotel-owner-bookings {
+  display: grid;
+  gap: 14px;
+}
+.app .dashboard-item {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr) auto auto auto;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+.app .dashboard-item > div { min-width: 0; overflow-wrap: anywhere; }
+.app .dashboard-item > img {
+  width: 112px;
+  height: 88px;
+  object-fit: cover;
+  border-radius: 12px;
+}
+.app .modal-backdrop {
+  padding: clamp(12px, 3vw, 28px);
+  overflow-y: auto;
+  align-items: flex-start;
+}
+.app .modal-card.form-card {
+  width: min(100%, 760px);
+  max-width: 760px;
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  overflow: hidden;
+  border-radius: 22px;
+}
+.app .modal-card.form-card .modal-body {
+  max-height: calc(100dvh - 90px);
+  padding: clamp(18px, 3vw, 30px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.app .property-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  min-width: 0;
+}
+.app .property-form > label,
+.app .property-form > label:not(.photo-file-control) {
+  display: block;
+  margin-top: 5px;
+  color: #263b37;
+  font-size: 13px;
+  font-weight: 750;
+}
+.app .property-form > input,
+.app .property-form > select,
+.app .property-form > textarea,
+.app .property-form .form-row input,
+.app .property-form .form-row select {
+  width: 100%;
+  min-width: 0;
+  min-height: 46px;
+  padding: 11px 13px;
+  border: 1px solid #dce7e2;
+  border-radius: 11px;
+  background: #fbfdfc;
+  color: #142b2b;
+}
+.app .property-form textarea { min-height: 120px; }
+.app .property-form .form-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  min-width: 0;
+}
+.app .property-form .form-row > div { min-width: 0; }
+.app .property-form fieldset {
+  min-width: 0;
+  margin: 8px 0;
+  padding: clamp(13px, 2vw, 20px);
+  border: 1px solid #e0eae5;
+  border-radius: 15px;
+  background: #fcfefd;
+}
+.app .property-form fieldset legend {
+  padding: 0 7px;
+  color: #1a3b34;
+  font-size: 13px;
+  font-weight: 800;
+}
+.app .listing-amenities-options {
+  min-width: 0;
+}
+.app .listing-amenity-group {
+  min-width: 0;
+  padding: 12px 0;
+  border-bottom: 1px solid #edf1ef;
+}
+.app .listing-amenity-group:last-child { border-bottom: 0; }
+.app .listing-amenity-group > .listing-amenities-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.app .listing-amenity-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 9px 10px;
+  border: 1px solid #e7eeea;
+  border-radius: 10px;
+  background: #fff;
+  color: #40524b;
+  font-size: 12px;
+}
+.app .listing-amenity-option input { flex: 0 0 auto; accent-color: #31c6a0; }
+.app .property-photo-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.app .property-photo-item {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid #e5ece8;
+  border-radius: 12px;
+  background: #fff;
+}
+.app .property-photo-item > img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+.app .property-photo-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  padding: 7px;
+}
+.app .property-photo-actions button {
+  flex: 1 1 auto;
+  min-width: 32px;
+  padding: 6px 8px;
+  font-size: 11px;
+}
+.app .photo-url-entry {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+}
+.app .photo-url-entry > * { min-width: 0; }
+.app .hotel-management-content {
+  width: min(100%, 1180px);
+  margin-inline: auto;
+}
+.app .hotel-owner-dashboard {
+  display: grid;
+  gap: 18px;
+  width: 100%;
+  min-width: 0;
+  padding: clamp(16px, 2.5vw, 28px);
+  border: 1px solid #e4ece7;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 12px 34px rgba(16, 29, 44, .055);
+}
+.app .hotel-owner-dashboard > *,
+.app .hotel-owner-form,
+.app .hotel-owner-grid,
+.app .hotel-owner-summary,
+.app .hotel-owner-list,
+.app .hotel-owner-bookings { min-width: 0; max-width: 100%; }
+.app .hotel-owner-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  padding: clamp(15px, 2.2vw, 22px);
+  border: 1px solid #e5ece8;
+  border-radius: 16px;
+  background: #fbfdfc;
+}
+.app .hotel-owner-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 13px;
+}
+.app .hotel-owner-form label {
+  display: grid;
+  gap: 7px;
+  min-width: 0;
+  color: #344b42;
+  font-size: 13px;
+  font-weight: 750;
+}
+.app .hotel-owner-form input:not([type="checkbox"]):not([type="file"]),
+.app .hotel-owner-form textarea,
+.app .hotel-owner-form select {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid #dce7e1;
+  border-radius: 10px;
+  background: #fff;
+  color: #172d27;
+}
+.app .hotel-feature-checks {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.app .hotel-feature-check {
+  display: flex !important;
+  align-items: center;
+  gap: 8px !important;
+  padding: 9px 10px;
+  border: 1px solid #e5ece8;
+  border-radius: 10px;
+  background: #fff;
+}
+.app .hotel-feature-check input { flex: 0 0 auto; accent-color: #31c6a0; }
+.app .hotel-owner-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+  padding: 16px;
+  border: 1px solid #e3ece7;
+  border-radius: 14px;
+  background: #f8fcfa;
+}
+.app .hotel-owner-list li {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  min-width: 0;
+  padding: 13px;
+  border: 1px solid #e8eeeb;
+  border-radius: 12px;
+  background: #fff;
+}
+.app .hotel-owner-booking {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  min-width: 0;
+  padding: 15px;
+  border: 1px solid #e5ece8;
+  border-radius: 13px;
+  background: #fff;
+}
+.app .hotel-booking-actions,
+.app .hotel-owner-form-actions,
+.app .hotel-rate-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.app .hotel-owner-photo-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 12px;
+}
+.app .hotel-owner-photo-item { min-width: 0; overflow: hidden; }
+.app .hotel-owner-photo-item img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+@media (max-width: 900px) {
+  .app .dashboard-section { width: calc(100% - 32px) !important; padding: 22px !important; }
+  .app .dashboard-item { grid-template-columns: 92px minmax(0, 1fr) auto auto; }
+  .app .dashboard-item > img { width: 92px; height: 76px; }
+  .app .dashboard-item .listing-delete-button { grid-column: 2 / -1; justify-self: start; }
+}
+@media (max-width: 640px) {
+  .app .dashboard-section { width: calc(100% - 24px) !important; padding: 15px !important; border-radius: 16px; }
+  .app .dashboard-welcome { align-items: stretch; flex-direction: column; }
+  .app .dashboard-welcome .dashboard-hotel-entry { width: 100%; }
+  .app .dashboard-nav {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px !important;
+    max-height: none !important;
+    overflow: visible !important;
+    padding: 10px !important;
+  }
+  .app .dashboard-nav > * {
+    width: 100%;
+    min-height: 44px;
+    padding: 9px 8px !important;
+    border-radius: 10px !important;
+    font-size: 12px;
+    text-align: center;
+  }
+  .app .dashboard-stats,
+  .app .dashboard-reservations-stats,
+  .app .hotel-owner-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+  .app .dashboard-item {
+    grid-template-columns: 76px minmax(0, 1fr);
+    gap: 10px;
+    padding: 12px !important;
+  }
+  .app .dashboard-item > img { grid-row: span 2; width: 76px; height: 70px; }
+  .app .dashboard-item > button { grid-column: 2; width: 100%; }
+  .app .dashboard-heading { align-items: flex-start; flex-direction: column; gap: 10px; }
+  .app .dashboard-heading > button { width: 100%; }
+  .app .property-form .form-row,
+  .app .hotel-owner-grid { grid-template-columns: minmax(0, 1fr); }
+  .app .listing-amenity-group > .listing-amenities-options { grid-template-columns: minmax(0, 1fr); }
+  .app .hotel-feature-checks { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .app .hotel-owner-dashboard { padding: 14px; border-radius: 15px; }
+  .app .hotel-owner-summary { align-items: flex-start; flex-direction: column; }
+  .app .hotel-owner-form-actions,
+  .app .hotel-booking-actions { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .app .hotel-owner-form-actions > button,
+  .app .hotel-booking-actions > button { width: 100%; }
+  .app .modal-card.form-card { width: 100%; max-height: calc(100dvh - 20px); border-radius: 16px; }
+  .app .modal-card.form-card .modal-body { max-height: calc(100dvh - 70px); padding: 16px; }
+  .app .property-photo-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .app .photo-url-entry { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 380px) {
+  .app .dashboard-nav { grid-template-columns: minmax(0, 1fr); }
+  .app .hotel-feature-checks { grid-template-columns: minmax(0, 1fr); }
+  .app .dashboard-stats,
+  .app .dashboard-reservations-stats,
+  .app .hotel-owner-stats { grid-template-columns: minmax(0, 1fr); }
+}
