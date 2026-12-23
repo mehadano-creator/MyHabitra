@@ -133,6 +133,29 @@ CREATE POLICY hotel_rooms_select_authenticated_visible
     )
   );
 
+-- Hotel mutations are authenticated-only; row checks still restrict ownership/admin actions.
+DROP POLICY IF EXISTS hotels_insert ON public.hotels;
+CREATE POLICY hotels_insert
+  ON public.hotels FOR INSERT TO authenticated
+  WITH CHECK (owner_id = (SELECT auth.uid()));
+
+DROP POLICY IF EXISTS hotels_update ON public.hotels;
+CREATE POLICY hotels_update
+  ON public.hotels FOR UPDATE TO authenticated
+  USING (
+    owner_id = (SELECT auth.uid())
+    OR (SELECT public.is_platform_admin())
+  )
+  WITH CHECK (
+    owner_id = (SELECT auth.uid())
+    OR (SELECT public.is_platform_admin())
+  );
+
+DROP POLICY IF EXISTS hotels_delete ON public.hotels;
+CREATE POLICY hotels_delete
+  ON public.hotels FOR DELETE TO authenticated
+  USING ((SELECT public.is_platform_admin()));
+
 -- Inventory is not publicly exposed by the client; keep its policy signed-in only.
 DROP POLICY IF EXISTS hotel_inventory_select_visible ON public.hotel_inventory;
 CREATE POLICY hotel_inventory_select_authenticated_visible
