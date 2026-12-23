@@ -1466,3 +1466,20 @@
 @media (max-width: 600px) {
   .hotel-waitlist-action { width: 100%; }
 }
+
+
+/* Guest booking cards: clearer status, dates and total on every screen. */
+.hotel-guest-booking-card { align-items: flex-start; }
+.hotel-guest-booking-main { flex: 1; min-width: 0; }
+.hotel-guest-booking-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.hotel-booking-status { display: inline-flex; align-items: center; width: fit-content; border-radius: 999px; padding: 5px 10px; font-size: 12px; font-weight: 750; line-height: 1.35; background: #eef1f4; color: #485563; }
+.hotel-booking-status.status-pending { background: #fff4d8; color: #855b08; }
+.hotel-booking-status.status-accepted, .hotel-booking-status.status-checked_out { background: #e5f7ef; color: #176b4b; }
+.hotel-booking-status.status-rejected, .hotel-booking-status.status-cancelled { background: #fcebea; color: #a13e38; }
+.hotel-guest-booking-dates { margin: 9px 0 6px !important; color: #596675; font-size: 13px; line-height: 1.6; }
+.hotel-guest-booking-total { display: inline-block; margin-top: 2px; color: #172b3b; font-size: 15px; font-weight: 800; }
+@media (max-width: 600px) {
+  .hotel-guest-booking-card { align-items: stretch; }
+  .hotel-guest-booking-heading { align-items: flex-start; }
+  .hotel-guest-booking-card > button { width: 100%; }
+}
