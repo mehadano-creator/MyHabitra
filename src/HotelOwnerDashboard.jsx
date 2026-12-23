@@ -29,6 +29,13 @@ const COUNTRY_CURRENCY = {
   Ukraine: "UAH", Israel: "ILS", Pakistan: "PKR", Bangladesh: "BDT",
   Nepal: "NPR", Iraq: "IQD", Jordan: "JOD"
 };
+function localDateString(date = new Date()) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
 function currencyForCountry(country) {
   const key = String(country || "").trim();
   const normalized = key.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase();
@@ -543,12 +550,21 @@ export default function HotelOwnerDashboard({ supabase, user, lang = "fr", baseT
     try {
       const { data: actionResult, error: actionError } = action === "cancel"
         ? await supabase.rpc("cancel_hotel_booking", { p_booking_id: bookingId })
-        : await supabase.rpc("respond_to_hotel_booking", { p_booking_id: bookingId, p_decision: action });
+        : action === "check_in" || action === "check_out"
+          ? await supabase.rpc("update_hotel_booking_stay_status", {
+              p_booking_id: bookingId,
+              p_new_status: action === "check_in" ? "checked_in" : "checked_out"
+            })
+          : await supabase.rpc("respond_to_hotel_booking", { p_booking_id: bookingId, p_decision: action });
       if (actionError) throw actionError;
-      if (action !== "cancel" && actionResult === false) {
+      if (action !== "cancel" && action !== "check_in" && action !== "check_out" && actionResult === false) {
         setNotice(lang === "ar" ? "انتهت صلاحية الطلب ولم يعد بالإمكان قبوله." : lang === "en" ? "This request expired and can no longer be accepted." : "Cette demande a expiré et ne peut plus être acceptée.");
       } else {
-        setNotice(t.bookingUpdated || "Booking updated.");
+        setNotice(action === "check_in"
+          ? (lang === "ar" ? "تم تسجيل دخول النزيل." : lang === "fr" ? "Arrivée du client enregistrée." : "Guest checked in.")
+          : action === "check_out"
+            ? (lang === "ar" ? "تم تسجيل مغادرة النزيل." : lang === "fr" ? "Départ du client enregistré." : "Guest checked out.")
+            : (t.bookingUpdated || "Booking updated."));
       }
       await refreshBookings(hotel.id);
     } catch (err) {
@@ -610,7 +626,11 @@ export default function HotelOwnerDashboard({ supabase, user, lang = "fr", baseT
                       <button type="button" className="secondary" disabled={bookingBusyId === booking.id} onClick={() => updateBooking(booking.id, "reject")}>{t.reject || (isArabic ? "رفض" : "Reject")}</button>
                     </>
                   )}
-                  {booking.status === "accepted" && <button type="button" className="secondary" disabled={bookingBusyId === booking.id} onClick={() => updateBooking(booking.id, "cancel")}>{t.cancel || "Cancel"}</button>}
+                  {booking.status === "accepted" && booking.check_in <= localDateString() && <button type="button" className="primary" disabled={bookingBusyId === booking.id} onClick={() => updateBooking(booking.id, "check_in")}>{isArabic ? "تسجيل الدخول" : isEnglish ? "Check in" : "Enregistrer l’arrivée"}</button>}
+                  {booking.status === "checked_in" && booking.check_out <= localDateString() && <button type="button" className="primary" disabled={bookingBusyId === booking.id} onClick={() => updateBooking(booking.id, "check_out")}>{isArabic ? "تسجيل المغادرة" : isEnglish ? "Check out" : "Enregistrer le départ"}</button>}
+                  {booking.status === "accepted" && booking.check_in <= localDateString() && <button type="button" className="primary" disabled={bookingBusyId === booking.id} onClick={() => updateBooking(booking.id, "check_in")}>{lang === "ar" ? "تسجيل الدخول" : lang === "fr" ? "Enregistrer l’arrivée" : "Check in"}</button>}
+                      {booking.status === "checked_in" && booking.check_out <= localDateString() && <button type="button" className="primary" disabled={bookingBusyId === booking.id} onClick={() => updateBooking(booking.id, "check_out")}>{lang === "ar" ? "تسجيل المغادرة" : lang === "fr" ? "Enregistrer le départ" : "Check out"}</button>}
+                      {booking.status === "accepted" && <button type="button" className="secondary" disabled={bookingBusyId === booking.id} onClick={() => updateBooking(booking.id, "cancel")}>{t.cancel || "Cancel"}</button>}
                 </div>
               </article>
             ))}
