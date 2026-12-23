@@ -752,12 +752,14 @@
 }
 
 
-/* Treat every dashboard destination as its own focused page. */
-.app[data-view^="manage-"] .dashboard-section > .dashboard-welcome,
-.app[data-view^="manage-"] .dashboard-section > .dashboard-nav {
+/* Treat only the account dashboard destinations as focused pages.
+   Standalone pages such as hotel registration also use .dashboard-section;
+   never hide their content. */
+.app[data-view^="manage-"] #dashboard.dashboard-section > .dashboard-welcome,
+.app[data-view^="manage-"] #dashboard.dashboard-section > .dashboard-nav {
   display: none !important;
 }
-.app[data-view^="manage-"] .dashboard-section > .dashboard-page-back {
+.app[data-view^="manage-"] #dashboard.dashboard-section > .dashboard-page-back {
   display: inline-flex !important;
   align-items: center;
   gap: 9px;
@@ -766,7 +768,7 @@
   padding: 9px 16px;
   border-radius: 999px;
 }
-.app[data-view^="manage-"] .dashboard-section > :not(.dashboard-page-back):not(#reservations):not(#stays):not(#booking-requests):not(#booking-history):not(#bookings):not(#properties-dashboard):not(#favorites-dashboard):not(#messages):not(#host-settings):not(#trust-center) {
+.app[data-view^="manage-"] #dashboard.dashboard-section > :not(.dashboard-page-back):not(#reservations):not(#stays):not(#booking-requests):not(#booking-history):not(#bookings):not(#properties-dashboard):not(#favorites-dashboard):not(#messages):not(#host-settings):not(#trust-center) {
   display: none !important;
 }
 .app[data-view="manage-stays"] .dashboard-section > #stays,
