@@ -4,17 +4,20 @@ const errorMessages = {
   fr: {
     title: "LocaHome rencontre un problème",
     description: "Une erreur inattendue a interrompu l’affichage. Rechargez la page pour réessayer.",
-    retry: "Recharger l’application"
+    retry: "Recharger l’application",
+    diagnostic: "Diagnostic technique"
   },
   en: {
     title: "LocaHome ran into a problem",
     description: "An unexpected error interrupted the page. Reload to try again.",
-    retry: "Reload the app"
+    retry: "Reload the app",
+    diagnostic: "Technical diagnostics"
   },
   ar: {
     title: "حدثت مشكلة في LocaHome",
     description: "أوقف خطأ غير متوقع عرض الصفحة. أعد تحميلها للمحاولة مجدداً.",
-    retry: "إعادة تحميل التطبيق"
+    retry: "إعادة تحميل التطبيق",
+    diagnostic: "التشخيص التقني"
   }
 };
 
@@ -34,14 +37,6 @@ export default class AppErrorBoundary extends Component {
       errorMessage: error?.message ?? String(error),
       componentStack: info.componentStack ?? ""
     });
-
-    if (import.meta.env.DEV) {
-      console.error("LocaHome development diagnostics:", {
-        message: error?.message ?? String(error),
-        stack: error?.stack,
-        componentStack: info.componentStack
-      });
-    }
   }
 
   render() {
@@ -59,13 +54,11 @@ export default class AppErrorBoundary extends Component {
         <section className="app-error-boundary__card" role="alert">
           <h1>{messages.title}</h1>
           <p>{messages.description}</p>
-          {import.meta.env.DEV && (
-            <details className="app-error-boundary__diagnostics">
-              <summary>Diagnostic technique</summary>
-              <pre>{this.state.errorMessage}</pre>
-              <pre>{this.state.componentStack}</pre>
-            </details>
-          )}
+          <details className="app-error-boundary__diagnostics">
+            <summary>{messages.diagnostic}</summary>
+            <pre>{this.state.errorMessage}</pre>
+            <pre>{this.state.componentStack}</pre>
+          </details>
           <button
             className="app-error-boundary__button"
             type="button"
