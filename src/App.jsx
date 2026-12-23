@@ -6352,7 +6352,7 @@ function App() {
       .eq("id", user.id)
       .maybeSingle();
     if (identityError) throw identityError;
-    if (!identityProfile?.identity_verified_at) throw new Error(t.bookingIdentityRequired);
+    if (!identityProfile?.identity_verified_at) throw new Error("identity_verification_required");
 
     const { data, error } = await supabase.rpc("request_rental_booking", {
       p_property_id: propertyId,
