@@ -7645,7 +7645,7 @@ function App() {
   function openMessagesFromFooter(event) {
     event.preventDefault();
     if (!requireLogin()) return;
-    navigateToHome("#messages");
+    openDashboardPage("manage-messages", "messages");
   }
 
   async function addProperty(e) {
@@ -8760,6 +8760,22 @@ function App() {
                   {unreadMessageCount > 0 && (
                     <span className="dashboard-nav-count">
                       {unreadMessageCount > 99 ? "99+" : unreadMessageCount}
+                    </span>
+                  )}
+                </a>
+                <a
+                  href="#notifications"
+                  onClick={(event) => {
+                    event.preventDefault();
+                    setNotificationPanelOpen(true);
+                    openDashboardPage("manage-messages", "messages");
+                  }}
+                >
+                  <span aria-hidden="true">🔔</span>
+                  {t.notifications}
+                  {visibleNotificationUnreadCount > 0 && (
+                    <span className="dashboard-nav-count">
+                      {visibleNotificationUnreadCount > 99 ? "99+" : visibleNotificationUnreadCount}
                     </span>
                   )}
                 </a>
