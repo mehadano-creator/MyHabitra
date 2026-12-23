@@ -1892,7 +1892,7 @@ function formatBookingPrice(price, currency, lang) {
   const locale = lang === "fr" ? "fr-FR" : lang === "ar" ? "ar-MA" : "en-US";
   return new Intl.NumberFormat(locale, {
     style: "currency",
-    currency: SUPPORTED_CURRENCIES.includes(currency) ? currency : "MAD",
+    currency: SUPPORTED_CURRENCIES.includes(currency) ? currency : "USD",
     minimumFractionDigits: 0,
     maximumFractionDigits: 2
   }).format(Number(price) || 0);
@@ -9939,7 +9939,7 @@ function App() {
                             <p>
                               📍 {property.city}
                               {property.country
-                                ? `, ${property.country === "France" ? t.france : property.country === "Morocco" ? t.morocco : property.country}`
+                                ? `, ${property.country}`
                                 : ""}
                             </p>
                             <strong>{formatPropertyPrice(property, formatPrice, t)}</strong>
@@ -10003,13 +10003,7 @@ function App() {
                             <th scope="row">{t.aiLocation}</th>
                             {chatMessage.comparison.map((property) => (
                               <td key={property.id}>
-                                {[property.city, property.country === "France"
-                                  ? t.france
-                                  : property.country === "Morocco"
-                                    ? t.morocco
-                                    : property.country]
-                                  .filter(Boolean)
-                                  .join(", ") || t.unspecified}
+                                {[property.city, property.country].filter(Boolean).join(", ") || t.unspecified}
                               </td>
                             ))}
                           </tr>
@@ -10708,7 +10702,7 @@ function App() {
                   <h3>{form.title.trim() || (lang === "ar" ? "عنوان العقار" : lang === "en" ? "Property title" : "Titre du logement")}</h3>
                   <p>{[form.city, form.country].filter(Boolean).join(", ")}</p>
                 </div>
-                <strong>{form.price ? formatPrice(Number(form.price), form.currency || "MAD") : "—"}<small> / {t.rentalPeriodSuffixes[form.rental_period] || ""}</small></strong>
+                <strong>{form.price ? formatPrice(Number(form.price), form.currency || getCurrencyForCountry(form.country)) : "—"}<small> / {t.rentalPeriodSuffixes[form.rental_period] || ""}</small></strong>
               </div>
               <div className="listing-preview-facts">
                 <span>{t.propertyTypeNames[form.property_type] || form.property_type}</span>
