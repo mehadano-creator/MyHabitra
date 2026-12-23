@@ -8588,8 +8588,8 @@ function App() {
 
             <div className="hero-visual">
               <img
-                src="https://images.unsplash.com/photo-1611892440504-42a792e24d32?w=1800&q=90"
-                alt=""
+                src="https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=1800&q=90"
+                alt={lang === "ar" ? "منزل عصري وسط مساحة خضراء" : lang === "en" ? "Modern home surrounded by greenery" : "Maison contemporaine entourée de verdure"}
                 fetchPriority="high"
               />
               <div className="hero-visual-caption">
