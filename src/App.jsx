@@ -6456,7 +6456,7 @@ function App() {
       setSelectedConversationId(conversation.id);
       setMessageText("");
       setContactError("");
-      navigateToHome("#messages");
+      openDashboardPage("manage-messages", "messages");
     } catch (error) {
       setContactError(t.conversationCreateError + error.message);
     } finally {
