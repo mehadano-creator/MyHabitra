@@ -8600,6 +8600,8 @@ function App() {
           lang={lang}
           baseT={t}
           onRequireLogin={requireLogin}
+          favorites={favorites}
+          onToggleFavorite={toggleFavorite}
           onManageHotel={() => {
             if (!requireLogin()) return;
             setAppView("manage-hotels");
@@ -9534,6 +9536,25 @@ function App() {
                   ) : (
                     <p className="dashboard-empty">{t.noFavorites}</p>
                   )}
+                  <div className="dashboard-favorite-hotels">
+                    <HotelMarketplace
+                      supabase={supabase}
+                      user={user}
+                      lang={lang}
+                      baseT={t}
+                      sharedStayType="Hotels"
+                      hideSearchBar
+                      favoritesOnly
+                      favorites={favorites}
+                      onToggleFavorite={toggleFavorite}
+                      onRequireLogin={requireLogin}
+                      onManageHotel={() => {
+                        if (!requireLogin()) return;
+                        setAppView("manage-hotels");
+                        window.scrollTo({ top: 0, behavior: "smooth" });
+                      }}
+                    />
+                  </div>
                 </div>
               )}
 
