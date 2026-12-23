@@ -1100,3 +1100,102 @@
   .app[data-view="home"] .properties-section .property-grid,
   .app[data-view="home"] .categories-section .category-grid { grid-template-columns:1fr !important; }
 }
+
+
+/* Restore LocaHome's original midnight / violet / mint brand palette.
+   Color-only override: keep the approved homepage layout and responsive sizing. */
+.app[data-view="home"] {
+  --lh-ink:#171832; --lh-muted:#697085; --lh-green:#8b25ee;
+  --lh-mint:#36e0c0; --lh-border:#e8e4f1; --lh-soft:#fbfaff;
+  color:#171832 !important; background:#fbfaff !important;
+}
+.app[data-view="home"] .navbar {
+  background:linear-gradient(105deg,#080d2a 0%,#11103b 68%,#171044 100%) !important;
+  border-bottom-color:rgba(255,255,255,.12) !important;
+  box-shadow:0 8px 28px rgba(7,13,42,.18) !important;
+}
+.app[data-view="home"] .navbar .nav-links a,
+.app[data-view="home"] .navbar .nav-links button,
+.app[data-view="home"] .navbar .nav-actions>*,
+.app[data-view="home"] .navbar .favorite-nav { color:#f6f4ff !important; }
+.app[data-view="home"] .navbar .nav-links a:hover,
+.app[data-view="home"] .navbar .nav-links button:hover,
+.app[data-view="home"] .navbar .nav-actions>*:hover {
+  background:rgba(255,255,255,.1) !important; color:#36e0c0 !important;
+}
+.app[data-view="home"] .navbar .nav-links a.active,
+.app[data-view="home"] .navbar .nav-links a[aria-current="page"] {
+  background:linear-gradient(100deg,#7622df,#4d20a9) !important; color:#fff !important;
+}
+.app[data-view="home"] .navbar .nav-actions .host-publish-nav,
+.app[data-view="home"] .navbar .nav-actions .add-nav {
+  background:linear-gradient(110deg,#a12cf4,#6818d2) !important;
+  color:#fff !important; box-shadow:0 6px 18px rgba(139,37,238,.24) !important;
+}
+.app[data-view="home"] .navbar .language-select {
+  color:#fff !important; background:rgba(255,255,255,.08) !important;
+  border:1px solid rgba(255,255,255,.25) !important;
+}
+.app[data-view="home"] .hero {
+  background:radial-gradient(ellipse at 88% 12%,rgba(54,224,192,.20),transparent 36%),
+    linear-gradient(135deg,#f5f0ff 0%,#fff 58%,#f0fbf4 100%) !important;
+}
+.app[data-view="home"] .hero .hero-kicker {
+  background:#dffaf3 !important; color:#315a87 !important;
+}
+.app[data-view="home"] .hero .hero-welcome { color:#302447 !important; }
+.app[data-view="home"] .hero .hero-welcome span { color:#8b25ee !important; }
+.app[data-view="home"] .hero .description { color:#766d83 !important; }
+.app[data-view="home"] .hero .hero-benefits span { color:#5f5870 !important; }
+.app[data-view="home"] .hero .hero-benefits i {
+  background:#dffaf3 !important; color:#168c78 !important;
+}
+.app[data-view="home"] .hero .hero-search {
+  border-color:#e8e3f2 !important; box-shadow:0 18px 55px rgba(48,36,71,.11) !important;
+}
+.app[data-view="home"] .hero .hero-search-fields>label {
+  border-color:#e4ddec !important; background:#fff !important;
+}
+.app[data-view="home"] .hero .hero-search-fields>label:focus-within {
+  border-color:#83d6a7 !important; box-shadow:0 0 0 3px rgba(169,235,197,.24) !important;
+}
+.app[data-view="home"] .hero .hero-search-fields .hero-search-button {
+  background:linear-gradient(110deg,#a126f0,#6815d0) !important;
+  color:#fff !important; box-shadow:0 7px 18px rgba(111,24,207,.22) !important;
+}
+.app[data-view="home"] .home-quick-link {
+  border-color:#e8e3f2 !important; color:#302447 !important;
+}
+.app[data-view="home"] .home-quick-link-primary,
+.app[data-view="home"] .home-quick-link:hover {
+  background:linear-gradient(110deg,#f3eaff,#fff) !important;
+  border-color:#d9c6f4 !important;
+}
+.app[data-view="home"] .home-quick-icon,
+.app[data-view="home"] .categories-section .category-card>span:first-child,
+.app[data-view="home"] .why-section .why-icon,
+.app[data-view="home"] .support-contact-icon { color:#8b25ee !important; }
+.app[data-view="home"] .home-trust-strip {
+  border-color:#e7e0f4 !important;
+  background:linear-gradient(100deg,#f2eaff,#f2fbf8) !important;
+}
+.app[data-view="home"] .home-trust-item span { color:#8b25ee !important; }
+.app[data-view="home"] .section-heading .eyebrow,
+.app[data-view="home"] .why-heading .eyebrow,
+.app[data-view="home"] .support-intro .eyebrow { color:#7720d0 !important; }
+.app[data-view="home"] .section-heading h2,
+.app[data-view="home"] .why-heading h2,
+.app[data-view="home"] .support-intro h2 { color:#4e3788 !important; }
+.app[data-view="home"] .section-heading .text-link,
+.app[data-view="home"] .featured-section .property-footer .price,
+.app[data-view="home"] .properties-section .property-footer .price { color:#6818cb !important; }
+.app[data-view="home"] .featured-section .property-card,
+.app[data-view="home"] .properties-section .property-card,
+.app[data-view="home"] .categories-section .category-card,
+.app[data-view="home"] .why-section .why-card {
+  border-color:#e9e3f2 !important; box-shadow:0 6px 22px rgba(48,36,71,.05) !important;
+}
+.app[data-view="home"] .support-section {
+  border-color:#e2eee8 !important;
+  background:linear-gradient(120deg,#f2eaff,#f0fbf4 58%,#fff) !important;
+}
