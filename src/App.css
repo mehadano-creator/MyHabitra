@@ -6187,7 +6187,6 @@ body,
 
 .dashboard-nav a:hover,
 .dashboard-nav a:focus-visible,
-.dashboard-nav button:focus-visible,
 .dashboard-nav button:hover,
 .dashboard-nav button:focus-visible {
   border-color: #9cddc7;
@@ -6370,6 +6369,7 @@ body,
 }
 
 .dashboard-nav a:focus-visible,
+.dashboard-nav button:focus-visible,
 .dashboard-overview .stat-card:focus-visible {
   outline: 3px solid #00c99a75;
   outline-offset: 3px;
