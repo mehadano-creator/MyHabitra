@@ -6440,17 +6440,34 @@ function App() {
   async function handleLogout() {
     if (!supabase) return;
 
-    const { error } = await supabase.auth.signOut();
+    try {
+      const { error } = await supabase.auth.signOut();
+      if (error) throw error;
 
-    if (error) {
-      alert(error.message);
-      return;
+      setUser(null);
+      setShowForm(false);
+      setProfileEditing(false);
+      setAuthMessage("");
+      setMyProfileRoute(false);
+      setPublicProfileId(null);
+      setPropertyRouteId(null);
+      setDetailProperty(null);
+      setSelectedConversationId(null);
+      setNotificationPanelOpen(false);
+      setMobileNavOpen(false);
+      setAppView("home");
+      window.history.replaceState(null, "", "/");
+      window.scrollTo({ top: 0, behavior: "auto" });
+    } catch (error) {
+      setAuthMessage(
+        lang === "ar"
+          ? "تعذر تسجيل الخروج. تحقق من الاتصال وحاول مجدداً."
+          : lang === "en"
+            ? "Could not sign out. Check your connection and try again."
+            : "Déconnexion impossible. Vérifiez votre connexion puis réessayez."
+      );
+      console.error("LocaHome sign-out failed:", error);
     }
-
-    setUser(null);
-    setShowForm(false);
-    setProfileEditing(false);
-    setAuthMessage("");
   }
 
   function editProfile() {
