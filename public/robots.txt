@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://locahome.mehadano.workers.dev/sitemap.xml
+Sitemap: https://applocahome.mehadano.workers.dev/sitemap.xml
