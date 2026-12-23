@@ -9244,6 +9244,21 @@ function App() {
               ))}
             </select>
 
+            <select
+              className="search-sort-select"
+              aria-label={t.sortBy}
+              title={t.sortBy}
+              value={advancedFilters.sort}
+              onChange={(e) => setAdvancedFilters((current) => ({
+                ...current,
+                sort: e.target.value
+              }))}
+            >
+              <option value="newest">{t.newestFirst}</option>
+              <option value="priceAscending">{t.priceAscending}</option>
+              <option value="priceDescending">{t.priceDescending}</option>
+            </select>
+
             {showFavorites && (
               <button className="clear-btn" onClick={() => setShowFavorites(false)}>
                 {t.showAll}
