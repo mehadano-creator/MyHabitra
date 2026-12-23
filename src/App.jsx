@@ -11,6 +11,15 @@ import "./App.css";
 import "./locahome-theme.css";
 import "./locahome-experience.css";
 
+const SUPPORTED_CURRENCIES = [
+  "AED", "ARS", "AUD", "BDT", "BHD", "BRL", "CAD", "CHF", "CLP", "CNY",
+  "COP", "CZK", "DKK", "DZD", "EGP", "EUR", "GBP", "GHS", "HKD", "HUF",
+  "IDR", "ILS", "INR", "IQD", "JOD", "JPY", "KES", "KRW", "KWD", "MAD",
+  "MXN", "MYR", "NGN", "NOK", "NPR", "NZD", "OMR", "PEN", "PHP", "PKR",
+  "PLN", "QAR", "RON", "SAR", "SEK", "SGD", "THB", "TND", "TRY", "TWD",
+  "TZS", "UAH", "UGX", "USD", "VND", "XOF", "XAF", "ZAR"
+];
+
 const translations = {
   fr: {
     home: "Accueil", explore: "Explorer", hotelsNav: "Hôtels", manage: "Gestion",
@@ -54,7 +63,7 @@ const translations = {
     whyToolsTitle: "Tout au même endroit",
     whyToolsDesc: "Recherche avancée, favoris, profil, messagerie et assistant réunis dans un espace unique.",
     whyMarketsTitle: "Un marché, une expérience fluide",
-    whyMarketsDesc: "Une expérience de location claire et cohérente, pensée autour du marché marocain.",
+    whyMarketsDesc: "Une expérience de location internationale, adaptée aux destinations et aux marchés locaux.",
     propertiesLoadError: "Impossible de charger les annonces : ",
     listingsNotConfigured: "Connectez Supabase pour afficher les annonces réelles.",
     noImage: "Aucune photo fournie",
@@ -590,7 +599,7 @@ const translations = {
     whyToolsTitle: "One connected space",
     whyToolsDesc: "Advanced search, favorites, profiles, messaging, and the assistant in one place.",
     whyMarketsTitle: "One marketplace, a smoother experience",
-    whyMarketsDesc: "A clear rental experience designed around the Moroccan market.",
+    whyMarketsDesc: "A global rental experience adapted to local destinations and markets.",
     propertiesLoadError: "Could not load listings: ",
     listingsNotConfigured: "Connect Supabase to display real property listings.",
     noImage: "No photo provided",
@@ -1125,7 +1134,7 @@ const translations = {
     whyToolsTitle: "مساحة متكاملة",
     whyToolsDesc: "بحث متقدم ومفضلة وملفات شخصية ورسائل ومساعد في مكان واحد.",
     whyMarketsTitle: "سوق واحد وتجربة سلسة",
-    whyMarketsDesc: "تجربة كراء واضحة وسهلة مصممة حول السوق المغربي.",
+    whyMarketsDesc: "تجربة كراء عالمية واضحة وسهلة، تتكيف مع الوجهات والأسواق المحلية.",
     propertiesLoadError: "تعذر تحميل الإعلانات: ",
     listingsNotConfigured: "اربط Supabase لعرض إعلانات عقارية حقيقية.",
     noImage: "لم يتم توفير صورة",
@@ -1728,6 +1737,7 @@ const emptyPropertyForm = {
   title: "",
   city: "",
   country: "Morocco",
+  currency: "MAD",
   property_type: "Apartment",
   type: "Rent",
   rental_period: "monthly",
@@ -1859,7 +1869,7 @@ function formatBookingPrice(price, currency, lang) {
   const locale = lang === "fr" ? "fr-FR" : lang === "ar" ? "ar-MA" : "en-US";
   return new Intl.NumberFormat(locale, {
     style: "currency",
-    currency: ["MAD", "EUR"].includes(currency) ? currency : "MAD",
+    currency: SUPPORTED_CURRENCIES.includes(currency) ? currency : "MAD",
     minimumFractionDigits: 0,
     maximumFractionDigits: 2
   }).format(Number(price) || 0);
@@ -1873,7 +1883,7 @@ function isBookingRangeAvailable(checkIn, checkOut, periods) {
 }
 
 function getPriceUnitLabel(currency, purpose, t) {
-  const currencyLabel = currency === "All" ? "MAD / EUR" : currency;
+  const currencyLabel = currency === "All" ? (lang === "ar" ? "جميع العملات" : lang === "fr" ? "Toutes les devises" : "All currencies") : currency;
   const periodSuffix = rentalPeriodValues.includes(purpose)
     ? t.rentalPeriodSuffixes[purpose]
     : null;
@@ -3580,7 +3590,7 @@ function normalizeProfile(profileData) {
     ...profileData,
     full_name: profileData?.full_name || "",
     phone: profileData?.phone || "",
-    country: profileData?.country === "France" ? "France" : "Morocco",
+    country: profileData?.country || "Morocco",
     city: profileData?.city || "",
     avatar_url: profileData?.avatar_url || "",
     roles
@@ -3607,7 +3617,7 @@ function filterAndSortProperties(
     const matchesCountry = filters.country === "All"
       || (filters.country === "Unspecified"
         ? !property.country
-        : property.country === filters.country);
+        : String(property.country || "").trim().toLocaleLowerCase() === String(filters.country || "").trim().toLocaleLowerCase());
     const normalizedCity = filters.city.trim().toLowerCase();
     const matchesCity = !normalizedCity
       || (property.city || "").toLowerCase().includes(normalizedCity);
@@ -5337,7 +5347,7 @@ function App() {
         if (advancedFilters.country === "Unspecified") {
           query = query.is("country", null);
         } else if (advancedFilters.country !== "All") {
-          query = query.eq("country", advancedFilters.country);
+          query = query.ilike("country", advancedFilters.country.trim());
         }
         if (advancedFilters.city.trim()) {
           query = query.ilike("city", `%${advancedFilters.city.trim()}%`);
@@ -6242,17 +6252,17 @@ function App() {
                       </div>
                       <div>
                         <label htmlFor="profile-country">{t.country}</label>
-                        <select
+                        <input
                           id="profile-country"
+                          type="text"
+                          autoComplete="country-name"
                           value={profileDraft.country}
+                          placeholder={lang === "ar" ? "البلد" : lang === "fr" ? "Pays" : "Country"}
                           onChange={(e) => setProfileDraft({
                             ...profileDraft,
                             country: e.target.value
                           })}
-                        >
-                          <option value="Morocco">{t.morocco}</option>
-                          <option value="France">{t.france}</option>
-                        </select>
+                        />
                       </div>
                     </div>
 
@@ -6941,7 +6951,7 @@ function App() {
 
   const marketCurrency = profile?.country === "France" ? "EUR" : "MAD";
   const formatPrice = (price, currency = marketCurrency) => {
-    const displayCurrency = ["MAD", "EUR"].includes(currency)
+    const displayCurrency = SUPPORTED_CURRENCIES.includes(currency)
       ? currency
       : marketCurrency;
 
@@ -7712,7 +7722,8 @@ function App() {
       ...emptyPropertyForm,
       title: property.title || "",
       city: property.city || "",
-      country: property.country === "France" ? "France" : "Morocco",
+      country: property.country || profile?.country || "Morocco",
+      currency: property.currency || "MAD",
       property_type: property.property_type || "Apartment",
       type: property.type || "Rent",
       rental_period: property.rental_period || "monthly",
@@ -7998,7 +8009,7 @@ function App() {
         bedrooms: Number(form.bedrooms),
         bathrooms: Number(form.bathrooms),
         amenities: Array.isArray(form.amenities) ? form.amenities : [],
-        currency: form.country === "France" ? "EUR" : "MAD",
+        currency: form.currency || "MAD",
         image: photoUrls[0] || "",
         images: photoUrls,
         description: form.description.trim()
@@ -8535,8 +8546,7 @@ function App() {
                         value={heroCurrency}
                         onChange={(event) => setHeroCurrency(event.target.value)}
                       >
-                        <option value="MAD">MAD</option>
-                        <option value="EUR">EUR</option>
+                        {SUPPORTED_CURRENCIES.map((currencyCode) => <option key={currencyCode} value={currencyCode}>{currencyCode}</option>)}
                       </select>
                     </div>
                   </label>
@@ -8753,19 +8763,16 @@ function App() {
               <div className="advanced-filter-grid">
                 <div className="search-filter-field">
                   <label htmlFor="search-country">{t.country}</label>
-                  <select
+                  <input
                     id="search-country"
-                    value={advancedFilters.country}
+                    type="text"
+                    value={advancedFilters.country === "All" ? "" : advancedFilters.country}
+                    placeholder={lang === "ar" ? "جميع البلدان أو اكتب بلداً" : lang === "fr" ? "Tous les pays ou saisir un pays" : "All countries or enter a country"}
                     onChange={(e) => setAdvancedFilters((current) => ({
                       ...current,
-                      country: e.target.value
+                      country: e.target.value.trim() || "All"
                     }))}
-                  >
-                    <option value="All">{t.allOptions}</option>
-                    <option value="Morocco">{t.morocco}</option>
-                    <option value="France">{t.france}</option>
-                    <option value="Unspecified">{t.unspecified}</option>
-                  </select>
+                  />
                 </div>
 
                 <div className="search-filter-field">
@@ -8825,8 +8832,7 @@ function App() {
                     }))}
                   >
                     <option value="All">{t.allOptions}</option>
-                    <option value="MAD">MAD</option>
-                    <option value="EUR">EUR</option>
+                    {SUPPORTED_CURRENCIES.map((currencyCode) => <option key={currencyCode} value={currencyCode}>{currencyCode}</option>)}
                   </select>
                 </div>
 
@@ -10078,8 +10084,7 @@ function App() {
                       value={assistantBudgetCurrency}
                       onChange={(event) => setAssistantBudgetCurrency(event.target.value)}
                     >
-                      <option value="MAD">MAD</option>
-                      <option value="EUR">EUR</option>
+                      {SUPPORTED_CURRENCIES.map((currencyCode) => <option key={currencyCode} value={currencyCode}>{currencyCode}</option>)}
                     </select>
                   </div>
                 </div>
@@ -10230,8 +10235,7 @@ function App() {
                         currency: event.target.value
                       }))}
                     >
-                      <option value="MAD">MAD</option>
-                      <option value="EUR">EUR</option>
+                      {SUPPORTED_CURRENCIES.map((currencyCode) => <option key={currencyCode} value={currencyCode}>{currencyCode}</option>)}
                     </select>
                   </div>
                 </div>
@@ -10358,18 +10362,27 @@ function App() {
                 <input required value={form.city} onChange={(e) => setForm({ ...form, city: e.target.value })} placeholder="Casablanca" />
 
                 <label htmlFor="listing-country">{t.country}</label>
-                <select
+                <input
                   id="listing-country"
+                  type="text"
                   required
+                  autoComplete="country-name"
                   value={form.country}
+                  placeholder={lang === "ar" ? "اكتب البلد" : lang === "fr" ? "Saisissez le pays" : "Enter country"}
                   onChange={(e) => { setForm({ ...form, country: e.target.value }); setMapLocation({ latitude: null, longitude: null }); }}
+                />
+
+                <label htmlFor="listing-currency">{t.currency}</label>
+                <select
+                  id="listing-currency"
+                  required
+                  value={form.currency}
+                  onChange={(e) => setForm({ ...form, currency: e.target.value })}
                 >
-                  <option value="Morocco">{t.morocco}</option>
-                  <option value="France">{t.france}</option>
+                  {SUPPORTED_CURRENCIES.map((currencyCode) => <option key={currencyCode} value={currencyCode}>{currencyCode}</option>)}
                 </select>
 
                 <MoroccoMapPicker
-                  key={form.country}
                   country={form.country}
                   lang={lang}
                   value={mapLocation}
@@ -10477,7 +10490,7 @@ function App() {
                   )}
 
                 <label>
-                  {t.price} ({form.country === "France" ? "EUR" : "MAD"}
+                  {t.price} ({form.currency || "MAD"}
                   {form.type === "Rent"
                     ? `/${t.rentalPeriodSuffixes[form.rental_period]}`
                     : ""})
@@ -10674,7 +10687,7 @@ function App() {
                   <h3>{form.title.trim() || (lang === "ar" ? "عنوان العقار" : lang === "en" ? "Property title" : "Titre du logement")}</h3>
                   <p>{[form.city, form.country === "France" ? "France" : "Maroc"].filter(Boolean).join(", ")}</p>
                 </div>
-                <strong>{form.price ? formatPrice(Number(form.price), form.country === "France" ? "EUR" : "MAD") : "—"}<small> / {t.rentalPeriodSuffixes[form.rental_period] || ""}</small></strong>
+                <strong>{form.price ? formatPrice(Number(form.price), form.currency || "MAD") : "—"}<small> / {t.rentalPeriodSuffixes[form.rental_period] || ""}</small></strong>
               </div>
               <div className="listing-preview-facts">
                 <span>{t.propertyTypeNames[form.property_type] || form.property_type}</span>
