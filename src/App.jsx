@@ -8587,7 +8587,7 @@ function App() {
 
             <div className="hero-visual">
               <img
-                src="https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?w=1400&q=85"
+                src="https://images.unsplash.com/photo-1611892440504-42a792e24d32?w=1800&q=90"
                 alt=""
                 fetchPriority="high"
               />
