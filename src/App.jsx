@@ -9058,8 +9058,23 @@ function App() {
           {user ? (
             <>
               <header className="dashboard-welcome">
-                <h2>{t.dashboard}</h2>
-                <p>{t.dashboardSubtitle}</p>
+                <div>
+                  <h2>{t.dashboard}</h2>
+                  <p>{t.dashboardSubtitle}</p>
+                </div>
+                <button
+                  type="button"
+                  className="primary dashboard-hotel-entry"
+                  onClick={() => {
+                    setAppView("manage-hotels");
+                    setMobileNavOpen(false);
+                    setNotificationPanelOpen(false);
+                    window.scrollTo({ top: 0, behavior: "smooth" });
+                  }}
+                >
+                  <span aria-hidden="true">▤</span>
+                  {lang === "ar" ? "أضف فندقك / رياضك" : lang === "en" ? "Add your hotel / riad" : "Ajouter mon hôtel / riad"}
+                </button>
               </header>
 
               <nav className="dashboard-nav" aria-label={t.dashboardNavigation}>
