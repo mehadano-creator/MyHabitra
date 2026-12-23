@@ -8665,7 +8665,7 @@ function App() {
                 </button>
               )}
 
-              {(canManageListings || canRequestRentalBookings) && (
+              {appView === "manage" && (canManageListings || canRequestRentalBookings) && (
                 <section className="dashboard-overview" id="bookings">
                   <div className="dashboard-heading">
                     <h3>{t.bookings}</h3>
@@ -8719,12 +8719,14 @@ function App() {
                 </section>
               )}
 
-              {canManageListings && <HostSettings supabase={supabase} user={user} lang={lang} />}
+              {canManageListings && (appView === "manage" || appView === "manage-settings") && (
+                <HostSettings supabase={supabase} user={user} lang={lang} baseT={t} />
+              )}
 
-              {renderProfileSection()}
+              {(appView === "manage" || appView === "manage-trust") && renderProfileSection()}
 
 
-              {canManageListings && (
+              {canManageListings && (appView === "manage" || appView === "manage-listings") && (
                 <div
                   className="dashboard-role-section dashboard-listings-section"
                   id="properties-dashboard"
@@ -8830,8 +8832,7 @@ function App() {
                 </div>
               )}
 
-              {(canManageListings || canRequestRentalBookings) && (
-                <>
+              {(canManageListings || canRequestRentalBookings) && (appView === "manage" || appView === "manage-stays") && (
                   <section
                     className="dashboard-role-section dashboard-stays-section"
                     id="stays"
@@ -8846,7 +8847,9 @@ function App() {
                       && !bookingsError
                       && <p className="dashboard-empty">{t.noActiveStays}</p>}
                   </section>
+              )}
 
+              {(canManageListings || canRequestRentalBookings) && (appView === "manage" || appView === "manage-requests") && (
                   <section
                     className="dashboard-role-section dashboard-requests-section"
                     id="booking-requests"
@@ -8863,7 +8866,7 @@ function App() {
                     )}
                   </section>
 
-                  {bookingHistoryEntries.length > 0 && (
+              {(canManageListings || canRequestRentalBookings) && (appView === "manage" || appView === "manage-history") && bookingHistoryEntries.length > 0 && (
                     <section
                       className="dashboard-role-section dashboard-history-section"
                       id="booking-history"
@@ -8873,11 +8876,9 @@ function App() {
                       </div>
                       {renderBookingCards(bookingHistoryEntries)}
                     </section>
-                  )}
-                </>
               )}
 
-              {canReviewSavedProperties && (
+              {canReviewSavedProperties && (appView === "manage" || appView === "manage-favorites") && (
                 <div
                   className="dashboard-role-section dashboard-favorites-section"
                   id="favorites-dashboard"
@@ -8912,6 +8913,7 @@ function App() {
 
 
 
+              {(appView === "manage" || appView === "manage-messages") && (
               <section className="dashboard-role-section messaging-section" id="messages">
                 <div className="dashboard-heading">
                   <h3>{t.messagesAndNotifications}</h3>
@@ -9200,6 +9202,7 @@ function App() {
                   </div>
                 </div>
               </section>
+              )}
             </>
           ) : (
             <div className="empty-state">
