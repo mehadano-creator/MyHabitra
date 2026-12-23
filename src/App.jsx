@@ -7,6 +7,7 @@ import HotelGuestBookings from "./HotelGuestBookings.jsx";
 import PublicProfilePage from "./PublicProfilePage.jsx";
 import MoroccoMapPicker from "./MoroccoMapPicker.jsx";
 import SearchResultsMap from "./SearchResultsMap.jsx";
+import LegalCenter from "./LegalCenter.jsx";
 import "./App.css";
 import "./locahome-theme.css";
 import "./locahome-experience.css";
@@ -5061,6 +5062,9 @@ function App() {
       hotels: lang === "ar" ? "الفنادق والرياض | LocaHome" : lang === "en" ? "Hotels & Riads | LocaHome" : "Hôtels et riads | LocaHome",
       explore: lang === "ar" ? "استكشف أماكن الإقامة | LocaHome" : lang === "en" ? "Explore rentals | LocaHome" : "Explorer les locations | LocaHome",
       "manage-hotels": lang === "ar" ? "إدارة الفندق | LocaHome" : lang === "en" ? "Manage your hotel | LocaHome" : "Gérer votre hôtel | LocaHome",
+      "legal-terms": lang === "ar" ? "شروط الاستخدام | LocaHome" : lang === "en" ? "Terms of use | LocaHome" : "Conditions d’utilisation | LocaHome",
+      "legal-privacy": lang === "ar" ? "الخصوصية | LocaHome" : lang === "en" ? "Privacy | LocaHome" : "Confidentialité | LocaHome",
+      "legal-cancellation": lang === "ar" ? "سياسة الإلغاء | LocaHome" : lang === "en" ? "Cancellation policy | LocaHome" : "Politique d’annulation | LocaHome",
     };
     const pageTitle = isPropertyPage && detailProperty?.title
       ? `${detailProperty.title} | LocaHome`
@@ -8761,6 +8765,15 @@ function App() {
             onVerifyIdentity={openIdentityVerification}
             onSubmitReport={submitMarketplaceReport}
           />
+        ) : appView.startsWith("legal-") ? (
+          <LegalCenter
+            lang={lang}
+            documentType={appView.slice("legal-".length)}
+            onBack={() => {
+              setAppView("home");
+              window.history.pushState(null, "", "/#home");
+            }}
+          />
         ) : appView === "manage-hotels" ? (
           <section className="hotel-management-page dashboard-hotel-management-page" id="my-hotel">
             <div className="hotel-management-content">
@@ -10632,6 +10645,12 @@ function App() {
           <a href="#support">{t.supportNav} <span aria-hidden="true">→</span></a>
           <a href="tel:+212663861353" dir="ltr">0663861353</a>
           <a href="mailto:mehadano@gmail.com" dir="ltr">mehadano@gmail.com</a>
+        </div>
+        <div className="footer-column footer-legal">
+          <h2>{lang === "ar" ? "معلومات قانونية" : lang === "en" ? "Legal" : "Informations légales"}</h2>
+          <button type="button" onClick={() => setAppView("legal-terms")}>{lang === "ar" ? "شروط الاستخدام" : lang === "en" ? "Terms of use" : "Conditions d’utilisation"}</button>
+          <button type="button" onClick={() => setAppView("legal-privacy")}>{lang === "ar" ? "سياسة الخصوصية" : lang === "en" ? "Privacy policy" : "Politique de confidentialité"}</button>
+          <button type="button" onClick={() => setAppView("legal-cancellation")}>{lang === "ar" ? "سياسة الإلغاء" : lang === "en" ? "Cancellation policy" : "Politique d’annulation"}</button>
         </div>
         <div className="footer-language">
           <label htmlFor="footer-language">{t.footerLanguage}</label>
