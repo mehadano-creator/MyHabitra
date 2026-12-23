@@ -8494,6 +8494,11 @@ function App() {
                 {lang === "ar" ? <>تحكّم في <span>إقامتك.</span></> : lang === "en" ? <>Control your <span>stay.</span></> : <>Contrôlez votre <span>séjour.</span></>}
               </p>
               <p className="description">{lang === "ar" ? "احجز الفنادق والشقق وبيوت العطلات في مختلف أنحاء العالم، بكل سهولة." : lang === "en" ? "Book hotels, apartments and holiday stays around the world, with ease." : "Réservez des hôtels, des appartements et des locations de vacances partout dans le monde, en toute simplicité."}</p>
+              <div className="hero-benefits" aria-label={lang === "ar" ? "مزايا LocaHome" : lang === "en" ? "LocaHome benefits" : "Avantages LocaHome"}>
+                <span><i aria-hidden="true">✓</i>{lang === "ar" ? "طلبات حجز آمنة" : lang === "en" ? "Secure booking requests" : "Demandes sécurisées"}</span>
+                <span><i aria-hidden="true">↗</i>{lang === "ar" ? "اكتشف إقامات حول العالم" : lang === "en" ? "Stays around the world" : "Séjours partout dans le monde"}</span>
+                <span><i aria-hidden="true">✆</i>{lang === "ar" ? "مساعدة عند الحاجة" : lang === "en" ? "Support when you need it" : "Assistance à votre écoute"}</span>
+              </div>
 
               <form className="hero-search" onSubmit={submitHeroSearch}>
                 <h2>{lang === "ar" ? "إلى أين تحب أن تذهب؟" : lang === "en" ? "Where would you love to go?" : "Où aimeriez-vous séjourner ?"}</h2>
