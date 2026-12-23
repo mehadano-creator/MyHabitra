@@ -8437,10 +8437,10 @@ function App() {
               <nav className="dashboard-nav" aria-label={t.dashboardNavigation}>
                 {(canManageListings || canRequestRentalBookings) && (
                   <>
-                    <a href="#stays"><span aria-hidden="true">◷</span>{t.upcomingAndActive}</a>
-                    <a href="#booking-requests"><span aria-hidden="true">↗</span>{t.bookingRequests}</a>
+                    <a href="#stays" onClick={(event) => { event.preventDefault(); setAppView("manage-stays"); }}><span aria-hidden="true">◷</span>{t.upcomingAndActive}</a>
+                    <a href="#booking-requests" onClick={(event) => { event.preventDefault(); setAppView("manage-requests"); }}><span aria-hidden="true">↗</span>{t.bookingRequests}</a>
                     {bookingHistoryEntries.length > 0 && (
-                      <a href="#booking-history">
+                      <a href="#booking-history" onClick={(event) => { event.preventDefault(); setAppView("manage-history"); }}>
                         <span aria-hidden="true">▤</span>{t.bookingHistory}
                       </a>
                     )}
@@ -8450,7 +8450,7 @@ function App() {
                   href="#messages"
                   onClick={(event) => {
                     event.preventDefault();
-                    navigateToHome("#messages");
+                    setAppView("manage-messages");
                   }}
                 >
                   <span aria-hidden="true">✉</span>
@@ -8462,13 +8462,13 @@ function App() {
                   )}
                 </a>
                 {canManageListings && (
-                  <a href="#properties-dashboard"><span aria-hidden="true">⌂</span>{lang === "ar" ? "منشوراتي" : lang === "en" ? "My listings" : "Mes annonces"}</a>
+                  <a href="#properties-dashboard" onClick={(event) => { event.preventDefault(); setAppView("manage-listings"); }}><span aria-hidden="true">⌂</span>{lang === "ar" ? "منشوراتي" : lang === "en" ? "My listings" : "Mes annonces"}</a>
                 )}
                 {canReviewSavedProperties && (
-                  <a href="#favorites-dashboard"><span aria-hidden="true">♡</span>{t.myFavorites}</a>
+                  <a href="#favorites-dashboard" onClick={(event) => { event.preventDefault(); setAppView("manage-favorites"); }}><span aria-hidden="true">♡</span>{t.myFavorites}</a>
                 )}
-                {canManageListings && <a href="#host-settings"><span aria-hidden="true">⚙</span>{lang === "ar" ? "إعدادات المضيف" : lang === "en" ? "Host settings" : "Paramètres hôte"}</a>}
-                <a href="#trust-center"><span aria-hidden="true">✓</span>{t.trustCenter}</a>
+                {canManageListings && <a href="#host-settings" onClick={(event) => { event.preventDefault(); setAppView("manage-settings"); }}><span aria-hidden="true">⚙</span>{lang === "ar" ? "إعدادات المضيف" : lang === "en" ? "Host settings" : "Paramètres hôte"}</a>}
+                <a href="#trust-center" onClick={(event) => { event.preventDefault(); setAppView("manage-trust"); }}><span aria-hidden="true">✓</span>{t.trustCenter}</a>
               </nav>
 
               {(canManageListings || canRequestRentalBookings) && (
