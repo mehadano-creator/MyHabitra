@@ -652,6 +652,7 @@ const translations = {
       rejected: "Refusée",
       cancelled: "Annulée",
       completed: "Terminée",
+      checked_out: "Départ effectué",
       expired: "Expirée"
     },
     bookingNotificationTypes: {
@@ -1202,6 +1203,7 @@ const translations = {
       rejected: "Rejected",
       cancelled: "Cancelled",
       completed: "Completed",
+      checked_out: "Checked out",
       expired: "Expired"
     },
     bookingNotificationTypes: {
@@ -1750,6 +1752,7 @@ const translations = {
       rejected: "مرفوض",
       cancelled: "ملغى",
       completed: "مكتمل",
+      checked_out: "تم تسجيل المغادرة",
       expired: "انتهت صلاحيتها"
     },
     bookingNotificationTypes: {
