@@ -552,14 +552,14 @@ export default function HotelOwnerDashboard({ supabase, user, lang = "fr", baseT
 
       {!loading && hotel && !creatingHotel && (
         <>
-          {hotels.length > 0 && <div className="hotel-owner-form hotel-selector">
-            <label>{t.selectHotel || (lang === "ar" ? "اختر الفندق" : lang === "fr" ? "Choisir un hôtel" : "Select a hotel")}
+          <div className="hotel-owner-form hotel-selector">
+            {hotels.length > 1 && <label>{t.selectHotel || (lang === "ar" ? "اختر الفندق" : lang === "fr" ? "Choisir un hôtel" : "Select a hotel")}
               <select value={selectedHotelId} onChange={(event) => selectHotel(event.target.value)}>
                 {hotels.map((item) => <option key={item.id} value={item.id}>{item.name} — {item.city}, {item.country}</option>)}
               </select>
-            </label>
+            </label>}
             <button type="button" className="secondary" onClick={() => { setHotelDraft(emptyHotel); setCreatingHotel(true); setEditingHotel(false); }}>{t.addAnotherHotel || (lang === "ar" ? "إضافة فندق آخر" : lang === "fr" ? "Ajouter un autre hôtel" : "Add another hotel")}</button>
-          </div>}
+          </div>
           <div className="hotel-owner-summary">
             <div><h3>{hotel.name}</h3><p>{hotel.city}, {hotel.country} · {hotel.currency}</p></div>
             <span className={"hotel-status " + hotel.verification_status}>{hotel.verification_status}</span>
