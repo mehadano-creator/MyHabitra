@@ -1567,16 +1567,27 @@ const translations = {
 };
 
 function BrandLogo({ className = "" }) {
-  const logoSource = className.includes("footer") || className.includes("navbar") || className.includes("promo") ? "/brand/locahome-official.svg" : "/brand/locahome-official-light.svg";
+  const darkSurface = className.includes("footer") || className.includes("navbar") || className.includes("promo");
+  const logoSource = darkSurface
+    ? "/brand/locahome-official.svg"
+    : "/brand/locahome-official-light.svg";
   return (
     <span className={`brand-lockup ${className}`.trim()}>
-      <img
-        className="brand-logo-image"
-        src={logoSource}
-        alt="LocaHome"
-        width="215"
-        height="56"
-      />
+      <picture>
+        <source
+          media="(prefers-color-scheme: dark)"
+          srcSet={darkSurface ? "/brand/locahome-official.svg" : "/brand/locahome-official.svg"}
+        />
+        <img
+          className="brand-logo-image"
+          src={logoSource}
+          alt="LocaHome"
+          width="215"
+          height="56"
+          loading="eager"
+          decoding="async"
+        />
+      </picture>
     </span>
   );
 }
