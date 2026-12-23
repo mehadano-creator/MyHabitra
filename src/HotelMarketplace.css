@@ -556,3 +556,47 @@
   .hotel-review-form .primary { width: 100%; }
   .hotel-public-reviews { padding: 13px; }
 }
+
+
+.hotel-owner-entry {
+  flex: 0 0 auto;
+  min-height: 44px;
+  border: 1px solid var(--border, #dce5de);
+  border-radius: 999px;
+  padding: 10px 18px;
+  font-weight: 700;
+}
+.hotel-selected-room-photos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+  gap: 9px;
+  margin: 4px 0 12px;
+}
+.hotel-selected-room-photos img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 11px;
+  border: 1px solid var(--border, #e2e9e3);
+}
+.hotel-owner-list > li {
+  display: grid;
+  gap: 10px;
+  padding-block: 12px;
+  border-bottom: 1px solid var(--border, #e7ece7);
+}
+.hotel-owner-list > li > div:first-child {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+.hotel-owner-photo-item button {
+  min-height: 32px;
+  padding: 5px 9px;
+  font-size: 12px;
+}
+@media (max-width: 600px) {
+  .hotel-section-heading { align-items: flex-start; flex-direction: column; }
+  .hotel-owner-entry { width: 100%; }
+}
