@@ -264,8 +264,12 @@ export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = 
       [hotel.name, hotel.city, hotel.country, hotel.address]
         .filter(Boolean)
         .some((value) => String(value).toLocaleLowerCase().includes(query))
-    ) : hotels).filter((hotel) =>
-      (!availabilityIds || availabilityIds.has(String(hotel.id))) &&
+    ) : hotels).map((hotel) => ({
+      ...hotel,
+      hasSearchAvailability: availabilityIds
+        ? availabilityIds.has(String(hotel.id))
+        : null
+    })).filter((hotel) =>
       Number(hotel.star_rating || 0) >= Number(minimumStars) &&
       (!minimumPrice || Number(hotel.price_per_night || 0) >= Number(minimumPrice)) &&
       (!maximumPrice || Number(hotel.price_per_night || 0) <= Number(maximumPrice))
@@ -329,6 +333,46 @@ export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = 
       setBookingError(t.selectRoom || "Choose a room type.");
       return;
     }
+
+    const unavailableForSearch = availabilityIds !== null
+      && !availabilityIds.has(String(selectedHotel.id));
+    if (unavailableForSearch) {
+      setBookingBusy(true);
+      try {
+        const { data: waitlistId, error: waitlistError } = await supabase.rpc("join_hotel_waitlist", {
+          p_hotel_id: selectedHotel.id,
+          p_check_in: checkIn,
+          p_check_out: checkOut,
+          p_num_adults: adultCount,
+          p_num_children: childCount,
+          p_num_rooms: roomCount,
+          p_room_type_id: selectedHotel.room_management_mode === "room_types" ? selectedRoomTypeId : null
+        });
+        if (waitlistError) throw waitlistError;
+        setWaitlistRequests((current) => [{
+          id: waitlistId,
+          hotel_id: selectedHotel.id,
+          guest_id: user.id,
+          check_in: checkIn,
+          check_out: checkOut,
+          num_rooms: roomCount,
+          status: "waiting",
+          hotels: { name: selectedHotel.name, city: selectedHotel.city, country: selectedHotel.country }
+        }, ...current]);
+        setBookingError("");
+        setBookingMessage(lang === "ar"
+          ? "الفندق عامر فهاد التواريخ. زدناك للائحة الانتظار وغادي نعلموك إلا توفرت غرفة."
+          : lang === "fr"
+            ? "L’hôtel est complet pour ces dates. Vous êtes sur la liste d’attente et serez averti si une chambre se libère."
+            : "This hotel is fully booked for these dates. You have joined the waitlist and will be notified if a room opens.");
+      } catch (waitlistError) {
+        setBookingError(waitlistError?.message || "Could not join the hotel waitlist.");
+      } finally {
+        setBookingBusy(false);
+      }
+      return;
+    }
+
     if (selectedHotel.room_management_mode === "individual_rooms" && selectedRoomIds.length !== roomCount) {
       setBookingError(t.selectRoom || "Choose the requested number of rooms.");
       return;
