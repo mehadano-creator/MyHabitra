@@ -568,11 +568,15 @@ export default function HotelOwnerDashboard({ supabase, user, lang = "fr", baseT
           <h2>{t.hotelOwnerPathwayTitle || "Manage my hotel"}</h2>
         </div>
       </div>
-      {loading && <p>{t.loading || "Loading..."}</p>}
-      {error && <p className="hotel-feedback error" role="alert">{error}</p>}
+      {loading && (
+        <p className="hotel-feedback" role="status" style={{ color: "#29382f", background: "#f0f8f4", padding: "12px 14px", borderRadius: 12 }}>
+          {lang === "ar" ? "كنتحققو من الفنادق المسجلة… تقدر تعمر استمارة فندقك دابا." : lang === "en" ? "Checking existing hotels… You can complete the hotel form now." : "Vérification des hôtels existants… Vous pouvez remplir le formulaire maintenant."}
+        </p>
+      )}
+      {error && <p className="hotel-feedback error" role="alert" style={{ color: "#8b2f25", background: "#fff3f0" }}>{error}</p>}
       {notice && <p className="hotel-feedback success" role="status">{notice}</p>}
 
-      {!loading && (!hotel || creatingHotel) && (
+      {(!hotel || creatingHotel) && (
         <form className="hotel-owner-form" onSubmit={createHotel}>
           <h3>{creatingHotel ? (t.addAnotherHotel || "Add another hotel") : (t.createHotelProfile || "Create your hotel profile")}</h3>
           <label>{t.name || "Hotel name"}<input required value={hotelDraft.name} onChange={(e) => setHotelDraft({ ...hotelDraft, name: e.target.value })} /></label>
