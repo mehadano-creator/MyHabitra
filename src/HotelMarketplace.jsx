@@ -31,7 +31,7 @@ function mapHotel(row) {
   };
 }
 
-export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = {}, onRequireLogin, sharedDestination = "", sharedCheckIn = "", sharedCheckOut = "", sharedGuests = "2", sharedChildren = "0", sharedStayType = "All", hideSearchBar = false, isHost = false }) {
+export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = {}, onRequireLogin, onManageHotel, sharedDestination = "", sharedCheckIn = "", sharedCheckOut = "", sharedGuests = "2", sharedChildren = "0", sharedStayType = "All", hideSearchBar = false, isHost = false }) {
   const t = { ...(hotelTranslations[lang] || hotelTranslations.fr), ...baseT };
   const [hotels, setHotels] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -224,6 +224,11 @@ export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = 
           <h2>{t.hotelSearchTitle || "Find your stay"}</h2>
           <p>{t.hotelSectionDescription || "Verified hotels, riads and serviced stays."}</p>
         </div>
+        {onManageHotel && (
+          <button type="button" className="secondary hotel-owner-entry" onClick={onManageHotel}>
+            {lang === "ar" ? "أضف فندقك أو رياضك" : lang === "en" ? "List your hotel or riad" : "Ajouter mon hôtel ou riad"}
+          </button>
+        )}
       </div>
 
       {!hideSearchBar && <HotelSearchBar
