@@ -9588,7 +9588,11 @@ function App() {
           </div>
           {user ? <button className="primary support-open-ticket" type="button" onClick={() => {
             setAppView("manage-support");
-            document.getElementById("dashboard")?.scrollIntoView({ behavior: "smooth", block: "start" });
+            window.setTimeout(() => {
+              const dashboard = document.getElementById("dashboard");
+              dashboard?.scrollIntoView({ behavior: "smooth", block: "start" });
+              dashboard?.focus?.({ preventScroll: true });
+            }, 80);
           }}>{t.supportCenterTitle}</button> : <p className="support-login-note">{lang === "ar" ? "سجّل الدخول لفتح طلب دعم ومتابعته." : lang === "en" ? "Sign in to open and track a support request." : "Connectez-vous pour ouvrir et suivre une demande."}</p>}
           <div className="support-contact-grid">
             <a className="support-contact-card support-phone-card" href="tel:+212663861353">
