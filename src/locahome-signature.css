@@ -614,3 +614,52 @@ body{background:var(--lh-paper)}
 @media(max-width:390px){
  .app .featured-grid{grid-template-columns:1fr!important}
 }
+
+
+/* Final layout hardening: consistent visual direction in Arabic and all viewports */
+.app[dir="rtl"] .hero-layout{direction:ltr!important}
+.app[dir="rtl"] .hero-content{direction:rtl!important;text-align:right!important;align-items:flex-end!important}
+.app[dir="rtl"] .hero-content>.description{margin-inline-start:auto!important;margin-inline-end:0!important}
+.app[dir="rtl"] .hero-benefits{direction:rtl!important;justify-content:flex-start!important}
+.app[dir="rtl"] .hero-search{direction:rtl!important}
+.app[dir="rtl"] .hero-search-fields{direction:rtl!important}
+.app[dir="rtl"] .hero-search-fields>label{border-right:0!important;border-left:1px solid #e8e4ef!important;text-align:right!important}
+.app[dir="rtl"] .hero-search-fields>label:last-of-type{border-left:0!important}
+.app[dir="rtl"] .hero-search-button{margin:0 12px 0 0!important}
+.app[dir="rtl"] .hero-visual{left:0!important;right:54%!important}
+.app[dir="rtl"] .hero-visual:before{background:linear-gradient(270deg,#080d2a 0%,rgba(8,13,42,.76) 10%,rgba(8,13,42,.12) 52%,rgba(8,13,42,.04) 100%)!important}
+.app[dir="rtl"] .section-heading{direction:rtl!important}
+.app[dir="rtl"] .home-trust-item{direction:rtl!important;border-right:0!important;border-left:1px solid #d9d2e8!important}
+.app[dir="rtl"] .home-trust-item:last-child{border-left:0!important}
+.app .hero-search-fields input:focus-visible,.app .hero-search-fields select:focus-visible{outline:2px solid #8b2be2!important;outline-offset:3px!important;border-radius:5px!important}
+.app .hero-search-button:focus-visible,.app .property-card:focus-within{outline:3px solid rgba(139,43,226,.35)!important;outline-offset:3px!important}
+.app .featured-grid .property-card .property-image{overflow:hidden!important;background:#f1eef6!important}
+.app .featured-grid .property-card .property-image img{display:block!important}
+@media(min-width:701px) and (max-width:1050px){
+ .app .hero{min-height:430px!important;margin-bottom:105px!important}
+ .app .hero-layout{min-height:430px!important}
+ .app .hero-content{max-width:68%!important;padding-bottom:110px!important}
+ .app .hero-search{bottom:-62px!important}
+ .app .hero-search-fields{grid-template-columns:repeat(3,minmax(0,1fr)) auto!important}
+ .app .hero-search-fields>label:nth-child(4){display:none!important}
+ .app .featured-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+@media(max-width:700px){
+ .app[dir="rtl"] .hero-layout{direction:rtl!important}
+ .app[dir="rtl"] .hero-content{align-items:flex-start!important;text-align:right!important}
+ .app[dir="rtl"] .hero-visual{left:0!important;right:0!important}
+ .app[dir="rtl"] .hero-search-fields>label{border:1px solid #eeeaf4!important;text-align:right!important}
+ .app[dir="rtl"] .hero-search-button{margin:2px 0 0!important}
+ .app[dir="rtl"] .home-trust-item{border:0!important}
+ .app .featured-grid{align-items:stretch!important}
+ .app .featured-grid .property-card{min-width:0!important}
+ .app .featured-grid .property-card .property-image img{object-position:center!important}
+}
+@media(max-width:360px){
+ .app .hero-layout{padding-inline:14px!important}
+ .app .hero-search{left:10px!important;right:10px!important}
+ .app .hero-search-fields{grid-template-columns:1fr!important}
+ .app .hero-search-fields>label{display:flex!important}
+ .app .hero-search-fields>label:nth-child(5),.app .hero-search-fields>label:nth-child(7){display:none!important}
+ .app .featured-section,.app .properties-section,.app .hotel-marketplace-section,.app .categories-section{width:calc(100% - 20px)!important}
+}
