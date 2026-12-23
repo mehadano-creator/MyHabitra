@@ -7925,13 +7925,14 @@ function App() {
                   <span aria-hidden="true">★</span>
                 </span>
               </div>
+              <p className="hero-kicker">{lang === "ar" ? "إقامتك القادمة تبدأ من هنا" : lang === "en" ? "A BETTER WAY TO FIND YOUR PLACE" : "LE PLAISIR DE TROUVER LE BON ENDROIT"}</p>
               <p className="hero-welcome">
-                {lang === "ar" ? <>مرحباً بك في <span>LocaHome</span></> : lang === "en" ? <>Welcome to <span>LocaHome</span></> : <>Bienvenue chez <span>LocaHome</span></>}
+                {lang === "ar" ? <>مكانك القادم، <span>بكل سهولة.</span></> : lang === "en" ? <>Find your place. <span>Feel at home.</span></> : <>Trouvez votre lieu. <span>Sentez-vous chez vous.</span></>}
               </p>
-              <p className="description">{lang === "ar" ? "اكتشف إقامات مميزة، واستمتع بتجربة كراء سهلة وآمنة." : lang === "en" ? "Discover remarkable stays and enjoy a simple, trusted rental experience." : "Découvrez de belles adresses et profitez d’une expérience de location simple et sereine."}</p>
+              <p className="description">{lang === "ar" ? "من شقة هادئة إلى إقامة لا تُنسى؛ اكتشف أماكن تناسب أسلوبك وميزانيتك." : lang === "en" ? "From a calm city apartment to a memorable getaway, discover stays that fit your plans and your budget." : "D’un appartement en ville à une escapade inoubliable, découvrez des locations adaptées à vos envies et à votre budget."}</p>
 
               <form className="hero-search" onSubmit={submitHeroSearch}>
-                <h2>{lang === "ar" ? "هل تبحث عن مكان؟" : lang === "en" ? "Looking for a place?" : "Vous cherchez un endroit ?"}</h2>
+                <h2>{lang === "ar" ? "إلى أين تحب أن تذهب؟" : lang === "en" ? "Where would you love to go?" : "Où aimeriez-vous séjourner ?"}</h2>
                 <div className="hero-search-fields">
                   <label className="hero-search-location" htmlFor="hero-location">
                     <span>{t.heroLocation}</span>
