@@ -3,6 +3,7 @@ import { supabase } from "./supabase";
 import HotelMarketplace from "./HotelMarketplace.jsx";
 import HostSettings from "./HostSettings.jsx";
 import HotelOwnerDashboard from "./HotelOwnerDashboard.jsx";
+import HotelGuestBookings from "./HotelGuestBookings.jsx";
 import PublicProfilePage from "./PublicProfilePage.jsx";
 import MoroccoMapPicker from "./MoroccoMapPicker.jsx";
 import SearchResultsMap from "./SearchResultsMap.jsx";
@@ -9428,6 +9429,7 @@ function App() {
                       ? renderBookingCards(tenantBookings.map((booking) => ({ booking, ownerView: false })))
                       : <p className="dashboard-empty">{t.noBookings}</p>}
                 </section>
+                <HotelGuestBookings supabase={supabase} user={user} lang={lang} compact />
               )}
 
               {(canManageListings || canRequestRentalBookings) && appView === "manage-stays" && (
