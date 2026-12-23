@@ -47,7 +47,7 @@ const COUNTRY_CURRENCY = {
   Nepal: "NPR", Iraq: "IQD", Jordan: "JOD",
   Afghanistan: "AFN", Armenia: "AMD", Azerbaijan: "AZN", Bulgaria: "BGN",
   Bolivia: "BOB", Botswana: "BWP", Belarus: "BYN", Burundi: "BIF",
-  "Democratic Republic of the Congo": "CDF", Costa Rica: "CRC",
+  "Democratic Republic of the Congo": "CDF", "Costa Rica": "CRC",
   "Dominican Republic": "DOP", Ethiopia: "ETB", Georgia: "GEL",
   Guatemala: "GTQ", Honduras: "HNL", Iceland: "ISK", Jamaica: "JMD",
   Cambodia: "KHR", Kazakhstan: "KZT", Laos: "LAK", "Sri Lanka": "LKR",
