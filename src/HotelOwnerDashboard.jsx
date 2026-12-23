@@ -22,6 +22,9 @@ const emptyIndividualRoom = { room_number: "", description: "", capacity: "2", b
 export default function HotelOwnerDashboard({ supabase, user, lang = "fr", baseT = {}, bookingsOnly = false }) {
   const t = { ...(hotelTranslations[lang] || hotelTranslations.fr), ...baseT };
   const [hotel, setHotel] = useState(null);
+  const [hotels, setHotels] = useState([]);
+  const [selectedHotelId, setSelectedHotelId] = useState("");
+  const [creatingHotel, setCreatingHotel] = useState(false);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -34,9 +37,11 @@ export default function HotelOwnerDashboard({ supabase, user, lang = "fr", baseT
   const [editingHotel, setEditingHotel] = useState(false);
   const [hotelEditDraft, setHotelEditDraft] = useState(emptyHotel);
 
-  async function refreshHotel() {
+  async function refreshHotel(preferredHotelId = selectedHotelId) {
     if (!user || !supabase) {
       setHotel(null);
+      setHotels([]);
+      setSelectedHotelId("");
       setBookings([]);
       setLoading(false);
       return;
@@ -46,15 +51,31 @@ export default function HotelOwnerDashboard({ supabase, user, lang = "fr", baseT
       .from("hotels")
       .select("*, hotel_room_types(*), hotel_rooms(*)")
       .eq("owner_id", user.id)
-      .maybeSingle();
+      .order("created_at", { ascending: true });
     if (loadError) {
       setError(loadError.message);
       setHotel(null);
+      setHotels([]);
+      setSelectedHotelId("");
     } else {
-      setHotel(data || null);
+      const rows = data || [];
+      const selected = rows.find((item) => item.id === preferredHotelId) || rows[0] || null;
+      setHotels(rows);
+      setHotel(selected);
+      setSelectedHotelId(selected?.id || "");
+      setCreatingHotel(false);
       setError("");
     }
     setLoading(false);
+  }
+
+  async function selectHotel(hotelId) {
+    const selected = hotels.find((item) => item.id === hotelId) || null;
+    setSelectedHotelId(hotelId || "");
+    setHotel(selected);
+    setBookings([]);
+    setError("");
+    if (hotelId) await refreshBookings(hotelId);
   }
 
   async function refreshBookings(hotelId) {
@@ -74,6 +95,8 @@ export default function HotelOwnerDashboard({ supabase, user, lang = "fr", baseT
       if (!user || !supabase) {
         if (active) {
           setHotel(null);
+          setHotels([]);
+          setSelectedHotelId("");
           setBookings([]);
           setLoading(false);
         }
@@ -84,19 +107,26 @@ export default function HotelOwnerDashboard({ supabase, user, lang = "fr", baseT
         .from("hotels")
         .select("*, hotel_room_types(*), hotel_rooms(*)")
         .eq("owner_id", user.id)
-        .maybeSingle();
+        .order("created_at", { ascending: true });
       if (!active) return;
       if (loadError) {
         setError(loadError.message);
         setHotel(null);
+        setHotels([]);
+        setSelectedHotelId("");
+        setBookings([]);
       } else {
-        setHotel(data || null);
+        const rows = data || [];
+        const selected = rows[0] || null;
+        setHotels(rows);
+        setHotel(selected);
+        setSelectedHotelId(selected?.id || "");
         setError("");
-        if (data) {
+        if (selected) {
           const { data: bookingRows, error: bookingError } = await supabase
             .from("hotel_bookings")
             .select("*")
-            .eq("hotel_id", data.id)
+            .eq("hotel_id", selected.id)
             .order("created_at", { ascending: false });
           if (!active) return;
           if (bookingError) setError(bookingError.message);
@@ -116,18 +146,18 @@ export default function HotelOwnerDashboard({ supabase, user, lang = "fr", baseT
     if (!user || !supabase) return;
     setSaving(true);
     try {
-      const { error: insertError } = await supabase.from("hotels").insert({
+      const { data: createdHotel, error: insertError } = await supabase.from("hotels").insert({
         ...hotelDraft,
         owner_id: user.id,
         name: hotelDraft.name.trim(),
         address: hotelDraft.address.trim(),
         city: hotelDraft.city.trim(),
         country: hotelDraft.country.trim()
-      });
+      }).select("id").single();
       if (insertError) throw insertError;
       setNotice(t.hotelCreatedPending || "Hotel submitted for verification.");
       setHotelDraft(emptyHotel);
-      await refreshHotel();
+      await refreshHotel(createdHotel.id);
     } catch (err) {
       setError(err?.message || "Could not create hotel.");
     } finally {
@@ -178,6 +208,7 @@ export default function HotelOwnerDashboard({ supabase, user, lang = "fr", baseT
         .single();
       if (updateError) throw updateError;
       setHotel((current) => ({ ...current, ...data }));
+      setHotels((current) => current.map((item) => item.id === data.id ? { ...item, ...data } : item));
       setEditingHotel(false);
       setNotice(lang === "ar" ? "تم تحديث المنشور بنجاح." : lang === "fr" ? "Annonce mise à jour." : "Listing updated.");
     } catch (err) {
@@ -444,6 +475,11 @@ export default function HotelOwnerDashboard({ supabase, user, lang = "fr", baseT
           <div>
             <p className="eyebrow">{isArabic ? "حجوزات الفندق" : isEnglish ? "HOTEL BOOKINGS" : "RÉSERVATIONS HÔTELIÈRES"}</p>
             <h3 id="hotel-reservations-heading">{isArabic ? "طلبات حجز الفندق" : isEnglish ? "Hotel reservation requests" : "Demandes de réservation hôtel"}</h3>
+            {hotels.length > 1 && <label className="hotel-booking-hotel-select">{isArabic ? "الفندق" : isEnglish ? "Hotel" : "Hôtel"}
+              <select value={selectedHotelId} onChange={(event) => selectHotel(event.target.value)}>
+                {hotels.map((item) => <option key={item.id} value={item.id}>{item.name} — {item.city}</option>)}
+              </select>
+            </label>}
             {hotel && <p>{hotel.name} · {hotel.city}</p>}
           </div>
           <button type="button" className="secondary" onClick={() => hotel?.id && refreshBookings(hotel.id)} disabled={loading}>
@@ -493,9 +529,9 @@ export default function HotelOwnerDashboard({ supabase, user, lang = "fr", baseT
       {error && <p className="hotel-feedback error" role="alert">{error}</p>}
       {notice && <p className="hotel-feedback success" role="status">{notice}</p>}
 
-      {!loading && !hotel && (
+      {!loading && (!hotel || creatingHotel) && (
         <form className="hotel-owner-form" onSubmit={createHotel}>
-          <h3>{t.createHotelProfile || "Create your hotel profile"}</h3>
+          <h3>{creatingHotel ? (t.addAnotherHotel || "Add another hotel") : (t.createHotelProfile || "Create your hotel profile")}</h3>
           <label>{t.name || "Hotel name"}<input required value={hotelDraft.name} onChange={(e) => setHotelDraft({ ...hotelDraft, name: e.target.value })} /></label>
           <label>{t.description || "Description"}<textarea value={hotelDraft.description} onChange={(e) => setHotelDraft({ ...hotelDraft, description: e.target.value })} /></label>
           <label>{t.address || "Address"}<input required value={hotelDraft.address} onChange={(e) => setHotelDraft({ ...hotelDraft, address: e.target.value })} /></label>
@@ -507,12 +543,23 @@ export default function HotelOwnerDashboard({ supabase, user, lang = "fr", baseT
             <label>{t.roomManagementMode || "Room management"}<select value={hotelDraft.room_management_mode} onChange={(e) => setHotelDraft({ ...hotelDraft, room_management_mode: e.target.value })}><option value="room_types">{t.roomTypes || "Room types"}</option><option value="individual_rooms">{t.individualRooms || "Individual rooms"}</option></select></label>
             <label>{t.bookingMode || "Booking mode"}<select value={hotelDraft.booking_mode} onChange={(e) => setHotelDraft({ ...hotelDraft, booking_mode: e.target.value })}><option value="request_to_book">{t.requestToBook || "Request to book"}</option><option value="instant">{t.instantBooking || "Instant booking"}</option><option value="both">{t.bothBookingModes || "Both"}</option></select></label>
           </div>
-          <button className="primary" type="submit" disabled={saving}>{saving ? (t.processing || "Saving...") : (t.createHotel || "Submit hotel")}</button>
+          <div className="hotel-owner-form-actions">
+            <button className="primary" type="submit" disabled={saving}>{saving ? (t.processing || "Saving...") : (t.createHotel || "Submit hotel")}</button>
+            {hotel && <button className="secondary" type="button" onClick={() => setCreatingHotel(false)}>{t.cancel || "Cancel"}</button>}
+          </div>
         </form>
       )}
 
-      {!loading && hotel && (
+      {!loading && hotel && !creatingHotel && (
         <>
+          {hotels.length > 0 && <div className="hotel-owner-form hotel-selector">
+            <label>{t.selectHotel || (lang === "ar" ? "اختر الفندق" : lang === "fr" ? "Choisir un hôtel" : "Select a hotel")}
+              <select value={selectedHotelId} onChange={(event) => selectHotel(event.target.value)}>
+                {hotels.map((item) => <option key={item.id} value={item.id}>{item.name} — {item.city}, {item.country}</option>)}
+              </select>
+            </label>
+            <button type="button" className="secondary" onClick={() => { setHotelDraft(emptyHotel); setCreatingHotel(true); setEditingHotel(false); }}>{t.addAnotherHotel || (lang === "ar" ? "إضافة فندق آخر" : lang === "fr" ? "Ajouter un autre hôtel" : "Add another hotel")}</button>
+          </div>}
           <div className="hotel-owner-summary">
             <div><h3>{hotel.name}</h3><p>{hotel.city}, {hotel.country} · {hotel.currency}</p></div>
             <span className={"hotel-status " + hotel.verification_status}>{hotel.verification_status}</span>
