@@ -8601,6 +8601,9 @@ function App() {
           baseT={t}
           onRequireLogin={requireLogin}
           isHost={false}
+          favorites={favorites}
+          showFavorites={showFavorites}
+          onToggleFavorite={toggleFavorite}
         />
 
         <section className="featured-section" id="featured" style={{ display: heroPropertyType === "Hotels" ? "none" : undefined }}>
