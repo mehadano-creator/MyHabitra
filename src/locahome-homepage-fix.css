@@ -1253,3 +1253,154 @@
     padding: 14px !important;
   }
 }
+
+
+/* LocaHome desktop decluttering pass — final overrides.
+   Keep the compact mobile navigation untouched. */
+@media (min-width: 761px) {
+  .app[data-view="home"] .navbar {
+    display: grid !important;
+    grid-template-columns: minmax(150px, 190px) minmax(0, 1fr) !important;
+    grid-template-rows: auto auto !important;
+    align-items: center !important;
+    column-gap: clamp(22px, 3vw, 44px) !important;
+    row-gap: 8px !important;
+    min-height: 112px !important;
+    padding: 14px clamp(24px, 4vw, 64px) 12px !important;
+  }
+  .app[data-view="home"] .navbar > .logo {
+    grid-column: 1 !important;
+    grid-row: 1 !important;
+    align-self: center !important;
+  }
+  .app[data-view="home"] .navbar > .nav-content {
+    display: contents !important;
+  }
+  .app[data-view="home"] .navbar .nav-actions {
+    grid-column: 2 !important;
+    grid-row: 1 !important;
+    justify-content: flex-end !important;
+    flex-wrap: nowrap !important;
+    gap: 8px !important;
+    min-width: 0 !important;
+  }
+  .app[data-view="home"] .navbar .nav-links {
+    grid-column: 1 / -1 !important;
+    grid-row: 2 !important;
+    justify-content: center !important;
+    flex-wrap: nowrap !important;
+    gap: clamp(12px, 2vw, 28px) !important;
+    min-width: 0 !important;
+    padding-top: 8px !important;
+    border-top: 1px solid rgba(255,255,255,.13) !important;
+  }
+  .app[data-view="home"] .navbar .nav-links > a,
+  .app[data-view="home"] .navbar .nav-links > button,
+  .app[data-view="home"] .navbar .nav-actions > * {
+    min-height: 38px !important;
+    padding: 8px 13px !important;
+    font-size: 12px !important;
+    line-height: 1.2 !important;
+  }
+  .app[data-view="home"] .hero {
+    min-height: 540px !important;
+    padding-top: 46px !important;
+    padding-bottom: 118px !important;
+  }
+  .app[data-view="home"] .hero .hero-layout {
+    width: min(1260px, calc(100% - 72px)) !important;
+    gap: clamp(34px, 5vw, 68px) !important;
+  }
+  .app[data-view="home"] .hero .hero-search {
+    width: min(1180px, calc(100% - 96px)) !important;
+    padding: 20px 22px !important;
+  }
+  .app[data-view="home"] .hero .hero-search-fields {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+  }
+  .app[data-view="home"] .hero .hero-search-fields .hero-search-button {
+    grid-column: 1 / -1 !important;
+    min-height: 48px !important;
+  }
+  .app[data-view="home"] .home-quick-links,
+  .app[data-view="home"] .home-trust-strip,
+  .app[data-view="home"] .featured-section,
+  .app[data-view="home"] .categories-section,
+  .app[data-view="home"] .properties-section,
+  .app[data-view="home"] .hotel-marketplace-section,
+  .app[data-view="home"] .why-section,
+  .app[data-view="home"] .support-section {
+    width: min(1260px, calc(100% - 88px)) !important;
+    max-width: 1260px !important;
+  }
+  .app[data-view="home"] .featured-grid,
+  .app[data-view="home"] .property-grid,
+  .app[data-view="home"] .hotel-cards-grid,
+  .app[data-view="home"] .category-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 24px !important;
+  }
+  .app[data-view="home"] .featured-section,
+  .app[data-view="home"] .categories-section,
+  .app[data-view="home"] .properties-section,
+  .app[data-view="home"] .hotel-marketplace-section,
+  .app[data-view="home"] .why-section {
+    margin-block: 64px !important;
+  }
+  .app[data-view="home"] .section-heading {
+    margin-bottom: 32px !important;
+  }
+  .app[data-view="home"] .property-card,
+  .app[data-view="home"] .hotel-card,
+  .app[data-view="home"] .category-card {
+    min-width: 0 !important;
+  }
+  .app .dashboard-section {
+    width: min(1260px, calc(100% - 88px)) !important;
+    max-width: 1260px !important;
+    margin: 48px auto 76px !important;
+    padding: 36px !important;
+  }
+  .app .dashboard-section .dashboard-nav {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 10px !important;
+    padding: 16px !important;
+    border: 1px solid #e9edf0 !important;
+    border-radius: 18px !important;
+    background: #f8fafb !important;
+  }
+  .app .dashboard-section .dashboard-nav > * {
+    flex: 0 0 auto !important;
+    min-height: 42px !important;
+    padding: 9px 14px !important;
+    border-radius: 12px !important;
+  }
+}
+@media (min-width: 761px) and (max-width: 1100px) {
+  .app[data-view="home"] .navbar {
+    grid-template-columns: 150px minmax(0, 1fr) !important;
+    column-gap: 18px !important;
+    padding-inline: 22px !important;
+  }
+  .app[data-view="home"] .navbar .nav-actions {
+    gap: 5px !important;
+  }
+  .app[data-view="home"] .navbar .nav-actions > * {
+    padding-inline: 9px !important;
+    font-size: 11px !important;
+  }
+  .app[data-view="home"] .navbar .nav-links {
+    justify-content: flex-start !important;
+    flex-wrap: wrap !important;
+    row-gap: 4px !important;
+  }
+  .app[data-view="home"] .hero .hero-layout {
+    width: min(100% - 44px, 980px) !important;
+  }
+  .app .dashboard-section {
+    width: calc(100% - 44px) !important;
+    padding: 26px !important;
+  }
+}
