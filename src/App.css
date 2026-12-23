@@ -9448,6 +9448,7 @@ body { background: #fff; color: var(--market-ink); }
 }
 .contact-preview-property b { color: var(--text, #101d2c); font-size: .9rem; }
 .contact-preview-host { padding-top: 12px; border-top: 1px solid rgba(100, 116, 139, .18); }
+/* Contact preview intentionally renders one host avatar element. */
 .contact-preview-host-avatar, .contact-preview-host-avatar-fallback {
   width: 48px;
   height: 48px;
