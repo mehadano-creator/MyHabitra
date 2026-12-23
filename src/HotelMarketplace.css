@@ -743,3 +743,36 @@
   .hotel-results-toolbar label { justify-content: space-between; }
   .hotel-results-toolbar select { flex: 1; max-width: none; }
 }
+
+
+.hotel-owner-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin: 14px 0 20px;
+}
+.hotel-owner-stats > div {
+  display: grid;
+  align-content: space-between;
+  gap: 9px;
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid #e5ebe5;
+  border-radius: 14px;
+  background: #fff;
+}
+.hotel-owner-stats span {
+  color: #758178;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.hotel-owner-stats strong {
+  overflow-wrap: anywhere;
+  color: #26382e;
+  font-size: clamp(18px, 2vw, 24px);
+  font-weight: 800;
+}
+@media (max-width: 760px) {
+  .hotel-owner-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+  .hotel-owner-stats > div { padding: 12px; }
+}
