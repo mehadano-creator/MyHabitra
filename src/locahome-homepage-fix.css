@@ -1404,3 +1404,77 @@
     padding: 26px !important;
   }
 }
+
+
+/* FINAL DESKTOP HEADER REPAIR
+   Put branding, primary navigation and account actions on separate rows.
+   This prevents profile/messages/notifications/language/sign-out from
+   competing for one horizontal strip at desktop and laptop widths. */
+@media (min-width: 761px) {
+  .app .navbar {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    grid-template-rows: auto auto auto !important;
+    align-items: center !important;
+    justify-items: stretch !important;
+    gap: 10px !important;
+    min-height: 0 !important;
+    padding: 14px clamp(18px, 3vw, 44px) !important;
+  }
+  .app .navbar > .logo,
+  .app .navbar > .navbar-brand-lockup {
+    grid-column: 1 !important;
+    grid-row: 1 !important;
+    justify-self: center !important;
+    width: auto !important;
+    min-width: 0 !important;
+    max-width: min(100%, 260px) !important;
+  }
+  .app .navbar > .nav-content {
+    display: contents !important;
+  }
+  .app .navbar .nav-links {
+    grid-column: 1 !important;
+    grid-row: 2 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    flex-flow: row wrap !important;
+    gap: 7px 12px !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    padding: 8px 0 !important;
+    border-top: 1px solid rgba(255,255,255,.14) !important;
+    border-bottom: 1px solid rgba(255,255,255,.14) !important;
+  }
+  .app .navbar .nav-actions {
+    grid-column: 1 !important;
+    grid-row: 3 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    flex-flow: row wrap !important;
+    gap: 8px !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    padding-top: 2px !important;
+  }
+  .app .navbar .nav-links > *,
+  .app .navbar .nav-actions > * {
+    position: relative !important;
+    flex: 0 0 auto !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    white-space: nowrap !important;
+  }
+  .app .navbar .notification-menu {
+    flex: 0 0 auto !important;
+  }
+}
+@media (min-width: 761px) and (max-width: 1100px) {
+  .app .navbar { gap: 8px !important; padding-inline: 16px !important; }
+  .app .navbar .nav-links { gap: 6px 9px !important; }
+  .app .navbar .nav-links > *,
+  .app .navbar .nav-actions > * { min-height: 38px !important; padding-inline: 10px !important; font-size: 11px !important; }
+}
