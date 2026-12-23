@@ -1781,3 +1781,166 @@
   .app .dashboard-nav a { flex: 0 0 auto; white-space: nowrap; }
   .app .my-profile-page { width: calc(100% - 24px); }
 }
+
+ 
+/* LocaHome premium visual refresh — clear photography, visible identity, accessible support */
+.app {
+  --lh-purple: #4e3788;
+  --lh-purple-deep: #30204f;
+  --lh-mint: #a9ebc5;
+  --lh-ink: #241b35;
+  --lh-muted: #70677d;
+  --lh-paper: #fbf9fd;
+}
+.app .navbar {
+  min-height: 82px;
+  background: rgba(31, 22, 53, .97);
+  border-bottom: 1px solid rgba(255,255,255,.14);
+  box-shadow: 0 10px 32px rgba(26,16,48,.18);
+}
+.app .navbar .brand-logo-image {
+  display: block;
+  width: clamp(190px, 19vw, 250px);
+  height: 62px;
+  max-width: 42vw;
+  max-height: 62px;
+  object-fit: contain;
+}
+.app .navbar .nav-links a,
+.app .navbar .favorite-nav { color: #f8f5ff; }
+.app .navbar .nav-links a:hover,
+.app .navbar .favorite-nav:hover { color: var(--lh-mint); }
+.app .navbar .add-nav,
+.app .navbar .profile-nav {
+  background: var(--lh-mint);
+  border-color: var(--lh-mint);
+  color: #211833;
+  box-shadow: 0 7px 18px rgba(169,235,197,.18);
+}
+.app .hero {
+  position: relative;
+  min-height: 570px;
+  padding: 58px clamp(20px,5vw,76px) 88px;
+  overflow: hidden;
+  color: #fff;
+  background: #211735;
+}
+.app .hero-layout { position: relative; min-height: 420px; }
+.app .hero .hero-visual {
+  display: block !important;
+  position: absolute;
+  z-index: 0;
+  inset: -58px calc(clamp(20px,5vw,76px)*-1) -88px;
+  width: auto;
+  height: auto;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: 0;
+  background: #211735;
+  box-shadow: none;
+}
+.app .hero .hero-visual img {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 55%;
+  opacity: .88;
+}
+.app .hero .hero-visual::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg,rgba(30,20,51,.96) 0%,rgba(40,27,66,.88) 42%,rgba(40,27,66,.36) 76%,rgba(40,27,66,.16) 100%),
+    linear-gradient(0deg,rgba(27,18,46,.68),transparent 54%);
+}
+.app .hero-brand-stage { position: relative; z-index: 2; display: flex; align-items: center; gap: 14px; margin: 0 0 24px; }
+.app .hero-brand-stage .brand-logo-image { width: clamp(180px,22vw,250px); height: 62px; object-fit: contain; }
+.app .hero .hero-kicker { color: var(--lh-mint); font-size: 12px; font-weight: 850; letter-spacing: .12em; }
+.app .hero .hero-welcome { max-width: 780px; margin: 10px 0 16px; color: #fff; font-size: clamp(2.5rem,5.5vw,4.8rem); font-weight: 850; line-height: 1.04; letter-spacing: -.045em; }
+.app .hero .hero-welcome span { color: var(--lh-mint); }
+.app .hero .description { max-width: 650px; color: rgba(255,255,255,.9); font-size: clamp(15px,1.5vw,19px); line-height: 1.7; }
+.app .hero .hero-search {
+  width: min(100%, 1100px);
+  margin: 28px 0 -128px;
+  padding: 18px;
+  border: 1px solid rgba(255,255,255,.8);
+  border-radius: 22px;
+  background: #fff;
+  box-shadow: 0 22px 60px rgba(17,10,34,.25);
+}
+.app .hero .hero-search h2 { display: block; margin: 0 0 12px; color: var(--lh-purple-deep); font-size: 17px; }
+.app .hero .hero-search-fields { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 9px; }
+.app .hero .hero-search-fields > label { min-height: 62px; padding: 9px 12px; border: 1px solid #e9e2f1; border-radius: 12px; background: #fcfbfe; }
+.app .hero .hero-search-fields > label span { color: var(--lh-purple); font-size: 11px; font-weight: 850; }
+.app .hero .hero-search-fields input,
+.app .hero .hero-search-fields select { min-height: 28px; color: #302447; font-size: 13px; }
+.app .hero .hero-search-fields .hero-search-button { min-height: 54px; grid-column: 1/-1; border-radius: 13px; background: linear-gradient(120deg,#7651c7,#4e3788); color: #fff; }
+.app .hero .hero-visual-caption { display: none; }
+.app .home-quick-links { margin-top: 70px; }
+.app .home-quick-link { border: 1px solid #e9e2f1; border-radius: 16px; background: #fff; box-shadow: 0 8px 24px rgba(48,36,71,.06); }
+.app .home-quick-link:hover { border-color: #a9ebc5; transform: translateY(-2px); }
+.app .home-quick-icon { color: var(--lh-purple); background: #f1ebfa; }
+.app .featured-section,
+.app .categories-section,
+.app .properties-section,
+.app .why-section { background: var(--lh-paper); }
+.app .section-heading h2,
+.app .why-heading h2 { color: var(--lh-purple-deep); }
+.app .property-card,
+.app .hotel-card { border-color: #e9e2f1; border-radius: 19px; box-shadow: 0 8px 28px rgba(48,36,71,.075); }
+.app .property-card .property-image,
+.app .hotel-card .property-image { aspect-ratio: 1.42 / 1; }
+.app .property-card .property-title,
+.app .hotel-card h3 { color: var(--lh-purple-deep); }
+.app .property-card .price,
+.app .hotel-card .price { color: var(--lh-purple); }
+.app .support-section {
+  width: min(100% - 40px, 1240px);
+  margin: 30px auto 54px;
+  padding: clamp(24px,4vw,42px);
+  border: 1px solid #e8def2;
+  border-radius: 24px;
+  background: linear-gradient(125deg,#f4effb 0%,#fff 58%,#effaf3 100%);
+  box-shadow: 0 14px 38px rgba(48,36,71,.07);
+}
+.app .support-intro { max-width: 720px; margin-bottom: 22px; }
+.app .support-intro .eyebrow { color: #7651c7; }
+.app .support-intro h2 { margin: 8px 0 10px; color: #30204f; font-size: clamp(24px,3vw,36px); font-weight: 850; letter-spacing: -.04em; }
+.app .support-intro > p:last-child { color: #70677d; line-height: 1.7; }
+.app .support-contact-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px; }
+.app .support-contact-card { display: flex; align-items: center; gap: 15px; min-width: 0; padding: 20px; border: 1px solid #e7deef; border-radius: 17px; background: #fff; color: #302447; box-shadow: 0 7px 20px rgba(48,36,71,.045); transition: transform .2s ease,box-shadow .2s ease,border-color .2s ease; }
+.app .support-contact-card:hover { transform: translateY(-3px); border-color: #a9ebc5; box-shadow: 0 13px 28px rgba(48,36,71,.09); }
+.app .support-contact-icon { display: grid; flex: 0 0 48px; width: 48px; height: 48px; place-items: center; border-radius: 15px; background: #f0eafa; color: #5f3fa8; font-size: 23px; }
+.app .support-email-card .support-contact-icon { background: #eaf8ef; color: #28794c; }
+.app .support-contact-copy { display: grid; min-width: 0; gap: 5px; }
+.app .support-contact-copy small { color: #766d83; font-size: 12px; }
+.app .support-contact-copy strong { overflow-wrap: anywhere; color: #30204f; font-size: clamp(14px,1.6vw,18px); }
+.app .support-contact-arrow { margin-inline-start: auto; color: #7651c7; font-size: 20px; }
+.app .footer { background: #211735; border-top: 4px solid #a9ebc5; }
+.app .footer .brand-logo-image { width: 205px; height: 60px; max-height: 60px; }
+@media (max-width: 760px) {
+  .app .navbar { min-height: 68px; padding: 7px 12px; }
+  .app .navbar .brand-logo-image { width: 178px; max-width: 52vw; height: 48px; max-height: 48px; }
+  .app .hero { min-height: 650px; padding: 30px 16px 96px; }
+  .app .hero .hero-visual { inset: -30px -16px -96px; }
+  .app .hero .hero-visual::after { background: linear-gradient(90deg,rgba(30,20,51,.91),rgba(40,27,66,.52)),linear-gradient(0deg,rgba(27,18,46,.76),transparent 58%); }
+  .app .hero-brand-stage { margin-bottom: 18px; }
+  .app .hero-brand-stage .brand-logo-image { width: 184px; height: 52px; }
+  .app .hero .hero-welcome { font-size: clamp(2.2rem,10vw,3.25rem); }
+  .app .hero .description { font-size: 15px; }
+  .app .hero .hero-search { margin: 20px 0 -155px; padding: 12px; }
+  .app .hero .hero-search-fields { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 7px; }
+  .app .hero .hero-search-fields > label { min-height: 58px; padding: 8px; }
+  .app .hero .hero-search-fields .hero-search-button { grid-column: 1/-1; }
+  .app .home-quick-links { margin-top: 90px; }
+  .app .support-section { width: calc(100% - 24px); margin: 22px auto 38px; padding: 19px; border-radius: 19px; }
+  .app .support-contact-grid { grid-template-columns: 1fr; }
+  .app .support-contact-card { padding: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .app .support-contact-card { transition: none; }
+}
