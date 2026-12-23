@@ -272,7 +272,7 @@ export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = 
       }
     } catch (error) {
       const errorMessage = error?.message || "Booking could not be completed.";
-      const soldOut = /not enough rooms|unavailable|already booked/i.test(errorMessage);
+      const soldOut = /not enough rooms|unavailable|already booked|select exactly the requested individual rooms/i.test(errorMessage);
       if (isOwnHotel && soldOut) {
         try {
           const { data: waitlistId, error: waitlistError } = await supabase.rpc("join_hotel_waitlist", {
