@@ -6608,8 +6608,8 @@ function App() {
       const markedRead = await markNotificationAsRead(notification);
       setNotificationPanelOpen(!markedRead);
       setSelectedConversationId(conversation.id);
-      setAppView("manage-messages");
-      navigateToHome("#messages");
+      openDashboardPage("manage-messages", "messages");
+      navigateToHome("#dashboard");
     } catch (error) {
       setNotificationsError(t.notificationOpenError + error.message);
     }
@@ -6657,7 +6657,10 @@ function App() {
       setFocusedBookingId(String(notification.booking_id));
       setBookingRefreshTick((current) => current + 1);
       const isOwnerBooking = ownerBookings.some((item) => String(item.id) === String(notification.booking_id));
-      setAppView(isOwnerBooking ? "manage-requests" : "manage-bookings");
+      openDashboardPage(
+        isOwnerBooking ? "manage-requests" : "manage-bookings",
+        isOwnerBooking ? "booking-requests" : "bookings"
+      );
       const markedRead = await markNotificationAsRead(notification);
       setNotificationPanelOpen(!markedRead);
       if (propertyRouteId !== null) {
@@ -7817,6 +7820,16 @@ function App() {
     );
   }
 
+  function openDashboardPage(view, targetId) {
+    setAppView(view);
+    window.setTimeout(() => {
+      document.getElementById(targetId)?.scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+      });
+    }, 80);
+  }
+
   return (
     <div className={`app ${user ? "is-authenticated" : ""} ${heroSearchSubmitted ? "has-searched" : ""}`} data-view={myProfileRoute ? "profile" : appView} dir={isArabic ? "rtl" : "ltr"} lang={lang}>
       <nav className="navbar">
@@ -8693,23 +8706,19 @@ function App() {
               </header>
 
               <nav className="dashboard-nav" aria-label={t.dashboardNavigation}>
-                {(canManageListings || canRequestRentalBookings) && (
-                  <>
-                    {canRequestRentalBookings && <a href="#bookings" onClick={(event) => { event.preventDefault(); setAppView("manage-bookings"); }}><span aria-hidden="true">▤</span>{t.myBookings}</a>}
-                    {canManageListings && <a href="#booking-requests" onClick={(event) => { event.preventDefault(); setAppView("manage-requests"); }}><span aria-hidden="true">↗</span>{t.bookingRequests}</a>}
-                    <a href="#stays" onClick={(event) => { event.preventDefault(); setAppView("manage-stays"); }}><span aria-hidden="true">◷</span>{t.upcomingAndActive}</a>
-                    {bookingHistoryEntries.length > 0 && (
-                      <a href="#booking-history" onClick={(event) => { event.preventDefault(); setAppView("manage-history"); }}>
-                        <span aria-hidden="true">▤</span>{t.bookingHistory}
-                      </a>
-                    )}
-                  </>
+                <a href="#bookings" onClick={(event) => { event.preventDefault(); openDashboardPage("manage-bookings", "bookings"); }}><span aria-hidden="true">▤</span>{t.myBookings}</a>
+                {canManageListings && <a href="#booking-requests" onClick={(event) => { event.preventDefault(); openDashboardPage("manage-requests", "booking-requests"); }}><span aria-hidden="true">↗</span>{t.bookingRequests}</a>}
+                {(canManageListings || canRequestRentalBookings) && <a href="#stays" onClick={(event) => { event.preventDefault(); openDashboardPage("manage-stays", "stays"); }}><span aria-hidden="true">◷</span>{t.upcomingAndActive}</a>}
+                {bookingHistoryEntries.length > 0 && (
+                  <a href="#booking-history" onClick={(event) => { event.preventDefault(); openDashboardPage("manage-history", "booking-history"); }}>
+                    <span aria-hidden="true">▤</span>{t.bookingHistory}
+                  </a>
                 )}
                 <a
                   href="#messages"
                   onClick={(event) => {
                     event.preventDefault();
-                    setAppView("manage-messages");
+                    openDashboardPage("manage-messages", "messages");
                   }}
                 >
                   <span aria-hidden="true">✉</span>
@@ -8911,7 +8920,7 @@ function App() {
                 </div>
               )}
 
-              {canRequestRentalBookings && appView === "manage-bookings" && (
+              {appView === "manage-bookings" && (
                 <section className="dashboard-role-section dashboard-bookings-page" id="bookings">
                   <div className="dashboard-heading">
                     <div>
@@ -9014,7 +9023,7 @@ function App() {
               {appView === "manage-messages" && (
               <section className="dashboard-role-section messaging-section" id="messages">
                 <div className="dashboard-heading">
-                  <h3>{t.messagesAndNotifications}</h3>
+                  <h3>{t.messages}</h3>
                   <div
                     className="notification-menu dashboard-notification-menu"
                     id="notifications"
