@@ -9393,6 +9393,11 @@ function App() {
                       )}
                     </div>
                   )}
+                  {canManageListings && (
+                    <div className="dashboard-hotel-reservations-section">
+                      <HotelOwnerDashboard supabase={supabase} user={user} lang={lang} baseT={t} bookingsOnly />
+                    </div>
+                  )}
                 </section>
               )}
 
