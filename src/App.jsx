@@ -4644,6 +4644,7 @@ function App() {
   const [conversationOpening, setConversationOpening] = useState(false);
   const [messageError, setMessageError] = useState("");
   const [contactError, setContactError] = useState("");
+  const [contactPreview, setContactPreview] = useState(null);
   const [unreadCounts, setUnreadCounts] = useState({});
   const [realtimeFallback, setRealtimeFallback] = useState(false);
   const [conversationRefreshTick, setConversationRefreshTick] = useState(0);
@@ -6456,7 +6457,17 @@ function App() {
       setSelectedConversationId(conversation.id);
       setMessageText("");
       setContactError("");
-      openDashboardPage("manage-messages", "messages");
+      let ownerProfile = null;
+      try {
+        const { data: participants } = await supabase.rpc("get_my_conversation_participant_profiles");
+        ownerProfile = (participants || []).find((item) => item.conversation_id === conversation.id) || null;
+        if (ownerProfile) {
+          setConversationProfiles((current) => ({ ...current, [conversation.id]: ownerProfile }));
+        }
+      } catch (profileError) {
+        console.warn("Could not load owner preview profile:", profileError);
+      }
+      setContactPreview({ property, conversationId: conversation.id, ownerProfile });
     } catch (error) {
       setContactError(t.conversationCreateError + error.message);
     } finally {
@@ -8215,6 +8226,14 @@ function App() {
             favorites={favorites}
             userId={userId}
             contactError={contactError}
+            contactPreview={contactPreview}
+            onContinueContact={() => {
+              if (!contactPreview?.conversationId) return;
+              setSelectedConversationId(contactPreview.conversationId);
+              setContactPreview(null);
+              openDashboardPage("manage-messages", "messages");
+            }}
+            onCloseContactPreview={() => setContactPreview(null)}
             shareMessage={shareStatus}
             conversationOpening={conversationOpening}
             lang={lang}
