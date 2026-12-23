@@ -127,37 +127,56 @@ export default function HotelOwnerDashboard({ supabase, user, lang = "fr", baseT
         return;
       }
       if (active) setLoading(true);
-      const { data, error: loadError } = await supabase
-        .from("hotels")
-        .select("*, hotel_room_types(*), hotel_rooms(*)")
-        .eq("owner_id", user.id)
-        .order("created_at", { ascending: true });
-      if (!active) return;
-      if (loadError) {
-        setError(loadError.message);
+      try {
+        // Never leave the hotel workspace stuck on an empty loading panel if
+        // the hotel tables are unavailable or the network request stalls.
+        const hotelRequest = supabase
+          .from("hotels")
+          .select("*, hotel_room_types(*), hotel_rooms(*)")
+          .eq("owner_id", user.id)
+          .order("created_at", { ascending: true });
+        const timeout = new Promise((resolve) => {
+          window.setTimeout(() => resolve({
+            data: null,
+            error: new Error("Le chargement des hôtels prend trop de temps. Vérifiez la connexion et les tables hôtels dans Supabase.")
+          }), 12000);
+        });
+        const { data, error: loadError } = await Promise.race([hotelRequest, timeout]);
+        if (!active) return;
+        if (loadError) {
+          setError(loadError.message || "Impossible de charger vos hôtels.");
+          setHotel(null);
+          setHotels([]);
+          setSelectedHotelId("");
+          setBookings([]);
+        } else {
+          const rows = data || [];
+          const selected = rows.find((item) => item.id === preferredHotelId) || rows[0] || null;
+          setHotels(rows);
+          setHotel(selected);
+          setSelectedHotelId(selected?.id || "");
+          setError("");
+          if (selected) {
+            const { data: bookingRows, error: bookingError } = await supabase
+              .from("hotel_bookings")
+              .select("*")
+              .eq("hotel_id", selected.id)
+              .order("created_at", { ascending: false });
+            if (!active) return;
+            if (bookingError) setError(bookingError.message);
+            else setBookings(bookingRows || []);
+          } else setBookings([]);
+        }
+      } catch (loadException) {
+        if (!active) return;
+        setError(loadException?.message || "Une erreur inattendue a empêché le chargement des hôtels.");
         setHotel(null);
         setHotels([]);
         setSelectedHotelId("");
         setBookings([]);
-      } else {
-        const rows = data || [];
-        const selected = rows.find((item) => item.id === preferredHotelId) || rows[0] || null;
-        setHotels(rows);
-        setHotel(selected);
-        setSelectedHotelId(selected?.id || "");
-        setError("");
-        if (selected) {
-          const { data: bookingRows, error: bookingError } = await supabase
-            .from("hotel_bookings")
-            .select("*")
-            .eq("hotel_id", selected.id)
-            .order("created_at", { ascending: false });
-          if (!active) return;
-          if (bookingError) setError(bookingError.message);
-          else setBookings(bookingRows || []);
-        } else setBookings([]);
+      } finally {
+        if (active) setLoading(false);
       }
-      setLoading(false);
     }
     load();
     return () => { active = false; };
