@@ -8600,6 +8600,8 @@ function App() {
           lang={lang}
           baseT={t}
           onRequireLogin={requireLogin}
+          favorites={favorites}
+          onToggleFavorite={toggleFavorite}
           onManageHotel={() => {
             if (!requireLogin()) return;
             setAppView("manage-hotels");
