@@ -4389,12 +4389,18 @@ function PropertyDetailPage({
                         </div>
                       </div>
                       <div className="contact-preview-host">
-                        <UserAvatar
-                          url={contactPreview.ownerProfile?.avatar_url}
-                          name={contactPreview.ownerProfile?.full_name || (lang === "ar" ? "المضيف" : lang === "en" ? "Host" : "Hôte")}
-                          className="conversation-avatar"
-                          unknownLabel={lang === "ar" ? "المضيف" : lang === "en" ? "Host" : "Hôte"}
-                        />
+                        {contactPreview.ownerProfile?.avatar_url ? (
+                          <img
+                            className="contact-preview-host-avatar"
+                            src={contactPreview.ownerProfile.avatar_url}
+                            alt=""
+                            loading="lazy"
+                          />
+                        ) : (
+                          <span className="contact-preview-host-avatar-fallback" aria-hidden="true">
+                            {(contactPreview.ownerProfile?.full_name || (lang === "ar" ? "المضيف" : lang === "en" ? "Host" : "Hôte")).trim().charAt(0).toUpperCase()}
+                          </span>
+                        )}
                         <div>
                           <strong>{contactPreview.ownerProfile?.full_name || (lang === "ar" ? "المضيف" : lang === "en" ? "Host" : "Hôte")}</strong>
                           <span>{lang === "ar" ? "يمكنك الآن مراسلته مباشرة" : lang === "en" ? "You can now message the host" : "Vous pouvez maintenant lui écrire"}</span>
