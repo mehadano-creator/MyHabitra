@@ -9567,3 +9567,92 @@ body { background: #fff; color: var(--market-ink); }
   }
   .nav-actions .inbox-nav-label { font-size: 14px; }
 }
+
+
+/* Mobile navigation: give message and notification shortcuts their own clean grid cells. */
+@media (max-width: 760px) {
+  .nav-content.open {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    gap: 16px !important;
+    padding: 16px !important;
+  }
+  .nav-content.open .nav-links {
+    display: grid !important;
+    width: 100% !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+  }
+  .nav-content.open .nav-actions {
+    display: grid !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    align-items: stretch !important;
+    justify-content: stretch !important;
+    gap: 10px !important;
+  }
+  .nav-content.open .nav-actions > .language-select,
+  .nav-content.open .nav-actions > .profile-nav,
+  .nav-content.open .nav-actions > .add-nav,
+  .nav-content.open .nav-actions > .host-publish-nav {
+    grid-column: 1 / -1 !important;
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+  .nav-content.open .nav-actions > .inbox-nav {
+    display: flex !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    min-height: 64px !important;
+    box-sizing: border-box !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 9px !important;
+    padding: 10px 8px !important;
+    border: 1px solid #e1e8e6 !important;
+    border-radius: 16px !important;
+    background: linear-gradient(145deg, #ffffff, #f3fbf8) !important;
+    color: #193b35 !important;
+    box-shadow: 0 5px 16px rgba(16, 29, 44, .07) !important;
+    overflow: visible !important;
+  }
+  .nav-content.open .nav-actions > .inbox-nav .inbox-nav-icon {
+    display: grid !important;
+    width: 34px !important;
+    height: 34px !important;
+    min-width: 34px !important;
+    flex: 0 0 34px !important;
+    place-items: center !important;
+    border-radius: 11px !important;
+    background: #e4f6ef !important;
+    color: #147b64 !important;
+    font-size: 18px !important;
+    line-height: 1 !important;
+  }
+  .nav-content.open .nav-actions > .inbox-nav-notifications .inbox-nav-icon {
+    background: #eee8fa !important;
+    color: #6845a5 !important;
+  }
+  .nav-content.open .nav-actions > .inbox-nav .inbox-nav-label {
+    display: inline-block !important;
+    min-width: 0 !important;
+    font-size: 13px !important;
+    line-height: 1.2 !important;
+    font-weight: 750 !important;
+    white-space: nowrap !important;
+  }
+  .nav-content.open .nav-actions > .inbox-nav .nav-count {
+    position: static !important;
+    display: inline-grid !important;
+    flex: 0 0 auto !important;
+    min-width: 19px !important;
+    height: 19px !important;
+    margin-inline-start: 2px !important;
+  }
+}
