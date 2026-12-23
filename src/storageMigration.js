@@ -42,7 +42,7 @@ function validateFavorites(value) {
       if (typeof item === "number") return Number.isSafeInteger(item) && item > 0;
       if (typeof item !== "string") return false;
       const normalized = item.trim();
-      return /^\\d+$/.test(normalized)
+      return /^\d+$/.test(normalized)
         || /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(normalized);
     })
     .map(String))];
