@@ -1,6 +1,17 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
-  <rect x="2" y="2" width="60" height="60" rx="20" fill="#4E3788"/>
-  <path d="m15 29 17-14 17 14" stroke="#A9EBC5" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.5"/>
-  <path d="M21 27v21h22V27" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/>
-  <path d="M29 48V35h6v13" fill="#A9EBC5"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none">
+  <title>LocaHome</title>
+  <rect width="64" height="64" rx="17" fill="#101d2c"/>
+  <defs>
+    <linearGradient id="brand" x1="10" y1="8" x2="52" y2="56" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#B84BFF"/>
+      <stop offset="1" stop-color="#31c6a0"/>
+    </linearGradient>
+  </defs>
+  <g transform="translate(0 5) scale(.48)" stroke-linejoin="round" stroke-width="8">
+    <path d="M8 8h31v67h62v25H8z" stroke="#fff"/>
+    <path d="M25 8v76h76" stroke="url(#brand)"/>
+    <path d="M45 25 76 54 104 28v72" stroke="#fff"/>
+    <path d="m45 50 31-25 29 29 29-27v73" stroke="url(#brand)"/>
+    <path d="M76 54 105 81" stroke="url(#brand)"/>
+  </g>
 </svg>
