@@ -4442,6 +4442,7 @@ function App() {
 
   const [user, setUser] = useState(null);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const [appView, setAppView] = useState("home");
   const [authReady, setAuthReady] = useState(false);
   const [authMode, setAuthMode] = useState(() =>
     hasPasswordRecoveryError
@@ -7351,6 +7352,7 @@ function App() {
   function submitHeroSearch(event) {
     event.preventDefault();
     setHeroSearchSubmitted(true);
+    setAppView(heroPropertyType === "Hotels" ? "hotels" : "explore");
     const hasBudget = heroBudget.trim() !== "";
     setSearch(heroLocation.trim());
     setFilter(heroPurpose);
@@ -7369,6 +7371,7 @@ function App() {
   }
 
   function selectPropertyCategory(propertyType) {
+    setAppView("explore");
     setSearch("");
     setFilter("All");
     setAdvancedFilters({
@@ -7383,6 +7386,7 @@ function App() {
   }
 
   function selectHomepagePurpose(purpose) {
+    setAppView("explore");
     setSearch("");
     setFilter(purpose);
     setAdvancedFilters(defaultSearchFilters);
@@ -7595,7 +7599,7 @@ function App() {
   }
 
   return (
-    <div className={`app ${user ? "is-authenticated" : ""} ${heroSearchSubmitted ? "has-searched" : ""}`} dir={isArabic ? "rtl" : "ltr"} lang={lang}>
+    <div className={`app ${user ? "is-authenticated" : ""} ${heroSearchSubmitted ? "has-searched" : ""}`} data-view={myProfileRoute ? "profile" : appView} dir={isArabic ? "rtl" : "ltr"} lang={lang}>
       <nav className="navbar">
         <a
           className="logo"
@@ -7626,14 +7630,17 @@ function App() {
           <div className="nav-links">
             <a href="/#home" onClick={(event) => {
               event.preventDefault();
+              setAppView("home");
               navigateToHome("#home");
             }}>{t.home}</a>
             <a href="/#properties" onClick={(event) => {
               event.preventDefault();
+              setAppView("explore");
               navigateToHome("#properties");
             }}>{t.explore}</a>
             <a href="/#hotels" onClick={(event) => {
               event.preventDefault();
+              setAppView("hotels");
               navigateToHome("#hotels");
             }}>{t.hotelsNav}</a>
             <a href="#dashboard" onClick={(event) => {
@@ -7642,6 +7649,7 @@ function App() {
                 return;
               }
               event.preventDefault();
+              setAppView("manage");
               navigateToHome("#dashboard");
             }}>{t.manage}</a>
             {user && (
@@ -7663,6 +7671,7 @@ function App() {
 
             <button className="favorite-nav" type="button" onClick={() => {
               setShowFavorites(true);
+              setAppView("favorites");
               navigateToHome("#properties");
             }}>
               ♡ {t.favorites} ({favorites.length})
@@ -7956,6 +7965,7 @@ function App() {
           </a>
           <button className="home-quick-link" type="button" onClick={() => {
             setShowFavorites(true);
+            setAppView("favorites");
             window.setTimeout(() => document.getElementById("properties")?.scrollIntoView({ behavior: "smooth", block: "start" }), 0);
           }}>
             <span className="home-quick-icon" aria-hidden="true">♡</span>
