@@ -10383,7 +10383,6 @@ function App() {
                 </select>
 
                 <MoroccoMapPicker
-                  key={form.country}
                   country={form.country}
                   lang={lang}
                   value={mapLocation}
