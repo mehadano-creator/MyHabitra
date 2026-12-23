@@ -31,7 +31,7 @@ function mapHotel(row) {
   };
 }
 
-export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = {}, onRequireLogin, onManageHotel, favorites = [], onToggleFavorite, favoritesOnly = false, sharedDestination = "", sharedCheckIn = "", sharedCheckOut = "", sharedGuests = "2", sharedChildren = "0", sharedStayType = "All", hideSearchBar = false, isHost = false }) {
+export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = {}, onRequireLogin, onManageHotel, favorites = [], onToggleFavorite, favoritesOnly = false, hideGuestBookings = false, sharedDestination = "", sharedCheckIn = "", sharedCheckOut = "", sharedGuests = "2", sharedChildren = "0", sharedStayType = "All", hideSearchBar = false, isHost = false }) {
   const t = { ...(hotelTranslations[lang] || hotelTranslations.fr), ...baseT };
   const [hotels, setHotels] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -386,7 +386,7 @@ export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = 
           ))}
         </div>
       )}
-      {user && (
+      {user && !hideGuestBookings && (
         <div className="hotel-guest-bookings">
           <h3>{t.myHotelBookings || "My hotel reservations"}</h3>
           {guestBookingsError && <p className="hotel-feedback error" role="alert">{guestBookingsError}</p>}
