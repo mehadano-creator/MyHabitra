@@ -671,9 +671,12 @@
 
 
 /* Independent dashboard destinations: each management tool opens on its own. */
-.app[data-view^="manage-"] .dashboard-section > .dashboard-welcome,
-.app[data-view^="manage-"] .dashboard-section > .dashboard-nav { display:flex; }
-.app[data-view^="manage-"] .dashboard-section > :not(.dashboard-welcome):not(.dashboard-nav) { display:none !important; }
+/* Scope dashboard isolation to the actual account dashboard only.
+   The standalone hotel registration page also uses .dashboard-section and
+   must never have its form children hidden. */
+.app[data-view^="manage-"] #dashboard.dashboard-section > .dashboard-welcome,
+.app[data-view^="manage-"] #dashboard.dashboard-section > .dashboard-nav { display:flex; }
+.app[data-view^="manage-"] #dashboard.dashboard-section > :not(.dashboard-welcome):not(.dashboard-nav) { display:none !important; }
 .app[data-view="manage-stays"] #dashboard > #stays,
 .app[data-view="manage-requests"] #dashboard > #booking-requests,
 .app[data-view="manage-history"] #dashboard > #booking-history,
