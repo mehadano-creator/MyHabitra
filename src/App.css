@@ -11021,8 +11021,11 @@ pre, code { max-width: 100%; overflow-wrap: anywhere; }
   border-radius: 9px;
   background: #e7f8f2;
   color: #16876b;
-  font-size: 20px;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 17px;
+  font-weight: 700;
   line-height: 1;
+  letter-spacing: -1px;
   pointer-events: none;
 }
 .language-picker select,
