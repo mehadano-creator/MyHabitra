@@ -45,11 +45,18 @@ test("migrates supported language values", () => {
   assert.equal(report.success, true);
 });
 
-test("migrates numeric and numeric-string favorites while filtering invalid values", () => {
-  localStorage.setItem("myhabitra_favorites", '[1,"2","bad",null,3]');
+test("migrates property IDs and hotel UUID favorites while filtering invalid values", () => {
+  const hotelId = "123e4567-e89b-42d3-a456-426614174000";
+  localStorage.setItem("myhabitra_favorites", JSON.stringify([1, "2", "bad", null, 3, hotelId]));
   const report = migrateStorage();
   assert.equal(report.migrations.favorites.status, "success");
-  assert.deepEqual(JSON.parse(localStorage.getItem("locahome_favorites")), [1, "2", 3]);
+  assert.deepEqual(JSON.parse(localStorage.getItem("locahome_favorites")), ["1", "2", "3", hotelId]);
+});
+test("rejects languages that are not available in the product", () => {
+  localStorage.setItem("myhabitra_language", '"es"');
+  const report = migrateStorage();
+  assert.equal(report.migrations.language.status, "failed");
+  assert.equal(report.success, false);
 });
 
 test("does not overwrite existing LocaHome data", () => {
