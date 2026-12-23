@@ -9428,8 +9428,8 @@ function App() {
                     tenantBookings.length > 0
                       ? renderBookingCards(tenantBookings.map((booking) => ({ booking, ownerView: false })))
                       : <p className="dashboard-empty">{t.noBookings}</p>}
+                  <HotelGuestBookings supabase={supabase} user={user} lang={lang} compact />
                 </section>
-                <HotelGuestBookings supabase={supabase} user={user} lang={lang} compact />
               )}
 
               {(canManageListings || canRequestRentalBookings) && appView === "manage-stays" && (
