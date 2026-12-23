@@ -42,8 +42,64 @@ const COUNTRY_CURRENCY = {
   Ukraine: "UAH", Israel: "ILS", Pakistan: "PKR", Bangladesh: "BDT",
   Nepal: "NPR", Iraq: "IQD", Jordan: "JOD"
 };
+const normalizeCountryName = (value) => String(value || "")
+  .normalize("NFD")
+  .replace(/[\\u0300-\\u036f]/g, "")
+  .trim()
+  .toLocaleLowerCase();
+
+const COUNTRY_CURRENCY_ALIASES = {
+  Maroc: "MAD",
+  "المغرب": "MAD",
+  "الامارات العربية المتحدة": "AED",
+  "الإمارات العربية المتحدة": "AED",
+  "Emirats arabes unis": "AED",
+  "Etats-Unis": "USD",
+  "Etats-Unis d'Amerique": "USD",
+  "Royaume-Uni": "GBP",
+  "Grande-Bretagne": "GBP",
+  "Nouvelle-Zelande": "NZD",
+  "Coree du Sud": "KRW",
+  "Afrique du Sud": "ZAR",
+  "Cote d'Ivoire": "XOF",
+  "Côte d’Ivoire": "XOF",
+  "Republique tcheque": "CZK",
+  "Pays-Bas": "EUR",
+  "Arabie saoudite": "SAR",
+  "السعودية": "SAR",
+  "قطر": "QAR",
+  "الكويت": "KWD",
+  "البحرين": "BHD",
+  "عمان": "OMR",
+  "مصر": "EGP",
+  "الجزائر": "DZD",
+  "تونس": "TND",
+  "فرنسا": "EUR",
+  "اسبانيا": "EUR",
+  "إسبانيا": "EUR",
+  "ألمانيا": "EUR",
+  "المانيا": "EUR",
+  "إيطاليا": "EUR",
+  "ايطاليا": "EUR",
+  "البرتغال": "EUR",
+  "كندا": "CAD",
+  "استراليا": "AUD",
+  "أستراليا": "AUD",
+  "اليابان": "JPY",
+  "الصين": "CNY",
+  "الهند": "INR",
+  "الولايات المتحدة": "USD",
+  "بريطانيا": "GBP"
+};
+
+const NORMALIZED_COUNTRY_CURRENCY = Object.fromEntries(
+  Object.entries({ ...COUNTRY_CURRENCY, ...COUNTRY_CURRENCY_ALIASES })
+    .map(([country, currency]) => [normalizeCountryName(country), currency])
+);
+
 function getCurrencyForCountry(country) {
-  return COUNTRY_CURRENCY[String(country || "").trim()] || "USD";
+  // Morocco is LocaHome's default launch market; use MAD when a profile has no country.
+  return NORMALIZED_COUNTRY_CURRENCY[normalizeCountryName(country)] || "MAD";
 }
 
 const translations = {
