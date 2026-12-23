@@ -131,8 +131,12 @@ const translations = {
     openAssistant: "Ouvrir LocaHome AI",
     footerExplore: "Explorer",
     footerManage: "Espace personnel",
-    footerContact: "Contacter un propriétaire",
-    footerContactDesc: "Parcourez une annonce pour contacter directement son propriétaire.",
+    footerContact: "Support LocaHome",
+    footerContactDesc: "Notre équipe est à votre écoute pour vous aider.",
+    supportNav: "Support", supportTitle: "Besoin d’aide ? Nous sommes là.",
+    supportDesc: "Une question sur une réservation, une annonce ou votre compte ? Contactez directement l’équipe LocaHome.",
+    supportPhone: "Appelez notre équipe", supportEmail: "Écrivez-nous",
+    supportAvailability: "Assistance LocaHome",
     footerBrowseListings: "Parcourir les annonces",
     footerMessages: "Ouvrir mes messages",
     footerLanguage: "Langue",
@@ -658,8 +662,12 @@ const translations = {
     openAssistant: "Open LocaHome AI",
     footerExplore: "Explore",
     footerManage: "Your space",
-    footerContact: "Contact an owner",
-    footerContactDesc: "Open a listing to contact its owner directly.",
+    footerContact: "LocaHome Support",
+    footerContactDesc: "Our team is here to help you.",
+    supportNav: "Support", supportTitle: "Need a hand? We’re here.",
+    supportDesc: "Questions about a booking, listing or your account? Contact the LocaHome team directly.",
+    supportPhone: "Call our team", supportEmail: "Email us",
+    supportAvailability: "LocaHome assistance",
     footerBrowseListings: "Browse listings",
     footerMessages: "Open my messages",
     footerLanguage: "Language",
@@ -1184,8 +1192,12 @@ const translations = {
     openAssistant: "افتح LocaHome AI",
     footerExplore: "اكتشف",
     footerManage: "مساحتك",
-    footerContact: "تواصل مع مالك",
-    footerContactDesc: "افتح إعلاناً للتواصل مباشرة مع مالكه.",
+    footerContact: "دعم LocaHome",
+    footerContactDesc: "فريقنا هنا لمساعدتك والإجابة عن استفساراتك.",
+    supportNav: "الدعم", supportTitle: "تحتاج إلى مساعدة؟ نحن هنا.",
+    supportDesc: "عندك سؤال حول الحجز أو الإعلان أو حسابك؟ تواصل مباشرة مع فريق LocaHome.",
+    supportPhone: "اتصل بفريقنا", supportEmail: "راسلنا عبر البريد",
+    supportAvailability: "مساعدة LocaHome",
     footerBrowseListings: "تصفح الإعلانات",
     footerMessages: "افتح رسائلي",
     footerLanguage: "اللغة",
@@ -7802,6 +7814,11 @@ function App() {
               setAppView("hotels");
               navigateToHome("#hotels");
             }}>{t.hotelsNav}</a>
+            <a href="/#support" onClick={(event) => {
+              event.preventDefault();
+              setMobileNavOpen(false);
+              navigateToHome("#support");
+            }}>{t.supportNav}</a>
             <a href="#dashboard" onClick={(event) => {
               if (!requireLogin()) {
                 event.preventDefault();
@@ -8604,6 +8621,26 @@ function App() {
               <h3>{t.whyMarketsTitle}</h3>
               <p>{t.whyMarketsDesc}</p>
             </article>
+          </div>
+        </section>
+
+        <section className="support-section" id="support">
+          <div className="support-intro">
+            <p className="eyebrow">{t.supportAvailability}</p>
+            <h2>{t.supportTitle}</h2>
+            <p>{t.supportDesc}</p>
+          </div>
+          <div className="support-contact-grid">
+            <a className="support-contact-card support-phone-card" href="tel:+212663861353">
+              <span className="support-contact-icon" aria-hidden="true">☎</span>
+              <span className="support-contact-copy"><small>{t.supportPhone}</small><strong dir="ltr">0663861353</strong></span>
+              <span className="support-contact-arrow" aria-hidden="true">↗</span>
+            </a>
+            <a className="support-contact-card support-email-card" href="mailto:mehadano@gmail.com">
+              <span className="support-contact-icon" aria-hidden="true">✉</span>
+              <span className="support-contact-copy"><small>{t.supportEmail}</small><strong dir="ltr">mehadano@gmail.com</strong></span>
+              <span className="support-contact-arrow" aria-hidden="true">↗</span>
+            </a>
           </div>
         </section>
 
@@ -9647,7 +9684,9 @@ function App() {
         <div className="footer-column footer-contact">
           <h2>{t.footerContact}</h2>
           <p>{t.footerContactDesc}</p>
-          <a href="#properties">{t.footerBrowseListings} <span aria-hidden="true">→</span></a>
+          <a href="#support">{t.supportNav} <span aria-hidden="true">→</span></a>
+          <a href="tel:+212663861353" dir="ltr">0663861353</a>
+          <a href="mailto:mehadano@gmail.com" dir="ltr">mehadano@gmail.com</a>
         </div>
         <div className="footer-language">
           <label htmlFor="footer-language">{t.footerLanguage}</label>
