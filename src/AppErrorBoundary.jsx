@@ -59,11 +59,13 @@ export default class AppErrorBoundary extends Component {
         <section className="app-error-boundary__card" role="alert">
           <h1>{messages.title}</h1>
           <p>{messages.description}</p>
-          <details className="app-error-boundary__diagnostics">
-            <summary>Diagnostic technique</summary>
-            <pre>{this.state.errorMessage}</pre>
-            <pre>{this.state.componentStack}</pre>
-          </details>
+          {import.meta.env.DEV && (
+            <details className="app-error-boundary__diagnostics">
+              <summary>Diagnostic technique</summary>
+              <pre>{this.state.errorMessage}</pre>
+              <pre>{this.state.componentStack}</pre>
+            </details>
+          )}
           <button
             className="app-error-boundary__button"
             type="button"

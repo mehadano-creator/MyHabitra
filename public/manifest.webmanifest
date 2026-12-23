@@ -1,0 +1,24 @@
+{
+  "id": "/",
+  "name": "LocaHome — Locations & séjours",
+  "short_name": "LocaHome",
+  "description": "Trouvez, comparez et réservez des logements à louer avec LocaHome.",
+  "lang": "fr",
+  "dir": "ltr",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait-primary",
+  "background_color": "#F7F5FC",
+  "theme_color": "#4E3788",
+  "categories": ["travel", "lifestyle"],
+  "icons": [
+    {
+      "src": "/locahome-mark.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
