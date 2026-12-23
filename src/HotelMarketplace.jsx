@@ -325,6 +325,14 @@ export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = 
                 </select>
               </label>
             )}
+            {((selectedRoomType?.photos?.length || 0) + selectedRooms.reduce((sum, room) => sum + (room.photos?.length || 0), 0)) > 0 && (
+              <div className="hotel-selected-room-photos" aria-label={t.roomPhotos || "Room photos"}>
+                {(selectedHotel.room_management_mode === "room_types"
+                  ? (selectedRoomType?.photos || [])
+                  : selectedRooms.flatMap((room) => room.photos || [])
+                ).map((url) => <img key={url} src={url} alt={selectedHotel.name + " " + (t.roomType || "room")} loading="lazy" />)}
+              </div>
+            )}
             <div className="hotel-booking-guest-counts">
               {selectedHotel.room_management_mode === "room_types" && (
                 <label>{lang === "ar" ? "عدد الغرف" : lang === "en" ? "Rooms" : "Chambres"}
