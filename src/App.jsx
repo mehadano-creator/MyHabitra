@@ -3616,7 +3616,7 @@ function filterAndSortProperties(
     const matchesCountry = filters.country === "All"
       || (filters.country === "Unspecified"
         ? !property.country
-        : property.country === filters.country);
+        : String(property.country || "").trim().toLocaleLowerCase() === String(filters.country || "").trim().toLocaleLowerCase());
     const normalizedCity = filters.city.trim().toLowerCase();
     const matchesCity = !normalizedCity
       || (property.city || "").toLowerCase().includes(normalizedCity);
@@ -5346,7 +5346,7 @@ function App() {
         if (advancedFilters.country === "Unspecified") {
           query = query.is("country", null);
         } else if (advancedFilters.country !== "All") {
-          query = query.eq("country", advancedFilters.country);
+          query = query.ilike("country", advancedFilters.country.trim());
         }
         if (advancedFilters.city.trim()) {
           query = query.ilike("city", `%${advancedFilters.city.trim()}%`);
@@ -7721,7 +7721,7 @@ function App() {
       ...emptyPropertyForm,
       title: property.title || "",
       city: property.city || "",
-      country: property.country === "France" ? "France" : "Morocco",
+      country: property.country || profile?.country || "Morocco",
       property_type: property.property_type || "Apartment",
       type: property.type || "Rent",
       rental_period: property.rental_period || "monthly",
