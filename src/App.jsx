@@ -15,12 +15,16 @@ import "./locahome-signature.css";
 import "./locahome-homepage-fix.css";
 
 const SUPPORTED_CURRENCIES = [
-  "AED", "ARS", "AUD", "BDT", "BHD", "BRL", "CAD", "CHF", "CLP", "CNY",
-  "COP", "CZK", "DKK", "DZD", "EGP", "EUR", "GBP", "GHS", "HKD", "HUF",
-  "IDR", "ILS", "INR", "IQD", "JOD", "JPY", "KES", "KRW", "KWD", "MAD",
-  "MXN", "MYR", "NGN", "NOK", "NPR", "NZD", "OMR", "PEN", "PHP", "PKR",
-  "PLN", "QAR", "RON", "SAR", "SEK", "SGD", "THB", "TND", "TRY", "TWD",
-  "TZS", "UAH", "UGX", "USD", "VND", "XOF", "XAF", "ZAR"
+  "AED", "AFN", "AMD", "ARS", "AUD", "AZN", "BDT", "BGN", "BHD", "BIF",
+  "BOB", "BRL", "BWP", "BYN", "CAD", "CDF", "CHF", "CLP", "CNY", "COP",
+  "CRC", "CZK", "DKK", "DOP", "DZD", "EGP", "ETB", "EUR", "GBP", "GEL",
+  "GHS", "GTQ", "HKD", "HNL", "HUF", "IDR", "ILS", "INR", "IQD", "ISK",
+  "JMD", "JOD", "JPY", "KES", "KHR", "KRW", "KWD", "KZT", "LAK", "LKR",
+  "MAD", "MKD", "MMK", "MNT", "MUR", "MVR", "MXN", "MYR", "MZN", "NGN",
+  "NIO", "NOK", "NPR", "NZD", "OMR", "PAB", "PEN", "PHP", "PKR", "PLN",
+  "PYG", "QAR", "RON", "RSD", "RUB", "RWF", "SAR", "SEK", "SGD", "THB",
+  "TND", "TRY", "TTD", "TWD", "TZS", "UAH", "UGX", "USD", "UYU", "VND",
+  "XAF", "XOF", "ZAR", "ZMW", "ZWG"
 ];
 const COUNTRY_CURRENCY = {
   Morocco: "MAD", France: "EUR", Germany: "EUR", Spain: "EUR", Italy: "EUR",
@@ -40,7 +44,18 @@ const COUNTRY_CURRENCY = {
   Poland: "PLN", Sweden: "SEK", Norway: "NOK", Denmark: "DKK",
   "Czechia": "CZK", "Czech Republic": "CZK", Hungary: "HUF", Romania: "RON",
   Ukraine: "UAH", Israel: "ILS", Pakistan: "PKR", Bangladesh: "BDT",
-  Nepal: "NPR", Iraq: "IQD", Jordan: "JOD"
+  Nepal: "NPR", Iraq: "IQD", Jordan: "JOD",
+  Afghanistan: "AFN", Armenia: "AMD", Azerbaijan: "AZN", Bulgaria: "BGN",
+  Bolivia: "BOB", Botswana: "BWP", Belarus: "BYN", Burundi: "BIF",
+  "Democratic Republic of the Congo": "CDF", Costa Rica: "CRC",
+  "Dominican Republic": "DOP", Ethiopia: "ETB", Georgia: "GEL",
+  Guatemala: "GTQ", Honduras: "HNL", Iceland: "ISK", Jamaica: "JMD",
+  Cambodia: "KHR", Kazakhstan: "KZT", Laos: "LAK", "Sri Lanka": "LKR",
+  "North Macedonia": "MKD", Myanmar: "MMK", Mongolia: "MNT",
+  Mauritius: "MUR", Maldives: "MVR", Mozambique: "MZN", Nicaragua: "NIO",
+  Panama: "PAB", Paraguay: "PYG", Serbia: "RSD", Russia: "RUB",
+  Rwanda: "RWF", "Trinidad and Tobago": "TTD", Uruguay: "UYU",
+  Zambia: "ZMW", Zimbabwe: "ZWG"
 };
 const normalizeCountryName = (value) => String(value || "")
   .normalize("NFD")
