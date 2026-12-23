@@ -1993,7 +1993,7 @@ function formatBookingPrice(price, currency, lang) {
   const locale = lang === "fr" ? "fr-FR" : lang === "ar" ? "ar-MA" : "en-US";
   return new Intl.NumberFormat(locale, {
     style: "currency",
-    currency: SUPPORTED_CURRENCIES.includes(currency) ? currency : "USD",
+    currency: SUPPORTED_CURRENCIES.includes(currency) ? currency : "MAD",
     minimumFractionDigits: 0,
     maximumFractionDigits: 2
   }).format(Number(price) || 0);
