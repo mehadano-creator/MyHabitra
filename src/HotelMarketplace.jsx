@@ -160,7 +160,9 @@ export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = 
 
   const selectedRoomType = selectedHotel?.hotel_room_types?.find((item) => item.id === selectedRoomTypeId);
   const selectedRooms = selectedHotel?.hotel_rooms?.filter((item) => selectedRoomIds.includes(item.id)) || [];
-  const roomCount = Math.max(1, Number.parseInt(rooms, 10) || 1);
+  const roomCount = selectedHotel?.room_management_mode === "individual_rooms"
+    ? Math.max(1, selectedRoomIds.length)
+    : Math.max(1, Number.parseInt(rooms, 10) || 1);
   const nights = nightsBetween(checkIn, checkOut);
   const pricePerNight = selectedHotel?.room_management_mode === "individual_rooms"
     ? selectedRooms.reduce((sum, item) => sum + Number(item.price_per_night || 0), 0)
