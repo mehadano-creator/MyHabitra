@@ -336,12 +336,18 @@ export default function HotelOwnerDashboard({ supabase, user, lang = "fr", baseT
   }
 
   useEffect(() => {
-    if (!bookingsOnly || !hotel?.id) return undefined;
-    const timer = window.setInterval(() => {
-      refreshBookings(hotel.id);
+    if (!bookingsOnly || !hotel?.id || !supabase) return undefined;
+    const timer = window.setInterval(async () => {
+      const { data, error: bookingError } = await supabase
+        .from("hotel_bookings")
+        .select("*")
+        .eq("hotel_id", hotel.id)
+        .order("created_at", { ascending: false });
+      if (bookingError) setError(bookingError.message);
+      else setBookings(data || []);
     }, 20000);
     return () => window.clearInterval(timer);
-  }, [bookingsOnly, hotel?.id]);
+  }, [bookingsOnly, hotel?.id, supabase]);
 
   async function updateBooking(bookingId, action) {
     setBookingBusyId(bookingId);
