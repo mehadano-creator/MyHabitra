@@ -10924,3 +10924,67 @@ pre, code { max-width: 100%; overflow-wrap: anywhere; }
     gap: 8px 9px !important;
   }
 }
+
+/* Spacious desktop navigation: keep account, inbox and sign-out controls distinct. */
+@media (min-width: 1201px) and (max-width: 1500px) {
+  .navbar {
+    flex-wrap: wrap;
+    column-gap: 22px;
+    row-gap: 10px;
+    padding-inline: clamp(22px, 3.5vw, 54px);
+  }
+
+  .navbar > .logo {
+    flex: 0 0 auto;
+  }
+
+  .nav-content {
+    order: 3;
+    flex: 0 0 100%;
+    width: 100%;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px 22px;
+    padding-top: 12px;
+    border-top: 1px solid #e8eeec;
+  }
+
+  .nav-links {
+    flex: 1 1 560px;
+    flex-wrap: wrap;
+    gap: 8px clamp(12px, 1.2vw, 18px);
+  }
+
+  .nav-actions {
+    flex: 1 1 100%;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 9px;
+    padding-top: 4px;
+  }
+
+  .nav-actions .inbox-nav,
+  .nav-actions .host-publish-nav,
+  .nav-actions .profile-nav,
+  .nav-actions .my-posts-nav,
+  .nav-actions .add-nav {
+    flex: 0 0 auto;
+    width: auto;
+    min-height: 42px;
+    max-width: 100%;
+    white-space: nowrap;
+  }
+
+  .nav-actions .language-select {
+    width: auto;
+    min-width: 132px;
+  }
+}
+
+@media (min-width: 1201px) and (max-width: 1500px) and (max-resolution: 1.5dppx) {
+  .nav-actions .inbox-nav-label {
+    display: inline;
+  }
+}
