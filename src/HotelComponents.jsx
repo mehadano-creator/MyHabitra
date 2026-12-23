@@ -50,6 +50,7 @@ export function HotelListingCard({
             {t[`hotelCategory_${hotel.hotel_category}`] || hotel.hotel_category}
           </span>
         )}
+        {hotel.star_rating > 0 && <span className="hotel-card-stars" aria-label={`${hotel.star_rating} stars`}>{"★".repeat(hotel.star_rating)}</span>}
       </div>
       <div className="property-info">
         <div className="property-header">
@@ -74,7 +75,7 @@ export function HotelListingCard({
 
         <div className="property-footer">
           <div className="price-section">
-            <span className="price">{formatPrice(pricePerNight)}</span>
+            <span className="price">{pricePerNight > 0 ? formatPrice(pricePerNight) : (lang === "ar" ? "السعر عند الطلب" : lang === "fr" ? "Prix sur demande" : "Price on request")}</span>
             <span className="unit">{t.nightPrice || "per night"}</span>
           </div>
           <button
