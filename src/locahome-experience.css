@@ -745,3 +745,37 @@
     white-space: nowrap;
   }
 }
+
+
+/* Treat every dashboard destination as its own focused page. */
+.app[data-view^="manage-"] .dashboard-section > .dashboard-welcome,
+.app[data-view^="manage-"] .dashboard-section > .dashboard-nav {
+  display: none !important;
+}
+.app[data-view^="manage-"] .dashboard-section > .dashboard-page-back {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 9px;
+  margin: 0 0 18px;
+  min-height: 42px;
+  padding: 9px 16px;
+  border-radius: 999px;
+}
+.app[data-view^="manage-"] .dashboard-section > :not(.dashboard-page-back):not(#stays):not(#booking-requests):not(#booking-history):not(#properties-dashboard):not(#favorites-dashboard):not(#messages):not(#host-settings):not(#trust-center) {
+  display: none !important;
+}
+.app[data-view="manage-stays"] .dashboard-section > #stays,
+.app[data-view="manage-requests"] .dashboard-section > #booking-requests,
+.app[data-view="manage-history"] .dashboard-section > #booking-history,
+.app[data-view="manage-listings"] .dashboard-section > #properties-dashboard,
+.app[data-view="manage-favorites"] .dashboard-section > #favorites-dashboard,
+.app[data-view="manage-messages"] .dashboard-section > #messages,
+.app[data-view="manage-settings"] .dashboard-section > #host-settings,
+.app[data-view="manage-trust"] .dashboard-section > #trust-center {
+  display: block !important;
+  width: 100%;
+  margin: 0;
+}
+.app[data-view^="manage-"] .dashboard-section {
+  min-height: 65vh;
+}
