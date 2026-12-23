@@ -6917,7 +6917,10 @@ function App() {
 
       // Always route through the mounted dashboard page. Do not navigate to a
       // hash target that may not exist on the currently selected page.
-      openDashboardPage("manage-reservations", "reservations");
+      openDashboardPage(
+        isOwnerBooking ? "manage-reservations" : "manage-bookings",
+        isOwnerBooking ? "reservations" : "bookings"
+      );
       window.setTimeout(() => {
         document.getElementById(`booking-${booking.id}`)?.scrollIntoView({
           behavior: "smooth",
