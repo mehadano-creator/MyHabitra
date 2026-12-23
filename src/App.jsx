@@ -6880,6 +6880,26 @@ function App() {
   async function openBookingNotification(notification) {
     if (!user || !supabase) return;
 
+    if (notification.hotel_waitlist_request_id) {
+      setNotificationsError("");
+      try {
+        const { data, error } = await supabase
+          .from("hotel_waitlist_requests")
+          .select("id, hotel_id, status")
+          .eq("id", notification.hotel_waitlist_request_id)
+          .maybeSingle();
+        if (error) throw error;
+        if (!data) throw new Error("Hotel waitlist request is no longer available.");
+        await markNotificationAsRead(notification);
+        setNotificationPanelOpen(false);
+        setAppView("hotels");
+        navigateToHome("#hotels");
+      } catch (error) {
+        setNotificationsError(t.notificationOpenError + error.message);
+      }
+      return;
+    }
+
     if (notification.hotel_booking_id) {
       setNotificationsError("");
       try {
