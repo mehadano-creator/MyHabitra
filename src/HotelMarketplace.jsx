@@ -73,6 +73,11 @@ export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = 
   const [waitlistRequests, setWaitlistRequests] = useState([]);
   const [guestBookingsError, setGuestBookingsError] = useState("");
   const [cancellingBookingId, setCancellingBookingId] = useState("");
+  const [reviewedBookingIds, setReviewedBookingIds] = useState([]);
+  const [reviewBookingId, setReviewBookingId] = useState("");
+  const [reviewRating, setReviewRating] = useState(5);
+  const [reviewComment, setReviewComment] = useState("");
+  const [reviewBusy, setReviewBusy] = useState(false);
 
   useEffect(() => {
     setDestination(sharedDestination);
@@ -120,21 +125,52 @@ export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = 
         setGuestBookings([]);
         return;
       }
-      const { data, error } = await supabase
-        .from("hotel_bookings")
-        .select("*, hotels(name, city, country)")
-        .eq("guest_id", user.id)
-        .order("created_at", { ascending: false });
+      const [{ data, error }, { data: reviews, error: reviewsError }] = await Promise.all([
+        supabase
+          .from("hotel_bookings")
+          .select("*, hotels(name, city, country)")
+          .eq("guest_id", user.id)
+          .order("created_at", { ascending: false }),
+        supabase.from("hotel_reviews").select("booking_id").eq("guest_id", user.id)
+      ]);
       if (!active) return;
       if (error) setGuestBookingsError(error.message);
       else {
         setGuestBookings(data || []);
         setGuestBookingsError("");
       }
+      if (!reviewsError) setReviewedBookingIds((reviews || []).map((review) => String(review.booking_id)));
     }
     loadGuestBookings();
     return () => { active = false; };
   }, [supabase, user?.id]);
+
+  async function submitHotelReview(bookingId) {
+    if (!user || !supabase || reviewBusy) return;
+    setReviewBusy(true);
+    setGuestBookingsError("");
+    try {
+      const { error } = await supabase.rpc("submit_hotel_review", {
+        p_booking_id: bookingId,
+        p_rating: reviewRating,
+        p_comment: reviewComment.trim()
+      });
+      if (error) throw error;
+      setReviewedBookingIds((current) => [...current, String(bookingId)]);
+      setReviewBookingId("");
+      setReviewComment("");
+      setReviewRating(5);
+      const { data } = await supabase
+        .from("hotels")
+        .select("*, hotel_room_types(*), hotel_rooms(*), hotel_reviews(id, hotel_id, rating, comment, created_at)")
+        .eq("verification_status", "verified");
+      if (data) setHotels(data.map(mapHotel));
+    } catch (error) {
+      setGuestBookingsError(error?.message || "Could not submit your review.");
+    } finally {
+      setReviewBusy(false);
+    }
+  }
 
   async function cancelGuestBooking(bookingId) {
     setCancellingBookingId(bookingId);
@@ -611,6 +647,28 @@ export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = 
                     <strong>{booking.hotels?.name || (t.hotelsNav || "Hotel")}</strong>
                     <p>{booking.check_in} → {booking.check_out} · {booking.num_rooms} {t.rooms || "rooms"}</p>
                     <small>{booking.total_price} {booking.currency} · {(t.bookingStatusLabels?.[booking.status] || booking.status)}</small>
+                    {booking.status === "accepted" && booking.check_out <= localDateString() && (
+                      reviewedBookingIds.includes(String(booking.id)) ? (
+                        <small className="hotel-review-submitted">{lang === "ar" ? "شكراً! قيّمتي هاد الإقامة" : lang === "en" ? "Thanks — review submitted" : "Merci — avis publié"}</small>
+                      ) : (
+                        <div className="hotel-review-editor">
+                          {reviewBookingId === booking.id ? (
+                            <>
+                              <label>{lang === "ar" ? "التقييم" : lang === "en" ? "Your rating" : "Votre note"}
+                                <select value={reviewRating} onChange={(event) => setReviewRating(Number(event.target.value))}>
+                                  {[5,4,3,2,1].map((value) => <option key={value} value={value}>{"★".repeat(value)} ({value}/5)</option>)}
+                                </select>
+                              </label>
+                              <textarea maxLength={2000} value={reviewComment} onChange={(event) => setReviewComment(event.target.value)} placeholder={lang === "ar" ? "شارك تجربتك مع الفندق..." : lang === "en" ? "Share your stay experience..." : "Partagez votre expérience..."} />
+                              <div>
+                                <button type="button" className="primary" disabled={reviewBusy || !reviewComment.trim()} onClick={() => submitHotelReview(booking.id)}>{reviewBusy ? (t.processing || "Processing...") : (lang === "ar" ? "نشر التقييم" : lang === "en" ? "Submit review" : "Publier l’avis")}</button>
+                                <button type="button" className="secondary" disabled={reviewBusy} onClick={() => setReviewBookingId("")}>{t.cancel || "Cancel"}</button>
+                              </div>
+                            </>
+                          ) : <button type="button" className="secondary" onClick={() => { setReviewBookingId(booking.id); setReviewComment(""); setReviewRating(5); }}>{lang === "ar" ? "قيّم الإقامة" : lang === "en" ? "Write a review" : "Écrire un avis"}</button>}
+                        </div>
+                      )
+                    )}
                   </div>
                   {(booking.status === "pending" || booking.status === "accepted") && (
                     <button type="button" className="secondary" disabled={cancellingBookingId === booking.id} onClick={() => cancelGuestBooking(booking.id)}>
