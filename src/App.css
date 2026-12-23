@@ -10416,3 +10416,126 @@ input:focus, select:focus, textarea:focus {
   .support-ticket-meta { align-items: flex-start; }
   .support-ticket-form button, .support-admin-inbox .admin-inline-actions button { width: 100%; }
 }
+
+
+/* LocaHome Phase 4 — responsive layout and overflow hardening */
+:root {
+  --locahome-content-width: 1440px;
+  --locahome-page-gutter: clamp(16px, 3.2vw, 48px);
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { width: 100%; min-width: 320px; overflow-x: clip; }
+body, #root, .app { width: 100%; min-width: 320px; max-width: 100%; }
+body { overflow-x: clip; }
+img, video, canvas, svg { max-width: 100%; }
+button, input, select, textarea { max-width: 100%; }
+input, select, textarea { min-width: 0; }
+p, h1, h2, h3, h4, h5, a, button, label { overflow-wrap: anywhere; }
+main, section, article, aside, form, fieldset { min-width: 0; }
+:focus-visible {
+  outline: 3px solid rgba(49, 198, 160, .72);
+  outline-offset: 3px;
+}
+button, a, input, select, textarea { touch-action: manipulation; }
+.navbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px 22px;
+  min-width: 0;
+  max-width: 100%;
+}
+.navbar-brand-lockup { flex: 0 0 auto; min-width: 0; }
+.nav-links, .nav-actions {
+  min-width: 0;
+  max-width: 100%;
+}
+.nav-links a, .nav-links button, .nav-actions a, .nav-actions button {
+  min-width: 0;
+  white-space: normal;
+}
+.dashboard-section, .dashboard-role-section, .dashboard-heading,
+.dashboard-overview, .dashboard-list, .dashboard-property-group,
+.dashboard-item, .hotel-management-content, .property-detail-layout,
+.detail-container, .dashboard-hotel-reservations-section {
+  min-width: 0;
+  max-width: 100%;
+}
+.dashboard-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.dashboard-nav > *, .dashboard-heading > *, .dashboard-overview > * { min-width: 0; }
+.dashboard-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 175px), 1fr));
+  gap: 14px;
+}
+.dashboard-list, .dashboard-archived-list, .dashboard-reservations-results {
+  display: grid;
+  gap: 16px;
+}
+.dashboard-item, .dashboard-property-group, .dashboard-reservations-group {
+  overflow-wrap: anywhere;
+}
+.property-detail-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(280px, .8fr);
+  align-items: start;
+  gap: clamp(18px, 2.5vw, 36px);
+}
+.detail-container { width: min(100% - 2 * var(--locahome-page-gutter), var(--locahome-content-width)); margin-inline: auto; }
+.hotel-marketplace-section { min-width: 0; }
+.hotel-marketplace-section .hotel-grid,
+.hotel-marketplace-section .hotel-results-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+}
+.hotel-room-edit-form, .hotel-owner-stats, .dashboard-reservations-stats {
+  min-width: 0;
+}
+.hotel-owner-stats { grid-template-columns: repeat(auto-fit, minmax(min(100%, 155px), 1fr)); }
+.hotel-room-edit-form > *, .hotel-owner-grid > *, .hotel-search-grid > * { min-width: 0; }
+table { width: 100%; max-width: 100%; }
+pre, code { max-width: 100%; overflow-wrap: anywhere; }
+.modal, [role="dialog"], .notification-menu, .hotel-amenity-filter-options {
+  max-width: min(100vw - 24px, 760px);
+}
+@media (min-width: 1100px) {
+  .navbar { flex-wrap: nowrap; justify-content: space-between; }
+  .nav-links { display: flex; flex: 1 1 auto; flex-wrap: wrap; justify-content: center; gap: 8px 14px; }
+  .nav-actions { display: flex; flex: 0 1 auto; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+  .dashboard-section { width: min(100% - 64px, 1500px); margin-inline: auto; }
+  .dashboard-role-section { padding: clamp(22px, 2.4vw, 36px); }
+}
+@media (min-width: 761px) and (max-width: 1099px) {
+  .navbar { justify-content: space-between; }
+  .nav-links { display: flex; flex: 1 1 100%; flex-wrap: wrap; justify-content: center; gap: 8px 12px; }
+  .nav-actions { display: flex; flex-wrap: wrap; justify-content: center; }
+  .property-detail-layout { grid-template-columns: minmax(0, 1fr) minmax(250px, .75fr); }
+  .dashboard-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 760px) {
+  .navbar { gap: 8px; }
+  .dashboard-section, .dashboard-role-section { width: 100%; max-width: 100%; }
+  .dashboard-heading, .dashboard-overview { flex-wrap: wrap; align-items: flex-start; gap: 12px; }
+  .dashboard-nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dashboard-nav > * { width: 100%; min-width: 0; }
+  .dashboard-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+  .property-detail-layout { grid-template-columns: minmax(0, 1fr); }
+  .detail-container { width: calc(100% - 28px); }
+  .dashboard-item, .dashboard-property-group { padding: 14px; }
+  .dashboard-reservations-heading, .dashboard-reservations-group { min-width: 0; }
+  .hotel-room-edit-form { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 420px) {
+  .dashboard-nav, .dashboard-stats { grid-template-columns: minmax(0, 1fr); }
+  .dashboard-section, .dashboard-role-section { padding-inline: 12px !important; }
+  .detail-container { width: calc(100% - 20px); }
+  .dashboard-reservations-filters { max-width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
