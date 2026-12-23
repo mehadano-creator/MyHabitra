@@ -701,3 +701,45 @@
   }
   .hotel-marketplace-section .hotel-empty-action { width: 100%; }
 }
+
+
+.hotel-results-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: -8px 0 20px;
+  padding: 12px 14px;
+  border: 1px solid #e7ece7;
+  border-radius: 14px;
+  background: #fff;
+}
+.hotel-results-toolbar p {
+  margin: 0;
+  color: #68766d;
+  font-size: 13px;
+  font-weight: 700;
+}
+.hotel-results-toolbar label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #68766d;
+  font-size: 12px;
+  font-weight: 700;
+}
+.hotel-results-toolbar select {
+  min-height: 38px;
+  max-width: 190px;
+  padding: 7px 10px;
+  border: 1px solid #e1e8e1;
+  border-radius: 9px;
+  background: #fbfcfa;
+  color: #29382f;
+}
+@media (max-width: 600px) {
+  .hotel-results-toolbar { align-items: stretch; }
+  .hotel-results-toolbar label { justify-content: space-between; }
+  .hotel-results-toolbar select { flex: 1; max-width: none; }
+}
