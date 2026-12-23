@@ -861,13 +861,19 @@ export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = 
                                   {[5,4,3,2,1].map((value) => <option key={value} value={value}>{"★".repeat(value)} ({value}/5)</option>)}
                                 </select>
                               </label>
-                              <textarea maxLength={2000} value={reviewComment} onChange={(event) => setReviewComment(event.target.value)} placeholder={lang === "ar" ? "شارك تجربتك مع الفندق..." : lang === "en" ? "Share your stay experience..." : "Partagez votre expérience..."} />
+                              <textarea
+                                maxLength={2000}
+                                value={reviewComment}
+                                onChange={(event) => setReviewComment(event.target.value)}
+                                aria-label={lang === "ar" ? "تعليق اختياري على الإقامة" : lang === "fr" ? "Commentaire facultatif sur le séjour" : lang === "de" ? "Optionaler Kommentar zum Aufenthalt" : lang === "es" ? "Comentario opcional sobre la estancia" : lang === "it" ? "Commento facoltativo sul soggiorno" : "Optional comment about your stay"}
+                                placeholder={lang === "ar" ? "تعليق اختياري: شارك تجربتك..." : lang === "fr" ? "Commentaire facultatif : partagez votre expérience..." : lang === "de" ? "Optionaler Kommentar: Teilen Sie Ihre Erfahrung..." : lang === "es" ? "Comentario opcional: comparte tu experiencia..." : lang === "it" ? "Commento facoltativo: racconta la tua esperienza..." : "Optional comment: share your experience..."}
+                              />
                               <div>
                                 <button type="button" className="primary" disabled={reviewBusy} onClick={() => submitHotelReview(booking.id)}>{reviewBusy ? (t.processing || "Processing...") : (lang === "ar" ? "نشر التقييم" : lang === "en" ? "Submit review" : "Publier l’avis")}</button>
                                 <button type="button" className="secondary" disabled={reviewBusy} onClick={() => setReviewBookingId("")}>{t.cancel || "Cancel"}</button>
                               </div>
                             </>
-                          ) : <button type="button" className="secondary" onClick={() => { setReviewBookingId(booking.id); setReviewComment(""); setReviewRating(5); }}>{lang === "ar" ? "قيّم الإقامة" : lang === "en" ? "Write a review" : "Écrire un avis"}</button>}
+                          ) : <button type="button" className="secondary" onClick={() => { setReviewBookingId(booking.id); setReviewComment(""); setReviewRating(5); }}>{lang === "ar" ? "قيّم الإقامة" : lang === "fr" ? "Évaluer le séjour" : lang === "de" ? "Aufenthalt bewerten" : lang === "es" ? "Valorar la estancia" : lang === "it" ? "Valuta il soggiorno" : "Rate your stay"}</button>}
                         </div>
                       )
                     )}
