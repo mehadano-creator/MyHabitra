@@ -901,3 +901,39 @@
   .app .hero .hero-search { margin-top: 18px; padding: 10px; border-radius: 18px; }
   .app .hero .hero-search h2 { padding-inline: 5px; margin-bottom: 8px; }
 }
+
+
+/* Desktop navbar account shortcuts: keep labels readable in every interaction state. */
+.app .navbar .my-posts-nav,
+.app .navbar .my-posts-nav:hover,
+.app .navbar .my-posts-nav:focus,
+.app .navbar .my-posts-nav:focus-visible,
+.app .navbar .my-posts-nav:active,
+.app .navbar .profile-nav,
+.app .navbar .profile-nav:hover,
+.app .navbar .profile-nav:focus,
+.app .navbar .profile-nav:focus-visible,
+.app .navbar .profile-nav:active {
+  color: #102c28 !important;
+  -webkit-text-fill-color: #102c28 !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  text-shadow: none !important;
+}
+.app .navbar .my-posts-nav {
+  background: #eaf8f2 !important;
+  border: 1px solid #a9ddc8 !important;
+}
+.app .navbar .profile-nav {
+  background: #31c6a0 !important;
+  border: 1px solid #20ad88 !important;
+}
+.app .navbar .my-posts-nav:hover,
+.app .navbar .my-posts-nav:focus-visible { background: #d8f2e7 !important; }
+.app .navbar .profile-nav:hover,
+.app .navbar .profile-nav:focus-visible { background: #24b890 !important; }
+.app .navbar .my-posts-nav:focus-visible,
+.app .navbar .profile-nav:focus-visible {
+  outline: 3px solid rgba(49,198,160,.45) !important;
+  outline-offset: 3px !important;
+}
