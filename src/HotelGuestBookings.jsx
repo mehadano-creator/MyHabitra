@@ -41,7 +41,22 @@ export default function HotelGuestBookings({ supabase, user, lang = "fr", compac
     setLoading(false);
   }, [supabase, user?.id]);
 
-  useEffect(() => { loadBookings(); }, [loadBookings]);
+  useEffect(() => {
+    loadBookings();
+    if (!user?.id || !supabase) return undefined;
+    const channel = supabase
+      .channel(`locahome-hotel-guest-${user.id}`)
+      .on("postgres_changes", {
+        event: "*", schema: "public", table: "hotel_bookings",
+        filter: `guest_id=eq.${user.id}`
+      }, () => loadBookings())
+      .on("postgres_changes", {
+        event: "*", schema: "public", table: "hotel_reviews",
+        filter: `guest_id=eq.${user.id}`
+      }, () => loadBookings())
+      .subscribe();
+    return () => { supabase.removeChannel(channel); };
+  }, [loadBookings, supabase, user?.id]);
 
   async function cancelBooking(id) {
     setBusyId(id);
@@ -93,7 +108,9 @@ export default function HotelGuestBookings({ supabase, user, lang = "fr", compac
         bookings.length === 0 ? <p className="hotel-feedback">{t.noHotelBookings || "No hotel reservations yet."}</p> : (
           <div className="hotel-owner-bookings">
             {bookings.map((booking) => {
-              const canReview = booking.status === "accepted" && booking.check_out <= localDateString() && !reviewedIds.includes(booking.id);
+              const canReview = ["accepted", "checked_out"].includes(booking.status)
+                && booking.check_out <= localDateString()
+                && !reviewedIds.includes(booking.id);
               return (
                 <article className="hotel-owner-booking" key={booking.id}>
                   <div>
