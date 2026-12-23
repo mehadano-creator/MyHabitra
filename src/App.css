@@ -10661,3 +10661,146 @@ pre, code { max-width: 100%; overflow-wrap: anywhere; }
   .nav-actions .inbox-nav { padding-inline: 8px; }
   .nav-actions .inbox-nav-label { font-size: 11px; }
 }
+
+
+/* LocaHome desktop navbar — separated, spacious account controls */
+@media (min-width: 1001px) {
+  .navbar {
+    display: flex !important;
+    align-items: center !important;
+    flex-wrap: nowrap !important;
+    gap: 22px !important;
+    min-height: 112px;
+    padding: 14px clamp(24px, 3vw, 52px) !important;
+  }
+
+  .nav-content {
+    display: flex !important;
+    flex: 1 1 auto !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    justify-content: center !important;
+    gap: 13px !important;
+    width: auto !important;
+    min-width: 0 !important;
+    overflow: visible !important;
+  }
+
+  .nav-content .nav-links {
+    display: flex !important;
+    flex: 0 1 auto !important;
+    flex-direction: row !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    justify-content: flex-end !important;
+    gap: 8px clamp(14px, 1.5vw, 24px) !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    padding: 0 0 11px !important;
+    border-bottom: 1px solid rgba(16, 29, 44, .10) !important;
+  }
+
+  .nav-content .nav-actions {
+    display: flex !important;
+    flex: 0 1 auto !important;
+    flex-direction: row !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    justify-content: flex-end !important;
+    gap: 10px !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    padding: 2px 0 0 !important;
+    border: 0 !important;
+  }
+
+  .nav-content .nav-actions > * {
+    position: relative;
+    display: inline-flex !important;
+    flex: 0 0 auto !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: auto !important;
+    min-width: max-content !important;
+    max-width: 100% !important;
+    min-height: 42px !important;
+    margin: 0 !important;
+    padding: 9px 14px !important;
+    border-radius: 12px !important;
+    line-height: 1.2 !important;
+    white-space: nowrap !important;
+  }
+
+  .nav-content .nav-actions .language-select {
+    min-width: 142px !important;
+    padding: 9px 34px 9px 12px !important;
+    border: 1px solid #dfe7e5 !important;
+    border-radius: 12px !important;
+    background-color: #fff !important;
+  }
+
+  .nav-content .nav-actions .inbox-nav {
+    gap: 8px !important;
+    border: 1px solid #e1e9e6 !important;
+    background: #f7fbf9 !important;
+    color: #172b3a !important;
+    box-shadow: 0 2px 8px rgba(16, 29, 44, .035) !important;
+  }
+
+  .nav-content .nav-actions .inbox-nav:hover {
+    transform: translateY(-1px);
+    border-color: #9adfca !important;
+    background: #effaf6 !important;
+  }
+
+  .nav-content .nav-actions .inbox-nav-label {
+    display: inline !important;
+    font-size: 13px !important;
+    font-weight: 650 !important;
+  }
+
+  .nav-content .nav-actions .profile-nav {
+    border: 1px solid #d9eee6 !important;
+    background: #eaf7f1 !important;
+    color: #176d58 !important;
+    font-weight: 750 !important;
+  }
+
+  .nav-content .nav-actions .add-nav {
+    border: 1px solid #101d2c !important;
+    background: #101d2c !important;
+    color: #fff !important;
+    font-weight: 750 !important;
+    box-shadow: 0 5px 14px rgba(16, 29, 44, .14) !important;
+  }
+
+  .nav-content .nav-actions .nav-count {
+    position: static !important;
+    display: inline-flex !important;
+    flex: 0 0 auto !important;
+    min-width: 20px !important;
+    height: 20px !important;
+    align-items: center !important;
+    justify-content: center !important;
+    margin-inline-start: 2px !important;
+    padding: 0 5px !important;
+    border-radius: 999px !important;
+    background: #31c6a0 !important;
+    color: #102b2b !important;
+    font-size: 11px !important;
+    line-height: 20px !important;
+  }
+}
+
+@media (min-width: 1001px) and (max-width: 1280px) {
+  .navbar { gap: 14px !important; padding-inline: 18px !important; }
+  .nav-content .nav-actions { gap: 7px !important; }
+  .nav-content .nav-actions > * { padding-inline: 10px !important; font-size: 12px !important; }
+  .nav-content .nav-actions .language-select { min-width: 126px !important; }
+  .nav-content .nav-links { gap: 7px 12px !important; font-size: 12px !important; }
+}
+
+@media (min-width: 1001px) and (max-width: 1120px) {
+  .nav-content .nav-actions { justify-content: flex-start !important; }
+  .nav-content .nav-actions > * { min-height: 40px !important; }
+}
