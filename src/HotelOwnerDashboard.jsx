@@ -186,7 +186,18 @@ export default function HotelOwnerDashboard({ supabase, user, lang = "fr", baseT
     event.preventDefault();
     setError("");
     setNotice("");
-    if (!user || !supabase) return;
+    if (!user) {
+      setError(lang === "ar" ? "سجّل الدخول أولاً لإضافة الفندق." : lang === "fr" ? "Connectez-vous pour ajouter votre hôtel." : "Please sign in before adding your hotel.");
+      return;
+    }
+    if (!supabase) {
+      setError(lang === "ar" ? "الاتصال بقاعدة البيانات غير متاح. حدّث الصفحة وحاول مجدداً." : lang === "fr" ? "La connexion à la base de données est indisponible. Actualisez la page et réessayez." : "Database connection is unavailable. Refresh the page and try again.");
+      return;
+    }
+    if (!hotelDraft.name.trim() || !hotelDraft.address.trim() || !hotelDraft.city.trim() || !hotelDraft.country.trim() || !hotelDraft.currency) {
+      setError(lang === "ar" ? "عمر جميع المعلومات الإلزامية، بما فيها البلد والعملة." : lang === "fr" ? "Veuillez remplir tous les champs obligatoires, y compris le pays et la devise." : "Complete all required fields, including country and currency.");
+      return;
+    }
     setSaving(true);
     try {
       const { data: createdHotel, error: insertError } = await supabase.from("hotels").insert({
