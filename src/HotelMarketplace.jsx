@@ -4,6 +4,13 @@ import { hotelTranslations } from "./hotelTranslations.js";
 import HotelOwnerDashboard from "./HotelOwnerDashboard.jsx";
 import "./HotelMarketplace.css";
 
+function localDateString(date = new Date()) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
 function nightsBetween(checkIn, checkOut) {
   if (!checkIn || !checkOut) return 0;
   const start = new Date(checkIn + "T00:00:00");
@@ -173,6 +180,26 @@ export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = 
       setBookingError(t.selectDates || "Choose valid check-in and check-out dates.");
       return;
     }
+    const adultCount = Math.max(1, Number.parseInt(guests, 10) || 1);
+    const childCount = Math.max(0, Number.parseInt(children, 10) || 0);
+    if (adultCount > 100 || childCount > 100) {
+      setBookingError(lang === "ar" ? "عدد الضيوف غير صالح." : lang === "fr" ? "Le nombre de voyageurs est invalide." : "Guest count is invalid.");
+      return;
+    }
+    if (selectedHotel.room_management_mode === "room_types" && selectedRoomType) {
+      if (roomCount > Number(selectedRoomType.total_rooms || 0)) {
+        setBookingError(lang === "ar" ? "عدد الغرف المطلوبة أكبر من المتوفر." : lang === "fr" ? "Le nombre de chambres dépasse la capacité disponible." : "Requested rooms exceed this room type's inventory.");
+        return;
+      }
+      if (adultCount + childCount > Number(selectedRoomType.capacity || 0) * roomCount) {
+        setBookingError(lang === "ar" ? "عدد الضيوف أكبر من سعة الغرف المختارة." : lang === "fr" ? "Le nombre de voyageurs dépasse la capacité des chambres." : "Guest count exceeds the selected rooms' capacity.");
+        return;
+      }
+    }
+    if (selectedHotel.room_management_mode === "individual_rooms" && selectedRooms.reduce((sum, room) => sum + Number(room.capacity || 0), 0) < adultCount + childCount) {
+      setBookingError(lang === "ar" ? "سعة الغرف المختارة غير كافية." : lang === "fr" ? "La capacité des chambres choisies est insuffisante." : "Selected rooms do not have enough capacity.");
+      return;
+    }
     if (selectedHotel.room_management_mode === "room_types" && !selectedRoomTypeId) {
       setBookingError(t.selectRoom || "Choose a room type.");
       return;
@@ -197,8 +224,8 @@ export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = 
         p_hotel_id: selectedHotel.id,
         p_check_in: checkIn,
         p_check_out: checkOut,
-        p_num_adults: Math.max(1, Number.parseInt(guests, 10) || 1),
-        p_num_children: Math.max(0, Number.parseInt(children, 10) || 0),
+        p_num_adults: adultCount,
+        p_num_children: childCount,
         p_num_rooms: roomCount,
         p_booking_mode: mode,
         p_room_type_id: selectedHotel.room_management_mode === "room_types" ? selectedRoomTypeId : null,
@@ -325,10 +352,10 @@ export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = 
             <h3>{t.bookYourStay || "Book your stay"}</h3>
             <div className="hotel-booking-guest-counts">
               <label>{lang === "ar" ? "تاريخ الوصول" : lang === "en" ? "Check-in" : "Arrivée"}
-                <input type="date" min={new Date().toISOString().slice(0, 10)} value={checkIn} onChange={(event) => { setCheckIn(event.target.value); if (checkOut && event.target.value >= checkOut) setCheckOut(""); }} />
+                <input type="date" min={localDateString()} value={checkIn} onChange={(event) => { setCheckIn(event.target.value); if (checkOut && event.target.value >= checkOut) setCheckOut(""); }} />
               </label>
               <label>{lang === "ar" ? "تاريخ المغادرة" : lang === "en" ? "Check-out" : "Départ"}
-                <input type="date" min={checkIn || new Date().toISOString().slice(0, 10)} value={checkOut} onChange={(event) => setCheckOut(event.target.value)} />
+                <input type="date" min={checkIn || localDateString()} value={checkOut} onChange={(event) => setCheckOut(event.target.value)} />
               </label>
             </div>
             <p>{checkIn && checkOut ? (nights + " " + (t.nights || "nights")) : (t.selectDates || "Choose dates to continue.")}</p>
