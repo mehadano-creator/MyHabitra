@@ -7339,16 +7339,22 @@ function App() {
     if (id === null || id === undefined || String(id).trim() === "") return;
     const normalizedId = String(id);
     const normalizedType = entityType === "hotel" ? "hotel" : "property";
-    let current = favorites.map(String);
-    try {
-      const stored = JSON.parse(localStorage.getItem("locahome_favorites") ?? localStorage.getItem("myhabitra_favorites") ?? "[]");
-      if (Array.isArray(stored)) current = [...new Set(stored.filter((value) => value !== null && value !== undefined && String(value).trim() !== "").map(String))];
-    } catch { /* Keep the in-memory favorites if local data is malformed. */ }
-    const removing = current.includes(normalizedId);
-    const next = removing ? current.filter((item) => item !== normalizedId) : [...current, normalizedId];
     const storageKey = user?.id
       ? `locahome_favorites_user_${user.id}`
       : "locahome_favorites";
+    let current = favorites.map(String);
+    try {
+      const storedValue = localStorage.getItem(storageKey)
+        ?? (!user?.id ? localStorage.getItem("myhabitra_favorites") : null);
+      if (storedValue !== null) {
+        const stored = JSON.parse(storedValue);
+        if (Array.isArray(stored)) {
+          current = [...new Set(stored.filter((value) => value !== null && value !== undefined && String(value).trim() !== "").map(String))];
+        }
+      }
+    } catch { /* Keep the in-memory favorites if local data is malformed. */ }
+    const removing = current.includes(normalizedId);
+    const next = removing ? current.filter((item) => item !== normalizedId) : [...current, normalizedId];
     localStorage.setItem(storageKey, JSON.stringify(next));
     setFavorites(next);
     if (user?.id && supabase) {
