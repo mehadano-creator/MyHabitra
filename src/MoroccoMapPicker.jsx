@@ -97,7 +97,28 @@ export default function MoroccoMapPicker({ value, onChange, lang = "fr", country
         markerRef.current = null;
       }
     };
-  }, [country]);
+  }, []);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+    const hasPoint = value?.latitude !== null && value?.latitude !== undefined
+      && value?.longitude !== null && value?.longitude !== undefined;
+    if (hasPoint) {
+      const point = [Number(value.latitude), Number(value.longitude)];
+      map.setView(point, 12);
+      if (markerRef.current) markerRef.current.setLatLng(point);
+      else markerRef.current = window.L.marker(point).addTo(map);
+      return;
+    }
+    if (markerRef.current) {
+      map.removeLayer(markerRef.current);
+      markerRef.current = null;
+    }
+    const center = country === "France" ? [46.6, 2.2]
+      : country === "Morocco" ? [31.9, -6.3] : [20, 0];
+    map.setView(center, country === "Morocco" || country === "France" ? 5.5 : 2.5);
+  }, [country, value?.latitude, value?.longitude]);
 
   function chooseCity(event) {
     const city = CITIES.find(([name]) => name === event.target.value);
