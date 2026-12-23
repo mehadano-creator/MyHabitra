@@ -99,7 +99,7 @@ export const hotelTranslations = {
     
     // ===== Home Pathways =====
     hotelPathwayTitle: "Réserver un séjour",
-    hotelPathwayDesc: "Découvrez les hôtels, riads et hébergements au Maroc et réservez votre séjour.",
+    hotelPathwayDesc: "Découvrez des hôtels et hébergements dans le monde entier, puis réservez selon votre destination.",
     hotelPathwayAction: "Parcourir les hôtels",
     hotelOwnerPathwayTitle: "Gérer mon hôtel",
     hotelOwnerPathwayDesc: "Publiez votre hôtel, gérez les chambres et les réservations depuis votre tableau de bord.",
@@ -216,7 +216,7 @@ export const hotelTranslations = {
     
     // ===== Home Pathways =====
     hotelPathwayTitle: "Book a stay",
-    hotelPathwayDesc: "Discover hotels, riads and accommodations in Morocco and book your stay.",
+    hotelPathwayDesc: "Discover hotels and accommodations worldwide, then book in your chosen destination.",
     hotelPathwayAction: "Browse hotels",
     hotelOwnerPathwayTitle: "Manage my hotel",
     hotelOwnerPathwayDesc: "List your hotel, manage rooms and reservations from your dashboard.",
@@ -333,7 +333,7 @@ export const hotelTranslations = {
     
     // ===== Home Pathways =====
     hotelPathwayTitle: "احجز إقامتك",
-    hotelPathwayDesc: "اكتشف الفنادق والدور والإقامات في المغرب واحجز إقامتك.",
+    hotelPathwayDesc: "اكتشف الفنادق وأماكن الإقامة حول العالم واحجز في وجهتك المفضلة.",
     hotelPathwayAction: "استعرض الفنادق",
     hotelOwnerPathwayTitle: "إدارة فندقي",
     hotelOwnerPathwayDesc: "انشر فندقك وأدر الغرف والحجوزات من لوحة التحكم.",
