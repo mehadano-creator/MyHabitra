@@ -1997,8 +1997,7 @@ function AvailabilitySummary({ availability, lang, t }) {
       {availability.status === "rented" && availability.nextAvailable && (
         <span>
           {t.nextAvailable}: {formatListingDate(availability.nextAvailable, lang)}
-        </span>      )}    </div>
-  );
+        </span>      )}    </div>  );
 }
 
 const initialAvailabilityCalendarMonth = (() => {
@@ -3997,8 +3996,7 @@ function PropertyDetailPage({
         setPropertyReviewsError("");
         console.debug("PropertyDetailPage: Review load complete");      } catch (error) {
         console.error("PropertyDetailPage: Review load error:", error);        if (active) {
-          setPropertyReviews([]);
-          setReviewSummary(null);
+          setPropertyReviews([]);          setReviewSummary(null);
           setPropertyReviewsError(t.trustDataError + (error?.message ?? String(error)));
         }
       } finally {
@@ -4854,7 +4852,7 @@ function App() {
       if (section) {
         section.scrollIntoView({ behavior: "smooth", block: "start" });
       } else {
-        document.getElementById("dashboard")?.scrollIntoView({ behavior: "smooth", block: "start" });
+        document.getElementById("my-hotel")?.scrollIntoView({ behavior: "smooth", block: "start" });
       }
     }, 220);
   }, [authReady, user]);
@@ -5997,8 +5995,7 @@ function App() {
     setAuthMessage("");
     try {
       if (authMode === "reset-request") {
-        const redirectUrl = new URL("/", window.location.origin);
-        redirectUrl.searchParams.set("flow", "password-recovery");
+        const redirectUrl = new URL("/", window.location.origin);        redirectUrl.searchParams.set("flow", "password-recovery");
         const redirectTo = redirectUrl.toString();
         const { error } = await supabase.auth.resetPasswordForEmail(
           authEmail.trim(),
@@ -7997,8 +7994,7 @@ function App() {
       }
       const property = {
         title: form.title.trim(),
-        city: form.city.trim(),
-        country: form.country,
+        city: form.city.trim(),        country: form.country,
         property_type: form.property_type,
         type: form.type,
         rental_period: form.type === "Rent" ? form.rental_period : null,
@@ -9101,7 +9097,9 @@ function App() {
                     setAppView("manage-hotels");
                     setMobileNavOpen(false);
                     setNotificationPanelOpen(false);
-                    window.scrollTo({ top: 0, behavior: "smooth" });
+                    window.requestAnimationFrame(() => {
+                      document.getElementById("my-hotel")?.scrollIntoView({ behavior: "smooth", block: "start" });
+                    });
                   }}
                 >
                   <span aria-hidden="true">▤</span>
