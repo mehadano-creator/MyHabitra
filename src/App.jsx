@@ -6017,7 +6017,23 @@ function App() {
         return;
       }
 
-      if (authPassword.length < 6) {
+      const needsStrongPassword = authMode === "signup" || authMode === "update-password";
+      if (needsStrongPassword) {
+        const strongPassword =
+          authPassword.length >= 10 &&
+          /[a-z]/.test(authPassword) &&
+          /[A-Z]/.test(authPassword) &&
+          /\\d/.test(authPassword) &&
+          /[^A-Za-z0-9]/.test(authPassword);
+        if (!strongPassword) {
+          setAuthMessage(lang === "ar"
+            ? "كلمة السر خاصها تكون 10 أحرف على الأقل وتجمع بين حرف كبير وصغير ورقم ورمز."
+            : lang === "fr"
+              ? "Utilisez au moins 10 caractères avec une minuscule, une majuscule, un chiffre et un symbole."
+              : "Use at least 10 characters with a lowercase letter, uppercase letter, number and symbol.");
+          return;
+        }
+      } else if (authPassword.length < 6) {
         setAuthMessage(t.passwordTooShort);
         return;
       }
