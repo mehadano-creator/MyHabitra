@@ -10183,3 +10183,5 @@ input:focus, select:focus, textarea:focus {
     flex-shrink: 0;
   }
 }
+
+/* Ensure the dedicated reservations experience is included in the production build. */
