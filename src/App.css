@@ -10988,3 +10988,92 @@ pre, code { max-width: 100%; overflow-wrap: anywhere; }
     display: inline;
   }
 }
+
+
+
+/* Refined LocaHome language selector */
+.language-picker {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-width: 148px;
+  min-height: 44px;
+  gap: 9px;
+  padding: 0 13px;
+  border: 1px solid rgba(49, 198, 160, .32);
+  border-radius: 14px;
+  background: linear-gradient(135deg, #ffffff 0%, #f3fbf8 100%);
+  box-shadow: 0 5px 16px rgba(16, 29, 44, .07);
+  transition: border-color .18s ease, box-shadow .18s ease, transform .18s ease;
+}
+.language-picker:hover,
+.language-picker:focus-within {
+  border-color: #31c6a0;
+  box-shadow: 0 7px 20px rgba(16, 29, 44, .11), 0 0 0 3px rgba(49, 198, 160, .10);
+}
+.language-picker:focus-within { transform: translateY(-1px); }
+.language-picker-icon {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 25px;
+  width: 25px;
+  height: 25px;
+  border-radius: 9px;
+  background: #e7f8f2;
+  color: #16876b;
+  font-size: 20px;
+  line-height: 1;
+  pointer-events: none;
+}
+.language-picker select,
+.language-picker .language-select {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 100%;
+  min-width: 0;
+  min-height: 42px;
+  padding: 0 20px 0 0;
+  border: 0 !important;
+  outline: 0;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: #101d2c !important;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.language-picker-chevron {
+  position: absolute;
+  inset-inline-end: 12px;
+  top: 50%;
+  transform: translateY(-58%);
+  color: #16876b;
+  font-size: 19px;
+  pointer-events: none;
+}
+.language-picker-footer {
+  min-width: 170px;
+  border-color: rgba(255,255,255,.2);
+  background: rgba(255,255,255,.10);
+  box-shadow: none;
+}
+.footer-language .language-picker-footer select { color: #fff !important; }
+.language-picker-footer .language-picker-icon {
+  background: rgba(49,198,160,.18);
+  color: #70e2c1;
+}
+.language-picker-footer .language-picker-chevron { color: #70e2c1; }
+.language-picker-footer:hover,
+.language-picker-footer:focus-within {
+  border-color: #31c6a0;
+  background: rgba(255,255,255,.15);
+}
+.language-picker-footer select option { color: #101d2c; background: #fff; }
+.nav-actions .language-picker-nav { flex: 0 0 auto; }
+@media (max-width: 1000px) {
+  .nav-actions .language-picker-nav { width: 100%; min-width: 0; }
+}
+@media (max-width: 600px) {
+  .language-picker { min-height: 46px; border-radius: 13px; }
+  .language-picker select { font-size: 14px; }
+}
