@@ -1060,3 +1060,130 @@ body{background:var(--lh-paper)}
  .app .home-trust-item{gap:6px!important}
  .app .home-trust-item strong{font-size:9px!important}
 }
+
+
+/* FINAL RESPONSIVE OVERRIDE: treat small tablets as compact layout too.
+   This prevents desktop navigation and split columns from colliding at 768–900px. */
+@media (max-width: 900px) {
+  .app .navbar {
+    display:flex!important; position:relative!important; align-items:center!important;
+    justify-content:space-between!important; min-height:72px!important;
+    padding:9px 18px!important; gap:12px!important;
+    background:#080d2b!important; color:#fff!important;
+  }
+  .app .navbar .logo { width:auto!important; min-width:0!important; max-width:190px!important; flex:0 1 auto!important; }
+  .app .navbar .navbar-brand-lockup { width:100%!important; max-width:180px!important; max-height:54px!important; }
+  .app .navbar .mobile-nav-toggle {
+    display:grid!important; place-items:center!important; flex:0 0 44px!important;
+    width:44px!important; height:44px!important; padding:0!important;
+    border:1px solid rgba(255,255,255,.3)!important; border-radius:12px!important;
+    background:rgba(255,255,255,.09)!important; color:#fff!important; font-size:25px!important;
+  }
+  .app .navbar .nav-content { display:none!important; }
+  .app .navbar .nav-content.open {
+    display:flex!important; position:absolute!important; z-index:300!important;
+    top:100%!important; left:12px!important; right:12px!important; width:auto!important;
+    flex-direction:column!important; align-items:stretch!important; gap:12px!important;
+    max-height:75vh!important; overflow:auto!important; padding:14px!important;
+    border:1px solid #e8def5!important; border-radius:0 0 18px 18px!important;
+    background:#fff!important; color:#171333!important;
+    box-shadow:0 18px 42px rgba(8,10,35,.24)!important;
+  }
+  .app .navbar .nav-content.open .nav-links {
+    display:grid!important; grid-template-columns:repeat(2,minmax(0,1fr))!important; gap:8px!important;
+  }
+  .app .navbar .nav-content.open .nav-links>* {
+    display:flex!important; align-items:center!important; justify-content:center!important;
+    min-height:42px!important; padding:9px!important; border:0!important; border-radius:10px!important;
+    background:#f5f1fa!important; color:#201536!important; font-size:13px!important;
+    text-align:center!important; white-space:normal!important;
+  }
+  .app .navbar .nav-content.open .nav-actions {
+    display:flex!important; flex-wrap:wrap!important; justify-content:flex-start!important; gap:8px!important;
+  }
+  .app .navbar .nav-content.open .nav-actions>* { min-height:40px!important; }
+  .app .navbar .nav-content.open .language-select { color:#201536!important; background:#fff!important; }
+  .app .hero {
+    min-height:0!important; margin:0 0 28px!important; padding:30px 18px 20px!important;
+    overflow:visible!important; background:#080d2b!important;
+  }
+  .app .hero-layout { display:block!important; position:relative!important; min-height:0!important; }
+  .app .hero-visual {
+    display:block!important; position:absolute!important; z-index:0!important;
+    inset:-30px -18px -20px!important; width:auto!important; height:auto!important;
+    min-height:0!important; border-radius:0!important; opacity:1!important; overflow:hidden!important;
+  }
+  .app .hero-visual img {
+    display:block!important; position:absolute!important; inset:0!important;
+    width:100%!important; height:100%!important; min-height:0!important;
+    object-fit:cover!important; object-position:center 48%!important; opacity:.62!important;
+  }
+  .app .hero-visual:after {
+    content:""!important; position:absolute!important; inset:0!important;
+    background:linear-gradient(90deg,rgba(8,13,43,.97) 0%,rgba(8,13,43,.83) 48%,rgba(8,13,43,.43) 100%)!important;
+  }
+  .app .hero-content {
+    position:relative!important; z-index:2!important; display:flex!important;
+    align-items:flex-start!important; width:100%!important; max-width:680px!important;
+    min-height:0!important; padding:0 0 8px!important; text-align:left!important; color:#fff!important;
+  }
+  .app .hero-brand-stage { display:none!important; }
+  .app .hero-kicker { margin:0 0 13px!important; font-size:10px!important; }
+  .app .hero-welcome { max-width:100%!important; margin:0 0 12px!important; font-size:clamp(34px,7vw,54px)!important; line-height:1.08!important; }
+  .app .hero-content .description { max-width:620px!important; margin:0 0 16px!important; font-size:15px!important; line-height:1.55!important; }
+  .app .hero-benefits { display:flex!important; flex-wrap:wrap!important; gap:8px 12px!important; margin:4px 0 0!important; }
+  .app .hero-benefits>span { color:#fff!important; font-size:11px!important; }
+  .app .hero-search {
+    position:relative!important; z-index:4!important; inset:auto!important;
+    width:100%!important; max-width:none!important; margin:22px 0 0!important;
+    padding:14px!important; border:1px solid #e8e0f0!important; border-radius:18px!important;
+    background:#fff!important; color:#171333!important; box-shadow:0 14px 32px rgba(0,0,0,.2)!important;
+  }
+  .app .hero-search-fields {
+    display:grid!important; grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    gap:8px!important; align-items:stretch!important;
+  }
+  .app .hero-search-fields>label,
+  .app .hero-search-fields>label:nth-child(5),
+  .app .hero-search-fields>label:nth-child(6),
+  .app .hero-search-fields>label:nth-child(7) {
+    display:flex!important; min-width:0!important; min-height:58px!important;
+    padding:8px 10px!important; border:1px solid #e8e1ef!important;
+    border-radius:10px!important; background:#fff!important;
+  }
+  .app .hero-search-fields>label:nth-child(6) { grid-column:1/-1!important; }
+  .app .hero-search-fields input,.app .hero-search-fields select {
+    width:100%!important; min-width:0!important; max-width:100%!important;
+  }
+  .app .hero-search-button,.app .hero-search-fields .hero-search-button {
+    grid-column:1/-1!important; width:100%!important; min-width:0!important;
+    min-height:48px!important; margin:0!important;
+  }
+  .app .featured-section { width:100%!important; max-width:100%!important; padding:8px 18px 22px!important; }
+  .app .featured-section .section-heading { display:flex!important; align-items:center!important; justify-content:space-between!important; gap:10px!important; }
+  .app .featured-grid { display:grid!important; grid-template-columns:repeat(2,minmax(0,1fr))!important; gap:14px!important; }
+  .app .featured-grid .property-card { min-width:0!important; width:100%!important; }
+  .app .featured-grid .property-image { aspect-ratio:1.35!important; }
+  .app .home-trust-strip { width:calc(100% - 36px)!important; grid-template-columns:repeat(2,minmax(0,1fr))!important; margin:0 auto 24px!important; }
+  .app .home-trust-item { justify-content:flex-start!important; border:0!important; padding:10px!important; }
+  .app .categories-section { width:100%!important; padding:8px 18px 30px!important; }
+  .app .category-grid { grid-template-columns:repeat(2,minmax(0,1fr))!important; }
+  .app[dir="rtl"] .hero-content { align-items:flex-end!important; text-align:right!important; }
+  .app[dir="rtl"] .hero-visual:after { background:linear-gradient(270deg,rgba(8,13,43,.97) 0%,rgba(8,13,43,.83) 48%,rgba(8,13,43,.43) 100%)!important; }
+}
+@media (max-width: 520px) {
+  .app .navbar { min-height:66px!important; padding:8px 13px!important; }
+  .app .navbar .navbar-brand-lockup { max-width:158px!important; }
+  .app .hero { padding:25px 14px 16px!important; }
+  .app .hero-welcome { font-size:clamp(31px,9vw,43px)!important; }
+  .app .hero-content .description { font-size:14px!important; }
+  .app .hero-search { margin-top:18px!important; padding:11px!important; }
+  .app .hero-search-fields { grid-template-columns:1fr 1fr!important; }
+  .app .featured-section { padding-inline:14px!important; }
+  .app .featured-grid { grid-template-columns:1fr!important; }
+  .app .featured-grid .property-image { aspect-ratio:1.55!important; }
+  .app .home-trust-strip { width:calc(100% - 28px)!important; padding:9px!important; }
+  .app .home-trust-item { gap:7px!important; padding:8px 6px!important; }
+  .app .home-trust-item strong { font-size:10px!important; }
+  .app .categories-section { padding-inline:14px!important; }
+}
