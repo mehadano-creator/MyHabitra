@@ -24,7 +24,6 @@ export default function HotelOwnerDashboard({ supabase, user, lang = "fr", baseT
   const [bookingBusyId, setBookingBusyId] = useState("");
   const [editingHotel, setEditingHotel] = useState(false);
   const [hotelEditDraft, setHotelEditDraft] = useState(emptyHotel);
-  const [photoUrlDraft, setPhotoUrlDraft] = useState("");
 
   async function refreshHotel() {
     if (!user || !supabase) {
