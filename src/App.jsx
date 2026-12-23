@@ -5888,33 +5888,32 @@ function App() {
         if (!active) return;
         if (status === "SUBSCRIBED") {
           setRealtimeFallback(false);
-        } else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
+        } else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT" || status === "CLOSED") {
           setRealtimeFallback(true);
         }
       });
 
-    const conversationPoll = window.setInterval(
-      () => setConversationRefreshTick((current) => current + 1),
-      10000
-    );
-    const messagePoll = window.setInterval(
-      () => setMessageRefreshTick((current) => current + 1),
-      10000
-    );
-    const notificationPoll = window.setInterval(() => {
+    return () => {
+      active = false;
+      supabase.removeChannel(channel);
+    };
+  }, [userId, supabase]);
+
+  // Poll only when Supabase Realtime is unavailable. This keeps messaging and
+  // booking screens fresh without sending redundant queries every few seconds.
+  useEffect(() => {
+    if (!userId || !supabase || !realtimeFallback) return undefined;
+
+    const fallbackPoll = window.setInterval(() => {
+      setConversationRefreshTick((current) => current + 1);
+      setMessageRefreshTick((current) => current + 1);
       setNotificationRefreshTick((current) => current + 1);
       setBookingRefreshTick((current) => current + 1);
       setOccupancyRefreshTick((current) => current + 1);
-    }, 10000);
+    }, 15000);
 
-    return () => {
-      active = false;
-      window.clearInterval(conversationPoll);
-      window.clearInterval(messagePoll);
-      window.clearInterval(notificationPoll);
-      supabase.removeChannel(channel);
-    };
-  }, [userId]);
+    return () => window.clearInterval(fallbackPoll);
+  }, [userId, supabase, realtimeFallback]);
 
   useEffect(() => {
     if (!userId || !supabase) return;
