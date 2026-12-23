@@ -7351,7 +7351,7 @@ function App() {
     setFilter(heroPurpose);
     setAdvancedFilters({
       ...defaultSearchFilters,
-      propertyType: heroPropertyType === "Hotels" ? "All" : heroPropertyType,
+      propertyType: heroPropertyType === "Hotels" || heroPropertyType === "Homes" ? "All" : heroPropertyType,
       currency: hasBudget ? heroCurrency : "All",
       maximumPrice: heroBudget
     });
@@ -7881,7 +7881,8 @@ function App() {
                       value={heroPropertyType}
                       onChange={(event) => setHeroPropertyType(event.target.value)}
                     >
-                      <option value="All">{t.allOptions}</option>
+                      <option value="All">{lang === "ar" ? "جميع الإقامات" : lang === "en" ? "All stays" : "Tous les séjours"}</option>
+                      <option value="Homes">{lang === "ar" ? "منازل وشقق" : lang === "en" ? "Homes & apartments" : "Logements"}</option>
                       <option value="Hotels">{t.hotelsNav}</option>
                       <option value="Apartment">Appartements</option>
                       {propertyTypeValues.filter((propertyType) => propertyType !== "Apartment").map((propertyType) => (
@@ -7979,7 +7980,7 @@ function App() {
           isHost={false}
         />
 
-        <section className="featured-section" id="featured">
+        <section className="featured-section" id="featured" style={{ display: heroPropertyType === "Hotels" ? "none" : undefined }}>
           <div className="section-heading">
             <div>
               <p className="eyebrow">{t.eyebrow}</p>
@@ -8024,7 +8025,7 @@ function App() {
           <div className="home-trust-item"><span aria-hidden="true">☆</span><strong>{lang === "ar" ? "مجتمع موثوق" : lang === "en" ? "Trusted community" : "Communauté de confiance"}</strong></div>
         </section>
 
-        <section className="categories-section" id="categories">
+        <section className="categories-section" id="categories" style={{ display: heroPropertyType === "Hotels" ? "none" : undefined }}>
           <div className="section-heading">
             <div>
               <p className="eyebrow">{t.discover}</p>
@@ -8052,7 +8053,7 @@ function App() {
           </div>
         </section>
 
-        <section className="properties-section" id="properties">
+        <section className="properties-section" id="properties" style={{ display: heroPropertyType === "Hotels" ? "none" : undefined }}>
           <div className="section-heading">
             <div>
               <p className="eyebrow">{t.discover}</p>
