@@ -335,6 +335,14 @@ export default function HotelOwnerDashboard({ supabase, user, lang = "fr", baseT
     }
   }
 
+  useEffect(() => {
+    if (!bookingsOnly || !hotel?.id) return undefined;
+    const timer = window.setInterval(() => {
+      refreshBookings(hotel.id);
+    }, 20000);
+    return () => window.clearInterval(timer);
+  }, [bookingsOnly, hotel?.id]);
+
   async function updateBooking(bookingId, action) {
     setBookingBusyId(bookingId);
     setError("");
