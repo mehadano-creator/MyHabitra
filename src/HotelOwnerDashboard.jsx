@@ -10,7 +10,7 @@ const emptyHotel = {
 const emptyRoom = { name: "", description: "", capacity: "2", beds: "1", price_per_night: "", total_rooms: "1" };
 const emptyIndividualRoom = { room_number: "", description: "", capacity: "2", beds: "1", price_per_night: "" };
 
-export default function HotelOwnerDashboard({ supabase, user, lang = "fr", baseT = {} }) {
+export default function HotelOwnerDashboard({ supabase, user, lang = "fr", baseT = {}, bookingsOnly = false }) {
   const t = { ...(hotelTranslations[lang] || hotelTranslations.fr), ...baseT };
   const [hotel, setHotel] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -99,6 +99,12 @@ export default function HotelOwnerDashboard({ supabase, user, lang = "fr", baseT
     load();
     return () => { active = false; };
   }, [supabase, user?.id]);
+
+  useEffect(() => {
+    if (!bookingsOnly || !hotel?.id || !supabase) return undefined;
+    const timer = window.setInterval(() => refreshBookings(hotel.id), 20000);
+    return () => window.clearInterval(timer);
+  }, [bookingsOnly, hotel?.id, supabase]);
 
   async function createHotel(event) {
     event.preventDefault();
@@ -348,6 +354,52 @@ export default function HotelOwnerDashboard({ supabase, user, lang = "fr", baseT
   }
 
   if (!user) return null;
+
+  if (bookingsOnly) {
+    const isArabic = lang === "ar";
+    const isEnglish = lang === "en";
+    return (
+      <section className="hotel-owner-dashboard hotel-reservations-inbox" aria-labelledby="hotel-reservations-heading">
+        <div className="section-heading">
+          <div>
+            <p className="eyebrow">{isArabic ? "حجوزات الفندق" : isEnglish ? "HOTEL BOOKINGS" : "RÉSERVATIONS HÔTELIÈRES"}</p>
+            <h3 id="hotel-reservations-heading">{isArabic ? "طلبات حجز الفندق" : isEnglish ? "Hotel reservation requests" : "Demandes de réservation hôtel"}</h3>
+            {hotel && <p>{hotel.name} · {hotel.city}</p>}
+          </div>
+          <button type="button" className="secondary" onClick={() => hotel?.id && refreshBookings(hotel.id)} disabled={loading}>
+            {isArabic ? "تحديث" : isEnglish ? "Refresh" : "Actualiser"}
+          </button>
+        </div>
+        {loading && <p role="status">{t.loading || "Loading..."}</p>}
+        {error && <p className="hotel-feedback error" role="alert">{error}</p>}
+        {notice && <p className="hotel-feedback success" role="status">{notice}</p>}
+        {!loading && !hotel && <p className="hotel-feedback">{isArabic ? "مازال ما سجلتيش فندق. تقدر تضيفه من إدارة العقارات." : isEnglish ? "No hotel profile yet. Create one from property management." : "Aucun hôtel enregistré. Créez votre établissement depuis la gestion des annonces."}</p>}
+        {!loading && hotel && bookings.length === 0 && <p className="hotel-feedback">{t.noReservations || (isArabic ? "لا توجد حجوزات فندقية حالياً." : "No hotel reservations yet.")}</p>}
+        {hotel && bookings.length > 0 && (
+          <div className="hotel-owner-bookings">
+            {bookings.map((booking) => (
+              <article className="hotel-owner-booking" key={booking.id}>
+                <div>
+                  <strong>{booking.check_in} → {booking.check_out}</strong>
+                  <p>{booking.num_adults} {t.guests || "guests"} · {booking.num_rooms} {t.rooms || "rooms"} · {booking.total_price} {booking.currency}</p>
+                  <small>{booking.guest_id.slice(0, 8)} · {booking.status}</small>
+                </div>
+                <div className="hotel-booking-actions">
+                  {booking.status === "pending" && (
+                    <>
+                      <button type="button" className="primary" disabled={bookingBusyId === booking.id} onClick={() => updateBooking(booking.id, "accept")}>{t.accept || (isArabic ? "قبول" : "Accept")}</button>
+                      <button type="button" className="secondary" disabled={bookingBusyId === booking.id} onClick={() => updateBooking(booking.id, "reject")}>{t.reject || (isArabic ? "رفض" : "Reject")}</button>
+                    </>
+                  )}
+                  {booking.status === "accepted" && <button type="button" className="secondary" disabled={bookingBusyId === booking.id} onClick={() => updateBooking(booking.id, "cancel")}>{t.cancel || "Cancel"}</button>}
+                </div>
+              </article>
+            ))}
+          </div>
+        )}
+      </section>
+    );
+  }
 
   return (
     <section className="hotel-owner-dashboard" id="hotel-owner-dashboard">
