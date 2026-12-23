@@ -266,9 +266,24 @@ export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = 
       {loading && <p className="hotel-feedback">{t.loading || "Loading hotels..."}</p>}
       {!loading && loadError && <p className="hotel-feedback error" role="alert">{loadError}</p>}
       {!loading && !loadError && filteredHotels.length === 0 && (
-        <p className="hotel-feedback">{favoritesOnly
-          ? (lang === "ar" ? "مازال ما عندك حتى فندق فالمفضلة." : lang === "en" ? "You have no favorite hotels yet." : "Vous n'avez pas encore d'hôtel favori.")
-          : (t.noHotelsFound || "No verified hotels found for this destination yet.")}</p>
+        favoritesOnly ? (
+          <p className="hotel-feedback">{lang === "ar" ? "مازال ما عندك حتى فندق فالمفضلة." : lang === "en" ? "You have no favorite hotels yet." : "Vous n'avez pas encore d'hôtel favori."}</p>
+        ) : (
+          <div className="hotel-empty-state">
+            <div className="hotel-empty-icon" aria-hidden="true">⌂</div>
+            <div className="hotel-empty-copy">
+              <p className="eyebrow">{t.hotelEmptyEyebrow || "A new place to stay"}</p>
+              <h3>{t.hotelEmptyTitle || "No verified hotels in this search yet"}</h3>
+              <p>{t.noHotelsFound || "No verified hotels found for this destination."}</p>
+              <p>{t.hotelEmptyDescription || "Own a hotel or riad? Publish it on LocaHome and welcome your first guests."}</p>
+              {onManageHotel && (
+                <button type="button" className="primary hotel-empty-action" onClick={onManageHotel}>
+                  {t.hotelOwnerPathwayAction || "List your hotel or riad"}
+                </button>
+              )}
+            </div>
+          </div>
+        )
       )}
 
       {selectedHotel ? (
