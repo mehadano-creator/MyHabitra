@@ -4741,6 +4741,7 @@ function App() {
   const [bookingActionLoadingId, setBookingActionLoadingId] = useState(null);
   const [bookingActionErrors, setBookingActionErrors] = useState({});
   const [focusedBookingId, setFocusedBookingId] = useState(null);
+  const [focusedHotelId, setFocusedHotelId] = useState(null);
   const messageHistoryRef = useRef(null);
   const assistantHistoryRef = useRef(null);
   const latestMessageIdRef = useRef(null);
@@ -6862,6 +6863,7 @@ function App() {
           .maybeSingle();
         if (error) throw error;
         if (!data) throw new Error("Hotel booking is no longer available.");
+        setFocusedHotelId(data.hotel_id);
         const markedRead = await markNotificationAsRead(notification);
         setNotificationPanelOpen(!markedRead);
         if (data.guest_id === user.id) {
@@ -9462,7 +9464,7 @@ function App() {
                     </div>
                   )}
                   <div className="dashboard-hotel-reservations-section">
-                    <HotelOwnerDashboard supabase={supabase} user={user} lang={lang} baseT={t} bookingsOnly />
+                    <HotelOwnerDashboard supabase={supabase} user={user} lang={lang} baseT={t} bookingsOnly preferredHotelId={focusedHotelId} />
                   </div>
                 </section>
               )}
