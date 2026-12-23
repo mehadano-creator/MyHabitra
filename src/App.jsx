@@ -1643,7 +1643,7 @@ function BrandLogo({ className = "" }) {
 // LocaHome has three account categories:
 // super admin is granted only in public.platform_admins by a trusted administrator;
 // owner is the host for apartments and hotels; tenant is the renter.
-const profileRoles = ["owner", "tenant"];
+const profileRoles = ["tenant"];
 const listingRoles = ["owner"];
 const savedPropertyRoles = ["tenant"];
 const propertyTypeValues = [
@@ -6258,7 +6258,7 @@ function App() {
 
     const approvedHost = Boolean(profile?.verified_at && profile?.roles?.includes("owner"));
     const selectedRoles = approvedHost ? ["owner"] : profileDraft.roles;
-    if (selectedRoles.length !== 1 || !profileRoles.includes(selectedRoles[0])) {
+    if (selectedRoles.length !== 1 || (!approvedHost && !profileRoles.includes(selectedRoles[0]))) {
       setProfileMessage(t.rolesRequired);
       return;
     }
