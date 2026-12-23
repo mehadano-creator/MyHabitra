@@ -729,9 +729,11 @@
   font-size: 12px;
   font-weight: 700;
 }
-.hotel-results-toolbar select {
+.hotel-results-toolbar select,
+.hotel-results-toolbar input {
   min-height: 38px;
   max-width: 190px;
+  min-width: 92px;
   padding: 7px 10px;
   border: 1px solid #e1e8e1;
   border-radius: 9px;
@@ -741,7 +743,8 @@
 @media (max-width: 600px) {
   .hotel-results-toolbar { align-items: stretch; }
   .hotel-results-toolbar label { justify-content: space-between; }
-  .hotel-results-toolbar select { flex: 1; max-width: none; }
+  .hotel-results-toolbar select,
+  .hotel-results-toolbar input { flex: 1; max-width: none; }
 }
 
 
