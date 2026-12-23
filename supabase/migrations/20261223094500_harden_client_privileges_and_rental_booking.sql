@@ -192,7 +192,7 @@ AS $function$
         'pending'::text;
     END;
     $function$
-
+;
 CREATE OR REPLACE FUNCTION public.manage_rental_booking(p_booking_id uuid, p_action text)
  RETURNS text
  LANGUAGE plpgsql
@@ -337,4 +337,4 @@ BEGIN
   RETURN next_status;
 END;
 $function$
-
+;
