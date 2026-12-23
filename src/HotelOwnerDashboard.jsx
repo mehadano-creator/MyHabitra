@@ -10,6 +10,30 @@ const SUPPORTED_CURRENCIES = [
   "TZS", "UAH", "UGX", "USD", "VND", "XOF", "XAF", "ZAR"
 ];
 
+const COUNTRY_CURRENCY = {
+  Morocco: "MAD", Maroc: "MAD", France: "EUR", Germany: "EUR", Spain: "EUR",
+  Italy: "EUR", Portugal: "EUR", Netherlands: "EUR", Belgium: "EUR",
+  "United States": "USD", "United States of America": "USD",
+  "United Kingdom": "GBP", Canada: "CAD", Australia: "AUD", "New Zealand": "NZD",
+  Switzerland: "CHF", Japan: "JPY", China: "CNY", India: "INR",
+  "United Arab Emirates": "AED", "Saudi Arabia": "SAR", Qatar: "QAR",
+  Kuwait: "KWD", Bahrain: "BHD", Oman: "OMR", Egypt: "EGP",
+  "South Africa": "ZAR", Nigeria: "NGN", Kenya: "KES", Ghana: "GHS",
+  Senegal: "XOF", "Côte d’Ivoire": "XOF", "Ivory Coast": "XOF",
+  Cameroon: "XAF", Tunisia: "TND", Algeria: "DZD", Turkey: "TRY",
+  Singapore: "SGD", Malaysia: "MYR", Thailand: "THB", Indonesia: "IDR",
+  Philippines: "PHP", Vietnam: "VND", Mexico: "MXN", Brazil: "BRL",
+  Argentina: "ARS", Chile: "CLP", Colombia: "COP", Peru: "PEN",
+  Poland: "PLN", Sweden: "SEK", Norway: "NOK", Denmark: "DKK",
+  Czechia: "CZK", "Czech Republic": "CZK", Hungary: "HUF", Romania: "RON",
+  Ukraine: "UAH", Israel: "ILS", Pakistan: "PKR", Bangladesh: "BDT",
+  Nepal: "NPR", Iraq: "IQD", Jordan: "JOD"
+};
+function currencyForCountry(country) {
+  const key = String(country || "").trim();
+  return COUNTRY_CURRENCY[key] || "USD";
+}
+
 const emptyHotel = {
   name: "", description: "", address: "", city: "", country: "",
   currency: "", category: "hotel", room_management_mode: "room_types",
@@ -172,7 +196,7 @@ export default function HotelOwnerDashboard({ supabase, user, lang = "fr", baseT
       address: hotel?.address || "",
       city: hotel?.city || "",
       country: hotel?.country || "",
-      currency: hotel?.currency || "MAD",
+      currency: hotel?.currency || currencyForCountry(hotel?.country),
       category: hotel?.category || "hotel",
       room_management_mode: hotel?.room_management_mode || "room_types",
       booking_mode: hotel?.booking_mode || "request_to_book"
@@ -537,7 +561,7 @@ export default function HotelOwnerDashboard({ supabase, user, lang = "fr", baseT
           <label>{t.address || "Address"}<input required value={hotelDraft.address} onChange={(e) => setHotelDraft({ ...hotelDraft, address: e.target.value })} /></label>
           <div className="hotel-owner-grid">
             <label>{t.city || "City"}<input required value={hotelDraft.city} onChange={(e) => setHotelDraft({ ...hotelDraft, city: e.target.value })} /></label>
-            <label>{t.country || "Country"}<input required value={hotelDraft.country} onChange={(e) => setHotelDraft({ ...hotelDraft, country: e.target.value })} /></label>
+            <label>{t.country || "Country"}<input required autoComplete="country-name" value={hotelDraft.country} onChange={(e) => setHotelDraft((current) => ({ ...current, country: e.target.value, currency: currencyForCountry(e.target.value) }))} /></label>
             <label>{t.currency || "Currency"}<select required value={hotelDraft.currency} onChange={(e) => setHotelDraft({ ...hotelDraft, currency: e.target.value })}><option value="">{t.selectCurrency || "Select currency"}</option>{SUPPORTED_CURRENCIES.map((code) => <option key={code} value={code}>{code}</option>)}</select></label>
             <label>{t.hotelCategory || "Category"}<select value={hotelDraft.category} onChange={(e) => setHotelDraft({ ...hotelDraft, category: e.target.value })}><option value="hotel">Hotel</option><option value="riad">Riad</option><option value="guesthouse">Guest house</option><option value="resort">Resort</option><option value="boutique_hotel">Boutique hotel</option><option value="serviced_apartment">Serviced apartment</option></select></label>
             <label>{t.roomManagementMode || "Room management"}<select value={hotelDraft.room_management_mode} onChange={(e) => setHotelDraft({ ...hotelDraft, room_management_mode: e.target.value })}><option value="room_types">{t.roomTypes || "Room types"}</option><option value="individual_rooms">{t.individualRooms || "Individual rooms"}</option></select></label>
@@ -578,7 +602,7 @@ export default function HotelOwnerDashboard({ supabase, user, lang = "fr", baseT
                 <label>{t.address || "Address"}<input required value={hotelEditDraft.address} onChange={(e) => setHotelEditDraft({ ...hotelEditDraft, address: e.target.value })} /></label>
                 <div className="hotel-owner-grid">
                   <label>{t.city || "City"}<input required value={hotelEditDraft.city} onChange={(e) => setHotelEditDraft({ ...hotelEditDraft, city: e.target.value })} /></label>
-                  <label>{t.country || "Country"}<input required value={hotelEditDraft.country} onChange={(e) => setHotelEditDraft({ ...hotelEditDraft, country: e.target.value })} /></label>
+                  <label>{t.country || "Country"}<input required autoComplete="country-name" value={hotelEditDraft.country} onChange={(e) => setHotelEditDraft((current) => ({ ...current, country: e.target.value, currency: currencyForCountry(e.target.value) }))} /></label>
                   <label>{t.currency || "Currency"}<select required value={hotelEditDraft.currency} onChange={(e) => setHotelEditDraft({ ...hotelEditDraft, currency: e.target.value })}><option value="">{t.selectCurrency || "Select currency"}</option>{SUPPORTED_CURRENCIES.map((code) => <option key={code} value={code}>{code}</option>)}</select></label>
                   <label>{t.hotelCategory || "Category"}<select value={hotelEditDraft.category} onChange={(e) => setHotelEditDraft({ ...hotelEditDraft, category: e.target.value })}><option value="hotel">Hotel</option><option value="riad">Riad</option><option value="guesthouse">Guest house</option><option value="resort">Resort</option><option value="boutique_hotel">Boutique hotel</option><option value="serviced_apartment">Serviced apartment</option></select></label>
                   <label>{t.bookingMode || "Booking mode"}<select value={hotelEditDraft.booking_mode} onChange={(e) => setHotelEditDraft({ ...hotelEditDraft, booking_mode: e.target.value })}><option value="request_to_book">{t.requestToBook || "Request to book"}</option><option value="instant">{t.instantBooking || "Instant booking"}</option><option value="both">{t.bothBookingModes || "Both"}</option></select></label>
