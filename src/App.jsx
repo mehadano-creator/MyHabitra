@@ -7816,6 +7816,7 @@ function App() {
                 event.preventDefault();
                 if (!requireLogin()) return;
                 setMobileNavOpen(false);
+                setAppView("manage-trust");
                 navigateToHome("#dashboard");
                 window.setTimeout(() => {
                   document.getElementById("trust-center")?.scrollIntoView({
