@@ -11456,3 +11456,246 @@ pre, code { max-width: 100%; overflow-wrap: anywhere; }
   .navbar .nav-content.open .nav-actions > .inbox-nav { min-height: 52px !important; }
   .navbar .nav-content.open .nav-actions > .inbox-nav .inbox-nav-label { font-size: 11px !important; }
 }
+
+
+/* LocaHome responsive homepage and listing polish. */
+:root {
+  --locahome-page-gutter: clamp(16px, 4vw, 56px);
+  --locahome-content-width: 1440px;
+}
+.hero,
+.featured-section,
+.properties-section,
+.categories-section,
+.home-pathways,
+.home-trust-strip {
+  min-width: 0;
+}
+.hero-layout,
+.detail-container,
+.featured-section,
+.properties-section,
+.categories-section,
+.home-pathways {
+  width: min(calc(100% - 2 * var(--locahome-page-gutter)), var(--locahome-content-width));
+  margin-inline: auto;
+}
+.hero-layout {
+  grid-template-columns: minmax(0, 1.08fr) minmax(320px, .92fr);
+  align-items: center;
+  gap: clamp(24px, 4vw, 64px);
+}
+.hero-content,
+.hero-visual,
+.hero-search,
+.hero-search-fields,
+.property-detail-heading,
+.detail-primary-column,
+.detail-sidebar {
+  min-width: 0;
+  max-width: 100%;
+}
+.hero h1,
+.section-heading h2,
+.property-detail-heading h1 {
+  overflow-wrap: anywhere;
+}
+.hero-search-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.hero-search-fields > * {
+  min-width: 0;
+  max-width: 100%;
+}
+.hero-search-location {
+  grid-column: 1 / -1;
+}
+.hero-search-button {
+  grid-column: 1 / -1;
+  width: 100%;
+  min-width: 0;
+}
+.hero-visual img {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  object-fit: cover;
+}
+.property-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr));
+  align-items: stretch;
+  gap: clamp(16px, 2vw, 26px);
+}
+.property-grid > *,
+.featured-grid > * {
+  min-width: 0;
+  max-width: 100%;
+}
+.property-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+}
+.property-image {
+  width: 100%;
+  min-width: 0;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+}
+.property-image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.property-info {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+}
+.property-info h3,
+.property-info p,
+.property-footer,
+.property-features {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.property-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: auto;
+}
+.category-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+}
+.category-card {
+  min-width: 0;
+  max-width: 100%;
+}
+.property-detail-page {
+  min-width: 0;
+  overflow-x: clip;
+}
+.property-detail-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(280px, 360px);
+  align-items: start;
+  gap: clamp(18px, 3vw, 32px);
+}
+.detail-gallery,
+.detail-information-card,
+.detail-map-card,
+.detail-contact-card,
+.detail-reviews-card,
+.detail-availability-card,
+.detail-stay-card {
+  min-width: 0;
+  max-width: 100%;
+}
+.detail-gallery-main > img,
+.detail-map-card iframe {
+  display: block;
+  max-width: 100%;
+}
+.detail-specifications {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 145px), 1fr));
+}
+.detail-heading-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.detail-sidebar {
+  position: sticky;
+  top: 20px;
+}
+
+@media (max-width: 1000px) {
+  .hero-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+  }
+  .hero-content {
+    width: 100%;
+    max-width: 760px;
+  }
+  .hero-visual {
+    width: 100%;
+    max-width: 760px;
+    margin-inline: auto;
+  }
+  .property-detail-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(250px, .72fr);
+  }
+  .detail-sidebar { position: static; }
+}
+@media (max-width: 760px) {
+  .hero-layout,
+  .detail-container,
+  .featured-section,
+  .properties-section,
+  .categories-section,
+  .home-pathways {
+    width: calc(100% - 32px) !important;
+  }
+  .hero-layout { gap: 22px; }
+  .hero h1 { font-size: clamp(2.1rem, 8vw, 3.5rem); line-height: 1.12; }
+  .hero-search { padding: clamp(14px, 4vw, 22px); }
+  .hero-search-fields { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .hero-search-location,
+  .hero-search-button { grid-column: 1; }
+  .hero-visual img { height: clamp(240px, 68vw, 430px); }
+  .property-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .property-card { border-radius: 16px; }
+  .property-info { padding: 13px; }
+  .property-info h3 { font-size: 14px; line-height: 1.4; }
+  .property-footer { align-items: flex-start; }
+  .category-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .property-detail-layout { grid-template-columns: minmax(0, 1fr); }
+  .property-detail-heading { align-items: flex-start; flex-direction: column; gap: 12px; }
+  .detail-heading-actions { width: 100%; }
+  .detail-gallery-main { aspect-ratio: 4 / 3; }
+  .detail-gallery-main > img { width: 100%; height: 100%; object-fit: cover; }
+}
+@media (max-width: 480px) {
+  .hero-layout,
+  .detail-container,
+  .featured-section,
+  .properties-section,
+  .categories-section,
+  .home-pathways {
+    width: calc(100% - 24px) !important;
+  }
+  .property-grid { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .property-image { aspect-ratio: 16 / 10; }
+  .property-info { padding: 15px; }
+  .property-info h3 { font-size: 16px; }
+  .category-grid { grid-template-columns: minmax(0, 1fr); }
+  .hero-search-fields > label,
+  .hero-search-fields input,
+  .hero-search-fields select { min-width: 0; max-width: 100%; }
+  .detail-heading-actions > * { flex: 0 1 auto; min-width: 0; }
+  .detail-thumbnails { overflow-x: auto; max-width: 100%; }
+  .detail-specifications { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 360px) {
+  .hero-layout,
+  .detail-container,
+  .featured-section,
+  .properties-section,
+  .categories-section,
+  .home-pathways {
+    width: calc(100% - 20px) !important;
+  }
+  .detail-specifications { grid-template-columns: minmax(0, 1fr); }
+}
