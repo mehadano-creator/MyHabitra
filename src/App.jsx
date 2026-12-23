@@ -2673,6 +2673,14 @@ function RentalBookingCard({
       className={`rental-booking-item ${booking.focused ? "focused" : ""}`}
       id={`booking-${booking.id}`}
     >
+      <div className="lh-booking-cover">
+        {property?.image ? (
+          <img src={property.image} alt={propertyTitle} loading="lazy" />
+        ) : (
+          <div className="lh-booking-cover-placeholder" aria-hidden="true">⌂</div>
+        )}
+        <span className={`booking-status ${booking.status}`}>{statusLabel}</span>
+      </div>
       <header className="rental-booking-item-heading">
         <div>
           <strong>{propertyTitle}</strong>
@@ -2680,9 +2688,6 @@ function RentalBookingCard({
             {[property?.city, property?.country].filter(Boolean).join(", ")}
           </span>
         </div>
-        <span className={`booking-status ${booking.status}`}>
-          {statusLabel}
-        </span>
       </header>
 
       <div className="rental-booking-details">
