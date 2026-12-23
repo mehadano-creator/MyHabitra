@@ -863,7 +863,7 @@ export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = 
                               </label>
                               <textarea maxLength={2000} value={reviewComment} onChange={(event) => setReviewComment(event.target.value)} placeholder={lang === "ar" ? "شارك تجربتك مع الفندق..." : lang === "en" ? "Share your stay experience..." : "Partagez votre expérience..."} />
                               <div>
-                                <button type="button" className="primary" disabled={reviewBusy || !reviewComment.trim()} onClick={() => submitHotelReview(booking.id)}>{reviewBusy ? (t.processing || "Processing...") : (lang === "ar" ? "نشر التقييم" : lang === "en" ? "Submit review" : "Publier l’avis")}</button>
+                                <button type="button" className="primary" disabled={reviewBusy} onClick={() => submitHotelReview(booking.id)}>{reviewBusy ? (t.processing || "Processing...") : (lang === "ar" ? "نشر التقييم" : lang === "en" ? "Submit review" : "Publier l’avis")}</button>
                                 <button type="button" className="secondary" disabled={reviewBusy} onClick={() => setReviewBookingId("")}>{t.cancel || "Cancel"}</button>
                               </div>
                             </>
