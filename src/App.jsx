@@ -7742,7 +7742,8 @@ function App() {
                 type="button"
                 onClick={() => {
                   setAppView("manage-listings");
-                  navigateToHome("#dashboard");
+                  setMobileNavOpen(false);
+                  window.scrollTo({ top: 0, behavior: "smooth" });
                 }}
               >
                 {lang === "ar" ? "منشوراتي" : lang === "en" ? "My posts" : "Mes posts"}
@@ -8482,6 +8483,20 @@ function App() {
                 {canManageListings && <a href="#host-settings" onClick={(event) => { event.preventDefault(); setAppView("manage-settings"); }}><span aria-hidden="true">⚙</span>{lang === "ar" ? "إعدادات المضيف" : lang === "en" ? "Host settings" : "Paramètres hôte"}</a>}
                 <a href="#trust-center" onClick={(event) => { event.preventDefault(); setAppView("manage-trust"); }}><span aria-hidden="true">✓</span>{t.trustCenter}</a>
               </nav>
+
+              {appView.startsWith("manage-") && (
+                <button
+                  className="dashboard-page-back secondary"
+                  type="button"
+                  onClick={() => {
+                    setAppView("manage");
+                    window.scrollTo({ top: 0, behavior: "smooth" });
+                  }}
+                >
+                  <span aria-hidden="true">←</span>
+                  {lang === "ar" ? "العودة إلى لوحة التحكم" : lang === "en" ? "Back to dashboard" : "Retour au tableau de bord"}
+                </button>
+              )}
 
               {(canManageListings || canRequestRentalBookings) && (
                 <section className="dashboard-overview" id="bookings">
