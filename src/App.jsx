@@ -9414,12 +9414,16 @@ function App() {
                             onClick={() => setSelectedConversationId(conversation.id)}
                           >
                             <span className="conversation-item-heading">
-                              <UserAvatar
-                                url={conversationProfiles[conversation.id]?.avatar_url}
-                                name={conversationProfiles[conversation.id]?.full_name || t.otherParticipant}
-                                className="conversation-avatar"
-                                unknownLabel={t.otherParticipant}
-                              />
+                              {getPropertyImageUrls(property)[0] ? (
+                                <img
+                                  className="conversation-property-thumb"
+                                  src={getPropertyImageUrls(property)[0]}
+                                  alt={property?.title || t.unknownProperty}
+                                  loading="lazy"
+                                />
+                              ) : (
+                                <span className="conversation-property-thumb conversation-property-placeholder" aria-hidden="true">⌂</span>
+                              )}
                               <span className="conversation-item-title">
                                 <strong>{property?.title || t.unknownProperty}</strong>
                                 <span>
@@ -9462,12 +9466,15 @@ function App() {
                             <span aria-hidden="true">‹</span>
                             <span>{t.messages}</span>
                           </button>
-                          <UserAvatar
-                            url={activeConversationProfile?.avatar_url}
-                            name={activeConversationProfile?.full_name || t.otherParticipant}
-                            className="conversation-avatar"
-                            unknownLabel={t.otherParticipant}
-                          />
+                          {getPropertyImageUrls(activeConversationProperty)[0] ? (
+                            <img
+                              className="conversation-thread-property-thumb"
+                              src={getPropertyImageUrls(activeConversationProperty)[0]}
+                              alt={activeConversationProperty?.title || t.unknownProperty}
+                            />
+                          ) : (
+                            <span className="conversation-thread-property-thumb conversation-property-placeholder" aria-hidden="true">⌂</span>
+                          )}
                           <div>
                             <strong>
                               {activeConversationProperty?.title || t.unknownProperty}
