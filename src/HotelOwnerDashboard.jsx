@@ -147,13 +147,19 @@ export default function HotelOwnerDashboard({ supabase, user, lang = "fr", baseT
           .select("*, hotel_room_types(*), hotel_rooms(*)")
           .eq("owner_id", user.id)
           .order("created_at", { ascending: true });
+        let timeoutId;
         const timeout = new Promise((resolve) => {
-          window.setTimeout(() => resolve({
+          timeoutId = window.setTimeout(() => resolve({
             data: null,
-            error: new Error("Le chargement des hôtels prend trop de temps. Vérifiez la connexion et les tables hôtels dans Supabase.")
+            error: new Error(lang === "ar"
+              ? "تحميل الفنادق تأخر. تحقق من الاتصال وقاعدة البيانات ثم أعد المحاولة."
+              : lang === "en"
+                ? "Hotel loading timed out. Check your connection and database, then try again."
+                : "Le chargement des hôtels a expiré. Vérifiez la connexion et la base de données, puis réessayez.")
           }), 12000);
         });
         const { data, error: loadError } = await Promise.race([hotelRequest, timeout]);
+        window.clearTimeout(timeoutId);
         if (!active) return;
         if (loadError) {
           setError(loadError.message || "Impossible de charger vos hôtels.");
