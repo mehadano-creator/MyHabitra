@@ -1199,3 +1199,21 @@
   border-color:#e2eee8 !important;
   background:linear-gradient(120deg,#f2eaff,#f0fbf4 58%,#fff) !important;
 }
+
+
+/* Keep the standalone hotel workspace visible: generic manage-* dashboard
+   isolation used to hide its only child and leave a blank white page. */
+.app[data-view="manage-hotels"] main > .dashboard-hotel-management-page,
+.app[data-view="manage-hotels"] main > .dashboard-hotel-management-page > .dashboard-role-section,
+.app[data-view="manage-hotels"] main > .dashboard-hotel-management-page .hotel-owner-dashboard,
+.app[data-view="manage-hotels"] main > .dashboard-hotel-management-page .hotel-owner-form {
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+.app[data-view="manage-hotels"] main > .dashboard-hotel-management-page {
+  min-height: 60vh !important;
+}
+.app[data-view="manage-hotels"] main > .dashboard-hotel-management-page > .dashboard-role-section {
+  width: 100% !important;
+}
