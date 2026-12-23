@@ -44,7 +44,7 @@ const COUNTRY_CURRENCY = {
 };
 const normalizeCountryName = (value) => String(value || "")
   .normalize("NFD")
-  .replace(/[\\u0300-\\u036f]/g, "")
+  .replace(/[\u0300-\u036f]/g, "")
   .trim()
   .toLocaleLowerCase();
 
@@ -5145,7 +5145,7 @@ function App() {
       : isProfilePage
         ? (lang === "ar" ? "الملف العام | LocaHome" : lang === "en" ? "Public profile | LocaHome" : "Profil public | LocaHome")
         : (viewTitles[appView] || (lang === "ar" ? "LocaHome — اعثر على إقامتك في كل مكان" : lang === "en" ? "LocaHome — Find your place, anywhere" : "LocaHome — Trouvez votre séjour, partout"));
-    const propertyDescription = detailProperty?.description?.replace(/\\s+/g, " ").trim().slice(0, 300);
+    const propertyDescription = detailProperty?.description?.replace(/\s+/g, " ").trim().slice(0, 300);
     const description = isPropertyPage && propertyDescription ? propertyDescription : t.heroDesc;
     const canonicalUrl = `${window.location.origin}${window.location.pathname}`;
     const propertyImage = isPropertyPage && detailProperty ? getPropertyImageUrls(detailProperty)[0] : "";
@@ -5742,7 +5742,7 @@ function App() {
         const accountIds = readIds(accountStorageKey);
         const guestIds = readIds("locahome_favorites").concat(readIds("myhabitra_favorites"));
         const localIds = [...new Set([...accountIds, ...guestIds])];
-        const propertyIds = localIds.filter((id) => /^\\d+$/.test(id)).map(Number);
+        const propertyIds = localIds.filter((id) => /^\d+$/.test(id)).map(Number);
         const hotelIds = localIds.filter((id) => /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id));
 
         const [savedResult, propertiesResult, hotelsResult] = await Promise.all([
