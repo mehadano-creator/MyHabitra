@@ -591,7 +591,7 @@ export default function HotelOwnerDashboard({ supabase, user, lang = "fr", baseT
                 <div>
                   <strong>{booking.check_in} → {booking.check_out}</strong>
                   <p>{booking.num_adults} {t.guests || "guests"} · {booking.num_rooms} {t.rooms || "rooms"} · {booking.total_price} {booking.currency}</p>
-                  <small>{booking.guest_id.slice(0, 8)} · {booking.status}</small>
+                  <small>{booking.guest_id.slice(0, 8)} · {(t.bookingStatusLabels?.[booking.status] || booking.status)}</small>
                 </div>
                 <div className="hotel-booking-actions">
                   {booking.status === "pending" && (
