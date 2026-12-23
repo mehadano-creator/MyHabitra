@@ -10824,7 +10824,11 @@ function App() {
           <a href="#support">{t.supportNav} <span aria-hidden="true">→</span></a>
           <a href="tel:+212663861353" dir="ltr">0663861353</a>
           <a href="mailto:mehadano@gmail.com" dir="ltr">mehadano@gmail.com</a>
-          <a href="https://www.instagram.com/locahome.app?utm_source=qr&amp;hvrq=NHowbDZzYXk5dHg5" target="_blank" rel="noopener noreferrer" aria-label="LocaHome on Instagram">Instagram <span aria-hidden="true">↗</span></a>
+          <a className="footer-instagram-badge" href="https://www.instagram.com/locahome.app/" target="_blank" rel="noopener noreferrer" aria-label="Visitez la page Instagram de LocaHome">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><circle className="instagram-dot" cx="17.5" cy="6.5" r="1" /></svg>
+            <span><strong>@locahome.app</strong><small>Suivez LocaHome sur Instagram</small></span>
+            <span className="instagram-external" aria-hidden="true">↗</span>
+          </a>
         </div>
         <div className="footer-column footer-legal">
           <h2>{lang === "ar" ? "معلومات قانونية" : lang === "en" ? "Legal" : "Informations légales"}</h2>
