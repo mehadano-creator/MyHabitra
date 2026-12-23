@@ -8730,7 +8730,7 @@ function App() {
 
           <div className="nav-actions">
             <div className="language-picker language-picker-nav">
-              <span className="language-picker-icon" aria-hidden="true">◎</span>
+              <span className="language-picker-icon" aria-hidden="true">A</span>
               <select
                 className="language-select"
                 value={lang}
@@ -10847,7 +10847,7 @@ function App() {
         <div className="footer-language">
           <label htmlFor="footer-language">{t.footerLanguage}</label>
           <div className="language-picker language-picker-footer">
-            <span className="language-picker-icon" aria-hidden="true">◎</span>
+            <span className="language-picker-icon" aria-hidden="true">A</span>
             <select
               id="footer-language"
               value={lang}
