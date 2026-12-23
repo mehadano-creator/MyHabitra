@@ -1859,3 +1859,165 @@
   .app .dashboard-reservations-stats,
   .app .hotel-owner-stats { grid-template-columns: minmax(0, 1fr); }
 }
+
+
+/* LocaHome welcome + discovery experience refresh */
+.app[data-view="home"] .hero {
+  scroll-margin-top: 24px;
+}
+.app[data-view="home"] .hero .hero-kicker {
+  color: #168d70 !important;
+  letter-spacing: .12em;
+  font-weight: 850;
+}
+.app[data-view="home"] .hero .hero-welcome {
+  color: #101d2c !important;
+  letter-spacing: -.035em;
+  line-height: 1.12;
+  text-wrap: balance;
+}
+.app[data-view="home"] .hero .hero-welcome span {
+  color: #25a985 !important;
+}
+.app[data-view="home"] .hero .description {
+  color: #586b70 !important;
+  max-width: 58ch;
+  line-height: 1.8;
+}
+.app[data-view="home"] .hero .hero-benefits i {
+  background: #e4f8f1 !important;
+  color: #168d70 !important;
+}
+.app[data-view="home"] .hero .hero-search {
+  border: 1px solid #dcebe5 !important;
+  box-shadow: 0 22px 60px rgba(16,29,44,.12) !important;
+}
+.app[data-view="home"] .hero .hero-search-fields > label {
+  border-color: #dce7e2 !important;
+  background: #fff !important;
+}
+.app[data-view="home"] .hero .hero-search-fields > label:focus-within {
+  border-color: #31c6a0 !important;
+  box-shadow: 0 0 0 3px rgba(49,198,160,.16) !important;
+}
+.app[data-view="home"] .hero .hero-search-fields .hero-search-button {
+  background: linear-gradient(110deg,#31c6a0,#168d70) !important;
+  color: #092d27 !important;
+  box-shadow: 0 8px 20px rgba(28,164,126,.2) !important;
+}
+.app[data-view="home"] .home-quick-links {
+  gap: 12px !important;
+  margin-block: 22px 34px !important;
+}
+.app[data-view="home"] .home-quick-link {
+  min-height: 76px;
+  border: 1px solid #e0eae5 !important;
+  border-radius: 16px !important;
+  background: #fff !important;
+  color: #18332e !important;
+  box-shadow: 0 5px 18px rgba(16,29,44,.045);
+  transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+}
+.app[data-view="home"] .home-quick-link:hover,
+.app[data-view="home"] .home-quick-link:focus-visible {
+  transform: translateY(-2px);
+  border-color: #9adfca !important;
+  background: #f5fcf9 !important;
+  box-shadow: 0 12px 26px rgba(16,29,44,.08);
+}
+.app[data-view="home"] .home-quick-link-primary {
+  border-color: #b8e8d8 !important;
+  background: linear-gradient(120deg,#e9faf3,#fff) !important;
+}
+.app[data-view="home"] .home-quick-icon,
+.app[data-view="home"] .categories-section .category-card > span:first-child {
+  color: #168d70 !important;
+}
+.app[data-view="home"] .categories-section .category-card {
+  position: relative;
+  min-height: 148px;
+  padding: 22px 18px !important;
+  border: 1px solid #e2ebe6 !important;
+  border-radius: 18px !important;
+  background: #fff !important;
+  box-shadow: 0 8px 24px rgba(16,29,44,.045) !important;
+  transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease;
+}
+.app[data-view="home"] .categories-section .category-card:hover,
+.app[data-view="home"] .categories-section .category-card:focus-visible {
+  transform: translateY(-3px);
+  border-color: #8ed9c1 !important;
+  box-shadow: 0 14px 30px rgba(16,29,44,.09) !important;
+}
+.app[data-view="home"] .categories-section .category-count {
+  display: block;
+  margin-top: 5px;
+  color: #71827b;
+  font-size: 11px;
+  font-weight: 650;
+}
+.app[data-view="home"] .section-heading .eyebrow,
+.app[data-view="home"] .why-heading .eyebrow,
+.app[data-view="home"] .support-intro .eyebrow {
+  color: #168d70 !important;
+}
+.app[data-view="home"] .section-heading h2,
+.app[data-view="home"] .why-heading h2,
+.app[data-view="home"] .support-intro h2 {
+  color: #101d2c !important;
+}
+.app[data-view="home"] .section-heading .text-link,
+.app[data-view="home"] .featured-section .property-footer .price,
+.app[data-view="home"] .properties-section .property-footer .price {
+  color: #168d70 !important;
+}
+.app[data-view="home"] .featured-section .property-card,
+.app[data-view="home"] .properties-section .property-card,
+.app[data-view="home"] .categories-section .category-card,
+.app[data-view="home"] .why-section .why-card {
+  border-color: #e2ebe6 !important;
+  box-shadow: 0 8px 24px rgba(16,29,44,.05) !important;
+}
+.app[data-view="home"] .home-trust-strip {
+  border-color: #dcebe5 !important;
+  background: linear-gradient(100deg,#f0fbf6,#f7fbfa) !important;
+}
+.app[data-view="home"] .home-trust-item span {
+  color: #168d70 !important;
+}
+.app [id="home"],
+.app [id="categories"],
+.app [id="properties"],
+.app [id="hotels"],
+.app [id="support"] {
+  scroll-margin-top: 24px;
+}
+@media (max-width: 640px) {
+  .app[data-view="home"] .home-quick-links {
+    display: grid !important;
+    grid-template-columns: repeat(2,minmax(0,1fr)) !important;
+    gap: 9px !important;
+    margin-block: 16px 26px !important;
+  }
+  .app[data-view="home"] .home-quick-link {
+    min-height: 70px;
+    padding: 11px !important;
+    gap: 8px !important;
+  }
+  .app[data-view="home"] .home-quick-link strong {
+    font-size: 12px;
+  }
+  .app[data-view="home"] .home-quick-link small {
+    font-size: 10px;
+  }
+  .app[data-view="home"] .categories-section .category-card {
+    min-height: 128px;
+    padding: 16px 12px !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .app[data-view="home"] .home-quick-link,
+  .app[data-view="home"] .categories-section .category-card {
+    transition: none;
+  }
+}
