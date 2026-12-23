@@ -9656,3 +9656,198 @@ body { background: #fff; color: var(--market-ink); }
     margin-inline-start: 2px !important;
   }
 }
+
+
+/* Airbnb-inspired conversation cards: show the rental, never the host portrait. */
+.messaging-section .conversation-list {
+  max-height: 620px;
+  background: #fff;
+}
+.messaging-section .conversation-item {
+  display: block;
+  padding: 14px 16px;
+  border-bottom: 1px solid #edf0ef;
+  text-align: start;
+  transition: background .18s ease, box-shadow .18s ease;
+}
+.messaging-section .conversation-item:hover,
+.messaging-section .conversation-item.active {
+  background: #f2faf7;
+  box-shadow: inset 3px 0 0 #31c6a0;
+}
+.messaging-section .conversation-item-heading {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr) auto;
+  align-items: center;
+  justify-content: initial;
+  gap: 12px;
+}
+.messaging-section .conversation-property-thumb {
+  display: block;
+  width: 76px;
+  height: 66px;
+  min-width: 76px;
+  border-radius: 10px;
+  object-fit: cover;
+  background: #edf3f1;
+}
+.messaging-section .conversation-property-placeholder {
+  display: grid;
+  place-items: center;
+  color: #16866d;
+  font-size: 28px;
+}
+.messaging-section .conversation-item-title {
+  display: grid;
+  min-width: 0;
+  gap: 5px;
+}
+.messaging-section .conversation-item-title strong {
+  display: block;
+  overflow: hidden;
+  color: #172b29;
+  font-size: 14px;
+  font-weight: 750;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.messaging-section .conversation-item-title > span {
+  overflow: hidden;
+  color: #667774;
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.messaging-section .conversation-item-meta {
+  margin-top: 7px;
+  padding-inline-start: 88px;
+  color: #899591;
+  font-size: 11px;
+}
+.messaging-section .message-thread-heading {
+  display: grid;
+  grid-template-columns: auto 64px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  padding: 14px 18px;
+}
+.messaging-section .conversation-thread-property-thumb {
+  display: block;
+  width: 64px;
+  height: 56px;
+  border-radius: 10px;
+  object-fit: cover;
+  background: #edf3f1;
+}
+.messaging-section .message-thread-heading > div {
+  display: grid;
+  min-width: 0;
+  gap: 5px;
+}
+.messaging-section .message-thread-heading > div strong {
+  overflow: hidden;
+  color: #172b29;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.messaging-section .message-thread-heading > div span {
+  color: #71807c;
+  font-size: 12px;
+}
+.messaging-section .message-history {
+  background: #f7faf9;
+}
+.messaging-section .message-bubble {
+  border-radius: 18px;
+}
+.messaging-section .message-bubble.outgoing {
+  background: #163f36;
+}
+.messaging-section .message-compose {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 10px;
+  padding: 14px;
+}
+.messaging-section .message-compose textarea {
+  border: 1px solid #dce6e2;
+  border-radius: 18px;
+  padding: 13px 15px;
+  resize: vertical;
+}
+.messaging-section .message-compose button {
+  min-height: 46px;
+  padding-inline: 22px;
+  border-radius: 999px;
+}
+@media (max-width: 760px) {
+  .messaging-section .messaging-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
+    border: 0;
+    border-radius: 0;
+    overflow: visible;
+    background: transparent;
+  }
+  .messaging-section .conversation-list {
+    display: block;
+    max-height: none;
+    overflow: visible;
+    border: 1px solid #e5ece9;
+    border-radius: 18px;
+  }
+  .messaging-section .message-thread {
+    display: none;
+    min-height: 68vh;
+    border: 1px solid #e5ece9;
+    border-radius: 18px;
+    overflow: hidden;
+  }
+  .messaging-section .messaging-layout.has-active-conversation .conversation-list {
+    display: none;
+  }
+  .messaging-section .messaging-layout.has-active-conversation .message-thread {
+    display: flex;
+  }
+  .messaging-section .conversation-item {
+    padding: 12px;
+  }
+  .messaging-section .conversation-item-heading {
+    grid-template-columns: 82px minmax(0, 1fr) auto;
+    gap: 11px;
+  }
+  .messaging-section .conversation-property-thumb {
+    width: 82px;
+    height: 70px;
+    min-width: 82px;
+    border-radius: 11px;
+  }
+  .messaging-section .conversation-item-title strong {
+    font-size: 13px;
+  }
+  .messaging-section .conversation-item-meta {
+    padding-inline-start: 93px;
+  }
+  .messaging-section .message-thread-heading {
+    grid-template-columns: auto 58px minmax(0, 1fr);
+    padding: 12px;
+    gap: 9px;
+  }
+  .messaging-section .conversation-thread-property-thumb {
+    width: 58px;
+    height: 52px;
+  }
+  .messaging-section .message-history {
+    min-height: 0;
+    max-height: none;
+    flex: 1;
+    padding: 14px;
+  }
+  .messaging-section .message-compose {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .messaging-section .message-compose button {
+    width: 100%;
+  }
+}
