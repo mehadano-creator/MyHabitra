@@ -9,7 +9,6 @@ export const hotelTranslations = {
   fr: {
     // ===== Main Navigation & Categories =====
     hotelsNav: "Hôtels",
-    hotelCategory: "Hôtels et hébergement",
     hotels: "Hôtels",
     rentals: "Locations",
     
@@ -31,7 +30,6 @@ export const hotelTranslations = {
     
     // ===== Hotel Details =====
     nightPrice: "par nuit",
-    roomTypes: "Types de chambres",
     individualRooms: "Chambres individuelles",
     roomType: "Type de chambre",
     capacity: "Capacité",
@@ -128,7 +126,6 @@ export const hotelTranslations = {
   en: {
     // ===== Main Navigation & Categories =====
     hotelsNav: "Hotels",
-    hotelCategory: "Hotels & Accommodation",
     hotels: "Hotels",
     rentals: "Rentals",
     
@@ -150,7 +147,6 @@ export const hotelTranslations = {
     
     // ===== Hotel Details =====
     nightPrice: "per night",
-    roomTypes: "Room Types",
     individualRooms: "Individual Rooms",
     roomType: "Room Type",
     capacity: "Capacity",
@@ -247,7 +243,6 @@ export const hotelTranslations = {
   ar: {
     // ===== Main Navigation & Categories =====
     hotelsNav: "الفنادق",
-    hotelCategory: "الفنادق والإقامة",
     hotels: "الفنادق",
     rentals: "الإيجارات",
     
@@ -269,7 +264,6 @@ export const hotelTranslations = {
     
     // ===== Hotel Details =====
     nightPrice: "لليلة",
-    roomTypes: "أنواع الغرف",
     individualRooms: "الغرف الفردية",
     roomType: "نوع الغرفة",
     capacity: "السعة",
