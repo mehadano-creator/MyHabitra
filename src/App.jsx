@@ -4384,7 +4384,7 @@ function PropertyDetailPage({
                       key={similarProperty.id}
                       property={similarProperty}
                       reviewSummary={propertyReviewSummaries[String(similarProperty.id)]}
-                      favorite={favorites.includes(similarProperty.id)}
+                      favorite={favorites.includes(String(similarProperty.id))}
                       availabilityInfo={getAvailabilityInfo(
                         similarProperty,
                         occupancyPeriods,
@@ -4933,10 +4933,11 @@ function App() {
   // Load properties
   useEffect(() => {
     try {
-      const saved = JSON.parse(
-        localStorage.getItem("myhabitra_favorites") || "[]"
-      );
-      setFavorites(Array.isArray(saved) ? saved : []);
+      const savedValue = localStorage.getItem("locahome_favorites")
+        ?? localStorage.getItem("myhabitra_favorites")
+        ?? "[]";
+      const saved = JSON.parse(savedValue);
+      setFavorites(Array.isArray(saved) ? [...new Set(saved.filter((id) => id !== null && id !== undefined && String(id).trim() !== "").map(String))] : []);
     } catch {
       setFavorites([]);
     }
@@ -5240,10 +5241,9 @@ function App() {
   ]);
 
   useEffect(() => {
-    localStorage.setItem(
-      "myhabitra_favorites",
-      JSON.stringify(favorites)
-    );
+    const serializedFavorites = JSON.stringify(favorites.map(String));
+    localStorage.setItem("locahome_favorites", serializedFavorites);
+    localStorage.setItem("myhabitra_favorites", serializedFavorites);
   }, [favorites]);
 
   useEffect(() => {
@@ -6640,12 +6640,22 @@ function App() {
   }
 
   const toggleFavorite = (id) => {
-    setFavorites((old) =>
-      old.includes(id)
-        ? old.filter((item) => item !== id)
-        : [...old, id]
+    const normalizedId = String(id);
+    setFavorites((old) => old.includes(normalizedId)
+      ? old.filter((item) => item !== normalizedId)
+      : [...old, normalizedId]
     );
   };
+
+  function openFavorites() {
+    setShowFavorites(true);
+    setAppView("explore");
+    setSearch("");
+    setFilter("All");
+    setAdvancedFilters(defaultSearchFilters);
+    setMobileNavOpen(false);
+    navigateToHome("#properties");
+  }
 
   const marketCurrency = profile?.country === "France" ? "EUR" : "MAD";
   const formatPrice = (price, currency = marketCurrency) => {
@@ -7020,7 +7030,7 @@ function App() {
     ? properties.filter((property) => property.owner_id === user.id && Boolean(property.owner_archived_at))
     : [];
   const savedProperties = properties.filter((property) =>
-    favorites.includes(property.id) && !property.owner_archived_at
+    favorites.includes(String(property.id)) && !property.owner_archived_at
   );
   const activeConversation = conversations.find(
     (conversation) => conversation.id === selectedConversationId
@@ -7846,11 +7856,7 @@ function App() {
               </a>
             )}
 
-            <button className="favorite-nav" type="button" onClick={() => {
-              setShowFavorites(true);
-              setAppView("favorites");
-              navigateToHome("#properties");
-            }}>
+            <button className="favorite-nav" type="button" onClick={openFavorites} aria-pressed={showFavorites}>
               ♡ {t.favorites} ({favorites.length})
             </button>
           </div>
@@ -8008,7 +8014,7 @@ function App() {
             availabilityError={occupancyError}
             onRetryAvailability={retryOccupancyLoad}
             user={user}
-            favorite={Boolean(detailProperty && favorites.includes(detailProperty.id))}
+            favorite={Boolean(detailProperty && favorites.includes(String(detailProperty.id)))}
             favorites={favorites}
             userId={userId}
             contactError={contactError}
@@ -8161,11 +8167,7 @@ function App() {
             <span className="home-quick-icon" aria-hidden="true">▦</span>
             <span><strong>{lang === "ar" ? "التصنيفات" : lang === "en" ? "Categories" : "Catégories"}</strong><small>{lang === "ar" ? "شقق، دور وفيلات" : lang === "en" ? "Apartments, homes, villas" : "Appartements, maisons, villas"}</small></span>
           </a>
-          <button className="home-quick-link" type="button" onClick={() => {
-            setShowFavorites(true);
-            setAppView("favorites");
-            window.setTimeout(() => document.getElementById("properties")?.scrollIntoView({ behavior: "smooth", block: "start" }), 0);
-          }}>
+          <button className="home-quick-link" type="button" onClick={openFavorites}>
             <span className="home-quick-icon" aria-hidden="true">♡</span>
             <span><strong>{lang === "ar" ? "المفضلة" : lang === "en" ? "Favorites" : "Favoris"}</strong><small>{lang === "ar" ? "إقامات حفظتيها" : lang === "en" ? "Your saved stays" : "Vos séjours enregistrés"}</small></span>
           </button>
@@ -8576,7 +8578,7 @@ function App() {
                   key={p.id}
                   property={p}
                   reviewSummary={propertyReviewSummaries[String(p.id)]}
-                  favorite={favorites.includes(p.id)}
+                  favorite={favorites.includes(String(p.id))}
                   availabilityInfo={getAvailabilityFor(p)}
                   onToggleFavorite={() => toggleFavorite(p.id)}
                   onSelect={() => navigateToProperty(p)}
