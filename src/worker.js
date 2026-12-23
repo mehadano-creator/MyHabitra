@@ -44,11 +44,11 @@ export default {
         return;
       }
 
-      const baseUrl = env.SUPABASE_URL.replace(/\\/+$/, "");
-      const response = await fetch(`${baseUrl}/functions/v1/marketplace-email-dispatcher`, {
+      const baseUrl = env.SUPABASE_URL.replace(/\/+$/, "");
+      const response = await fetch(baseUrl + "/functions/v1/marketplace-email-dispatcher", {
         method: "POST",
         headers: {
-          authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`,
+          authorization: "Bearer " + env.SUPABASE_SERVICE_ROLE_KEY,
           apikey: env.SUPABASE_SERVICE_ROLE_KEY,
           "content-type": "application/json",
           "x-resend-api-key": env.RESEND_API_KEY,
@@ -59,7 +59,7 @@ export default {
 
       if (!response.ok) {
         const detail = (await response.text()).slice(0, 500);
-        throw new Error(`LocaHome email dispatcher failed (${response.status}): ${detail}`);
+        throw new Error("LocaHome email dispatcher failed (" + response.status + "): " + detail);
       }
       const result = await response.json();
       console.log("LocaHome email batch:", JSON.stringify(result));
