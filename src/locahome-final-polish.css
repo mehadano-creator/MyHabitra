@@ -1,0 +1,278 @@
+/* LocaHome final responsive and brand consistency layer.
+   Loaded after legacy theme files so the current navy/mint identity wins. */
+:root {
+  --brand-purple: #101d2c;
+  --brand-purple-light: #d8f6ed;
+  --brand-purple-dark: #0b1622;
+  --brand-navy: #101d2c;
+  --brand-turquoise: #31c6a0;
+  --color-primary: #101d2c;
+  --color-primary-hover: #0b1622;
+  --color-accent: #31c6a0;
+  --surface-soft: #f4f8f6;
+  --text-main: #172b3c;
+}
+.app {
+  --lh-ink: #101d2c;
+  --lh-accent: #31c6a0;
+  --lh-muted: #687988;
+  --lh-line: #e5ece9;
+  --lh-surface: #f4f8f6;
+  color: #172b3c;
+}
+.app .navbar {
+  background: linear-gradient(110deg, #101d2c, #1b3041) !important;
+  border-bottom: 1px solid rgba(255,255,255,.12) !important;
+  box-shadow: 0 5px 22px rgba(16,29,44,.12) !important;
+}
+.app .navbar .nav-links a.active,
+.app .navbar .nav-links a[aria-current="page"] {
+  color: #101d2c !important;
+  background: #dff8ef !important;
+}
+.app .navbar .nav-links a:hover,
+.app .navbar .nav-links button:hover,
+.app .navbar .favorite-nav:hover {
+  color: #6ce4c2 !important;
+}
+.app .navbar .add-nav,
+.app .navbar .host-publish-nav,
+.app .navbar .profile-nav,
+.app button.primary,
+.app .hero-search-button {
+  border-color: #159875 !important;
+  background: linear-gradient(115deg, #31c6a0, #159875) !important;
+  color: #082b25 !important;
+  box-shadow: 0 5px 16px rgba(21,152,117,.16) !important;
+}
+.app .navbar .add-nav:hover,
+.app .navbar .host-publish-nav:hover,
+.app .navbar .profile-nav:hover,
+.app button.primary:hover:not(:disabled),
+.app .hero-search-button:hover {
+  border-color: #0e8063 !important;
+  background: #25ad89 !important;
+  color: #06251f !important;
+}
+.app .hero .eyebrow,
+.app .hero .hero-kicker,
+.app .section-heading .eyebrow,
+.app .support-intro .eyebrow {
+  color: #11785d !important;
+}
+.app .hero h1,
+.app .hero .hero-welcome,
+.app .section-heading h2,
+.app .dashboard-heading h2,
+.app .home-pathways-heading h2 {
+  color: #101d2c !important;
+}
+.app .hero h1 span,
+.app .hero .hero-welcome span { color: #159875 !important; }
+.app .property-card .price,
+.app .hotel-card .price,
+.app .home-pathway-action,
+.app .section-heading .text-link { color: #128568 !important; }
+.app .footer {
+  background: #101d2c !important;
+  border-top-color: #31c6a0 !important;
+}
+.app .navbar .mobile-nav-toggle {
+  border-color: rgba(255,255,255,.32) !important;
+  background: rgba(255,255,255,.09) !important;
+  color: #fff !important;
+}
+
+/* Wide desktop: one calm row with controlled shrink instead of collisions. */
+@media (min-width: 1181px) {
+  .app .navbar {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    gap: clamp(12px, 1.5vw, 24px) !important;
+    min-height: 78px !important;
+    padding-inline: clamp(20px, 3vw, 48px) !important;
+  }
+  .app .navbar .logo {
+    flex: 0 1 172px !important;
+    width: 172px !important;
+    min-width: 138px !important;
+  }
+  .app .navbar .navbar-brand-lockup,
+  .app .navbar .brand-logo-image {
+    width: 100% !important;
+    max-width: 172px !important;
+    max-height: 48px !important;
+  }
+  .app .navbar .mobile-nav-toggle { display: none !important; }
+  .app .navbar .nav-content {
+    display: flex !important;
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    align-items: center !important;
+    justify-content: flex-end !important;
+    gap: clamp(8px, 1vw, 16px) !important;
+  }
+  .app .navbar .nav-links,
+  .app .navbar .nav-actions {
+    display: flex !important;
+    flex: 0 1 auto !important;
+    flex-flow: row nowrap !important;
+    align-items: center !important;
+    gap: 4px !important;
+    min-width: 0 !important;
+  }
+  .app .navbar .nav-links a,
+  .app .navbar .nav-links button,
+  .app .navbar .nav-actions > * {
+    min-width: 0 !important;
+    padding-inline: clamp(6px, .65vw, 10px) !important;
+    font-size: clamp(10px, .78vw, 12px) !important;
+    white-space: nowrap !important;
+  }
+}
+
+/* Compact desktop/tablet: two deliberate rows keep every account action readable. */
+@media (min-width: 901px) and (max-width: 1180px) {
+  .app .navbar {
+    display: grid !important;
+    grid-template-columns: minmax(150px, 190px) minmax(0, 1fr) !important;
+    grid-template-rows: auto auto !important;
+    align-items: center !important;
+    gap: 8px 16px !important;
+    padding: 10px 22px !important;
+  }
+  .app .navbar .logo {
+    grid-column: 1 !important;
+    grid-row: 1 !important;
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+  .app .navbar .navbar-brand-lockup,
+  .app .navbar .brand-logo-image {
+    max-width: 180px !important;
+    max-height: 48px !important;
+  }
+  .app .navbar .mobile-nav-toggle { display: none !important; }
+  .app .navbar .nav-content {
+    display: flex !important;
+    grid-column: 1 / -1 !important;
+    grid-row: 2 !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    flex-wrap: wrap !important;
+    justify-content: space-between !important;
+    gap: 8px !important;
+  }
+  .app .navbar .nav-links,
+  .app .navbar .nav-actions {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    justify-content: flex-start !important;
+    gap: 5px !important;
+    min-width: 0 !important;
+  }
+  .app .navbar .nav-links a,
+  .app .navbar .nav-links button,
+  .app .navbar .nav-actions > * {
+    min-height: 38px !important;
+    padding: 7px 9px !important;
+    font-size: 11px !important;
+    white-space: nowrap !important;
+  }
+}
+
+/* Phone and small tablet: use the existing accessible menu, never squeeze controls. */
+@media (max-width: 900px) {
+  .app .navbar {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 12px !important;
+    min-height: 68px !important;
+    padding: 8px 14px !important;
+  }
+  .app .navbar .logo {
+    flex: 0 1 auto !important;
+    width: auto !important;
+    min-width: 0 !important;
+    max-width: min(70vw, 190px) !important;
+  }
+  .app .navbar .navbar-brand-lockup,
+  .app .navbar .brand-logo-image {
+    max-width: min(70vw, 178px) !important;
+    max-height: 46px !important;
+  }
+  .app .navbar .mobile-nav-toggle {
+    display: grid !important;
+    flex: 0 0 44px !important;
+    width: 44px !important;
+    height: 44px !important;
+    place-items: center !important;
+  }
+  .app .navbar .nav-content { display: none !important; }
+  .app .navbar .nav-content.open {
+    display: flex !important;
+    position: absolute !important;
+    top: 100% !important;
+    inset-inline: 10px !important;
+    z-index: 300 !important;
+    width: auto !important;
+    max-height: 78vh !important;
+    overflow: auto !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 12px !important;
+    padding: 14px !important;
+    border: 1px solid #dce8e3 !important;
+    border-radius: 0 0 18px 18px !important;
+    background: #fff !important;
+    color: #172b3c !important;
+    box-shadow: 0 18px 42px rgba(16,29,44,.2) !important;
+  }
+  .app .navbar .nav-content.open .nav-links {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0,1fr)) !important;
+    gap: 7px !important;
+  }
+  .app .navbar .nav-content.open .nav-links > *,
+  .app .navbar .nav-content.open .nav-actions > * {
+    min-height: 42px !important;
+    justify-content: center !important;
+    border-radius: 10px !important;
+    background: #f2f8f5 !important;
+    color: #172b3c !important;
+    white-space: normal !important;
+  }
+  .app .navbar .nav-content.open .nav-actions {
+    display: flex !important;
+    flex-flow: row wrap !important;
+    gap: 8px !important;
+    padding-top: 10px !important;
+    border-top: 1px solid #e7eeea !important;
+  }
+  .app .hero .hero-search { max-width: 100% !important; }
+  .app .hero .hero-search-fields {
+    grid-template-columns: repeat(2, minmax(0,1fr)) !important;
+    gap: 8px !important;
+  }
+  .app .hero .hero-search-fields > label {
+    min-width: 0 !important;
+    max-width: 100% !important;
+  }
+  .app .hero .hero-search-fields .hero-search-button {
+    grid-column: 1 / -1 !important;
+    width: 100% !important;
+  }
+}
+@media (max-width: 520px) {
+  .app .hero .hero-search-fields { grid-template-columns: 1fr !important; }
+  .app .hero .hero-search-fields .hero-search-button { grid-column: auto !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .app *, .app *::before, .app *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
+  }
+}
