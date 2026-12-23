@@ -101,6 +101,29 @@ export default function HotelOwnerDashboard({ supabase, user, lang = "fr", baseT
   const [individualRoomDraft, setIndividualRoomDraft] = useState(emptyIndividualRoom);
   const [bookings, setBookings] = useState([]);
   const [bookingBusyId, setBookingBusyId] = useState("");
+  const [bookingFilter, setBookingFilter] = useState("all");
+  const filteredHotelBookings = bookings.filter((booking) => {
+    if (bookingFilter === "pending") return booking.status === "pending";
+    if (bookingFilter === "active") return ["accepted", "checked_in"].includes(booking.status);
+    if (bookingFilter === "completed") return booking.status === "checked_out";
+    if (bookingFilter === "closed") return ["cancelled", "rejected"].includes(booking.status);
+    return true;
+  });
+  const renderBookingFilters = (isArabic, isEnglish) => (
+    <div className="hotel-owner-booking-filters" role="group" aria-label={isArabic ? "تصفية الحجوزات" : isEnglish ? "Filter reservations" : "Filtrer les réservations"}>
+      {[
+        ["all", isArabic ? "الكل" : isEnglish ? "All" : "Tout", bookings.length],
+        ["pending", isArabic ? "معلقة" : isEnglish ? "Pending" : "En attente", bookings.filter((item) => item.status === "pending").length],
+        ["active", isArabic ? "نشطة" : isEnglish ? "Active" : "En cours", bookings.filter((item) => ["accepted", "checked_in"].includes(item.status)).length],
+        ["completed", isArabic ? "مكتملة" : isEnglish ? "Completed" : "Terminées", bookings.filter((item) => item.status === "checked_out").length],
+        ["closed", isArabic ? "مغلقة" : isEnglish ? "Closed" : "Clôturées", bookings.filter((item) => ["cancelled", "rejected"].includes(item.status)).length]
+      ].map(([value, label, count]) => (
+        <button key={value} type="button" className={bookingFilter === value ? "active" : ""} aria-pressed={bookingFilter === value} onClick={() => setBookingFilter(value)}>
+          {label}<span>{count}</span>
+        </button>
+      ))}
+    </div>
+  );
   const [editingHotel, setEditingHotel] = useState(false);
   const [hotelEditDraft, setHotelEditDraft] = useState(emptyHotel);
   const [hotelDetailsDraft, setHotelDetailsDraft] = useState(emptyHotelDetails);
@@ -836,8 +859,13 @@ export default function HotelOwnerDashboard({ supabase, user, lang = "fr", baseT
         {!loading && !hotel && <p className="hotel-feedback">{isArabic ? "مازال ما سجلتيش فندق. دخل لصفحة «فندقي» باش تنشئ المؤسسة وتضيف الغرف." : isEnglish ? "No hotel profile yet. Open My hotel to create your property and add rooms." : "Aucun hôtel enregistré. Ouvrez « Mon hôtel » pour créer votre établissement et ajouter des chambres."}</p>}
         {!loading && hotel && bookings.length === 0 && <p className="hotel-feedback">{t.noReservations || (isArabic ? "لا توجد حجوزات فندقية حالياً." : "No hotel reservations yet.")}</p>}
         {hotel && bookings.length > 0 && (
+          <>
+            {renderBookingFilters(isArabic, isEnglish)}
+            {filteredHotelBookings.length === 0 ? (
+              <p className="hotel-feedback">{isArabic ? "ما كايناش حجوزات فهاد التصنيف." : isEnglish ? "No reservations in this filter." : "Aucune réservation dans ce filtre."}</p>
+            ) : (
           <div className="hotel-owner-bookings">
-            {bookings.map((booking) => (
+            {filteredHotelBookings.map((booking) => (
               <article className="hotel-owner-booking" key={booking.id}>
                 <div>
                   <strong>{booking.check_in} → {booking.check_out}</strong>
@@ -858,6 +886,8 @@ export default function HotelOwnerDashboard({ supabase, user, lang = "fr", baseT
               </article>
             ))}
           </div>
+            )}
+          </>
         )}
       </section>
     );
@@ -1122,8 +1152,11 @@ export default function HotelOwnerDashboard({ supabase, user, lang = "fr", baseT
           <div className="hotel-owner-form">
             <h3>{t.reservations || "Reservations"}</h3>
             {bookings.length === 0 ? <p>{t.noReservations || "No reservations yet."}</p> : (
+              <>
+                {renderBookingFilters(lang === "ar", lang === "en")}
+                {filteredHotelBookings.length === 0 ? <p className="hotel-feedback">{lang === "ar" ? "ما كايناش حجوزات فهاد التصنيف." : lang === "en" ? "No reservations in this filter." : "Aucune réservation dans ce filtre."}</p> : (
               <div className="hotel-owner-bookings">
-                {bookings.map((booking) => (
+                {filteredHotelBookings.map((booking) => (
                   <article className="hotel-owner-booking" key={booking.id}>
                     <div><strong>{booking.check_in} → {booking.check_out}</strong><p>{booking.num_adults} {t.guests || "guests"} · {booking.num_rooms} {t.rooms || "rooms"} · {booking.total_price} {booking.currency}</p><small>{booking.guest_id.slice(0, 8)} · {booking.status}</small></div>
                     <div className="hotel-booking-actions">
@@ -1135,6 +1168,8 @@ export default function HotelOwnerDashboard({ supabase, user, lang = "fr", baseT
                   </article>
                 ))}
               </div>
+                )}
+              </>
             )}
           </div>
         </>
