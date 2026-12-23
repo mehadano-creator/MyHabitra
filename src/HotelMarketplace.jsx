@@ -73,7 +73,7 @@ export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = 
       try {
         const { data, error } = await supabase
           .from("hotels")
-          .select("*, hotel_room_types(*), hotel_rooms(*)")
+          .select("*, hotel_room_types(*), hotel_rooms(*), hotel_reviews(*)")
           .eq("verification_status", "verified")
           .order("created_at", { ascending: false });
         if (error) throw error;
@@ -264,6 +264,26 @@ export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = 
               <p>{selectedHotel.description}</p>
             </div>
           </div>
+
+          <section className="hotel-public-reviews" aria-label={lang === "ar" ? "تقييمات النزلاء" : lang === "en" ? "Guest reviews" : "Avis des voyageurs"}>
+            <div className="section-heading">
+              <h3>{lang === "ar" ? "تقييمات النزلاء" : lang === "en" ? "Guest reviews" : "Avis des voyageurs"}</h3>
+              {selectedHotel.hotel_reviews?.length > 0 && (
+                <strong>★ {(selectedHotel.hotel_reviews.reduce((sum, review) => sum + Number(review.rating || 0), 0) / selectedHotel.hotel_reviews.length).toFixed(1)} · {selectedHotel.hotel_reviews.length}</strong>
+              )}
+            </div>
+            {selectedHotel.hotel_reviews?.length ? (
+              <div className="hotel-public-review-list">
+                {selectedHotel.hotel_reviews.slice().sort((a, b) => new Date(b.created_at) - new Date(a.created_at)).map((review) => (
+                  <article className="hotel-public-review" key={review.id}>
+                    <strong>{"★".repeat(review.rating)}{"☆".repeat(5 - review.rating)}</strong>
+                    {review.comment && <p>{review.comment}</p>}
+                    <small>{new Date(review.created_at).toLocaleDateString(lang === "ar" ? "ar-MA" : lang === "en" ? "en" : "fr-FR")}</small>
+                  </article>
+                ))}
+              </div>
+            ) : <p className="hotel-feedback">{lang === "ar" ? "لا توجد تقييمات بعد." : lang === "en" ? "No guest reviews yet." : "Aucun avis pour le moment."}</p>}
+          </section>
 
           <div className="hotel-booking-form">
             <h3>{t.bookYourStay || "Book your stay"}</h3>
