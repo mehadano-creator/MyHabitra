@@ -4710,6 +4710,8 @@ function App() {
   const [bookingsLoading, setBookingsLoading] = useState(false);
   const [bookingsError, setBookingsError] = useState("");
   const [bookingRefreshTick, setBookingRefreshTick] = useState(0);
+  const [reservationStatusFilter, setReservationStatusFilter] = useState("all");
+  const [reservationSearch, setReservationSearch] = useState("");
   const [bookingActionLoadingId, setBookingActionLoadingId] = useState(null);
   const [bookingActionErrors, setBookingActionErrors] = useState({});
   const [focusedBookingId, setFocusedBookingId] = useState(null);
@@ -8083,6 +8085,50 @@ function App() {
     );
   }
 
+  const allReservationEntries = [
+    ...ownerBookings.map((booking) => ({ booking, ownerView: true })),
+    ...tenantBookings.map((booking) => ({ booking, ownerView: false }))
+  ];
+  const reservationSearchTerm = reservationSearch.trim().toLocaleLowerCase();
+  const filteredReservationEntries = allReservationEntries
+    .filter(({ booking }) => reservationStatusFilter === "all" || booking.status === reservationStatusFilter)
+    .filter(({ booking }) => {
+      if (!reservationSearchTerm) return true;
+      const property = [...properties, ...liveProperties].find(
+        (item) => String(item.id) === String(booking.property_id)
+      );
+      const searchable = [
+        booking.property_title,
+        property?.title,
+        property?.city,
+        property?.country,
+        booking.tenant_full_name,
+        booking.id
+      ].filter(Boolean).join(" ").toLocaleLowerCase();
+      return searchable.includes(reservationSearchTerm);
+    })
+    .sort((a, b) => {
+      const aDate = new Date(a.booking.check_in || a.booking.created_at || 0).getTime();
+      const bDate = new Date(b.booking.check_in || b.booking.created_at || 0).getTime();
+      return aDate - bDate;
+    });
+  const filteredOwnerReservations = filteredReservationEntries.filter((entry) => entry.ownerView);
+  const filteredTenantReservations = filteredReservationEntries.filter((entry) => !entry.ownerView);
+  const upcomingReservationCount = allReservationEntries.filter(
+    ({ booking }) => booking.status === "accepted" && booking.check_out >= getCurrentDateKey()
+  ).length;
+  const pendingReservationCount = allReservationEntries.filter(
+    ({ booking }) => booking.status === "pending"
+  ).length;
+  const reservationFilters = [
+    { value: "all", label: lang === "ar" ? "الكل" : lang === "en" ? "All" : "Tout" },
+    { value: "pending", label: lang === "ar" ? "في الانتظار" : lang === "en" ? "Pending" : "En attente" },
+    { value: "accepted", label: lang === "ar" ? "مقبولة" : lang === "en" ? "Accepted" : "Acceptées" },
+    { value: "rejected", label: lang === "ar" ? "مرفوضة" : lang === "en" ? "Rejected" : "Refusées" },
+    { value: "cancelled", label: lang === "ar" ? "ملغاة" : lang === "en" ? "Cancelled" : "Annulées" },
+    { value: "completed", label: lang === "ar" ? "مكتملة" : lang === "en" ? "Completed" : "Terminées" }
+  ];
+
   function openDashboardPage(view, targetId) {
     setMobileNavOpen(false);
     setPublicProfileId(null);
@@ -9251,42 +9297,97 @@ function App() {
                     <div>
                       <p className="dashboard-reservations-eyebrow">{lang === "ar" ? "إدارة الإقامات" : lang === "en" ? "STAY MANAGEMENT" : "GESTION DES SÉJOURS"}</p>
                       <h3>{lang === "ar" ? "الحجوزات" : lang === "en" ? "Reservations" : "Réservations"}</h3>
-                      <p>{lang === "ar" ? "تتبع طلباتك والحجوزات التي توصلت بها في مكان واحد." : lang === "en" ? "Track your booking requests and reservations received, all in one place." : "Suivez vos demandes et les réservations reçues au même endroit."}</p>
+                      <p>{lang === "ar" ? "كل طلباتك والحجوزات الواردة في مساحة واحدة." : lang === "en" ? "All your booking requests and incoming reservations in one place." : "Toutes vos demandes et réservations reçues au même endroit."}</p>
                     </div>
-                    <button className="secondary dashboard-refresh" type="button" disabled={bookingsLoading} onClick={() => setBookingRefreshTick((current) => current + 1)}>{t.tryAgain}</button>
+                    <button className="secondary dashboard-refresh" type="button" disabled={bookingsLoading} onClick={() => setBookingRefreshTick((current) => current + 1)}>
+                      <span aria-hidden="true">↻</span> {lang === "ar" ? "تحديث" : lang === "en" ? "Refresh" : "Actualiser"}
+                    </button>
                   </div>
+
+                  <div className="dashboard-reservations-stats">
+                    <article className="dashboard-reservation-stat">
+                      <span className="dashboard-reservation-stat-icon">▣</span>
+                      <div><strong>{allReservationEntries.length}</strong><span>{lang === "ar" ? "كل الحجوزات" : lang === "en" ? "Total reservations" : "Total réservations"}</span></div>
+                    </article>
+                    <article className="dashboard-reservation-stat is-pending">
+                      <span className="dashboard-reservation-stat-icon">◷</span>
+                      <div><strong>{pendingReservationCount}</strong><span>{lang === "ar" ? "في انتظار الرد" : lang === "en" ? "Awaiting response" : "En attente"}</span></div>
+                    </article>
+                    <article className="dashboard-reservation-stat is-upcoming">
+                      <span className="dashboard-reservation-stat-icon">⌂</span>
+                      <div><strong>{upcomingReservationCount}</strong><span>{lang === "ar" ? "إقامات قادمة" : lang === "en" ? "Upcoming stays" : "Séjours à venir"}</span></div>
+                    </article>
+                  </div>
+
+                  <div className="dashboard-reservations-toolbar">
+                    <label className="dashboard-reservations-search">
+                      <span aria-hidden="true">⌕</span>
+                      <input
+                        type="search"
+                        value={reservationSearch}
+                        onChange={(event) => setReservationSearch(event.target.value)}
+                        placeholder={lang === "ar" ? "ابحث باسم العقار أو المدينة أو رقم الحجز" : lang === "en" ? "Search property, city or booking ID" : "Rechercher un logement, une ville ou un numéro"}
+                      />
+                    </label>
+                    <div className="dashboard-reservations-filters" role="group" aria-label={lang === "ar" ? "تصفية الحجوزات حسب الحالة" : lang === "en" ? "Filter reservations by status" : "Filtrer les réservations par statut"}>
+                      {reservationFilters.map((filterOption) => (
+                        <button
+                          key={filterOption.value}
+                          type="button"
+                          className={reservationStatusFilter === filterOption.value ? "is-active" : ""}
+                          aria-pressed={reservationStatusFilter === filterOption.value}
+                          onClick={() => setReservationStatusFilter(filterOption.value)}
+                        >
+                          {filterOption.label}
+                          {filterOption.value === "all" && <span>{allReservationEntries.length}</span>}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
                   {bookingsError && <p className="availability-error" role="alert">{bookingsError}</p>}
                   {trustDataError && <p className="availability-error" role="alert">{trustDataError}</p>}
                   {bookingsLoading ? (
                     <p className="availability-state" role="status">{t.loading}</p>
+                  ) : filteredReservationEntries.length === 0 ? (
+                    <div className="dashboard-reservations-empty">
+                      <span aria-hidden="true">▣</span>
+                      <h4>{lang === "ar" ? "لا توجد حجوزات هنا حالياً" : lang === "en" ? "No reservations found" : "Aucune réservation trouvée"}</h4>
+                      <p>{reservationSearch || reservationStatusFilter !== "all"
+                        ? (lang === "ar" ? "جرّب تغيير البحث أو الفلتر." : lang === "en" ? "Try changing your search or filter." : "Essayez de modifier votre recherche ou votre filtre.")
+                        : (lang === "ar" ? "ستظهر طلبات الحجز الجديدة هنا." : lang === "en" ? "New booking requests will appear here." : "Vos nouvelles demandes apparaîtront ici.")}</p>
+                      {(reservationSearch || reservationStatusFilter !== "all") && (
+                        <button type="button" className="secondary" onClick={() => { setReservationSearch(""); setReservationStatusFilter("all"); }}>
+                          {lang === "ar" ? "مسح الفلاتر" : lang === "en" ? "Clear filters" : "Effacer les filtres"}
+                        </button>
+                      )}
+                    </div>
                   ) : (
-                    <>
-                      {canManageListings && (
+                    <div className="dashboard-reservations-results">
+                      {canManageListings && filteredOwnerReservations.length > 0 && (
                         <div className="dashboard-reservations-group">
                           <div className="dashboard-reservations-group-title">
                             <h4>{lang === "ar" ? "الطلبات الواردة" : lang === "en" ? "Requests received" : "Demandes reçues"}</h4>
-                            <span>{ownerBookings.length}</span>
+                            <span>{filteredOwnerReservations.length}</span>
                           </div>
-                          {ownerBookings.length > 0
-                            ? renderBookingCards(ownerBookings.map((booking) => ({ booking, ownerView: true })))
-                            : <p className="dashboard-empty">{t.noBookingRequests}</p>}
+                          {renderBookingCards(filteredOwnerReservations)}
                         </div>
                       )}
-                      <div className="dashboard-reservations-group">
-                        <div className="dashboard-reservations-group-title">
-                          <h4>{lang === "ar" ? "طلباتي وحجوزاتي" : lang === "en" ? "My booking requests" : "Mes demandes de réservation"}</h4>
-                          <span>{tenantBookings.length}</span>
+                      {filteredTenantReservations.length > 0 && (
+                        <div className="dashboard-reservations-group">
+                          <div className="dashboard-reservations-group-title">
+                            <h4>{lang === "ar" ? "طلباتي وحجوزاتي" : lang === "en" ? "My booking requests" : "Mes demandes de réservation"}</h4>
+                            <span>{filteredTenantReservations.length}</span>
+                          </div>
+                          {renderBookingCards(filteredTenantReservations)}
                         </div>
-                        {tenantBookings.length > 0
-                          ? renderBookingCards(tenantBookings.map((booking) => ({ booking, ownerView: false })))
-                          : <p className="dashboard-empty">{t.noBookings}</p>}
-                      </div>
-                    </>
+                      )}
+                    </div>
                   )}
                 </section>
               )}
 
-              {appView === "manage-bookings" && (
+              {appView === "manage-bookings" && (        {appView === "manage-bookings" && (
                 <section className="dashboard-role-section dashboard-bookings-page" id="bookings">
                   <div className="dashboard-heading">
                     <div>
