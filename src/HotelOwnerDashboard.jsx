@@ -31,11 +31,23 @@ const COUNTRY_CURRENCY = {
 };
 function currencyForCountry(country) {
   const key = String(country || "").trim();
-  return COUNTRY_CURRENCY[key] || "";
+  const normalized = key.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase();
+  const aliases = {
+    maroc: "MAD", morocco: "MAD", "المغرب": "MAD",
+    france: "EUR", "فرنسا": "EUR",
+    "etats-unis": "USD", "united states": "USD", "united states of america": "USD", usa: "USD",
+    "المملكة المتحدة": "GBP", "royaume-uni": "GBP", "united kingdom": "GBP"
+  };
+  if (aliases[normalized]) return aliases[normalized];
+  const match = Object.entries(COUNTRY_CURRENCY).find(([name]) =>
+    name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase() === normalized
+  );
+  return match?.[1] || "";
 }
 
 const emptyHotel = {
   name: "", description: "", address: "", city: "", country: "",
+  contact_name: "", phone: "", email: "", website: "",
   currency: "", category: "hotel", room_management_mode: "room_types",
   booking_mode: "request_to_book"
 };
@@ -226,6 +238,10 @@ export default function HotelOwnerDashboard({ supabase, user, lang = "fr", baseT
       address: hotel?.address || "",
       city: hotel?.city || "",
       country: hotel?.country || "",
+      contact_name: hotel?.contact_name || "",
+      phone: hotel?.phone || "",
+      email: hotel?.email || "",
+      website: hotel?.website || "",
       currency: hotel?.currency || currencyForCountry(hotel?.country),
       category: hotel?.category || "hotel",
       room_management_mode: hotel?.room_management_mode || "room_types",
@@ -251,6 +267,10 @@ export default function HotelOwnerDashboard({ supabase, user, lang = "fr", baseT
           address: hotelEditDraft.address.trim(),
           city: hotelEditDraft.city.trim(),
           country: hotelEditDraft.country.trim(),
+          contact_name: hotelEditDraft.contact_name.trim() || null,
+          phone: hotelEditDraft.phone.trim() || null,
+          email: hotelEditDraft.email.trim() || null,
+          website: hotelEditDraft.website.trim() || null,
           currency: hotelEditDraft.currency,
           category: hotelEditDraft.category,
           room_management_mode: hotelEditDraft.room_management_mode,
@@ -609,6 +629,10 @@ export default function HotelOwnerDashboard({ supabase, user, lang = "fr", baseT
             <label>{t.hotelCategory || "Category"}<select value={hotelDraft.category} onChange={(e) => setHotelDraft({ ...hotelDraft, category: e.target.value })}><option value="hotel">Hotel</option><option value="riad">Riad</option><option value="guesthouse">Guest house</option><option value="resort">Resort</option><option value="boutique_hotel">Boutique hotel</option><option value="serviced_apartment">Serviced apartment</option></select></label>
             <label>{t.roomManagementMode || "Room management"}<select value={hotelDraft.room_management_mode} onChange={(e) => setHotelDraft({ ...hotelDraft, room_management_mode: e.target.value })}><option value="room_types">{t.roomTypes || "Room types"}</option><option value="individual_rooms">{t.individualRooms || "Individual rooms"}</option></select></label>
             <label>{t.bookingMode || "Booking mode"}<select value={hotelDraft.booking_mode} onChange={(e) => setHotelDraft({ ...hotelDraft, booking_mode: e.target.value })}><option value="request_to_book">{t.requestToBook || "Request to book"}</option><option value="instant">{t.instantBooking || "Instant booking"}</option><option value="both">{t.bothBookingModes || "Both"}</option></select></label>
+            <label>{lang === "ar" ? "اسم جهة الاتصال (اختياري)" : lang === "fr" ? "Nom du contact (facultatif)" : "Contact name (optional)"}<input autoComplete="name" value={hotelDraft.contact_name} onChange={(e) => setHotelDraft({ ...hotelDraft, contact_name: e.target.value })} /></label>
+            <label>{lang === "ar" ? "الهاتف (اختياري)" : lang === "fr" ? "Téléphone (facultatif)" : "Phone (optional)"}<input type="tel" autoComplete="tel" value={hotelDraft.phone} onChange={(e) => setHotelDraft({ ...hotelDraft, phone: e.target.value })} /></label>
+            <label>{lang === "ar" ? "البريد الإلكتروني (اختياري)" : lang === "fr" ? "E-mail (facultatif)" : "Email (optional)"}<input type="email" autoComplete="email" value={hotelDraft.email} onChange={(e) => setHotelDraft({ ...hotelDraft, email: e.target.value })} /></label>
+            <label>{lang === "ar" ? "الموقع الإلكتروني (اختياري)" : lang === "fr" ? "Site web (facultatif)" : "Website (optional)"}<input type="url" placeholder="https://" value={hotelDraft.website} onChange={(e) => setHotelDraft({ ...hotelDraft, website: e.target.value })} /></label>
           </div>
           <div className="hotel-owner-form-actions">
             <button className="primary" type="submit" disabled={saving}>{saving ? (t.processing || "Saving...") : (t.createHotel || "Submit hotel")}</button>
