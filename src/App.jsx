@@ -6023,7 +6023,7 @@ function App() {
           authPassword.length >= 10 &&
           /[a-z]/.test(authPassword) &&
           /[A-Z]/.test(authPassword) &&
-          /\\d/.test(authPassword) &&
+          /\d/.test(authPassword) &&
           /[^A-Za-z0-9]/.test(authPassword);
         if (!strongPassword) {
           setAuthMessage(lang === "ar"
