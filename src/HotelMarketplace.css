@@ -632,3 +632,72 @@
 @media(max-width:1000px){.hotel-marketplace-section .hotel-cards-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:760px){.hotel-marketplace-section{width:calc(100% - 28px);margin:30px auto}.hotel-marketplace-section .hotel-section-heading{align-items:flex-start;flex-direction:column}.hotel-marketplace-section .hotel-cards-grid{gap:12px}}
 @media(max-width:480px){.hotel-marketplace-section .hotel-cards-grid{grid-template-columns:1fr}}
+
+/* Clear, useful empty state for a destination with no verified hotel inventory. */
+.hotel-marketplace-section .hotel-empty-state {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr);
+  align-items: center;
+  gap: 20px;
+  padding: clamp(22px, 4vw, 38px);
+  border: 1px solid #e3ebe7;
+  border-radius: 22px;
+  background: linear-gradient(135deg, #f7fbf9 0%, #ffffff 72%);
+  box-shadow: 0 10px 30px rgba(16, 29, 44, .045);
+}
+.hotel-marketplace-section .hotel-empty-icon {
+  display: grid;
+  width: 76px;
+  height: 76px;
+  place-items: center;
+  border-radius: 22px;
+  background: #e8f6f0;
+  color: #168b6a;
+  font-size: 42px;
+  font-weight: 800;
+}
+.hotel-marketplace-section .hotel-empty-copy { max-width: 680px; }
+.hotel-marketplace-section .hotel-empty-copy .eyebrow {
+  margin: 0 0 8px;
+  color: #168b6a;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: .12em;
+}
+.hotel-marketplace-section .hotel-empty-copy h3 {
+  margin: 0 0 8px;
+  color: #172b3c;
+  font-size: clamp(19px, 2.2vw, 25px);
+  line-height: 1.25;
+}
+.hotel-marketplace-section .hotel-empty-copy p:not(.eyebrow) {
+  margin: 6px 0;
+  color: #657684;
+  line-height: 1.7;
+}
+.hotel-marketplace-section .hotel-empty-action {
+  margin-top: 12px;
+  min-height: 44px;
+  padding: 11px 18px;
+  border: 0;
+  border-radius: 12px;
+  background: #101d2c;
+  color: #fff;
+  font-weight: 800;
+  cursor: pointer;
+}
+@media (max-width: 600px) {
+  .hotel-marketplace-section .hotel-empty-state {
+    grid-template-columns: 1fr;
+    gap: 14px;
+    padding: 20px;
+    border-radius: 18px;
+  }
+  .hotel-marketplace-section .hotel-empty-icon {
+    width: 58px;
+    height: 58px;
+    border-radius: 17px;
+    font-size: 32px;
+  }
+  .hotel-marketplace-section .hotel-empty-action { width: 100%; }
+}
