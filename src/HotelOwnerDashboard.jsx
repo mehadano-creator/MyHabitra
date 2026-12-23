@@ -42,8 +42,24 @@ function currencyForCountry(country) {
   const aliases = {
     maroc: "MAD", morocco: "MAD", "المغرب": "MAD",
     france: "EUR", "فرنسا": "EUR",
-    "etats-unis": "USD", "united states": "USD", "united states of america": "USD", usa: "USD",
-    "المملكة المتحدة": "GBP", "royaume-uni": "GBP", "united kingdom": "GBP"
+    "espagne": "EUR", "اسبانيا": "EUR", "إسبانيا": "EUR",
+    allemagne: "EUR", "ألمانيا": "EUR", almaniya: "EUR",
+    italie: "EUR", "إيطاليا": "EUR", "ايطاليا": "EUR",
+    portugal: "EUR", "البرتغال": "EUR", "pays-bas": "EUR",
+    "etats-unis": "USD", "etats-unis d'amerique": "USD",
+    "united states": "USD", "united states of america": "USD", usa: "USD",
+    "المملكة المتحدة": "GBP", "royaume-uni": "GBP", "united kingdom": "GBP",
+    "grande-bretagne": "GBP", "بريطانيا": "GBP",
+    "nouvelle-zelande": "NZD", "كندا": "CAD", "canada": "CAD",
+    "استراليا": "AUD", "أستراليا": "AUD", australie: "AUD",
+    "الامارات العربية المتحدة": "AED", "الإمارات العربية المتحدة": "AED",
+    "emirats arabes unis": "AED", "السعودية": "SAR", "arabie saoudite": "SAR",
+    "قطر": "QAR", "الكويت": "KWD", "البحرين": "BHD", "عمان": "OMR",
+    "مصر": "EGP", "الجزائر": "DZD", "تونس": "TND",
+    "جنوب افريقيا": "ZAR", "أفريقيا الجنوبية": "ZAR",
+    "كوت ديفوار": "XOF", "cote d'ivoire": "XOF",
+    "اليابان": "JPY", "الصين": "CNY", "الهند": "INR",
+    "باكستان": "PKR", "بنغلاديش": "BDT", "العراق": "IQD", "الأردن": "JOD"
   };
   if (aliases[normalized]) return aliases[normalized];
   const match = Object.entries(COUNTRY_CURRENCY).find(([name]) =>
