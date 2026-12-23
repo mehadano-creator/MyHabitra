@@ -47,7 +47,7 @@ function currencyForCountry(country) {
 
 const emptyHotel = {
   name: "", description: "", address: "", city: "", country: "",
-  contact_name: "", phone: "", email: "", website: "",
+  contact_name: "", phone: "", email: "",
   currency: "", category: "hotel", room_management_mode: "room_types",
   booking_mode: "request_to_book"
 };
@@ -247,7 +247,6 @@ export default function HotelOwnerDashboard({ supabase, user, lang = "fr", baseT
       contact_name: hotel?.contact_name || "",
       phone: hotel?.phone || "",
       email: hotel?.email || "",
-      website: hotel?.website || "",
       currency: hotel?.currency || currencyForCountry(hotel?.country),
       category: hotel?.category || "hotel",
       room_management_mode: hotel?.room_management_mode || "room_types",
@@ -276,7 +275,6 @@ export default function HotelOwnerDashboard({ supabase, user, lang = "fr", baseT
           contact_name: hotelEditDraft.contact_name.trim() || null,
           phone: hotelEditDraft.phone.trim() || null,
           email: hotelEditDraft.email.trim() || null,
-          website: hotelEditDraft.website.trim() || null,
           currency: hotelEditDraft.currency,
           category: hotelEditDraft.category,
           room_management_mode: hotelEditDraft.room_management_mode,
@@ -642,8 +640,7 @@ export default function HotelOwnerDashboard({ supabase, user, lang = "fr", baseT
             <label>{lang === "ar" ? "اسم جهة الاتصال (اختياري)" : lang === "fr" ? "Nom du contact (facultatif)" : "Contact name (optional)"}<input autoComplete="name" value={hotelDraft.contact_name} onChange={(e) => setHotelDraft({ ...hotelDraft, contact_name: e.target.value })} /></label>
             <label>{lang === "ar" ? "الهاتف (اختياري)" : lang === "fr" ? "Téléphone (facultatif)" : "Phone (optional)"}<input type="tel" autoComplete="tel" value={hotelDraft.phone} onChange={(e) => setHotelDraft({ ...hotelDraft, phone: e.target.value })} /></label>
             <label>{lang === "ar" ? "البريد الإلكتروني (اختياري)" : lang === "fr" ? "E-mail (facultatif)" : "Email (optional)"}<input type="email" autoComplete="email" value={hotelDraft.email} onChange={(e) => setHotelDraft({ ...hotelDraft, email: e.target.value })} /></label>
-            <label>{lang === "ar" ? "الموقع الإلكتروني (اختياري)" : lang === "fr" ? "Site web (facultatif)" : "Website (optional)"}<input type="url" placeholder="https://" value={hotelDraft.website} onChange={(e) => setHotelDraft({ ...hotelDraft, website: e.target.value })} /></label>
-          </div>
+            </div>
           <div className="hotel-owner-form-actions">
             <button className="primary" type="submit" disabled={saving}>{saving ? (t.processing || "Saving...") : (t.createHotel || "Submit hotel")}</button>
             {hotel && <button className="secondary" type="button" onClick={() => setCreatingHotel(false)}>{t.cancel || "Cancel"}</button>}
@@ -686,7 +683,6 @@ export default function HotelOwnerDashboard({ supabase, user, lang = "fr", baseT
                   <label>{lang === "ar" ? "اسم جهة الاتصال" : lang === "fr" ? "Nom du contact" : "Contact name"}<input autoComplete="name" value={hotelEditDraft.contact_name} onChange={(e) => setHotelEditDraft({ ...hotelEditDraft, contact_name: e.target.value })} /></label>
                   <label>{lang === "ar" ? "الهاتف" : lang === "fr" ? "Téléphone" : "Phone"}<input type="tel" autoComplete="tel" value={hotelEditDraft.phone} onChange={(e) => setHotelEditDraft({ ...hotelEditDraft, phone: e.target.value })} /></label>
                   <label>{lang === "ar" ? "البريد الإلكتروني" : lang === "fr" ? "E-mail" : "Email"}<input type="email" autoComplete="email" value={hotelEditDraft.email} onChange={(e) => setHotelEditDraft({ ...hotelEditDraft, email: e.target.value })} /></label>
-                  <label>{lang === "ar" ? "الموقع الإلكتروني" : lang === "fr" ? "Site web" : "Website"}<input type="url" placeholder="https://" value={hotelEditDraft.website} onChange={(e) => setHotelEditDraft({ ...hotelEditDraft, website: e.target.value })} /></label>
                 </div>
                 <button className="primary" type="submit" disabled={saving}>{saving ? (t.processing || "Saving...") : (lang === "ar" ? "حفظ التعديلات" : lang === "fr" ? "Enregistrer" : "Save changes")}</button>
               </form>
