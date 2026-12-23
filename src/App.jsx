@@ -8158,7 +8158,7 @@ function App() {
                     openDashboardPage("manage-messages", "messages");
                   }}
                 >
-                  <span className="inbox-nav-icon" aria-hidden="true">♧</span>
+                  <span className="inbox-nav-icon" aria-hidden="true">🔔</span>
                   <span className="inbox-nav-label">{lang === "ar" ? "الإشعارات" : lang === "en" ? "Notifications" : "Notifications"}</span>
                   {visibleNotificationUnreadCount > 0 && <span className="nav-count">{visibleNotificationUnreadCount > 99 ? "99+" : visibleNotificationUnreadCount}</span>}
                 </button>
