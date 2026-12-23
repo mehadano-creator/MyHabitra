@@ -150,6 +150,7 @@ export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = 
 
   useEffect(() => {
     let active = true;
+    let knownAvailable = new Set();
     async function loadWaitlist() {
       if (!user || !supabase) { setWaitlistRequests([]); return; }
       const { data, error } = await supabase
@@ -157,12 +158,27 @@ export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = 
         .select("*, hotels(name, city, country)")
         .eq("guest_id", user.id)
         .order("created_at", { ascending: false });
-      if (!active) return;
-      if (!error) setWaitlistRequests(data || []);
+      if (!active || error) return;
+      const requests = data || [];
+      const newlyAvailable = requests.filter((request) =>
+        request.status === "availability_open" && !knownAvailable.has(request.id)
+      );
+      knownAvailable = new Set(requests.filter((request) =>
+        request.status === "availability_open"
+      ).map((request) => request.id));
+      setWaitlistRequests(requests);
+      if (newlyAvailable.length) {
+        setBookingMessage(lang === "ar"
+          ? "تفرغات غرفة فالفندق ديالك. دخل للائحة الانتظار وعاود جرّب الحجز."
+          : lang === "fr"
+            ? "Une chambre s’est libérée pour votre demande. Réessayez votre réservation."
+            : "A room may now be available for your waitlist request. Please retry your booking.");
+      }
     }
     loadWaitlist();
-    return () => { active = false; };
-  }, [supabase, user?.id]);
+    const refreshInterval = window.setInterval(loadWaitlist, 20000);
+    return () => { active = false; window.clearInterval(refreshInterval); };
+  }, [supabase, user?.id, lang]);
 
   const filteredHotels = useMemo(() => {
     if (sharedStayType !== "All" && sharedStayType !== "Hotels") return [];
