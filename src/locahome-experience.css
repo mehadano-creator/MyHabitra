@@ -704,6 +704,7 @@
 
 /* Keep the selected dashboard panel visible after the generic sibling filter. */
 .app[data-view="manage-bookings"] .dashboard-section > #bookings,
+.app[data-view="manage-reservations"] .dashboard-section > #reservations,
 .app[data-view="manage-stays"] .dashboard-section > #stays,
 .app[data-view="manage-requests"] .dashboard-section > #booking-requests,
 .app[data-view="manage-history"] .dashboard-section > #booking-history,
@@ -762,7 +763,7 @@
   padding: 9px 16px;
   border-radius: 999px;
 }
-.app[data-view^="manage-"] .dashboard-section > :not(.dashboard-page-back):not(#stays):not(#booking-requests):not(#booking-history):not(#bookings):not(#properties-dashboard):not(#favorites-dashboard):not(#messages):not(#host-settings):not(#trust-center) {
+.app[data-view^="manage-"] .dashboard-section > :not(.dashboard-page-back):not(#reservations):not(#stays):not(#booking-requests):not(#booking-history):not(#bookings):not(#properties-dashboard):not(#favorites-dashboard):not(#messages):not(#host-settings):not(#trust-center) {
   display: none !important;
 }
 .app[data-view="manage-stays"] .dashboard-section > #stays,
