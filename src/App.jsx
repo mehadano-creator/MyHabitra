@@ -11,6 +11,7 @@ import "./App.css";
 import "./locahome-theme.css";
 import "./locahome-experience.css";
 import "./locahome-signature.css";
+import "./locahome-homepage-fix.css";
 
 const SUPPORTED_CURRENCIES = [
   "AED", "ARS", "AUD", "BDT", "BHD", "BRL", "CAD", "CHF", "CLP", "CNY",
