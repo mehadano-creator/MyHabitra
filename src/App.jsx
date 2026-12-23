@@ -3699,7 +3699,20 @@ function PropertyCard({
   const purposeName = getPropertyPurposeLabel(property, t);
 
   return (
-    <article className="property-card">
+    <article
+      className="property-card property-card-clickable"
+      onClick={onSelect}
+      onKeyDown={(event) => {
+        if (event.target !== event.currentTarget) return;
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          onSelect();
+        }
+      }}
+      role="link"
+      tabIndex={0}
+      aria-label={`${t.view}: ${property.title}`}
+    >
       <div className="property-image">
         {image ? (
           <img
@@ -3790,7 +3803,7 @@ function PropertyCard({
         </div>
         <div className="property-footer">
           <strong>{formatPropertyPrice(property, formatPrice, t)}</strong>
-          <button className="view-btn" type="button" onClick={onSelect}>
+          <button className="view-btn" type="button" onClick={(event) => { event.stopPropagation(); onSelect(); }}>
             {t.view} <span aria-hidden="true">→</span>
           </button>
         </div>
