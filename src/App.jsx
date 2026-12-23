@@ -8491,9 +8491,9 @@ function App() {
               </div>
               <p className="hero-kicker">{lang === "ar" ? "إقامتك القادمة تبدأ من هنا" : lang === "en" ? "A BETTER WAY TO FIND YOUR PLACE" : "LE PLAISIR DE TROUVER LE BON ENDROIT"}</p>
               <p className="hero-welcome">
-                {lang === "ar" ? <>مكانك القادم، <span>بكل سهولة.</span></> : lang === "en" ? <>Find your place. <span>Feel at home.</span></> : <>Trouvez votre lieu. <span>Sentez-vous chez vous.</span></>}
+                {lang === "ar" ? <>تحكّم في <span>إقامتك.</span></> : lang === "en" ? <>Control your <span>stay.</span></> : <>Contrôlez votre <span>séjour.</span></>}
               </p>
-              <p className="description">{lang === "ar" ? "من شقة هادئة إلى إقامة لا تُنسى؛ اكتشف أماكن تناسب أسلوبك وميزانيتك." : lang === "en" ? "From a calm city apartment to a memorable getaway, discover stays that fit your plans and your budget." : "D’un appartement en ville à une escapade inoubliable, découvrez des locations adaptées à vos envies et à votre budget."}</p>
+              <p className="description">{lang === "ar" ? "احجز الفنادق والشقق وبيوت العطلات في مختلف أنحاء العالم، بكل سهولة." : lang === "en" ? "Book hotels, apartments and holiday stays around the world, with ease." : "Réservez des hôtels, des appartements et des locations de vacances partout dans le monde, en toute simplicité."}</p>
 
               <form className="hero-search" onSubmit={submitHeroSearch}>
                 <h2>{lang === "ar" ? "إلى أين تحب أن تذهب؟" : lang === "en" ? "Where would you love to go?" : "Où aimeriez-vous séjourner ?"}</h2>
