@@ -4816,6 +4816,25 @@ function App() {
     && (occupancyLoading || occupancyLoadedKey !== occupancyPropertyIdsKey);
 
   useEffect(() => {
+    if (!authReady || window.location.hash !== "#trust-center") return;
+    if (!user) {
+      setAuthMode("login");
+      setShowAuth(true);
+      return;
+    }
+    setAppView("manage-trust");
+    setMyProfileRoute(false);
+    window.requestAnimationFrame(() => {
+      window.requestAnimationFrame(() => {
+        document.getElementById("trust-center")?.scrollIntoView({
+          behavior: "smooth",
+          block: "start"
+        });
+      });
+    });
+  }, [authReady, user]);
+
+  useEffect(() => {
     localStorage.setItem("myhabitra_language", lang);
     document.documentElement.lang = lang;
     document.documentElement.dir = isArabic ? "rtl" : "ltr";
@@ -8092,18 +8111,24 @@ function App() {
               navigateToHome("#dashboard");
             }}>{t.manage}</a>
             {user && (
-              <a href="#trust-center" onClick={(event) => {
+              <a href="/#trust-center" onClick={(event) => {
                 event.preventDefault();
                 if (!requireLogin()) return;
                 setMobileNavOpen(false);
+                setPublicProfileId(null);
+                setMyProfileRoute(false);
+                setPropertyRouteId(null);
+                setDetailProperty(null);
                 setAppView("manage-trust");
-                navigateToHome("#dashboard");
-                window.setTimeout(() => {
-                  document.getElementById("trust-center")?.scrollIntoView({
-                    behavior: "smooth",
-                    block: "start"
+                window.history.pushState(null, "", "/#trust-center");
+                window.requestAnimationFrame(() => {
+                  window.requestAnimationFrame(() => {
+                    document.getElementById("trust-center")?.scrollIntoView({
+                      behavior: "smooth",
+                      block: "start"
+                    });
                   });
-                }, 120);
+                });
               }}>
                 {lang === "ar" ? "طلب صفة Hôte" : lang === "en" ? "Host verification" : "Demande Hôte"}
               </a>
