@@ -9102,6 +9102,7 @@ function App() {
                 {canManageListings && (
                   <a href="#properties-dashboard" onClick={(event) => { event.preventDefault(); setAppView("manage-listings"); }}><span aria-hidden="true">⌂</span>{lang === "ar" ? "منشوراتي" : lang === "en" ? "My listings" : "Mes annonces"}</a>
                 )}
+                <a href="#my-hotel" onClick={(event) => { event.preventDefault(); setAppView("manage-hotels"); }}><span aria-hidden="true">▤</span>{lang === "ar" ? "فندقي" : lang === "en" ? "My hotel" : "Mon hôtel"}</a>
                 <a href="#favorites-dashboard" onClick={(event) => { event.preventDefault(); setAppView("manage-favorites"); }}><span aria-hidden="true">♡</span>{t.myFavorites}</a>
                 {canManageListings && <a href="#host-settings" onClick={(event) => { event.preventDefault(); setAppView("manage-settings"); }}><span aria-hidden="true">⚙</span>{lang === "ar" ? "إعدادات المضيف" : lang === "en" ? "Host settings" : "Paramètres hôte"}</a>}
                 <a href="#trust-center" onClick={(event) => { event.preventDefault(); setAppView("manage-trust"); }}><span aria-hidden="true">✓</span>{t.trustCenter}</a>
@@ -9184,6 +9185,18 @@ function App() {
                       </div>
                     </div>
                   </div>
+                </section>
+              )}
+
+              {appView === "manage-hotels" && (
+                <section className="dashboard-role-section dashboard-hotel-management-page" id="my-hotel">
+                  <div className="dashboard-heading">
+                    <div>
+                      <h3>{lang === "ar" ? "إدارة الفندق" : lang === "en" ? "Hotel management" : "Gestion de mon hôtel"}</h3>
+                      <p>{lang === "ar" ? "أنشئ مؤسستك الفندقية وأدر الغرف والأسعار والتوفر والحجوزات." : lang === "en" ? "Create your hotel and manage rooms, rates, availability and reservations." : "Créez votre établissement et gérez les chambres, tarifs, disponibilités et réservations."}</p>
+                    </div>
+                  </div>
+                  <HotelOwnerDashboard supabase={supabase} user={user} lang={lang} baseT={t} />
                 </section>
               )}
 
@@ -9393,11 +9406,9 @@ function App() {
                       )}
                     </div>
                   )}
-                  {canManageListings && (
-                    <div className="dashboard-hotel-reservations-section">
-                      <HotelOwnerDashboard supabase={supabase} user={user} lang={lang} baseT={t} bookingsOnly />
-                    </div>
-                  )}
+                  <div className="dashboard-hotel-reservations-section">
+                    <HotelOwnerDashboard supabase={supabase} user={user} lang={lang} baseT={t} bookingsOnly />
+                  </div>
                 </section>
               )}
 
