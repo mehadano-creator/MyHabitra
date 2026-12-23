@@ -10648,9 +10648,27 @@ function App() {
         </div>
         <div className="footer-column footer-legal">
           <h2>{lang === "ar" ? "معلومات قانونية" : lang === "en" ? "Legal" : "Informations légales"}</h2>
-          <button type="button" onClick={() => setAppView("legal-terms")}>{lang === "ar" ? "شروط الاستخدام" : lang === "en" ? "Terms of use" : "Conditions d’utilisation"}</button>
-          <button type="button" onClick={() => setAppView("legal-privacy")}>{lang === "ar" ? "سياسة الخصوصية" : lang === "en" ? "Privacy policy" : "Politique de confidentialité"}</button>
-          <button type="button" onClick={() => setAppView("legal-cancellation")}>{lang === "ar" ? "سياسة الإلغاء" : lang === "en" ? "Cancellation policy" : "Politique d’annulation"}</button>
+          <button type="button" onClick={() => {
+            setPropertyRouteId(null);
+            setPublicProfileId(null);
+            setMyProfileRoute(false);
+            setAppView("legal-terms");
+            window.history.pushState(null, "", "/#legal-terms");
+          }}>{lang === "ar" ? "شروط الاستخدام" : lang === "en" ? "Terms of use" : "Conditions d’utilisation"}</button>
+          <button type="button" onClick={() => {
+            setPropertyRouteId(null);
+            setPublicProfileId(null);
+            setMyProfileRoute(false);
+            setAppView("legal-privacy");
+            window.history.pushState(null, "", "/#legal-privacy");
+          }}>{lang === "ar" ? "سياسة الخصوصية" : lang === "en" ? "Privacy policy" : "Politique de confidentialité"}</button>
+          <button type="button" onClick={() => {
+            setPropertyRouteId(null);
+            setPublicProfileId(null);
+            setMyProfileRoute(false);
+            setAppView("legal-cancellation");
+            window.history.pushState(null, "", "/#legal-cancellation");
+          }}>{lang === "ar" ? "سياسة الإلغاء" : lang === "en" ? "Cancellation policy" : "Politique d’annulation"}</button>
         </div>
         <div className="footer-language">
           <label htmlFor="footer-language">{t.footerLanguage}</label>
