@@ -8727,19 +8727,23 @@ function App() {
           </div>
 
           <div className="nav-actions">
-            <select
-              className="language-select"
-              value={lang}
-              onChange={(e) => {
-                setLang(e.target.value);
-                setMobileNavOpen(false);
-              }}
-              aria-label={t.footerLanguage}
-            >
-              <option value="fr">🇫🇷 Français</option>
-              <option value="en">🇬🇧 English</option>
-              <option value="ar">🇲🇦 العربية</option>
-            </select>
+            <div className="language-picker language-picker-nav">
+              <span className="language-picker-icon" aria-hidden="true">◎</span>
+              <select
+                className="language-select"
+                value={lang}
+                onChange={(e) => {
+                  setLang(e.target.value);
+                  setMobileNavOpen(false);
+                }}
+                aria-label={t.footerLanguage}
+              >
+                <option value="fr">🇫🇷 Français</option>
+                <option value="en">🇬🇧 English</option>
+                <option value="ar">🇲🇦 العربية</option>
+              </select>
+              <span className="language-picker-chevron" aria-hidden="true">⌄</span>
+            </div>
 
             {user && (
               <>
@@ -10839,15 +10843,19 @@ function App() {
         </div>
         <div className="footer-language">
           <label htmlFor="footer-language">{t.footerLanguage}</label>
-          <select
-            id="footer-language"
-            value={lang}
-            onChange={(event) => setLang(event.target.value)}
-          >
-            <option value="fr">🇫🇷 Français</option>
-            <option value="en">🇬🇧 English</option>
-            <option value="ar">🇲🇦 العربية</option>
-          </select>
+          <div className="language-picker language-picker-footer">
+            <span className="language-picker-icon" aria-hidden="true">◎</span>
+            <select
+              id="footer-language"
+              value={lang}
+              onChange={(event) => setLang(event.target.value)}
+            >
+              <option value="fr">🇫🇷 Français</option>
+              <option value="en">🇬🇧 English</option>
+              <option value="ar">🇲🇦 العربية</option>
+            </select>
+            <span className="language-picker-chevron" aria-hidden="true">⌄</span>
+          </div>
         </div>
       </footer>
 
