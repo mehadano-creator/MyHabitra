@@ -8221,6 +8221,29 @@ function App() {
     }, 240);
   }
 
+  function openHotelManagement() {
+    if (!requireLogin()) return;
+    setNotificationPanelOpen(false);
+    setPublicProfileId(null);
+    setMyProfileRoute(false);
+    setPropertyRouteId(null);
+    setDetailProperty(null);
+    setDetailLoading(false);
+    setDetailError("");
+    setDetailNotFound(false);
+    setAppView("manage-hotels");
+    window.history.pushState(null, "", "/#my-hotel");
+
+    // Scroll to the actual owner workspace after React mounts it.
+    [80, 260, 650].forEach((delay) => {
+      window.setTimeout(() => {
+        const form = document.querySelector("#hotel-owner-dashboard .hotel-owner-form");
+        const panel = document.getElementById("hotel-owner-dashboard") || document.getElementById("my-hotel");
+        (form || panel)?.scrollIntoView({ behavior: "smooth", block: "start" });
+      }, delay);
+    });
+  }
+
   return (
     <div className={`app ${user ? "is-authenticated" : ""} ${heroSearchSubmitted ? "has-searched" : ""}`} data-view={myProfileRoute ? "profile" : appView} dir={isArabic ? "rtl" : "ltr"} lang={lang}>
       <nav className="navbar">
@@ -8660,10 +8683,7 @@ function App() {
           onRequireLogin={requireLogin}
           favorites={favorites}
           onToggleFavorite={toggleFavorite}
-          onManageHotel={() => {
-            if (!requireLogin()) return;
-            openDashboardPage("manage-hotels", "my-hotel");
-          }}
+          onManageHotel={openHotelManagement}
           isHost={false}
         />
 
@@ -9125,10 +9145,7 @@ function App() {
                 <button
                   type="button"
                   className="primary dashboard-hotel-entry"
-                  onClick={() => {
-                    setNotificationPanelOpen(false);
-                    openDashboardPage("manage-hotels", "my-hotel");
-                  }}
+                  onClick={openHotelManagement}
                 >
                   <span aria-hidden="true">▤</span>
                   {lang === "ar" ? "أضف فندقك / رياضك" : lang === "en" ? "Add your hotel / riad" : "Ajouter mon hôtel / riad"}
@@ -9605,10 +9622,7 @@ function App() {
                       favorites={favorites}
                       onToggleFavorite={toggleFavorite}
                       onRequireLogin={requireLogin}
-                      onManageHotel={() => {
-                        if (!requireLogin()) return;
-                        openDashboardPage("manage-hotels", "my-hotel");
-                      }}
+                      onManageHotel={openHotelManagement}
                     />
                   </div>
                 </div>
