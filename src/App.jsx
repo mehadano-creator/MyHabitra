@@ -8660,7 +8660,7 @@ function App() {
             <p className="featured-empty" role="status">{t.loading}</p>
           ) : liveProperties.length > 0 ? (
             <div className="property-grid featured-grid">
-              {liveProperties.slice(0, 8).map((property) => (
+              {liveProperties.slice(0, 3).map((property) => (
                 <PropertyCard
                   key={property.id}
                   property={property}
