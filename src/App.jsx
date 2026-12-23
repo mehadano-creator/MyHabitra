@@ -9387,7 +9387,7 @@ function App() {
                 </section>
               )}
 
-              {appView === "manage-bookings" && (        {appView === "manage-bookings" && (
+              {appView === "manage-bookings" && (
                 <section className="dashboard-role-section dashboard-bookings-page" id="bookings">
                   <div className="dashboard-heading">
                     <div>
