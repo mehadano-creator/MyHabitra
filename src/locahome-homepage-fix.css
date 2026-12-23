@@ -162,3 +162,22 @@
 .app .support-contact-card{transition:transform .18s,border-color .18s,box-shadow .18s}
 .app .support-contact-card:hover{transform:translateY(-2px);border-color:#b9e5d6;box-shadow:0 10px 24px rgba(16,29,44,.07)}
 @media(prefers-reduced-motion:reduce){.app .property-image>img,.app .property-card .favorite-btn,.app .support-contact-card{transition:none}}
+
+.app .property-card .property-badges{position:absolute;top:12px;left:12px;z-index:2;display:flex;flex-wrap:wrap;gap:6px;max-width:calc(100% - 64px)}
+.app[dir=rtl] .property-card .property-badges{left:auto;right:12px}
+.app .property-card .property-type,.app .property-card .property-category{padding:6px 9px;border:1px solid rgba(255,255,255,.7);border-radius:999px;background:rgba(255,255,255,.94);color:#176b55;font-size:10px;font-weight:850;box-shadow:0 3px 12px rgba(10,25,35,.1);backdrop-filter:blur(8px)}
+.app .property-card .heart-btn{position:absolute;top:11px;right:11px;z-index:3;display:grid;place-items:center;width:38px;height:38px;border:1px solid rgba(255,255,255,.75);border-radius:50%;background:rgba(255,255,255,.95);color:#263b49;font-size:21px;box-shadow:0 4px 14px rgba(10,25,35,.13);transition:transform .18s,color .18s}
+.app[dir=rtl] .property-card .heart-btn{right:auto;left:11px}
+.app .property-card .heart-btn:hover{transform:scale(1.08)}
+.app .property-card .heart-btn.active{color:#d84d68}
+.app .property-card .property-image-arrow{position:absolute;top:50%;z-index:2;display:grid;place-items:center;width:32px;height:32px;border:1px solid rgba(255,255,255,.7);border-radius:50%;background:rgba(255,255,255,.92);color:#1b3444;font-size:22px;box-shadow:0 3px 12px rgba(10,25,35,.12);transform:translateY(-50%)}
+.app .property-card .property-image-prev{left:10px}
+.app .property-card .property-image-next{right:10px}
+.app .property-card .property-image-dots{position:absolute;bottom:11px;left:50%;z-index:2;display:flex;gap:5px;transform:translateX(-50%)}
+.app .property-card .property-image-dots span{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.65);box-shadow:0 1px 4px rgba(0,0,0,.25)}
+.app .property-card .property-image-dots span.active{width:17px;border-radius:99px;background:#fff}
+.app .property-card .property-info h3{margin:2px 0;color:#1b3040;font-size:15px;font-weight:850;line-height:1.4}
+.app .property-card .city{display:flex;align-items:center;gap:5px;margin:0;color:#72818b;font-size:11px}
+.app .property-card .property-features{display:flex;flex-wrap:wrap;gap:9px;margin-top:2px;color:#647581;font-size:11px}
+.app .property-card .property-footer strong{color:#13876b;font-size:15px;font-weight:900}
+.app .property-card .view-btn{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:7px 12px;border:1px solid #cce9de;border-radius:10px;background:#eff9f4;color:#11795e;font-size:11px;font-weight:850}
