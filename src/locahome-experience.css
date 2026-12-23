@@ -711,3 +711,37 @@
 .app[data-view="manage-messages"] .dashboard-section > #messages,
 .app[data-view="manage-settings"] .dashboard-section > #host-settings,
 .app[data-view="manage-trust"] .dashboard-section > #trust-center { display:block !important; }
+
+
+/* My posts shortcut sits directly beside the profile action. */
+.my-posts-nav {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  padding: 0 16px;
+  border: 1px solid var(--brand-turquoise, #31c6a0);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--brand-turquoise, #31c6a0) 10%, transparent);
+  color: var(--brand-navy, #101d2c);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background .18s ease, transform .18s ease;
+}
+.my-posts-nav:hover {
+  background: color-mix(in srgb, var(--brand-turquoise, #31c6a0) 18%, transparent);
+  transform: translateY(-1px);
+}
+.my-posts-nav:focus-visible {
+  outline: 3px solid var(--brand-turquoise, #31c6a0);
+  outline-offset: 3px;
+}
+.app[dir="rtl"] .my-posts-nav { direction: rtl; }
+@media (max-width: 760px) {
+  .my-posts-nav {
+    min-height: 40px;
+    padding-inline: 12px;
+    white-space: nowrap;
+  }
+}
