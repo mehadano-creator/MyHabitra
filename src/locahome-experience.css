@@ -1535,3 +1535,249 @@
 @media (prefers-reduced-motion: reduce) {
   .app .property-image img { transition: none; }
 }
+
+
+/* Property detail, host dashboard and account — cohesive premium marketplace */
+.app .property-detail-page {
+  min-height: 70vh;
+  padding: 26px 0 76px;
+  background: #fff;
+  color: #222;
+}
+.app .property-detail-page .detail-container {
+  width: min(100% - 48px, 1120px);
+  margin: 0 auto;
+}
+.app .property-detail-page .detail-back-row { margin: 0 0 18px; }
+.app .property-detail-page .detail-back-button {
+  padding: 8px 0;
+  border: 0;
+  background: transparent;
+  color: #484848;
+  font-weight: 700;
+}
+.app .property-detail-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  margin: 0 0 22px;
+}
+.app .property-detail-heading h1 {
+  margin: 9px 0 7px;
+  color: #222;
+  font-size: clamp(25px,3vw,34px);
+  font-weight: 800;
+  letter-spacing: -.045em;
+  line-height: 1.16;
+}
+.app .detail-location { margin: 0; color: #717171; font-size: 14px; }
+.app .detail-badges { display: flex; flex-wrap: wrap; gap: 7px; }
+.app .detail-badges > span {
+  padding: 6px 10px;
+  border: 1px solid #e7e7e7;
+  border-radius: 999px;
+  background: #fff;
+  color: #484848;
+  font-size: 11px;
+  font-weight: 750;
+}
+.app .detail-heading-actions { display: flex; align-items: center; gap: 8px; }
+.app .detail-heading-actions button {
+  min-height: 38px;
+  padding: 8px 13px;
+  border: 1px solid #ddd;
+  border-radius: 999px;
+  background: #fff;
+  color: #222;
+  font-weight: 700;
+}
+.app .property-detail-layout {
+  display: grid;
+  grid-template-columns: minmax(0,1.65fr) minmax(280px,.85fr);
+  align-items: start;
+  gap: 30px;
+}
+.app .detail-primary-column { min-width: 0; display: grid; gap: 22px; }
+.app .detail-gallery {
+  display: grid;
+  grid-template-columns: minmax(0,1fr);
+  gap: 9px;
+  overflow: hidden;
+  border-radius: 17px;
+}
+.app .detail-gallery-main {
+  position: relative;
+  height: auto;
+  min-height: 260px;
+  aspect-ratio: 1.58 / 1;
+  overflow: hidden;
+  border-radius: 15px;
+  background: #f2f2f2;
+}
+.app .detail-gallery-main > img { width: 100%; height: 100%; object-fit: cover; }
+.app .detail-thumbnails {
+  display: flex;
+  gap: 9px;
+  overflow-x: auto;
+  padding: 2px 0 5px;
+}
+.app .detail-thumbnail {
+  flex: 0 0 92px;
+  width: 92px;
+  height: 68px;
+  padding: 0;
+  overflow: hidden;
+  border: 2px solid transparent;
+  border-radius: 9px;
+  background: #f2f2f2;
+}
+.app .detail-thumbnail.active { border-color: #183b35; }
+.app .detail-thumbnail img { width: 100%; height: 100%; object-fit: cover; }
+.app .detail-information-card,
+.app .detail-reviews-card,
+.app .detail-availability-card,
+.app .detail-stay-card,
+.app .detail-map-card {
+  padding: 23px;
+  border: 1px solid #ebebeb;
+  border-radius: 15px;
+  background: #fff;
+  box-shadow: 0 2px 12px rgba(0,0,0,.025);
+}
+.app .detail-information-card h2,
+.app .detail-reviews-card h2,
+.app .detail-availability-card h2,
+.app .detail-stay-card h2,
+.app .detail-map-card h2 {
+  margin: 0 0 14px;
+  color: #222;
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -.025em;
+}
+.app .detail-description { color: #555; font-size: 15px; line-height: 1.85; }
+.app .detail-specifications {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 0 18px;
+  margin-top: 18px;
+}
+.app .detail-specifications > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 0;
+  border-bottom: 1px solid #eee;
+}
+.app .detail-specifications span { color: #717171; font-size: 13px; }
+.app .detail-specifications strong { color: #333; font-size: 13px; text-align: end; }
+.app .listing-amenities { margin-top: 20px; }
+.app .listing-amenities h3 { color: #222; font-size: 16px; }
+.app .listing-amenities-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+.app .listing-amenity-chip {
+  padding: 8px 11px;
+  border: 1px solid #e8e8e8;
+  border-radius: 999px;
+  color: #484848;
+  font-size: 12px;
+}
+.app .detail-sidebar { position: sticky; top: 22px; }
+.app .detail-contact-card {
+  padding: 23px;
+  border: 1px solid #e5e5e5;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 5px 24px rgba(0,0,0,.07);
+}
+.app .detail-price { color: #222; font-size: 25px; font-weight: 850; }
+.app .detail-sidebar-specs { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 18px; }
+.app .detail-sidebar-specs span { color: #717171; font-size: 12px; }
+.app .detail-contact-button { width: 100%; min-height: 48px; border-radius: 10px; }
+.app .detail-contact-card .primary,
+.app .detail-contact-card button.primary {
+  background: #183b35 !important;
+  border-color: #183b35 !important;
+  color: #fff !important;
+}
+.app .detail-secondary-actions { display: flex; gap: 8px; margin-top: 12px; }
+.app .detail-secondary-actions button { flex: 1; min-height: 40px; border-radius: 9px; }
+.app .detail-map-card iframe { width: 100%; min-height: 260px; border: 0; border-radius: 12px; }
+.app .property-detail-page .property-review {
+  padding: 15px 0;
+  border-bottom: 1px solid #eee;
+}
+.app .property-detail-page .property-review:last-child { border-bottom: 0; }
+.app .my-profile-page { width: min(100% - 32px,1080px); margin: 0 auto; padding: 30px 0 70px !important; }
+.app .my-profile-page > button:first-child { margin-bottom: 18px; border-radius: 999px; }
+.app .dashboard-section {
+  width: min(100% - 48px,1200px);
+  margin: 34px auto 70px;
+  padding: 28px;
+  border: 1px solid #ebebeb;
+  border-radius: 18px;
+  background: #fff;
+  color: #222;
+}
+.app .dashboard-welcome h2 { color: #222; font-size: 28px; font-weight: 850; letter-spacing: -.04em; }
+.app .dashboard-welcome p { color: #717171; }
+.app .dashboard-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 20px 0 25px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid #eee;
+}
+.app .dashboard-nav a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 9px 13px;
+  border: 1px solid #e8e8e8;
+  border-radius: 999px;
+  background: #fff;
+  color: #444;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+}
+.app .dashboard-nav a:hover { border-color: #183b35; background: #f5f8f7; color: #183b35; }
+.app .dashboard-section .stat-card {
+  border: 1px solid #eee;
+  border-radius: 13px;
+  background: #fafafa;
+  box-shadow: none;
+}
+.app .dashboard-section button,
+.app .my-profile-page button { transition: background .18s ease,border-color .18s ease,transform .18s ease; }
+.app .dashboard-section button:focus-visible,
+.app .my-profile-page button:focus-visible,
+.app .property-detail-page button:focus-visible {
+  outline: 3px solid rgba(24,59,53,.28);
+  outline-offset: 2px;
+}
+@media (max-width: 850px) {
+  .app .property-detail-layout { grid-template-columns: minmax(0,1fr); }
+  .app .detail-sidebar { position: static; grid-row: 1; }
+  .app .detail-contact-card { padding: 18px; }
+}
+@media (max-width: 600px) {
+  .app .property-detail-page { padding: 14px 0 42px; }
+  .app .property-detail-page .detail-container { width: calc(100% - 24px); }
+  .app .property-detail-heading { align-items: flex-start; flex-direction: column; gap: 10px; }
+  .app .property-detail-heading h1 { font-size: 25px; }
+  .app .detail-heading-actions { align-self: flex-end; }
+  .app .detail-gallery-main { min-height: 220px; aspect-ratio: 1.15 / 1; }
+  .app .detail-information-card,
+  .app .detail-reviews-card,
+  .app .detail-availability-card,
+  .app .detail-stay-card,
+  .app .detail-map-card { padding: 17px; }
+  .app .detail-specifications { grid-template-columns: 1fr; }
+  .app .dashboard-section { width: calc(100% - 24px); margin: 20px auto 45px; padding: 17px; }
+  .app .dashboard-nav { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 12px; }
+  .app .dashboard-nav a { flex: 0 0 auto; white-space: nowrap; }
+  .app .my-profile-page { width: calc(100% - 24px); }
+}
