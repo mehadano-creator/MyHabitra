@@ -181,7 +181,7 @@ export function HotelSearchBar({
             max="100"
             step="1"
             value={guests}
-            onChange={(e) => onGuestsChange(e.target.value)}
+            onChange={(e) => onGuestsChange(String(Math.max(1, Math.min(100, Number(e.target.value) || 1))))}
             disabled={disabled}
           />
         </label>
@@ -194,7 +194,7 @@ export function HotelSearchBar({
             max="100"
             step="1"
             value={children}
-            onChange={(e) => onChildrenChange(e.target.value)}
+            onChange={(e) => onChildrenChange(String(Math.max(0, Math.min(100, Number(e.target.value) || 0))))}
             disabled={disabled}
           />
         </label>
@@ -207,7 +207,7 @@ export function HotelSearchBar({
             max="20"
             step="1"
             value={rooms}
-            onChange={(e) => onRoomsChange(e.target.value)}
+            onChange={(e) => onRoomsChange(String(Math.max(1, Math.min(20, Number(e.target.value) || 1))))}
             disabled={disabled}
           />
         </label>
