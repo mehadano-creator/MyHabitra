@@ -1153,3 +1153,39 @@
   .app .hero .hero-search { padding: 12px; border-radius: 18px; }
   .app .home-quick-link { border-radius: 14px; }
 }
+
+
+/* Owner archive controls: calm, reversible and readable in the dashboard. */
+.app .property-form-success {
+  margin: 12px 0;
+  padding: 12px 14px;
+  border: 1px solid var(--lh-line);
+  border-radius: 12px;
+  background: var(--lh-surface);
+  color: var(--lh-ink);
+  font-size: 13px;
+  line-height: 1.6;
+}
+.app .dashboard-archived-list {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--lh-line);
+}
+.app .dashboard-archived-list > summary {
+  color: var(--lh-muted);
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 750;
+  list-style-position: inside;
+  padding: 8px 2px;
+}
+.app .dashboard-archived-list[open] > summary {
+  color: var(--lh-ink);
+  margin-bottom: 10px;
+}
+.app .dashboard-archived-list .dashboard-item {
+  border: 1px solid var(--lh-line);
+  border-radius: 14px;
+  margin-top: 8px;
+  padding: 12px;
+}
