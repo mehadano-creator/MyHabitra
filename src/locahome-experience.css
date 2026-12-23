@@ -598,3 +598,73 @@
 @media (prefers-reduced-motion: reduce) {
   .app *, .app *::before, .app *::after { scroll-behavior:auto !important; animation-duration:.01ms !important; transition-duration:.01ms !important; }
 }
+
+
+/* LocaHome page-level navigation: each main destination gets its own clean view. */
+.app[data-view="home"] .dashboard-section,
+.app[data-view="home"] .ai-section { display:none !important; }
+
+.app[data-view="explore"] .hero,
+.app[data-view="explore"] .home-quick-links,
+.app[data-view="explore"] .hotel-marketplace-section,
+.app[data-view="explore"] .featured-section,
+.app[data-view="explore"] .home-trust-strip,
+.app[data-view="explore"] .categories-section,
+.app[data-view="explore"] .why-section,
+.app[data-view="explore"] .dashboard-section,
+.app[data-view="explore"] .ai-section { display:none !important; }
+
+.app[data-view="hotels"] .hero,
+.app[data-view="hotels"] .home-quick-links,
+.app[data-view="hotels"] .featured-section,
+.app[data-view="hotels"] .home-trust-strip,
+.app[data-view="hotels"] .categories-section,
+.app[data-view="hotels"] .properties-section,
+.app[data-view="hotels"] .why-section,
+.app[data-view="hotels"] .dashboard-section,
+.app[data-view="hotels"] .ai-section { display:none !important; }
+
+.app[data-view="manage"] .hero,
+.app[data-view="manage"] .home-quick-links,
+.app[data-view="manage"] .hotel-marketplace-section,
+.app[data-view="manage"] .featured-section,
+.app[data-view="manage"] .home-trust-strip,
+.app[data-view="manage"] .categories-section,
+.app[data-view="manage"] .properties-section,
+.app[data-view="manage"] .why-section,
+.app[data-view="manage"] .ai-section { display:none !important; }
+
+.app[data-view="favorites"] .hero,
+.app[data-view="favorites"] .home-quick-links,
+.app[data-view="favorites"] .hotel-marketplace-section,
+.app[data-view="favorites"] .featured-section,
+.app[data-view="favorites"] .home-trust-strip,
+.app[data-view="favorites"] .categories-section,
+.app[data-view="favorites"] .why-section,
+.app[data-view="favorites"] .dashboard-section,
+.app[data-view="favorites"] .ai-section { display:none !important; }
+
+.app[data-view="ai"] .hero,
+.app[data-view="ai"] .home-quick-links,
+.app[data-view="ai"] .hotel-marketplace-section,
+.app[data-view="ai"] .featured-section,
+.app[data-view="ai"] .home-trust-strip,
+.app[data-view="ai"] .categories-section,
+.app[data-view="ai"] .properties-section,
+.app[data-view="ai"] .why-section,
+.app[data-view="ai"] .dashboard-section { display:none !important; }
+
+.app[data-view="explore"] .properties-section,
+.app[data-view="favorites"] .properties-section,
+.app[data-view="manage"] .dashboard-section,
+.app[data-view="ai"] .ai-section { display:block; }
+
+.app[data-view="manage"] .dashboard-section { margin-top:28px; }
+.app[data-view="explore"] .properties-section,
+.app[data-view="favorites"] .properties-section { padding-top:34px; min-height:65vh; }
+
+@media (max-width:680px) {
+  .app[data-view="manage"] .dashboard-section,
+  .app[data-view="explore"] .properties-section,
+  .app[data-view="favorites"] .properties-section { width:calc(100% - 24px); }
+}
