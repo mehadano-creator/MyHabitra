@@ -569,7 +569,8 @@ const translations = {
       accepted: "Acceptée",
       rejected: "Refusée",
       cancelled: "Annulée",
-      completed: "Terminée"
+      completed: "Terminée",
+      expired: "Expirée"
     },
     bookingNotificationTypes: {
       booking_request: "Nouvelle demande de réservation",
@@ -581,7 +582,8 @@ const translations = {
       hotel_booking_instant: "Nouvelle réservation instantanée d’hôtel",
       hotel_booking_accepted: "Réservation d’hôtel confirmée",
       hotel_booking_rejected: "Demande de réservation d’hôtel refusée",
-      hotel_booking_cancelled: "Réservation d’hôtel annulée"
+      hotel_booking_cancelled: "Réservation d’hôtel annulée",
+      hotel_booking_expired: "La demande de réservation d’hôtel a expiré"
     }
   },
   en: {
@@ -1118,7 +1120,8 @@ const translations = {
       hotel_booking_instant: "New instant hotel booking",
       hotel_booking_accepted: "Hotel booking confirmed",
       hotel_booking_rejected: "Hotel booking request rejected",
-      hotel_booking_cancelled: "Hotel booking cancelled"
+      hotel_booking_cancelled: "Hotel booking cancelled",
+      hotel_booking_expired: "Hotel booking request expired"
     }
   },
   ar: {
@@ -1641,7 +1644,8 @@ const translations = {
       accepted: "مقبول",
       rejected: "مرفوض",
       cancelled: "ملغى",
-      completed: "مكتمل"
+      completed: "مكتمل",
+      expired: "انتهت صلاحيتها"
     },
     bookingNotificationTypes: {
       booking_request: "طلب حجز جديد",
@@ -1653,7 +1657,8 @@ const translations = {
       hotel_booking_instant: "حجز فندقي فوري جديد",
       hotel_booking_accepted: "تم تأكيد حجز الفندق",
       hotel_booking_rejected: "تم رفض طلب حجز الفندق",
-      hotel_booking_cancelled: "تم إلغاء حجز الفندق"
+      hotel_booking_cancelled: "تم إلغاء حجز الفندق",
+      hotel_booking_expired: "انتهت صلاحية طلب حجز الفندق"
     }
   }
 };
