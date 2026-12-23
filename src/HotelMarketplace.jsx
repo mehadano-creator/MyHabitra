@@ -883,9 +883,7 @@ export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = 
                     setCheckOut(request.check_out);
                     setRooms(String(request.num_rooms || 1));
                     setSelectedHotel(targetHotel);
-                    setBookingMessage(request.status === "availability_open"
-                      ? (lang === "ar" ? "تفتحات إمكانية الحجز. عاود تحقق من الغرف والتواريخ قبل التأكيد." : lang === "fr" ? "Une disponibilité est signalée. Vérifiez les chambres et les dates avant de confirmer." : "Availability is reported. Recheck rooms and dates before confirming.")
-                      : "");
+                    setBookingMessage("");
                     setBookingError("");
                   }}
                 >
