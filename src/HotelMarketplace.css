@@ -842,3 +842,63 @@
   font-weight: 750;
   line-height: 1.45;
 }
+
+
+/* Owner workspace: room editing and seasonal rate management. */
+.hotel-room-edit-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  width: 100%;
+  margin-top: 12px;
+  padding: 13px;
+  border: 1px solid #dfe9e3;
+  border-radius: 13px;
+  background: #f8fbf9;
+}
+.hotel-room-edit-form label {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  color: #58675d;
+  font-size: 12px;
+  font-weight: 750;
+}
+.hotel-room-edit-form input,
+.hotel-room-edit-form textarea {
+  width: 100%;
+  min-width: 0;
+  min-height: 40px;
+  padding: 9px 10px;
+  border: 1px solid #dce6df;
+  border-radius: 9px;
+  background: #fff;
+  color: #29382f;
+  font: inherit;
+}
+.hotel-room-edit-form textarea { min-height: 68px; }
+.hotel-room-edit-form button { justify-self: start; }
+.hotel-seasonal-rates {
+  padding: 18px;
+  border: 1px solid #e2ebe5;
+  border-radius: 16px;
+  background: linear-gradient(145deg, #f8fbf9, #fff 70%);
+}
+.hotel-seasonal-rates .section-heading {
+  display: grid;
+  gap: 5px;
+}
+.hotel-seasonal-rates .section-heading h3 { margin: 0; }
+.hotel-seasonal-rates .section-heading p {
+  margin: 0;
+  color: #718078;
+  font-size: 12px;
+  line-height: 1.6;
+}
+.hotel-seasonal-rates .hotel-owner-grid { align-items: end; }
+.hotel-rate-actions { display: flex; flex-wrap: wrap; gap: 7px; }
+@media (max-width: 600px) {
+  .hotel-room-edit-form { grid-template-columns: minmax(0, 1fr); }
+  .hotel-room-edit-form button { width: 100%; }
+  .hotel-seasonal-rates { padding: 13px; }
+}
