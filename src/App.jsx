@@ -1108,7 +1108,8 @@ const translations = {
       accepted: "Accepted",
       rejected: "Rejected",
       cancelled: "Cancelled",
-      completed: "Completed"
+      completed: "Completed",
+      expired: "Expired"
     },
     bookingNotificationTypes: {
       booking_request: "New booking request",
