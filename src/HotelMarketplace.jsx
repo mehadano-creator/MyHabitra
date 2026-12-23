@@ -821,7 +821,7 @@ export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = 
                     <strong>{booking.hotels?.name || (t.hotelsNav || "Hotel")}</strong>
                     <p>{booking.check_in} → {booking.check_out} · {booking.num_rooms} {t.rooms || "rooms"}</p>
                     <small>{booking.total_price} {booking.currency} · {(t.bookingStatusLabels?.[booking.status] || booking.status)}</small>
-                    {booking.status === "accepted" && booking.check_out <= localDateString() && (
+                    {["accepted", "checked_out"].includes(booking.status) && booking.check_out <= localDateString() && (
                       reviewedBookingIds.includes(String(booking.id)) ? (
                         <small className="hotel-review-submitted">{lang === "ar" ? "شكراً! قيّمتي هاد الإقامة" : lang === "en" ? "Thanks — review submitted" : "Merci — avis publié"}</small>
                       ) : (
