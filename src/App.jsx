@@ -4858,7 +4858,12 @@ function App() {
 
   const [user, setUser] = useState(null);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
-  const [appView, setAppView] = useState("home");
+  const [appView, setAppView] = useState(() => {
+    const requestedView = window.location.hash.slice(1);
+    return ["legal-terms", "legal-privacy", "legal-cancellation"].includes(requestedView)
+      ? requestedView
+      : "home";
+  });
   const [authReady, setAuthReady] = useState(false);
   const [authMode, setAuthMode] = useState(() =>
     hasPasswordRecoveryError
@@ -5128,6 +5133,10 @@ function App() {
       setDetailNotFound(false);
       setContactError("");
       setShareStatus("");
+      const requestedView = window.location.hash.slice(1);
+      setAppView(["legal-terms", "legal-privacy", "legal-cancellation"].includes(requestedView)
+        ? requestedView
+        : "home");
     }
 
     window.addEventListener("popstate", syncPropertyRoute);
