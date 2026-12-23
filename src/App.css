@@ -9401,3 +9401,57 @@ body { background: #fff; color: var(--market-ink); }
 .listing-amenity-group .listing-amenity-option { min-height: 44px; padding: 10px 12px; border: 1px solid rgba(65, 105, 87, .18); border-radius: 12px; background: rgba(255,255,255,.72); display: flex; align-items: center; gap: 9px; }
 .listing-amenity-group .listing-amenity-option:has(input:checked) { border-color: #4d8b70; background: rgba(77,139,112,.10); }
 .listing-amenity-group .listing-amenity-option input { accent-color: #4d8b70; }
+
+
+.contact-preview-card {
+  margin: 16px 0;
+  padding: 14px;
+  border: 1px solid rgba(49, 198, 160, .35);
+  border-radius: 18px;
+  background: var(--surface, #fff);
+  box-shadow: 0 12px 30px rgba(16, 29, 44, .09);
+  display: grid;
+  gap: 14px;
+}
+.contact-preview-property, .contact-preview-host {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.contact-preview-property > img, .contact-preview-image-fallback {
+  width: 88px;
+  height: 76px;
+  flex: 0 0 88px;
+  object-fit: cover;
+  border-radius: 12px;
+  background: #eef3f5;
+}
+.contact-preview-image-fallback {
+  display: grid;
+  place-items: center;
+  font-size: 28px;
+  color: #31c6a0;
+}
+.contact-preview-property > div:last-child, .contact-preview-host > div:last-child {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.contact-preview-property strong, .contact-preview-host strong {
+  color: var(--text, #101d2c);
+  overflow-wrap: anywhere;
+}
+.contact-preview-property span, .contact-preview-host span {
+  color: var(--muted, #64748b);
+  font-size: .84rem;
+}
+.contact-preview-property b { color: var(--text, #101d2c); font-size: .9rem; }
+.contact-preview-host { padding-top: 12px; border-top: 1px solid rgba(100, 116, 139, .18); }
+.contact-preview-host .conversation-avatar { width: 48px; height: 48px; flex: 0 0 48px; }
+.contact-preview-actions { display: flex; gap: 8px; }
+.contact-preview-actions button { flex: 1; min-height: 42px; }
+@media (max-width: 520px) {
+  .contact-preview-card { padding: 12px; }
+  .contact-preview-actions { flex-direction: column; }
+}
