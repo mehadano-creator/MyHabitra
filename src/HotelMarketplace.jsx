@@ -66,6 +66,7 @@ export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = 
   const [selectedHotel, setSelectedHotel] = useState(null);
   const [selectedRoomTypeId, setSelectedRoomTypeId] = useState("");
   const [selectedRoomIds, setSelectedRoomIds] = useState([]);
+  const [seasonalRates, setSeasonalRates] = useState([]);
   const [bookingBusy, setBookingBusy] = useState(false);
   const [bookingMessage, setBookingMessage] = useState("");
   const [bookingError, setBookingError] = useState("");
@@ -117,6 +118,28 @@ export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = 
     loadHotels();
     return () => { active = false; };
   }, [supabase, t.listingsNotConfigured]);
+
+  useEffect(() => {
+    let active = true;
+    async function loadSeasonalRates() {
+      if (!selectedHotel?.id || !checkIn || !checkOut || checkOut <= checkIn) {
+        setSeasonalRates([]);
+        return;
+      }
+      const { data, error } = await supabase
+        .from("hotel_seasonal_rates")
+        .select("id, room_type_id, hotel_room_id, start_date, end_date, price_per_night")
+        .eq("hotel_id", selectedHotel.id)
+        .eq("is_active", true)
+        .lt("start_date", checkOut)
+        .gt("end_date", checkIn);
+      if (!active) return;
+      if (error) setBookingError(error.message);
+      else setSeasonalRates(data || []);
+    }
+    loadSeasonalRates();
+    return () => { active = false; };
+  }, [selectedHotel?.id, checkIn, checkOut, supabase]);
 
   useEffect(() => {
     let active = true;
@@ -291,9 +314,26 @@ export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = 
     ? Math.max(1, selectedRoomIds.length)
     : Math.max(1, Number.parseInt(rooms, 10) || 1);
   const nights = nightsBetween(checkIn, checkOut);
-  const pricePerNight = selectedHotel?.room_management_mode === "individual_rooms"
+  const stayDates = Array.from({ length: Math.max(0, nights) }, (_, index) => {
+    const day = new Date(`${checkIn}T00:00:00Z`);
+    day.setUTCDate(day.getUTCDate() + index);
+    return day.toISOString().slice(0, 10);
+  });
+  const rateForDate = (targetId, basePrice, day) => {
+    const seasonal = seasonalRates.find((rate) =>
+      (rate.room_type_id === targetId || rate.hotel_room_id === targetId)
+      && rate.start_date <= day && rate.end_date > day
+    );
+    return Number(seasonal?.price_per_night ?? basePrice ?? 0);
+  };
+  const basePricePerNight = selectedHotel?.room_management_mode === "individual_rooms"
     ? selectedRooms.reduce((sum, item) => sum + Number(item.price_per_night || 0), 0)
     : Number(selectedRoomType?.price_per_night || 0) * roomCount;
+  const pricePerNight = nights > 0
+    ? stayDates.reduce((sum, day) => sum + (selectedHotel?.room_management_mode === "individual_rooms"
+      ? selectedRooms.reduce((roomSum, room) => roomSum + rateForDate(room.id, room.price_per_night, day), 0)
+      : rateForDate(selectedRoomType?.id, selectedRoomType?.price_per_night, day) * roomCount), 0) / nights
+    : basePricePerNight;
   const totalPrice = pricePerNight * nights;
   const bookingMode = selectedHotel?.booking_mode || "request_to_book";
 
