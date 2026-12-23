@@ -6839,7 +6839,11 @@ function App() {
         if (!data) throw new Error("Hotel booking is no longer available.");
         const markedRead = await markNotificationAsRead(notification);
         setNotificationPanelOpen(!markedRead);
-        navigateToHome(data.guest_id === user.id ? "#hotels" : "#hotel-owner-dashboard");
+        if (data.guest_id === user.id) {
+          navigateToHome("#hotels");
+        } else {
+          openDashboardPage("manage-hotels", "my-hotel");
+        }
       } catch (error) {
         setNotificationsError(t.notificationOpenError + error.message);
       }
