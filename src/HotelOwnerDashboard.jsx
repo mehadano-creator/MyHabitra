@@ -55,6 +55,14 @@ const emptyHotel = {
 const emptyRoom = { name: "", description: "", capacity: "2", beds: "1", price_per_night: "", total_rooms: "1" };
 const emptyIndividualRoom = { room_number: "", description: "", capacity: "2", beds: "1", price_per_night: "" };
 
+const emptyHotelDetails = { star_rating: "0", check_in_time: "15:00", check_out_time: "11:00", cancellation_policy: "moderate", amenities_text: "", breakfast_included: false, pool: false, parking: false, wifi: true, restaurant: false, airport_transfer: false, pets_allowed: false, smoking_allowed: false, reception_24h: false, house_rules: "" };
+function detailsFromMetadata(metadata = {}) {
+  return { ...emptyHotelDetails, star_rating: String(metadata.star_rating ?? 0), check_in_time: metadata.check_in_time || "15:00", check_out_time: metadata.check_out_time || "11:00", cancellation_policy: metadata.cancellation_policy || "moderate", amenities_text: Array.isArray(metadata.amenities) ? metadata.amenities.join(", ") : "", breakfast_included: Boolean(metadata.breakfast_included), pool: Boolean(metadata.pool), parking: Boolean(metadata.parking), wifi: metadata.wifi !== false, restaurant: Boolean(metadata.restaurant), airport_transfer: Boolean(metadata.airport_transfer), pets_allowed: Boolean(metadata.pets_allowed), smoking_allowed: Boolean(metadata.smoking_allowed), reception_24h: Boolean(metadata.reception_24h), house_rules: metadata.house_rules || "" };
+}
+function detailsToMetadata(details, existing = {}) {
+  return { ...existing, star_rating: Number(details.star_rating) || 0, check_in_time: details.check_in_time, check_out_time: details.check_out_time, cancellation_policy: details.cancellation_policy, amenities: details.amenities_text.split(",").map((item) => item.trim()).filter(Boolean), breakfast_included: details.breakfast_included, pool: details.pool, parking: details.parking, wifi: details.wifi, restaurant: details.restaurant, airport_transfer: details.airport_transfer, pets_allowed: details.pets_allowed, smoking_allowed: details.smoking_allowed, reception_24h: details.reception_24h, house_rules: details.house_rules.trim() };
+}
+
 export default function HotelOwnerDashboard({ supabase, user, lang = "fr", baseT = {}, bookingsOnly = false, preferredHotelId = null }) {
   const t = { ...(hotelTranslations[lang] || hotelTranslations.fr), ...baseT };
   const [hotel, setHotel] = useState(null);
@@ -72,6 +80,7 @@ export default function HotelOwnerDashboard({ supabase, user, lang = "fr", baseT
   const [bookingBusyId, setBookingBusyId] = useState("");
   const [editingHotel, setEditingHotel] = useState(false);
   const [hotelEditDraft, setHotelEditDraft] = useState(emptyHotel);
+  const [hotelDetailsDraft, setHotelDetailsDraft] = useState(emptyHotelDetails);
 
   async function refreshHotel(preferredHotelId = selectedHotelId) {
     if (!user || !supabase) {
@@ -224,7 +233,8 @@ export default function HotelOwnerDashboard({ supabase, user, lang = "fr", baseT
         name: hotelDraft.name.trim(),
         address: hotelDraft.address.trim(),
         city: hotelDraft.city.trim(),
-        country: hotelDraft.country.trim()
+        country: hotelDraft.country.trim(),
+        metadata: detailsToMetadata(hotelDetailsDraft)
       }).select("id").single();
       if (insertError) throw insertError;
       setNotice(t.hotelCreatedPending || "Hotel submitted for verification.");
@@ -238,6 +248,7 @@ export default function HotelOwnerDashboard({ supabase, user, lang = "fr", baseT
   }
 
   function beginHotelEdit() {
+    setHotelDetailsDraft(detailsFromMetadata(hotel?.metadata || {}));
     setHotelEditDraft({
       name: hotel?.name || "",
       description: hotel?.description || "",
@@ -278,7 +289,8 @@ export default function HotelOwnerDashboard({ supabase, user, lang = "fr", baseT
           currency: hotelEditDraft.currency,
           category: hotelEditDraft.category,
           room_management_mode: hotelEditDraft.room_management_mode,
-          booking_mode: hotelEditDraft.booking_mode
+          booking_mode: hotelEditDraft.booking_mode,
+          metadata: detailsToMetadata(hotelDetailsDraft, hotel.metadata || {})
         })
         .eq("id", hotel.id)
         .eq("owner_id", user.id)
@@ -641,6 +653,20 @@ export default function HotelOwnerDashboard({ supabase, user, lang = "fr", baseT
             <label>{lang === "ar" ? "الهاتف (اختياري)" : lang === "fr" ? "Téléphone (facultatif)" : "Phone (optional)"}<input type="tel" autoComplete="tel" value={hotelDraft.phone} onChange={(e) => setHotelDraft({ ...hotelDraft, phone: e.target.value })} /></label>
             <label>{lang === "ar" ? "البريد الإلكتروني (اختياري)" : lang === "fr" ? "E-mail (facultatif)" : "Email (optional)"}<input type="email" autoComplete="email" value={hotelDraft.email} onChange={(e) => setHotelDraft({ ...hotelDraft, email: e.target.value })} /></label>
             </div>
+          <section className="hotel-owner-form hotel-details-extra">
+            <h4>{lang === "ar" ? "تفاصيل الإقامة والخدمات" : lang === "fr" ? "Détails du séjour et services" : "Stay details & services"}</h4>
+            <div className="hotel-owner-grid">
+              <label>{lang === "ar" ? "تصنيف النجوم" : lang === "fr" ? "Classement (étoiles)" : "Star rating"}<select value={hotelDetailsDraft.star_rating} onChange={(e) => setHotelDetailsDraft({ ...hotelDetailsDraft, star_rating: e.target.value })}><option value="0">0</option>{[1,2,3,4,5].map((n) => <option key={n} value={String(n)}>{n} ★</option>)}</select></label>
+              <label>{lang === "ar" ? "وقت الدخول" : lang === "fr" ? "Heure d’arrivée" : "Check-in time"}<input type="time" value={hotelDetailsDraft.check_in_time} onChange={(e) => setHotelDetailsDraft({ ...hotelDetailsDraft, check_in_time: e.target.value })} /></label>
+              <label>{lang === "ar" ? "وقت المغادرة" : lang === "fr" ? "Heure de départ" : "Check-out time"}<input type="time" value={hotelDetailsDraft.check_out_time} onChange={(e) => setHotelDetailsDraft({ ...hotelDetailsDraft, check_out_time: e.target.value })} /></label>
+              <label>{lang === "ar" ? "سياسة الإلغاء" : lang === "fr" ? "Politique d’annulation" : "Cancellation policy"}<select value={hotelDetailsDraft.cancellation_policy} onChange={(e) => setHotelDetailsDraft({ ...hotelDetailsDraft, cancellation_policy: e.target.value })}><option value="flexible">Flexible</option><option value="moderate">Moderate</option><option value="strict">Strict</option></select></label>
+            </div>
+            <label>{lang === "ar" ? "التجهيزات والخدمات (بفواصل)" : lang === "fr" ? "Équipements et services (séparés par des virgules)" : "Amenities & facilities (comma separated)"}<input value={hotelDetailsDraft.amenities_text} onChange={(e) => setHotelDetailsDraft({ ...hotelDetailsDraft, amenities_text: e.target.value })} placeholder="Wi-Fi, climatisation, terrasse, spa..." /></label>
+            <div className="hotel-owner-grid hotel-feature-checks">
+              {[[ "wifi", "Wi-Fi" ], [ "breakfast_included", lang === "ar" ? "الفطور مشمول" : "Breakfast included" ], [ "pool", lang === "ar" ? "مسبح" : "Pool" ], [ "parking", lang === "ar" ? "موقف سيارات" : "Parking" ], [ "restaurant", lang === "ar" ? "مطعم" : "Restaurant" ], [ "airport_transfer", lang === "ar" ? "نقل من المطار" : "Airport transfer" ], [ "pets_allowed", lang === "ar" ? "الحيوانات مسموحة" : "Pets allowed" ], [ "smoking_allowed", lang === "ar" ? "التدخين مسموح" : "Smoking allowed" ], [ "reception_24h", lang === "ar" ? "استقبال 24/24" : "24-hour reception" ]].map(([key, label]) => <label className="hotel-feature-check" key={key}><input type="checkbox" checked={Boolean(hotelDetailsDraft[key])} onChange={(e) => setHotelDetailsDraft({ ...hotelDetailsDraft, [key]: e.target.checked })} /> {label}</label>)}
+            </div>
+            <label>{lang === "ar" ? "قواعد الإقامة وملاحظات إضافية" : lang === "fr" ? "Règles du séjour et notes" : "House rules & additional notes"}<textarea rows="3" value={hotelDetailsDraft.house_rules} onChange={(e) => setHotelDetailsDraft({ ...hotelDetailsDraft, house_rules: e.target.value })} /></label>
+          </section>
           <div className="hotel-owner-form-actions">
             <button className="primary" type="submit" disabled={saving}>{saving ? (t.processing || "Saving...") : (t.createHotel || "Submit hotel")}</button>
             {hotel && <button className="secondary" type="button" onClick={() => setCreatingHotel(false)}>{t.cancel || "Cancel"}</button>}
@@ -684,6 +710,20 @@ export default function HotelOwnerDashboard({ supabase, user, lang = "fr", baseT
                   <label>{lang === "ar" ? "الهاتف" : lang === "fr" ? "Téléphone" : "Phone"}<input type="tel" autoComplete="tel" value={hotelEditDraft.phone} onChange={(e) => setHotelEditDraft({ ...hotelEditDraft, phone: e.target.value })} /></label>
                   <label>{lang === "ar" ? "البريد الإلكتروني" : lang === "fr" ? "E-mail" : "Email"}<input type="email" autoComplete="email" value={hotelEditDraft.email} onChange={(e) => setHotelEditDraft({ ...hotelEditDraft, email: e.target.value })} /></label>
                 </div>
+          <section className="hotel-owner-form hotel-details-extra">
+            <h4>{lang === "ar" ? "تفاصيل الإقامة والخدمات" : lang === "fr" ? "Détails du séjour et services" : "Stay details & services"}</h4>
+            <div className="hotel-owner-grid">
+              <label>{lang === "ar" ? "تصنيف النجوم" : lang === "fr" ? "Classement (étoiles)" : "Star rating"}<select value={hotelDetailsDraft.star_rating} onChange={(e) => setHotelDetailsDraft({ ...hotelDetailsDraft, star_rating: e.target.value })}><option value="0">0</option>{[1,2,3,4,5].map((n) => <option key={n} value={String(n)}>{n} ★</option>)}</select></label>
+              <label>{lang === "ar" ? "وقت الدخول" : lang === "fr" ? "Heure d’arrivée" : "Check-in time"}<input type="time" value={hotelDetailsDraft.check_in_time} onChange={(e) => setHotelDetailsDraft({ ...hotelDetailsDraft, check_in_time: e.target.value })} /></label>
+              <label>{lang === "ar" ? "وقت المغادرة" : lang === "fr" ? "Heure de départ" : "Check-out time"}<input type="time" value={hotelDetailsDraft.check_out_time} onChange={(e) => setHotelDetailsDraft({ ...hotelDetailsDraft, check_out_time: e.target.value })} /></label>
+              <label>{lang === "ar" ? "سياسة الإلغاء" : lang === "fr" ? "Politique d’annulation" : "Cancellation policy"}<select value={hotelDetailsDraft.cancellation_policy} onChange={(e) => setHotelDetailsDraft({ ...hotelDetailsDraft, cancellation_policy: e.target.value })}><option value="flexible">Flexible</option><option value="moderate">Moderate</option><option value="strict">Strict</option></select></label>
+            </div>
+            <label>{lang === "ar" ? "التجهيزات والخدمات (بفواصل)" : lang === "fr" ? "Équipements et services (séparés par des virgules)" : "Amenities & facilities (comma separated)"}<input value={hotelDetailsDraft.amenities_text} onChange={(e) => setHotelDetailsDraft({ ...hotelDetailsDraft, amenities_text: e.target.value })} placeholder="Wi-Fi, climatisation, terrasse, spa..." /></label>
+            <div className="hotel-owner-grid hotel-feature-checks">
+              {[[ "wifi", "Wi-Fi" ], [ "breakfast_included", lang === "ar" ? "الفطور مشمول" : "Breakfast included" ], [ "pool", lang === "ar" ? "مسبح" : "Pool" ], [ "parking", lang === "ar" ? "موقف سيارات" : "Parking" ], [ "restaurant", lang === "ar" ? "مطعم" : "Restaurant" ], [ "airport_transfer", lang === "ar" ? "نقل من المطار" : "Airport transfer" ], [ "pets_allowed", lang === "ar" ? "الحيوانات مسموحة" : "Pets allowed" ], [ "smoking_allowed", lang === "ar" ? "التدخين مسموح" : "Smoking allowed" ], [ "reception_24h", lang === "ar" ? "استقبال 24/24" : "24-hour reception" ]].map(([key, label]) => <label className="hotel-feature-check" key={key}><input type="checkbox" checked={Boolean(hotelDetailsDraft[key])} onChange={(e) => setHotelDetailsDraft({ ...hotelDetailsDraft, [key]: e.target.checked })} /> {label}</label>)}
+            </div>
+            <label>{lang === "ar" ? "قواعد الإقامة وملاحظات إضافية" : lang === "fr" ? "Règles du séjour et notes" : "House rules & additional notes"}<textarea rows="3" value={hotelDetailsDraft.house_rules} onChange={(e) => setHotelDetailsDraft({ ...hotelDetailsDraft, house_rules: e.target.value })} /></label>
+          </section>
                 <button className="primary" type="submit" disabled={saving}>{saving ? (t.processing || "Saving...") : (lang === "ar" ? "حفظ التعديلات" : lang === "fr" ? "Enregistrer" : "Save changes")}</button>
               </form>
             )}
