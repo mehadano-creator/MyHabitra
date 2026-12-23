@@ -628,8 +628,6 @@ export default function HotelOwnerDashboard({ supabase, user, lang = "fr", baseT
                   )}
                   {booking.status === "accepted" && booking.check_in <= localDateString() && <button type="button" className="primary" disabled={bookingBusyId === booking.id} onClick={() => updateBooking(booking.id, "check_in")}>{isArabic ? "تسجيل الدخول" : isEnglish ? "Check in" : "Enregistrer l’arrivée"}</button>}
                   {booking.status === "checked_in" && booking.check_out <= localDateString() && <button type="button" className="primary" disabled={bookingBusyId === booking.id} onClick={() => updateBooking(booking.id, "check_out")}>{isArabic ? "تسجيل المغادرة" : isEnglish ? "Check out" : "Enregistrer le départ"}</button>}
-                  {booking.status === "accepted" && booking.check_in <= localDateString() && <button type="button" className="primary" disabled={bookingBusyId === booking.id} onClick={() => updateBooking(booking.id, "check_in")}>{lang === "ar" ? "تسجيل الدخول" : lang === "fr" ? "Enregistrer l’arrivée" : "Check in"}</button>}
-                      {booking.status === "checked_in" && booking.check_out <= localDateString() && <button type="button" className="primary" disabled={bookingBusyId === booking.id} onClick={() => updateBooking(booking.id, "check_out")}>{lang === "ar" ? "تسجيل المغادرة" : lang === "fr" ? "Enregistrer le départ" : "Check out"}</button>}
                       {booking.status === "accepted" && <button type="button" className="secondary" disabled={bookingBusyId === booking.id} onClick={() => updateBooking(booking.id, "cancel")}>{t.cancel || "Cancel"}</button>}
                 </div>
               </article>
@@ -842,6 +840,8 @@ export default function HotelOwnerDashboard({ supabase, user, lang = "fr", baseT
                     <div><strong>{booking.check_in} → {booking.check_out}</strong><p>{booking.num_adults} {t.guests || "guests"} · {booking.num_rooms} {t.rooms || "rooms"} · {booking.total_price} {booking.currency}</p><small>{booking.guest_id.slice(0, 8)} · {booking.status}</small></div>
                     <div className="hotel-booking-actions">
                       {booking.status === "pending" && <><button type="button" className="primary" disabled={bookingBusyId === booking.id} onClick={() => updateBooking(booking.id, "accept")}>{t.accept || "Accept"}</button><button type="button" className="secondary" disabled={bookingBusyId === booking.id} onClick={() => updateBooking(booking.id, "reject")}>{t.reject || "Reject"}</button></>}
+                      {booking.status === "accepted" && booking.check_in <= localDateString() && <button type="button" className="primary" disabled={bookingBusyId === booking.id} onClick={() => updateBooking(booking.id, "check_in")}>{lang === "ar" ? "تسجيل الدخول" : lang === "fr" ? "Enregistrer l’arrivée" : "Check in"}</button>}
+                      {booking.status === "checked_in" && booking.check_out <= localDateString() && <button type="button" className="primary" disabled={bookingBusyId === booking.id} onClick={() => updateBooking(booking.id, "check_out")}>{lang === "ar" ? "تسجيل المغادرة" : lang === "fr" ? "Enregistrer le départ" : "Check out"}</button>}
                       {booking.status === "accepted" && <button type="button" className="secondary" disabled={bookingBusyId === booking.id} onClick={() => updateBooking(booking.id, "cancel")}>{t.cancel || "Cancel"}</button>}
                     </div>
                   </article>
