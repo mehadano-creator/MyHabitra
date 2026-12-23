@@ -4804,13 +4804,13 @@ function App() {
   const [heroPurpose, setHeroPurpose] = useState("All");
   const [heroPropertyType, setHeroPropertyType] = useState("All");
   const [heroBudget, setHeroBudget] = useState("");
-  const [heroCurrency, setHeroCurrency] = useState("MAD");
+  const [heroCurrency, setHeroCurrency] = useState("USD");
   const [assistantMessages, setAssistantMessages] = useState([]);
   const [assistantDraft, setAssistantDraft] = useState("");
   const [assistantTask, setAssistantTask] = useState(null);
   const [assistantBusy, setAssistantBusy] = useState(false);
   const [assistantBudget, setAssistantBudget] = useState("");
-  const [assistantBudgetCurrency, setAssistantBudgetCurrency] = useState("MAD");
+  const [assistantBudgetCurrency, setAssistantBudgetCurrency] = useState("USD");
   const [assistantCity, setAssistantCity] = useState("");
   const [assistantEstimate, setAssistantEstimate] = useState({
     city: "",
@@ -4818,7 +4818,7 @@ function App() {
     rentalPeriod: "monthly",
     propertyType: "All",
     area: "",
-    currency: "MAD"
+    currency: "USD"
   });
   const [comparisonSelection, setComparisonSelection] = useState([]);
 
@@ -6965,6 +6965,12 @@ function App() {
   }
 
   const marketCurrency = getCurrencyForCountry(profile?.country);
+  useEffect(() => {
+    const nextCurrency = getCurrencyForCountry(profile?.country);
+    setHeroCurrency(nextCurrency);
+    setAssistantBudgetCurrency(nextCurrency);
+    setAssistantEstimate((current) => ({ ...current, currency: nextCurrency }));
+  }, [profile?.country]);
   const formatPrice = (price, currency = marketCurrency) => {
     const displayCurrency = SUPPORTED_CURRENCIES.includes(currency)
       ? currency
@@ -8584,7 +8590,7 @@ function App() {
                 <span className="hero-visual-mark" aria-hidden="true">✦</span>
                 <div>
                   <strong>{t.slogan}</strong>
-                  <p>{t.france} <span aria-hidden="true">·</span> {t.morocco}</p>
+                  <p>{lang === "ar" ? "وجهات حول العالم" : lang === "en" ? "Destinations worldwide" : "Destinations dans le monde"}</p>
                 </div>
               </div>
             </div>
