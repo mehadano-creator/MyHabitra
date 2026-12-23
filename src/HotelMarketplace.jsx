@@ -31,7 +31,7 @@ function mapHotel(row) {
   };
 }
 
-export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = {}, onRequireLogin, onManageHotel, sharedDestination = "", sharedCheckIn = "", sharedCheckOut = "", sharedGuests = "2", sharedChildren = "0", sharedStayType = "All", hideSearchBar = false, isHost = false }) {
+export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = {}, onRequireLogin, onManageHotel, favorites = [], onToggleFavorite = () => {}, sharedDestination = "", sharedCheckIn = "", sharedCheckOut = "", sharedGuests = "2", sharedChildren = "0", sharedStayType = "All", hideSearchBar = false, isHost = false }) {
   const t = { ...(hotelTranslations[lang] || hotelTranslations.fr), ...baseT };
   const [hotels, setHotels] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -191,7 +191,7 @@ export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = 
         throw new Error(t.bookingIdentityRequired || "Identity verification is required before booking.");
       }
 
-      const { error } = await supabase.rpc("create_hotel_booking", {
+      const { data: createdBookingId, error } = await supabase.rpc("create_hotel_booking", {
         p_hotel_id: selectedHotel.id,
         p_check_in: checkIn,
         p_check_out: checkOut,
@@ -207,6 +207,15 @@ export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = 
         ? (t.hotelBookingConfirmed || "Your booking is confirmed.")
         : (t.hotelBookingRequestSent || "Your booking request has been sent."));
       setSelectedRoomIds([]);
+      if (createdBookingId) {
+        const { data: refreshedBookings, error: refreshError } = await supabase
+          .from("hotel_bookings")
+          .select("*, hotels(name, city, country)")
+          .eq("guest_id", user.id)
+          .order("created_at", { ascending: false });
+        if (refreshError) setGuestBookingsError(refreshError.message);
+        else setGuestBookings(refreshedBookings || []);
+      }
     } catch (error) {
       setBookingError(error?.message || "Booking could not be completed.");
     } finally {
@@ -365,7 +374,8 @@ export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = 
               key={hotel.id}
               hotel={hotel}
               onSelect={setSelectedHotel}
-              onToggleFavorite={() => {}}
+              favorite={favorites.map(String).includes(String(hotel.id))}
+              onToggleFavorite={() => onToggleFavorite(hotel.id)}
               lang={lang}
               t={t}
               formatPrice={(price) => Number(price).toLocaleString() + " " + hotel.currency}
