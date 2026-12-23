@@ -325,10 +325,6 @@ export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = 
         return;
       }
     }
-    if (selectedHotel.room_management_mode === "individual_rooms" && selectedRooms.reduce((sum, room) => sum + Number(room.capacity || 0), 0) < adultCount + childCount) {
-      setBookingError(lang === "ar" ? "سعة الغرف المختارة غير كافية." : lang === "fr" ? "La capacité des chambres choisies est insuffisante." : "Selected rooms do not have enough capacity.");
-      return;
-    }
     if (selectedHotel.room_management_mode === "room_types" && !selectedRoomTypeId) {
       setBookingError(t.selectRoom || "Choose a room type.");
       return;
@@ -370,6 +366,11 @@ export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = 
       } finally {
         setBookingBusy(false);
       }
+      return;
+    }
+
+    if (selectedHotel.room_management_mode === "individual_rooms" && selectedRooms.reduce((sum, room) => sum + Number(room.capacity || 0), 0) < adultCount + childCount) {
+      setBookingError(lang === "ar" ? "سعة الغرف المختارة غير كافية." : lang === "fr" ? "La capacité des chambres choisies est insuffisante." : "Selected rooms do not have enough capacity.");
       return;
     }
 
