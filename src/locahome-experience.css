@@ -779,3 +779,19 @@
 .app[data-view^="manage-"] .dashboard-section {
   min-height: 65vh;
 }
+
+
+/* Trust center lives inside the profile section; expose only that panel on its own route. */
+.app[data-view="manage-trust"] .dashboard-section > #profile-settings {
+  display: block !important;
+  width: 100%;
+  margin: 0;
+}
+.app[data-view="manage-trust"] #profile-settings > :not(#trust-center) {
+  display: none !important;
+}
+.app[data-view="manage-trust"] #profile-settings > #trust-center {
+  display: block !important;
+  width: 100%;
+  margin: 0;
+}
