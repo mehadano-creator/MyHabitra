@@ -57,6 +57,8 @@ export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = 
   const [minimumPrice, setMinimumPrice] = useState("");
   const [maximumPrice, setMaximumPrice] = useState("");
   const [sortOrder, setSortOrder] = useState("recommended");
+  const [hotelCategoryFilter, setHotelCategoryFilter] = useState("all");
+  const [selectedAmenities, setSelectedAmenities] = useState([]);
   const [destination, setDestination] = useState(sharedDestination);
   const [checkIn, setCheckIn] = useState(sharedCheckIn);
   const [checkOut, setCheckOut] = useState(sharedCheckOut);
@@ -118,6 +120,26 @@ export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = 
     loadHotels();
     return () => { active = false; };
   }, [supabase, t.listingsNotConfigured]);
+
+  useEffect(() => {
+    if (!supabase) return undefined;
+    let active = true;
+    const channel = supabase
+      .channel("locahome-public-hotel-reviews")
+      .on("postgres_changes", { event: "*", schema: "public", table: "hotel_reviews" }, async () => {
+        const { data, error } = await supabase
+          .from("hotels")
+          .select("*, hotel_room_types(*), hotel_rooms(*), hotel_reviews(id, hotel_id, rating, comment, created_at)")
+          .eq("verification_status", "verified")
+          .order("created_at", { ascending: false });
+        if (!active || error || !data) return;
+        const refreshed = data.map(mapHotel);
+        setHotels(refreshed);
+        setSelectedHotel((current) => current ? refreshed.find((item) => item.id === current.id) || current : current);
+      })
+      .subscribe();
+    return () => { active = false; supabase.removeChannel(channel); };
+  }, [supabase]);
 
   useEffect(() => {
     let active = true;
@@ -280,6 +302,13 @@ export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = 
     return () => { active = false; };
   }, [supabase, checkIn, checkOut, guests, children, rooms]);
 
+  const availableHotelCategories = useMemo(() =>
+    [...new Set(hotels.map((hotel) => hotel.hotel_category).filter(Boolean))].sort(),
+  [hotels]);
+  const availableHotelAmenities = useMemo(() =>
+    [...new Set(hotels.flatMap((hotel) => hotel.amenities || []).filter(Boolean))].sort(),
+  [hotels]);
+
   const filteredHotels = useMemo(() => {
     if (sharedStayType !== "All" && sharedStayType !== "Hotels") return [];
     const query = destination.trim().toLocaleLowerCase();
@@ -294,6 +323,8 @@ export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = 
         : null
     })).filter((hotel) =>
       Number(hotel.star_rating || 0) >= Number(minimumStars) &&
+      (hotelCategoryFilter === "all" || hotel.hotel_category === hotelCategoryFilter) &&
+      selectedAmenities.every((amenity) => (hotel.amenities || []).includes(amenity)) &&
       (!minimumPrice || Number(hotel.price_per_night || 0) >= Number(minimumPrice)) &&
       (!maximumPrice || Number(hotel.price_per_night || 0) <= Number(maximumPrice))
     );
@@ -306,7 +337,7 @@ export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = 
     return favoritesOnly
       ? sortedHotels.filter((hotel) => favorites.map(String).includes(String(hotel.id)))
       : sortedHotels;
-  }, [hotels, destination, sharedStayType, favoritesOnly, favorites, availabilityIds, minimumStars, minimumPrice, maximumPrice, sortOrder]);
+  }, [hotels, destination, sharedStayType, favoritesOnly, favorites, availabilityIds, minimumStars, minimumPrice, maximumPrice, sortOrder, hotelCategoryFilter, selectedAmenities]);
 
   const selectedRoomType = selectedHotel?.hotel_room_types?.find((item) => item.id === selectedRoomTypeId);
   const selectedRooms = selectedHotel?.hotel_rooms?.filter((item) => selectedRoomIds.includes(item.id)) || [];
@@ -538,6 +569,25 @@ export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = 
         <div className="hotel-results-toolbar">
           <p>{filteredHotels.length} {lang === "ar" ? "فندق متاح" : lang === "en" ? "available stays" : "hébergements disponibles"}</p>
           <label>
+            {lang === "ar" ? "نوع الفندق" : lang === "en" ? "Stay type" : "Type d’hébergement"}
+            <select value={hotelCategoryFilter} onChange={(event) => setHotelCategoryFilter(event.target.value)}>
+              <option value="all">{lang === "ar" ? "جميع الأنواع" : lang === "en" ? "All types" : "Tous les types"}</option>
+              {availableHotelCategories.map((category) => <option key={category} value={category}>{t[`hotelCategory_${category}`] || category}</option>)}
+            </select>
+          </label>
+          <details className="hotel-amenity-filter">
+            <summary>{lang === "ar" ? `التجهيزات ${selectedAmenities.length ? `(${selectedAmenities.length})` : ""}` : lang === "en" ? `Amenities ${selectedAmenities.length ? `(${selectedAmenities.length})` : ""}` : `Équipements ${selectedAmenities.length ? `(${selectedAmenities.length})` : ""}`}</summary>
+            <div className="hotel-amenity-filter-options">
+              {availableHotelAmenities.map((amenity) => (
+                <label key={amenity}>
+                  <input type="checkbox" checked={selectedAmenities.includes(amenity)} onChange={(event) => setSelectedAmenities((current) => event.target.checked ? [...current, amenity] : current.filter((item) => item !== amenity))} />
+                  <span>{amenity}</span>
+                </label>
+              ))}
+              {!availableHotelAmenities.length && <small>{lang === "ar" ? "لا توجد تجهيزات محددة." : lang === "en" ? "No amenities listed." : "Aucun équipement renseigné."}</small>}
+            </div>
+          </details>
+          <label>
             {lang === "ar" ? "النجوم" : lang === "en" ? "Minimum stars" : "Étoiles minimum"}
             <select value={minimumStars} onChange={(event) => setMinimumStars(event.target.value)}>
               <option value="0">{lang === "ar" ? "الكل" : lang === "en" ? "Any" : "Toutes"}</option>
@@ -552,6 +602,11 @@ export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = 
             {lang === "ar" ? "الثمن الأقصى / الليلة" : lang === "en" ? "Max price / night" : "Prix max. / nuit"}
             <input type="number" min="0" value={maximumPrice} onChange={(event) => setMaximumPrice(event.target.value)} placeholder="—" />
           </label>
+          {(hotelCategoryFilter !== "all" || selectedAmenities.length > 0 || minimumStars !== "0" || minimumPrice || maximumPrice) && (
+            <button type="button" className="secondary hotel-clear-filters" onClick={() => { setHotelCategoryFilter("all"); setSelectedAmenities([]); setMinimumStars("0"); setMinimumPrice(""); setMaximumPrice(""); }}>
+              {lang === "ar" ? "مسح الفلاتر" : lang === "en" ? "Clear filters" : "Effacer les filtres"}
+            </button>
+          )}
           <label>
             {lang === "ar" ? "ترتيب حسب" : lang === "en" ? "Sort by" : "Trier par"}
             <select value={sortOrder} onChange={(event) => setSortOrder(event.target.value)}>
