@@ -64,6 +64,12 @@ export function HotelListingCard({
           </div>
         </div>
 
+        {hotel.hasSearchAvailability === false && (
+          <p className="hotel-availability-status" role="status">
+            {lang === "ar" ? "عامر فهاد التواريخ — تقدر تسجل فالانتظار" : lang === "fr" ? "Complet à ces dates — liste d’attente disponible" : "Fully booked for these dates — join the waitlist"}
+          </p>
+        )}
+
         {rating > 0 && (
           <div className="property-rating">
             <span className="stars" aria-label={`${rating} stars`}>{"★".repeat(Math.floor(rating))}{"☆".repeat(5 - Math.floor(rating))}</span>
