@@ -1392,6 +1392,57 @@
 }
 
 
+
+/* Clear hotel booking price breakdown and confirmation state. */
+.hotel-price-summary {
+  display: grid;
+  gap: 12px;
+}
+.hotel-price-breakdown,
+.hotel-price-total {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.hotel-price-breakdown {
+  flex-wrap: wrap;
+}
+.hotel-price-breakdown > span,
+.hotel-price-total > span {
+  color: #59665d;
+  font-size: 12px;
+}
+.hotel-price-breakdown > strong {
+  color: #34483a;
+  font-size: 14px;
+}
+.hotel-price-breakdown small {
+  flex-basis: 100%;
+  color: #7b867d;
+  font-size: 11px;
+  line-height: 1.5;
+}
+.hotel-price-total {
+  align-items: center;
+  padding-top: 10px;
+  border-top: 1px solid #edf0ed;
+}
+.hotel-price-total strong {
+  color: #26352b;
+  font-size: 21px;
+}
+.hotel-price-note {
+  color: #7b867d;
+  font-size: 10px;
+  line-height: 1.5;
+}
+.hotel-booking-actions button:disabled {
+  cursor: not-allowed;
+  opacity: .48;
+  filter: saturate(.65);
+}
+
 /* LocaHome guest waitlist retry action. */
 .hotel-waitlist-action {
   flex: 0 0 auto;
