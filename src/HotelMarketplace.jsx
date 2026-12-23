@@ -243,6 +243,12 @@ export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = 
   }
 
   async function cancelGuestBooking(bookingId) {
+    const confirmationMessage = lang === "ar"
+      ? "واش متأكد بغيتي تلغي هاد الحجز؟ هاد العملية ما يمكنش التراجع عليها."
+      : lang === "fr"
+        ? "Voulez-vous vraiment annuler cette réservation ? Cette action ne peut pas être annulée."
+        : "Are you sure you want to cancel this booking? This action cannot be undone.";
+    if (!window.confirm(confirmationMessage)) return;
     setCancellingBookingId(bookingId);
     setGuestBookingsError("");
     try {
