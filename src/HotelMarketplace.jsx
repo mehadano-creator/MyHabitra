@@ -403,6 +403,10 @@ export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = 
     : basePricePerNight;
   const totalPrice = pricePerNight * nights;
   const bookingMode = selectedHotel?.booking_mode || "request_to_book";
+  const bookingDatesValid = Boolean(checkIn && checkOut && nights > 0);
+  const bookingRoomSelected = selectedHotel?.room_management_mode === "individual_rooms"
+    ? selectedRoomIds.length === roomCount
+    : Boolean(selectedRoomTypeId);
 
   async function submitBooking(mode) {
     setBookingMessage("");
@@ -774,20 +778,37 @@ export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = 
                 <input type="number" min="0" max="100" value={children} onChange={(event) => setChildren(String(Math.max(0, Math.min(100, Number(event.target.value) || 0))))} />
               </label>
             </div>
-            <div className="hotel-price-summary">
-              <span>{t.totalPrice || "Total"} ({nights} × {pricePerNight.toLocaleString()} {selectedHotel.currency})</span>
-              <strong>{totalPrice.toLocaleString()} {selectedHotel.currency}</strong>
+            <div className="hotel-price-summary" aria-live="polite">
+              <div className="hotel-price-breakdown">
+                <span>{lang === "ar" ? "متوسط الثمن لليلة" : lang === "fr" ? "Prix moyen par nuit" : "Average price per night"}</span>
+                <strong>{pricePerNight.toLocaleString()} {selectedHotel.currency}</strong>
+                <small>
+                  {nights} {lang === "ar" ? "ليالي" : lang === "fr" ? "nuits" : "nights"}
+                  {" · "}
+                  {roomCount} {lang === "ar" ? "غرف" : lang === "fr" ? "chambres" : "rooms"}
+                  {" · "}
+                  {Number(guests) || 1} {lang === "ar" ? "بالغين" : lang === "fr" ? "adultes" : "adults"}
+                  {Number(children) > 0 ? ` · ${children} ${lang === "ar" ? "أطفال" : lang === "fr" ? "enfants" : "children"}` : ""}
+                </small>
+              </div>
+              <div className="hotel-price-total">
+                <span>{t.totalPrice || (lang === "ar" ? "المجموع التقديري" : lang === "fr" ? "Total estimé" : "Estimated total")}</span>
+                <strong>{totalPrice.toLocaleString()} {selectedHotel.currency}</strong>
+              </div>
+              <small className="hotel-price-note">
+                {lang === "ar" ? "الثمن محسوب حسب الغرفة والتواريخ المختارة، دون رسوم إضافية غير محددة." : lang === "fr" ? "Calculé selon la chambre et les dates choisies, hors frais supplémentaires non indiqués." : "Calculated from the selected room and dates; excludes any additional fees not listed."}
+              </small>
             </div>
             {bookingError && <p className="hotel-feedback error" role="alert">{bookingError}</p>}
             {bookingMessage && <p className="hotel-feedback success" role="status">{bookingMessage}</p>}
             <div className="hotel-booking-actions">
               {(bookingMode === "instant" || bookingMode === "both") && (
-                <button type="button" className="primary" disabled={bookingBusy} onClick={() => submitBooking("instant")}>
+                <button type="button" className="primary" disabled={bookingBusy || !bookingDatesValid || !bookingRoomSelected} onClick={() => submitBooking("instant")}>
                   {bookingBusy ? (t.processing || "Processing...") : (t.bookNow || "Book now")}
                 </button>
               )}
               {(bookingMode === "request_to_book" || bookingMode === "both") && (
-                <button type="button" className="secondary" disabled={bookingBusy} onClick={() => submitBooking("request_to_book")}>
+                <button type="button" className="secondary" disabled={bookingBusy || !bookingDatesValid || !bookingRoomSelected} onClick={() => submitBooking("request_to_book")}>
                   {bookingBusy ? (t.processing || "Processing...") : (t.sendRequest || "Request to book")}
                 </button>
               )}
