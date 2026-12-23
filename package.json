@@ -9,7 +9,8 @@
     "build": "vite build",
     "lint": "oxlint",
     "test": "node --test",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "check:migrations": "node scripts/check-migration-versions.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.1",
