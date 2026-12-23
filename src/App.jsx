@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { supabase } from "./supabase";
+import de from "./translations/de.js";
 import HotelMarketplace from "./HotelMarketplace.jsx";
 import HostSettings from "./HostSettings.jsx";
 import HotelOwnerDashboard from "./HotelOwnerDashboard.jsx";
@@ -1769,7 +1770,8 @@ const translations = {
       hotel_booking_expired: "انتهت صلاحية طلب حجز الفندق",
       hotel_waitlist_available: "قد تكون غرفة توفرت لطلبك في لائحة انتظار الفندق"
     }
-  }
+  },
+  de
 };
 
 function BrandLogo({ className = "" }) {
@@ -4912,7 +4914,7 @@ function App() {
     const storedLanguage = localStorage.getItem("locahome_language")
       || localStorage.getItem("myhabitra_language")
       || "fr";
-    return ["fr", "en", "ar"].includes(storedLanguage) ? storedLanguage : "fr";
+    return ["fr", "en", "ar", "de"].includes(storedLanguage) ? storedLanguage : "fr";
   });
   const t = translations[lang] || translations.fr;
   const isArabic = lang === "ar";
@@ -8741,6 +8743,7 @@ function App() {
                 <option value="fr">🇫🇷 Français</option>
                 <option value="en">🇬🇧 English</option>
                 <option value="ar">🇲🇦 العربية</option>
+              <option value="de">🇩🇪 Deutsch</option>
               </select>
               <span className="language-picker-chevron" aria-hidden="true">⌄</span>
             </div>
@@ -10853,6 +10856,7 @@ function App() {
               <option value="fr">🇫🇷 Français</option>
               <option value="en">🇬🇧 English</option>
               <option value="ar">🇲🇦 العربية</option>
+              <option value="de">🇩🇪 Deutsch</option>
             </select>
             <span className="language-picker-chevron" aria-hidden="true">⌄</span>
           </div>
