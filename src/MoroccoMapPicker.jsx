@@ -50,10 +50,11 @@ export default function MoroccoMapPicker({ value, onChange, lang = "fr", country
       if (!cancelled && mapNode.current && !mapRef.current) {
         const L = window.L;
         const hasPoint = value?.latitude !== null && value?.latitude !== undefined && value?.longitude !== null && value?.longitude !== undefined;
-        const defaultCenter = country === "France" ? [46.6, 2.2] : [31.9, -6.3];
+        const defaultCenter = country === "France" ? [46.6, 2.2] : country === "Morocco" ? [31.9, -6.3] : [20, 0];
+        const defaultZoom = country === "Morocco" || country === "France" ? 5.5 : 2.5;
         const map = L.map(mapNode.current, { scrollWheelZoom: false }).setView(
           hasPoint ? [Number(value.latitude), Number(value.longitude)] : defaultCenter,
-          hasPoint ? 12 : 5.5
+          hasPoint ? 12 : defaultZoom
         );
         L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
           attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
