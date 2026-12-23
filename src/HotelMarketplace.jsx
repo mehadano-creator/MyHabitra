@@ -871,6 +871,28 @@ export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = 
                       ? (lang === "ar" ? "في لائحة الانتظار" : lang === "fr" ? "En attente" : "Waiting")
                       : request.status}</small>
                 </div>
+                <button
+                  type="button"
+                  className="secondary hotel-waitlist-action"
+                  disabled={!hotels.some((hotel) => String(hotel.id) === String(request.hotel_id))}
+                  onClick={() => {
+                    const targetHotel = hotels.find((hotel) => String(hotel.id) === String(request.hotel_id));
+                    if (!targetHotel) return;
+                    setDestination(targetHotel.city || targetHotel.name || "");
+                    setCheckIn(request.check_in);
+                    setCheckOut(request.check_out);
+                    setRooms(String(request.num_rooms || 1));
+                    setSelectedHotel(targetHotel);
+                    setBookingMessage(request.status === "availability_open"
+                      ? (lang === "ar" ? "تفتحات إمكانية الحجز. عاود تحقق من الغرف والتواريخ قبل التأكيد." : lang === "fr" ? "Une disponibilité est signalée. Vérifiez les chambres et les dates avant de confirmer." : "Availability is reported. Recheck rooms and dates before confirming.")
+                      : "");
+                    setBookingError("");
+                  }}
+                >
+                  {request.status === "availability_open"
+                    ? (lang === "ar" ? "عاود جرّب الحجز" : lang === "fr" ? "Réessayer" : "Try booking again")
+                    : (lang === "ar" ? "عرض الفندق" : lang === "fr" ? "Voir l’hôtel" : "View hotel")}
+                </button>
               </article>
             ))}
           </div>
