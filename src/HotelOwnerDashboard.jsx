@@ -507,7 +507,16 @@ export default function HotelOwnerDashboard({ supabase, user, lang = "fr", baseT
     }
   }
 
-  if (!user) return null;
+  if (!user) {
+    return (
+      <section className="hotel-owner-dashboard" id="hotel-owner-dashboard">
+        <div className="hotel-owner-form" role="status">
+          <h3>{lang === "ar" ? "خاصك تدخل للحساب ديالك" : lang === "en" ? "Sign in to add your hotel" : "Connectez-vous pour ajouter votre hôtel"}</h3>
+          <p>{lang === "ar" ? "جلسة الدخول ما وصلاتش لصفحة إدارة الفنادق. خرج من الحساب ودخل من جديد، أو افتح الملف الشخصي." : lang === "en" ? "Your sign-in session is not available in the hotel workspace. Please sign in again from your profile." : "Votre session n’est pas disponible dans l’espace hôtelier. Reconnectez-vous depuis votre profil."}</p>
+        </div>
+      </section>
+    );
+  }
 
   if (bookingsOnly) {
     const isArabic = lang === "ar";
