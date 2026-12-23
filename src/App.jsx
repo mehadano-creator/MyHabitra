@@ -6656,7 +6656,8 @@ function App() {
 
       setFocusedBookingId(String(notification.booking_id));
       setBookingRefreshTick((current) => current + 1);
-      setAppView("manage-bookings");
+      const isOwnerBooking = ownerBookings.some((item) => String(item.id) === String(notification.booking_id));
+      setAppView(isOwnerBooking ? "manage-requests" : "manage-bookings");
       const markedRead = await markNotificationAsRead(notification);
       setNotificationPanelOpen(!markedRead);
       if (propertyRouteId !== null) {
@@ -8694,7 +8695,7 @@ function App() {
               <nav className="dashboard-nav" aria-label={t.dashboardNavigation}>
                 {(canManageListings || canRequestRentalBookings) && (
                   <>
-                    <a href="#bookings" onClick={(event) => { event.preventDefault(); setAppView("manage-bookings"); }}><span aria-hidden="true">▤</span>{t.myBookings}</a>
+                    {canRequestRentalBookings && <a href="#bookings" onClick={(event) => { event.preventDefault(); setAppView("manage-bookings"); }}><span aria-hidden="true">▤</span>{t.myBookings}</a>}
                     {canManageListings && <a href="#booking-requests" onClick={(event) => { event.preventDefault(); setAppView("manage-requests"); }}><span aria-hidden="true">↗</span>{t.bookingRequests}</a>}
                     <a href="#stays" onClick={(event) => { event.preventDefault(); setAppView("manage-stays"); }}><span aria-hidden="true">◷</span>{t.upcomingAndActive}</a>
                     {bookingHistoryEntries.length > 0 && (
