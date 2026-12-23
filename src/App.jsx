@@ -6475,7 +6475,7 @@ function App() {
         ...current.filter((item) => item.id !== conversation.id)
       ]);
       setSelectedConversationId(conversation.id);
-      navigateToHome("#messages");
+      openDashboardPage("manage-messages", "messages");
     } catch (error) {
       setMessageError(t.conversationCreateError + error.message);
     }
@@ -6609,7 +6609,6 @@ function App() {
       setNotificationPanelOpen(!markedRead);
       setSelectedConversationId(conversation.id);
       openDashboardPage("manage-messages", "messages");
-      navigateToHome("#dashboard");
     } catch (error) {
       setNotificationsError(t.notificationOpenError + error.message);
     }
@@ -7840,12 +7839,24 @@ function App() {
 
   function openDashboardPage(view, targetId) {
     setAppView(view);
-    window.setTimeout(() => {
-      document.getElementById(targetId)?.scrollIntoView({
-        behavior: "smooth",
-        block: "start"
+    setMobileNavOpen(false);
+    navigateToHome("#dashboard");
+    window.requestAnimationFrame(() => {
+      window.requestAnimationFrame(() => {
+        const target = document.getElementById(targetId);
+        if (target) {
+          target.scrollIntoView({
+            behavior: "smooth",
+            block: "start"
+          });
+        } else {
+          document.getElementById("dashboard")?.scrollIntoView({
+            behavior: "smooth",
+            block: "start"
+          });
+        }
       });
-    }, 80);
+    });
   }
 
   return (
