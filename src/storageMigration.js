@@ -171,7 +171,7 @@ export function migrateStorage() {
   report.summary.total++;
   if (languageMigration.status === "success") {
     report.summary.successful++;
-  } else if (languageMigration.status === "failed") {
+  } else if (languageMigration.status === "failed" || languageMigration.status === "error") {
     report.summary.failed++;
     report.summary.errors.push(`Language: ${languageMigration.reason}`);
   } else if (languageMigration.status === "skipped") {
@@ -188,7 +188,7 @@ export function migrateStorage() {
   report.summary.total++;
   if (favoritesMigration.status === "success") {
     report.summary.successful++;
-  } else if (favoritesMigration.status === "failed") {
+  } else if (favoritesMigration.status === "failed" || favoritesMigration.status === "error") {
     report.summary.failed++;
     report.summary.errors.push(`Favorites: ${favoritesMigration.reason}`);
   } else if (favoritesMigration.status === "skipped") {
