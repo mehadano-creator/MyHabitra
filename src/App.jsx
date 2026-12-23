@@ -2209,7 +2209,8 @@ function RentalBookingForm({
   lang,
   t,
   onRequireLogin,
-  onRequestBooking
+  onRequestBooking,
+  onVerifyIdentity
 }) {
   const [checkIn, setCheckIn] = useState("");
   const [checkOut, setCheckOut] = useState("");
@@ -2248,6 +2249,8 @@ function RentalBookingForm({
         setFormError(t.bookingConflict);
       } else if (error.message?.includes("booking_unavailable")) {
         setFormError(t.bookingUnavailable);
+      } else if (error.message?.includes("identity_verification_required")) {
+        setFormError(t.bookingIdentityRequired);
       } else if (error.message?.includes("booking_dates_invalid")) {
         setFormError(t.dateRangeUnavailable);
       } else if (error.message?.includes("price")) {
@@ -2325,6 +2328,11 @@ function RentalBookingForm({
           )}
           <p className="booking-pricing-note">{t.bookingBillingNote}</p>
           {formError && <p className="availability-error" role="alert">{formError}</p>}
+          {formError && formError === t.bookingIdentityRequired && (
+            <button className="secondary verification-profile-button" type="button" onClick={onVerifyIdentity}>
+              {t.verificationIdentity}
+            </button>
+          )}
           {success && <p className="booking-success" role="status">{t.bookingSubmitted}</p>}
           <button
             className="primary detail-contact-button"
@@ -3763,6 +3771,7 @@ function PropertyDetailPage({
   onSelectSimilar,
   onRequireLogin,
   onRequestBooking,
+  onVerifyIdentity,
   onSubmitReport
 }) {
   const [activeImageIndex, setActiveImageIndex] = useState(0);
@@ -4337,6 +4346,7 @@ function PropertyDetailPage({
                     t={t}
                     onRequireLogin={onRequireLogin}
                     onRequestBooking={onRequestBooking}
+                    onVerifyIdentity={onVerifyIdentity}
                   />
                 )}
               </aside>
@@ -5870,6 +5880,18 @@ function App() {
     setMobileNavOpen(false);
     window.history.pushState(null, "", "/my-profile");
     window.scrollTo({ top: 0, behavior: "auto" });
+  }
+
+  function openIdentityVerification() {
+    openProfileEditor();
+    window.requestAnimationFrame(() => {
+      window.requestAnimationFrame(() => {
+        document.getElementById("trust-center")?.scrollIntoView({
+          behavior: "smooth",
+          block: "start"
+        });
+      });
+    });
   }
 
   function renderProfileSection() {
@@ -7989,6 +8011,7 @@ function App() {
             onSelectSimilar={navigateToProperty}
             onRequireLogin={requireLogin}
             onRequestBooking={requestRentalBooking}
+            onVerifyIdentity={openIdentityVerification}
             onSubmitReport={submitMarketplaceReport}
           />
         ) : (
