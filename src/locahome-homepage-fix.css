@@ -181,3 +181,83 @@
 .app .property-card .property-features{display:flex;flex-wrap:wrap;gap:9px;margin-top:2px;color:#647581;font-size:11px}
 .app .property-card .property-footer strong{color:#13876b;font-size:15px;font-weight:900}
 .app .property-card .view-btn{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:7px 12px;border:1px solid #cce9de;border-radius:10px;background:#eff9f4;color:#11795e;font-size:11px;font-weight:850}
+
+/* Hard layout correction: legacy signature rules positioned the hero image
+   absolutely on tablets, causing it to sit behind/overlap the text. */
+@media (max-width: 900px) {
+  .app .hero {
+    display:block!important; min-height:0!important; height:auto!important;
+    margin:0 0 28px!important; padding:22px 18px 26px!important;
+    overflow:visible!important; background:#f4f8f6!important;
+  }
+  .app .hero .hero-layout {
+    display:flex!important; position:static!important; flex-direction:column!important;
+    align-items:stretch!important; gap:20px!important; min-height:0!important;
+    width:100%!important; max-width:760px!important; margin:0 auto!important;
+  }
+  .app .hero .hero-visual {
+    display:block!important; position:relative!important; inset:auto!important;
+    order:-1!important; z-index:1!important; width:100%!important;
+    height:clamp(210px,38vw,300px)!important; min-height:0!important;
+    margin:0!important; border-radius:20px!important; opacity:1!important;
+    overflow:hidden!important; box-shadow:0 14px 34px rgba(16,29,44,.14)!important;
+  }
+  .app .hero .hero-visual img {
+    position:static!important; display:block!important; width:100%!important;
+    height:100%!important; min-height:0!important; object-fit:cover!important;
+    object-position:center 52%!important; opacity:1!important;
+  }
+  .app .hero .hero-visual:after {display:none!important;content:none!important}
+  .app .hero .hero-content {
+    position:static!important; display:flex!important; flex-direction:column!important;
+    align-items:flex-start!important; width:100%!important; max-width:100%!important;
+    min-height:0!important; padding:0!important; color:#14283a!important;
+    text-align:start!important;
+  }
+  .app .hero .hero-kicker {color:#14785e!important}
+  .app .hero .hero-welcome,.app .hero .hero-content h1 {color:#14283a!important}
+  .app .hero .hero-welcome span,.app .hero h1 span {color:#159875!important}
+  .app .hero .hero-content .description {color:#5c6e7e!important}
+  .app .hero .hero-benefits>span {color:#536777!important}
+  .app .hero .hero-search {
+    position:static!important; inset:auto!important; transform:none!important;
+    display:block!important; width:100%!important; max-width:760px!important;
+    margin:20px auto 0!important; padding:14px!important;
+    border:1px solid #e5ece9!important; border-radius:18px!important;
+    background:#fff!important; box-shadow:0 12px 28px rgba(16,29,44,.09)!important;
+  }
+  .app .hero .hero-search-fields {
+    display:grid!important; grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    align-items:stretch!important; gap:8px!important;
+  }
+  .app .hero .hero-search-fields>label,
+  .app .hero .hero-search-fields>label:nth-child(5),
+  .app .hero .hero-search-fields>label:nth-child(6),
+  .app .hero .hero-search-fields>label:nth-child(7) {
+    display:flex!important; grid-column:auto!important; min-width:0!important;
+    min-height:56px!important; padding:8px 10px!important;
+    border:1px solid #e5ece9!important; border-radius:11px!important;
+    background:#fbfdfc!important; overflow:visible!important;
+  }
+  .app .hero .hero-search-fields>label[for=hero-location],
+  .app .hero .hero-search-fields>label.hero-search-location {grid-column:1/-1!important}
+  .app .hero .hero-search-fields input,.app .hero .hero-search-fields select {
+    width:100%!important; min-width:0!important; max-width:100%!important;
+  }
+  .app .hero .hero-search-button,
+  .app .hero .hero-search-fields .hero-search-button {
+    grid-column:1/-1!important; width:100%!important; min-width:0!important;
+    min-height:48px!important; margin:0!important;
+  }
+  .app .home-quick-links {margin-top:24px!important}
+}
+@media (max-width: 520px) {
+  .app .hero {padding:16px 14px 22px!important}
+  .app .hero .hero-visual {height:clamp(190px,58vw,245px)!important;border-radius:16px!important}
+  .app .hero .hero-search {padding:11px!important}
+  .app .hero .hero-search-fields {grid-template-columns:1fr!important}
+  .app .hero .hero-search-fields>label[for=hero-location],
+  .app .hero .hero-search-fields>label.hero-search-location {grid-column:auto!important}
+  .app .hero .hero-search-button,
+  .app .hero .hero-search-fields .hero-search-button {grid-column:auto!important}
+}
