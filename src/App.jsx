@@ -5671,6 +5671,15 @@ function App() {
     };
   }, [userId, bookingRefreshTick, t.bookingLoadError]);
 
+  // Keep the host's incoming requests fresh while the reservations page is open.
+  useEffect(() => {
+    if (appView !== "manage-reservations" || !userId) return undefined;
+    const refreshTimer = window.setInterval(() => {
+      setBookingRefreshTick((current) => current + 1);
+    }, 20000);
+    return () => window.clearInterval(refreshTimer);
+  }, [appView, userId]);
+
   useEffect(() => {
     if (!userId || !supabase) {
       // Clear user-scoped data when the signed-in account changes.
@@ -9364,7 +9373,7 @@ function App() {
                     </div>
                   ) : (
                     <div className="dashboard-reservations-results">
-                      {canManageListings && filteredOwnerReservations.length > 0 && (
+                      {filteredOwnerReservations.length > 0 && (
                         <div className="dashboard-reservations-group">
                           <div className="dashboard-reservations-group-title">
                             <h4>{lang === "ar" ? "الطلبات الواردة" : lang === "en" ? "Requests received" : "Demandes reçues"}</h4>
