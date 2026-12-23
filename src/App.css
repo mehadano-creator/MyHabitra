@@ -6144,7 +6144,8 @@ body,
   scrollbar-width: thin;
 }
 
-.dashboard-nav a {
+.dashboard-nav a,
+.dashboard-nav button {
   display: inline-flex;
   min-height: 42px;
   flex: 0 0 auto;
@@ -6155,18 +6156,23 @@ body,
   border-radius: 999px;
   background: #ffffff;
   color: #354755;
+  font: inherit;
   font-size: 12px;
   font-weight: 650;
+  text-decoration: none;
+  cursor: pointer;
   transition: border-color 160ms ease, background 160ms ease, color 160ms ease;
 }
 
-.dashboard-nav a > span {
+.dashboard-nav a > span,
+.dashboard-nav button > span {
   color: #078365;
   font-size: 16px;
   line-height: 1;
 }
 
-.dashboard-nav a > .dashboard-nav-count {
+.dashboard-nav a > .dashboard-nav-count,
+.dashboard-nav button > .dashboard-nav-count {
   display: inline-grid;
   min-width: 20px;
   height: 20px;
@@ -6180,7 +6186,10 @@ body,
 }
 
 .dashboard-nav a:hover,
-.dashboard-nav a:focus-visible {
+.dashboard-nav a:focus-visible,
+.dashboard-nav button:focus-visible,
+.dashboard-nav button:hover,
+.dashboard-nav button:focus-visible {
   border-color: #9cddc7;
   background: #edfaf5;
   color: #101d2c;
@@ -6385,7 +6394,8 @@ body,
     padding-inline: 2px;
   }
 
-  .dashboard-nav a {
+  .dashboard-nav a,
+  .dashboard-nav button {
     min-height: 40px;
     padding-inline: 11px;
     font-size: 11px;
@@ -6442,7 +6452,8 @@ body,
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .dashboard-nav a {
+  .dashboard-nav a,
+  .dashboard-nav button {
     transition: none;
   }
 }
