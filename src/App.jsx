@@ -8277,8 +8277,7 @@ function App() {
                 return;
               }
               event.preventDefault();
-              setAppView("manage");
-              navigateToHome("#dashboard");
+              openDashboardPage("manage", "dashboard");
             }}>{t.manage}</a>
             {user && (
               <a href="/#trust-center" onClick={(event) => {
