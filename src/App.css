@@ -11699,3 +11699,30 @@ pre, code { max-width: 100%; overflow-wrap: anywhere; }
   }
   .detail-specifications { grid-template-columns: minmax(0, 1fr); }
 }
+
+
+/* LocaHome quick sorting: keep the most-used result ordering visible. */
+.search-bar .search-sort-select {
+  flex: 0 1 190px;
+  min-width: 150px;
+  padding: 0 34px 0 12px;
+  border: 1px solid #dce7e2;
+  background: #f8fcfa;
+  color: #18332e;
+  font-weight: 700;
+}
+.search-bar .search-sort-select:focus-visible {
+  outline: 3px solid rgba(49, 198, 160, .24);
+  outline-offset: 2px;
+  border-color: #31c6a0;
+}
+@media (max-width: 640px) {
+  .search-bar .search-sort-select {
+    flex: 1 1 calc(50% - 6px);
+    min-width: 0;
+  }
+  .search-bar > input {
+    flex-basis: 100%;
+    min-width: 0;
+  }
+}
