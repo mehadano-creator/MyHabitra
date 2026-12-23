@@ -1217,3 +1217,39 @@
 .app[data-view="manage-hotels"] main > .dashboard-hotel-management-page > .dashboard-role-section {
   width: 100% !important;
 }
+
+
+/* Hotel owner route is deliberately independent of dashboard-section CSS. */
+.app[data-view="manage-hotels"] main > .hotel-management-page {
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  width: min(1180px, calc(100% - 40px)) !important;
+  min-height: 65vh !important;
+  margin: 28px auto 60px !important;
+  padding: clamp(18px, 3vw, 34px) !important;
+  border: 1px solid #e6eaf0 !important;
+  border-radius: 24px !important;
+  background: #f8fafc !important;
+}
+.app[data-view="manage-hotels"] .hotel-management-content {
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  width: 100% !important;
+  max-width: 1080px !important;
+  margin-inline: auto !important;
+}
+.app[data-view="manage-hotels"] .hotel-management-page .hotel-owner-dashboard,
+.app[data-view="manage-hotels"] .hotel-management-page .hotel-owner-form {
+  display: grid !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+@media (max-width: 640px) {
+  .app[data-view="manage-hotels"] main > .hotel-management-page {
+    width: calc(100% - 20px) !important;
+    margin: 14px auto 36px !important;
+    padding: 14px !important;
+  }
+}
