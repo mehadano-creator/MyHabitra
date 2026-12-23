@@ -45,6 +45,10 @@ export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = 
   const [hotels, setHotels] = useState([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
+  const [availabilityIds, setAvailabilityIds] = useState(null);
+  const [availabilityError, setAvailabilityError] = useState("");
+  const [minimumStars, setMinimumStars] = useState("0");
+  const [sortOrder, setSortOrder] = useState("recommended");
   const [destination, setDestination] = useState(sharedDestination);
   const [checkIn, setCheckIn] = useState(sharedCheckIn);
   const [checkOut, setCheckOut] = useState(sharedCheckOut);
@@ -180,18 +184,56 @@ export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = 
     return () => { active = false; window.clearInterval(refreshInterval); };
   }, [supabase, user?.id, lang]);
 
+  useEffect(() => {
+    let active = true;
+    async function searchAvailability() {
+      if (!supabase || !checkIn || !checkOut || checkOut <= checkIn) {
+        setAvailabilityIds(null);
+        setAvailabilityError("");
+        return;
+      }
+      setAvailabilityIds(null);
+      const { data, error } = await supabase.rpc("search_hotel_availability", {
+        p_check_in: checkIn,
+        p_check_out: checkOut,
+        p_num_adults: Math.max(1, Number.parseInt(guests, 10) || 1),
+        p_num_children: Math.max(0, Number.parseInt(children, 10) || 0),
+        p_num_rooms: Math.max(1, Number.parseInt(rooms, 10) || 1)
+      });
+      if (!active) return;
+      if (error) {
+        setAvailabilityError(error.message || "Availability could not be checked.");
+        setAvailabilityIds(null);
+      } else {
+        setAvailabilityError("");
+        setAvailabilityIds(new Set((data || []).filter((item) => item.has_availability).map((item) => String(item.hotel_id))));
+      }
+    }
+    searchAvailability();
+    return () => { active = false; };
+  }, [supabase, checkIn, checkOut, guests, children, rooms]);
+
   const filteredHotels = useMemo(() => {
     if (sharedStayType !== "All" && sharedStayType !== "Hotels") return [];
     const query = destination.trim().toLocaleLowerCase();
-    const matchingHotels = query ? hotels.filter((hotel) =>
+    const matchingHotels = (query ? hotels.filter((hotel) =>
       [hotel.name, hotel.city, hotel.country, hotel.address]
         .filter(Boolean)
         .some((value) => String(value).toLocaleLowerCase().includes(query))
-    ) : hotels;
+    ) : hotels).filter((hotel) =>
+      (!availabilityIds || availabilityIds.has(String(hotel.id))) &&
+      Number(hotel.star_rating || 0) >= Number(minimumStars)
+    );
+    const sortedHotels = [...matchingHotels].sort((a, b) => {
+      if (sortOrder === "price_asc") return Number(a.price_per_night || 0) - Number(b.price_per_night || 0);
+      if (sortOrder === "price_desc") return Number(b.price_per_night || 0) - Number(a.price_per_night || 0);
+      if (sortOrder === "rating") return Number(b.star_rating || 0) - Number(a.star_rating || 0);
+      return new Date(b.created_at || 0) - new Date(a.created_at || 0);
+    });
     return favoritesOnly
-      ? matchingHotels.filter((hotel) => favorites.map(String).includes(String(hotel.id)))
-      : matchingHotels;
-  }, [hotels, destination, sharedStayType, favoritesOnly, favorites]);
+      ? sortedHotels.filter((hotel) => favorites.map(String).includes(String(hotel.id)))
+      : sortedHotels;
+  }, [hotels, destination, sharedStayType, favoritesOnly, favorites, availabilityIds, minimumStars, sortOrder]);
 
   const selectedRoomType = selectedHotel?.hotel_room_types?.find((item) => item.id === selectedRoomTypeId);
   const selectedRooms = selectedHotel?.hotel_rooms?.filter((item) => selectedRoomIds.includes(item.id)) || [];
@@ -362,6 +404,28 @@ export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = 
         lang={lang}
         t={t}
       />}
+      {!selectedHotel && (
+        <div className="hotel-results-toolbar">
+          <p>{filteredHotels.length} {lang === "ar" ? "فندق متاح" : lang === "en" ? "available stays" : "hébergements disponibles"}</p>
+          <label>
+            {lang === "ar" ? "النجوم" : lang === "en" ? "Minimum stars" : "Étoiles minimum"}
+            <select value={minimumStars} onChange={(event) => setMinimumStars(event.target.value)}>
+              <option value="0">{lang === "ar" ? "الكل" : lang === "en" ? "Any" : "Toutes"}</option>
+              {[1, 2, 3, 4, 5].map((stars) => <option key={stars} value={String(stars)}>{stars} ★+</option>)}
+            </select>
+          </label>
+          <label>
+            {lang === "ar" ? "ترتيب حسب" : lang === "en" ? "Sort by" : "Trier par"}
+            <select value={sortOrder} onChange={(event) => setSortOrder(event.target.value)}>
+              <option value="recommended">{lang === "ar" ? "الأحدث" : lang === "en" ? "Newest" : "Récents"}</option>
+              <option value="price_asc">{lang === "ar" ? "الثمن: الأقل" : lang === "en" ? "Price: low to high" : "Prix croissant"}</option>
+              <option value="price_desc">{lang === "ar" ? "الثمن: الأعلى" : lang === "en" ? "Price: high to low" : "Prix décroissant"}</option>
+              <option value="rating">{lang === "ar" ? "الأعلى تصنيفاً" : lang === "en" ? "Highest rated" : "Mieux classés"}</option>
+            </select>
+          </label>
+        </div>
+      )}
+      {availabilityError && <p className="hotel-feedback" role="status">{lang === "ar" ? "تعذر التحقق من التوفر المباشر؛ الحجوزات النهائية كتعاود تتحقق من قاعدة البيانات." : lang === "fr" ? "Disponibilité en direct indisponible ; le stock sera revérifié au moment de la réservation." : "Live availability could not be checked; inventory is still validated when booking."}</p>}
 
       {loading && <p className="hotel-feedback">{t.loading || "Loading hotels..."}</p>}
       {!loading && loadError && <p className="hotel-feedback error" role="alert">{loadError}</p>}
