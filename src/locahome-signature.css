@@ -365,3 +365,106 @@ body{background:var(--lh-paper)}
  .app .dashboard-reservations-heading{align-items:flex-start;flex-direction:column}
  .app .dashboard-reservations-toolbar{display:grid;grid-template-columns:1fr}
 }
+
+
+/* Homepage composition — closer to the approved LocaHome reference */
+.app .navbar .logo{display:flex;align-items:center;flex:0 0 auto}
+.app .navbar .nav-content{display:flex;align-items:center;min-width:0}
+.app .navbar .nav-links{display:flex;align-items:center;flex-wrap:wrap}
+.app .navbar .nav-actions{display:flex;align-items:center;justify-content:flex-end}
+.app .navbar .language-select{min-height:40px;padding:7px 11px}
+.app .hero{min-height:390px}
+.app .hero-layout{min-height:390px}
+.app .hero-content{position:relative;z-index:3}
+.app .hero-benefits{display:flex;align-items:center;flex-wrap:wrap;gap:0;margin:22px 0 0;color:#f7f5ff}
+.app .hero-benefits span{display:inline-flex;align-items:center;gap:9px;padding:0 20px 0 0;margin:0 20px 8px 0;border-right:1px solid rgba(255,255,255,.3);font-size:13px;font-weight:750}
+.app .hero-benefits span:last-child{border:0}
+.app .hero-benefits i{display:grid;place-items:center;width:28px;height:28px;border-radius:9px;background:rgba(54,224,192,.16);color:#4de5c8;font-size:17px;font-style:normal;font-weight:900}
+.app .hero-search{margin-top:32px}
+.app .home-quick-links{align-items:stretch}
+.app .home-quick-link{display:flex;align-items:center;gap:13px;padding:15px 17px;text-align:start;color:#171832;text-decoration:none;transition:transform .2s,box-shadow .2s,border-color .2s}
+.app .home-quick-link:hover{transform:translateY(-3px);border-color:#d8c5f2;box-shadow:0 12px 26px rgba(40,24,83,.1)}
+.app .home-quick-link>span:last-child{display:grid;gap:4px}
+.app .home-quick-link strong{color:#171832;font-size:14px;font-weight:850}
+.app .home-quick-link small{color:#70758a;font-size:11px}
+.app .home-quick-icon{display:grid;place-items:center;width:42px;height:42px;flex:0 0 42px;border-radius:13px;background:#f1e7ff;color:#7520c7;font-size:22px}
+.app .home-trust-strip{width:min(1450px,calc(100% - 64px));margin:26px auto 40px;padding:18px 22px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.app .home-trust-item{display:flex;align-items:center;gap:12px;min-width:0;padding:6px 12px;border-right:1px solid #d9d2e8;color:#171832}
+.app .home-trust-item:last-child{border:0}
+.app .home-trust-item>span{display:grid;place-items:center;width:42px;height:42px;flex:0 0 42px;border-radius:13px;background:#e9fff8;color:#1b9b82;font-size:24px}
+.app .home-trust-item strong{font-size:13px;font-weight:850}
+.app .category-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px}
+.app .category-card{display:flex;align-items:flex-end;justify-content:flex-start;gap:10px;min-height:145px;padding:18px;text-align:start;color:#fff;background:linear-gradient(180deg,rgba(9,12,39,.05),rgba(9,12,39,.82)),linear-gradient(135deg,#b5a4d2,#2c244e);border:0;box-shadow:0 8px 22px rgba(25,18,59,.12)}
+.app .category-card:nth-child(2){background:linear-gradient(180deg,rgba(9,12,39,.05),rgba(9,12,39,.82)),linear-gradient(135deg,#c5c1cf,#514969)}
+.app .category-card:nth-child(3){background:linear-gradient(180deg,rgba(9,12,39,.05),rgba(9,12,39,.82)),linear-gradient(135deg,#b9d4cf,#274f55)}
+.app .category-card:nth-child(4){background:linear-gradient(180deg,rgba(9,12,39,.05),rgba(9,12,39,.82)),linear-gradient(135deg,#c4b2d2,#49335c)}
+.app .category-card>span:first-child{display:grid;place-items:center;width:34px;height:34px;border:1px solid rgba(255,255,255,.45);border-radius:10px;background:rgba(255,255,255,.15);font-size:18px}
+.app .category-card strong{color:#fff;font-size:15px;font-weight:850}
+.app .category-card .category-arrow{margin-inline-start:auto;color:#fff;font-size:19px}
+.app .why-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}
+.app .why-card{padding:21px}
+.app .why-card h3{color:#191936;font-weight:850}
+.app .why-card p{color:#687087;line-height:1.7}
+.app .support-section{display:grid;grid-template-columns:minmax(220px,.85fr) minmax(0,1.5fr);align-items:center;gap:26px}
+.app .support-intro h2{color:#171832;font-size:25px;font-weight:900}
+.app .support-intro p:not(.eyebrow){color:#687087;line-height:1.7}
+.app .support-contact-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.app .support-contact-card{min-width:0;display:flex;align-items:center;gap:12px;padding:16px;text-decoration:none;transition:transform .2s,box-shadow .2s}
+.app .support-contact-card:hover{transform:translateY(-2px);box-shadow:0 12px 24px rgba(25,18,59,.09)}
+.app .support-contact-icon{width:42px;height:42px;display:grid;place-items:center;flex:0 0 42px;border-radius:12px}
+.app .support-contact-copy{display:grid;gap:4px;min-width:0}
+.app .support-contact-copy small{color:#777b8e;font-size:11px}
+.app .support-contact-copy strong{overflow-wrap:anywhere;font-size:13px}
+.app .support-contact-arrow{margin-inline-start:auto;color:#7620c9}
+.app .footer{display:grid;grid-template-columns:1.3fr repeat(3,minmax(0,1fr));gap:30px}
+.app .footer-brand p{max-width:300px;color:#dad8ec;line-height:1.7}
+.app .footer-column{display:grid;align-content:start;gap:10px}
+.app .footer-column a{text-decoration:none}
+.app .footer-language{display:flex;align-items:center;gap:8px}
+.app .property-form,.app .profile-form{gap:15px}
+.app .property-form .form-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.app .property-photo-picker{padding:16px;border:1px dashed #cfc1e2;border-radius:15px;background:#fbf8ff}
+.app .property-photo-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.app .property-photo-item{position:relative;overflow:hidden;aspect-ratio:1;border-radius:13px;background:#f1edf7}
+.app .property-photo-item img{width:100%;height:100%;object-fit:cover}
+.app .listing-preview-modal{max-width:min(900px,calc(100vw - 24px))}
+.app .listing-preview-modal img{width:100%;height:100%;max-height:230px;object-fit:cover;border-radius:12px}
+.app .listing-preview-cover{grid-column:span 2;grid-row:span 2}
+.app .ai-section{padding:26px;border:1px solid #e8e2f1;border-radius:22px;background:linear-gradient(115deg,#f4edff,#f0fbf8)}
+.app .ai-chat-panel,.app .ai-estimate-card,.app .ai-property-card{padding:18px;border:1px solid #e9e5f2;border-radius:16px;background:#fff;box-shadow:0 6px 20px rgba(29,20,67,.05)}
+.app .ai-task-form{display:grid;gap:12px}
+.app .ai-task-form input,.app .ai-task-form select,.app .ai-task-form textarea,.app .ai-chat-compose textarea{min-height:43px;padding:10px 12px;border:1px solid #e5e0ed;border-radius:11px;background:#fff}
+@media(max-width:1000px){
+ .app .navbar{flex-wrap:wrap}
+ .app .navbar .nav-content{flex:1}
+ .app .home-trust-strip{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .app .support-section{grid-template-columns:1fr}
+ .app .footer{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:760px){
+ .app .hero{min-height:0}
+ .app .hero-layout{min-height:0}
+ .app .hero-benefits{gap:8px;margin-top:14px}
+ .app .hero-benefits span{padding:0;margin:0 8px 5px 0;border:0;font-size:11px}
+ .app .hero-benefits i{width:24px;height:24px}
+ .app .home-quick-links{display:grid;grid-template-columns:1fr 1fr}
+ .app .home-quick-link{padding:12px}
+ .app .home-quick-icon{width:36px;height:36px;flex-basis:36px}
+ .app .home-trust-strip{width:calc(100% - 28px);padding:13px;gap:7px}
+ .app .home-trust-item{padding:7px;border:0}
+ .app .home-trust-item>span{width:34px;height:34px;flex-basis:34px}
+ .app .home-trust-item strong{font-size:11px}
+ .app .category-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .app .category-card{min-height:120px;padding:13px}
+ .app .why-grid{grid-template-columns:1fr}
+ .app .support-contact-grid{grid-template-columns:1fr}
+ .app .footer{grid-template-columns:1fr 1fr;gap:22px}
+ .app .property-form .form-row{grid-template-columns:1fr}
+ .app .property-photo-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .app .ai-section{padding:16px}
+}
+@media(max-width:430px){
+ .app .home-quick-links{grid-template-columns:1fr}
+ .app .home-trust-strip{grid-template-columns:1fr 1fr}
+ .app .footer{grid-template-columns:1fr}
+}
