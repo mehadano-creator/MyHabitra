@@ -8132,30 +8132,35 @@ function App() {
             {user && (
               <>
                 <button
-                  className="inbox-nav"
+                  className="inbox-nav inbox-nav-messages"
                   type="button"
-                  title={lang === "ar" ? "الرسائل الجديدة" : lang === "en" ? "New messages" : "Messages non lus"}
-                  aria-label={lang === "ar" ? "الرسائل الجديدة" : lang === "en" ? "New messages" : "Messages non lus"}
+                  title={lang === "ar" ? "الرسائل" : lang === "en" ? "Messages" : "Messages"}
+                  aria-label={lang === "ar" ? "الرسائل" : lang === "en" ? "Messages" : "Messages"}
                   onClick={() => {
                     setMobileNavOpen(false);
-                    navigateToHome("#messages");
+                    setNotificationPanelOpen(false);
+                    openDashboardPage("manage-messages", "messages");
                   }}
                 >
-                  <span aria-hidden="true">✉</span>
+                  <span className="inbox-nav-icon" aria-hidden="true">✉</span>
+                  <span className="inbox-nav-label">{lang === "ar" ? "الرسائل" : lang === "en" ? "Messages" : "Messages"}</span>
                   {unreadMessageCount > 0 && <span className="nav-count">{unreadMessageCount > 99 ? "99+" : unreadMessageCount}</span>}
                 </button>
                 <button
-                  className="inbox-nav"
+                  className="inbox-nav inbox-nav-notifications"
                   type="button"
-                  title={lang === "ar" ? "الحجوزات والإشعارات" : lang === "en" ? "Reservations and updates" : "Réservations et notifications"}
-                  aria-label={lang === "ar" ? "الحجوزات والإشعارات" : lang === "en" ? "Reservations and updates" : "Réservations et notifications"}
+                  title={lang === "ar" ? "الإشعارات" : lang === "en" ? "Notifications" : "Notifications"}
+                  aria-label={lang === "ar" ? "الإشعارات" : lang === "en" ? "Notifications" : "Notifications"}
                   onClick={() => {
                     setMobileNavOpen(false);
-                    navigateToHome(canManageListings ? "#booking-requests" : "#bookings");
+                    setNotificationsError("");
+                    setNotificationPanelOpen(true);
+                    openDashboardPage("manage-messages", "messages");
                   }}
                 >
-                  <span aria-hidden="true">▣</span>
-                  {(pendingRequestEntries.length + visibleNotificationUnreadCount) > 0 && <span className="nav-count">{(pendingRequestEntries.length + visibleNotificationUnreadCount) > 99 ? "99+" : pendingRequestEntries.length + visibleNotificationUnreadCount}</span>}
+                  <span className="inbox-nav-icon" aria-hidden="true">♧</span>
+                  <span className="inbox-nav-label">{lang === "ar" ? "الإشعارات" : lang === "en" ? "Notifications" : "Notifications"}</span>
+                  {visibleNotificationUnreadCount > 0 && <span className="nav-count">{visibleNotificationUnreadCount > 99 ? "99+" : visibleNotificationUnreadCount}</span>}
                 </button>
                 {canManageListings && (
                   <button
