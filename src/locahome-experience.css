@@ -937,3 +937,219 @@
   outline: 3px solid rgba(49,198,160,.45) !important;
   outline-offset: 3px !important;
 }
+
+
+/* LocaHome signature redesign — editorial warmth, confident typography, calm luxury. */
+:root {
+  --lh-ink: #183b35;
+  --lh-muted: #667a72;
+  --lh-line: #e4e9e2;
+  --lh-surface: #f6f7f1;
+  --lh-accent: #c87852;
+  --lh-gold: #d6a64e;
+}
+.app { color: #183b35; background: #fffefa; }
+.app .navbar {
+  min-height: 78px;
+  padding-inline: clamp(18px,4vw,58px);
+  border-bottom: 1px solid rgba(24,59,53,.09);
+  background: rgba(255,254,250,.94);
+  box-shadow: 0 8px 28px rgba(24,59,53,.045);
+  backdrop-filter: blur(18px);
+}
+.app .navbar .nav-links a,
+.app .navbar .nav-links button { border-radius: 999px; font-weight: 700; }
+.app .navbar .nav-links a:hover,
+.app .navbar .nav-links button:hover { background: #edf3ec; color: #183b35; }
+.app .hero {
+  isolation: isolate;
+  min-height: 590px;
+  padding: clamp(42px,6vw,82px) clamp(18px,5vw,70px) 54px;
+  background:
+    radial-gradient(ellipse at 8% 15%, rgba(214,166,78,.18), transparent 28%),
+    radial-gradient(ellipse at 93% 8%, rgba(200,120,82,.13), transparent 30%),
+    linear-gradient(125deg,#f5f4e9 0%,#f8f7f0 48%,#eaf1e9 100%);
+}
+.app .hero::before {
+  inset: 0;
+  opacity: .2;
+  background-image:
+    radial-gradient(circle at 1px 1px, rgba(24,59,53,.13) 1px, transparent 1.5px);
+  background-size: 22px 22px;
+  mask-image: linear-gradient(90deg,#000,transparent 42%,transparent 62%,#000);
+}
+.app .hero::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  width: min(38vw,480px);
+  aspect-ratio: 1;
+  inset-inline-end: -8%;
+  top: 12%;
+  border: 1px solid rgba(24,59,53,.10);
+  border-radius: 46% 54% 62% 38% / 44% 42% 58% 56%;
+  box-shadow: 0 0 0 28px rgba(255,255,255,.18),0 0 0 58px rgba(214,166,78,.06);
+  transform: rotate(-17deg);
+  pointer-events: none;
+}
+.app .hero-layout { position: relative; z-index: 1; }
+.app .hero-content { max-width: 900px; }
+.app .hero-brand-stage { width: min(100%,480px); min-height: 82px; margin-bottom: 25px; }
+.app .hero-brand-stage .hero-brand-lockup {
+  padding: 10px 25px;
+  border: 1px solid rgba(255,255,255,.85);
+  border-radius: 20px;
+  background: rgba(255,255,255,.72);
+  box-shadow: 0 16px 42px rgba(24,59,53,.10), inset 0 1px 0 #fff;
+}
+.app .hero-morocco-flag {
+  width: 50px; height: 34px; border-radius: 6px;
+  box-shadow: 0 8px 20px rgba(24,59,53,.14);
+}
+.app .hero-kicker {
+  margin: 0 auto 13px;
+  color: #a65f40;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: .19em;
+  text-transform: uppercase;
+}
+.app .hero-content .hero-welcome {
+  max-width: 820px;
+  margin-bottom: 16px;
+  color: #183b35;
+  font-size: clamp(38px,6vw,72px);
+  font-weight: 850;
+  line-height: 1.03;
+  letter-spacing: -.055em;
+}
+.app .hero-content .hero-welcome span {
+  color: #bd704d;
+  text-shadow: none;
+}
+.app .hero-content > .description {
+  max-width: 650px;
+  margin-bottom: 28px;
+  color: #61756d;
+  font-size: clamp(15px,1.45vw,18px);
+  line-height: 1.8;
+}
+.app .hero .hero-search {
+  max-width: 880px;
+  margin: 32px auto 0;
+  padding: 22px;
+  border: 1px solid rgba(24,59,53,.09);
+  border-radius: 24px;
+  background: rgba(255,255,252,.94);
+  box-shadow: 0 22px 60px rgba(24,59,53,.12);
+}
+.app .hero .hero-search h2 {
+  margin-bottom: 16px;
+  color: #183b35;
+  font-size: clamp(18px,2.2vw,24px);
+  letter-spacing: -.025em;
+}
+.app .hero .hero-search-fields > label {
+  border-color: #e6e9e0;
+  border-radius: 14px;
+  background: #fffefa;
+}
+.app .hero .hero-search-fields > label:focus-within {
+  border-color: #c87852;
+  box-shadow: 0 0 0 3px rgba(200,120,82,.12);
+}
+.app .hero .hero-search-fields .hero-search-button,
+.app .hero .hero-search button {
+  border: 0;
+  border-radius: 14px;
+  background: #183b35;
+  color: #fff;
+  font-weight: 850;
+  box-shadow: 0 8px 18px rgba(24,59,53,.18);
+}
+.app .hero .hero-search-fields .hero-search-button:hover,
+.app .hero .hero-search button:hover { background: #28564c; transform: translateY(-1px); }
+.app .home-quick-links {
+  width: min(100% - 48px,1240px);
+  margin: 30px auto 46px;
+  gap: 14px;
+}
+.app .home-quick-link {
+  min-height: 94px;
+  padding: 17px;
+  border: 1px solid #e6e9e0;
+  border-radius: 18px;
+  background: #fffefa;
+  box-shadow: 0 8px 24px rgba(24,59,53,.045);
+  transition: transform .2s ease,box-shadow .2s ease,border-color .2s ease;
+}
+.app .home-quick-link:hover {
+  transform: translateY(-3px);
+  border-color: rgba(200,120,82,.42);
+  box-shadow: 0 16px 34px rgba(24,59,53,.09);
+}
+.app .home-quick-icon { border-radius: 13px; background: #f6eee5; color: #a65f40; }
+.app .categories-section,.app .featured-section,.app .properties-section,.app .hotel-marketplace-section {
+  width: min(100% - 48px,1240px);
+}
+.app .section-heading { margin-bottom: 22px; }
+.app .section-heading h2 {
+  color: #183b35;
+  font-size: clamp(24px,3vw,34px);
+  font-weight: 850;
+  letter-spacing: -.04em;
+}
+.app .section-heading p { color: #718179; line-height: 1.7; }
+.app .property-card,.app .hotel-card {
+  overflow: hidden;
+  border: 1px solid #e8eae3;
+  border-radius: 19px;
+  background: #fffefa;
+  box-shadow: 0 7px 22px rgba(24,59,53,.055);
+  transition: transform .2s ease,box-shadow .2s ease;
+}
+.app .property-card:hover,.app .hotel-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 18px 38px rgba(24,59,53,.12);
+}
+.app .property-card .property-image,.app .hotel-card .property-image { border-radius: 0; }
+.app .property-card h3,.app .hotel-card h3 { color: #183b35; font-size: 15px; }
+.app .property-card .price,.app .hotel-card .price { color: #a65f40; font-weight: 850; }
+.app .home-trust-strip {
+  border: 1px solid #e7e9e0;
+  border-radius: 20px;
+  background: #f6f7f1;
+}
+.app .footer {
+  border-top: 0;
+  background: #183b35;
+  color: #f7f4e9;
+}
+.app .footer a,.app .footer h2,.app .footer h3 { color: #fffefa; }
+.app .footer p { color: rgba(255,254,250,.72); }
+.app .primary,.app button.primary {
+  border-color: #183b35;
+  background: #183b35;
+  color: #fffefa;
+}
+.app .primary:hover,.app button.primary:hover { background: #28564c; }
+.app .secondary,.app button.secondary {
+  border-color: #dce4da;
+  background: #fffefa;
+  color: #183b35;
+}
+@media (max-width:820px) {
+  .app .hero { min-height: auto; padding: 34px 18px 30px; }
+  .app .hero::after { width: 65vw; top: 4%; inset-inline-end: -28%; opacity: .65; }
+  .app .hero-content .hero-welcome { font-size: clamp(34px,8vw,52px); }
+  .app .hero .hero-search { padding: 15px; }
+  .app .home-quick-links,.app .categories-section,.app .featured-section,.app .properties-section,.app .hotel-marketplace-section { width: calc(100% - 28px); }
+}
+@media (max-width:520px) {
+  .app .hero { padding: 28px 14px 24px; }
+  .app .hero-kicker { font-size: 9px; letter-spacing: .13em; }
+  .app .hero-content .hero-welcome { font-size: clamp(31px,9vw,42px); }
+  .app .hero-content > .description { font-size: 13px; line-height: 1.75; }
+  .app .hero .hero-search { padding: 12px; border-radius: 18px; }
+  .app .home-quick-link { border-radius: 14px; }
+}
