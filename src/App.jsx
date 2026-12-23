@@ -6257,10 +6257,8 @@ function App() {
     if (!user || !supabase) return;
 
     const approvedHost = Boolean(profile?.verified_at && profile?.roles?.includes("owner"));
-    if (approvedHost) {
-      profileDraft.roles = ["owner"];
-    }
-    if (profileDraft.roles.length !== 1 || !profileRoles.includes(profileDraft.roles[0])) {
+    const selectedRoles = approvedHost ? ["owner"] : profileDraft.roles;
+    if (selectedRoles.length !== 1 || !profileRoles.includes(selectedRoles[0])) {
       setProfileMessage(t.rolesRequired);
       return;
     }
@@ -6308,7 +6306,7 @@ function App() {
         country: profileDraft.country,
         city: profileDraft.city.trim() || null,
         avatar_url: savedAvatarUrl,
-        roles: [...new Set(profileDraft.roles.filter((role) => profileRoles.includes(role)))]
+        roles: [...new Set(selectedRoles.filter((role) => profileRoles.includes(role)))]
       };
 
       const { data, error } = await supabase
