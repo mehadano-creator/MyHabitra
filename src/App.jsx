@@ -173,6 +173,16 @@ const translations = {
     supportDesc: "Une question sur une réservation, une annonce ou votre compte ? Contactez directement l’équipe LocaHome.",
     supportPhone: "Appelez notre équipe", supportEmail: "Écrivez-nous",
     supportAvailability: "Assistance LocaHome",
+    supportCenterTitle: "Centre d’assistance",
+    supportTicketIntro: "Envoyez une demande privée et suivez la réponse de notre équipe depuis votre compte.",
+    supportCategory: "Sujet de la demande", supportSubject: "Objet", supportMessage: "Décrivez votre problème",
+    supportSend: "Envoyer la demande", supportSending: "Envoi…", supportSent: "Votre demande a été envoyée.",
+    supportHistory: "Mes demandes", supportNoTickets: "Aucune demande pour le moment.",
+    supportStatusOpen: "Ouverte", supportStatusAnswered: "Réponse reçue", supportStatusClosed: "Clôturée",
+    supportReply: "Réponse de LocaHome", supportAdminInbox: "Demandes clients", supportAdminReply: "Répondre",
+    supportReplyPlaceholder: "Votre réponse…", supportReplySent: "Réponse enregistrée.", supportLoadError: "Impossible de charger le support : ",
+    supportCategoryBooking: "Réservation", supportCategoryProperty: "Location / annonce", supportCategoryHotel: "Hôtel / riad",
+    supportCategoryAccount: "Compte", supportCategoryPayment: "Paiement", supportCategorySafety: "Sécurité", supportCategoryOther: "Autre",
     footerBrowseListings: "Parcourir les annonces",
     footerMessages: "Ouvrir mes messages",
     footerLanguage: "Langue",
@@ -713,6 +723,16 @@ const translations = {
     supportDesc: "Questions about a booking, listing or your account? Contact the LocaHome team directly.",
     supportPhone: "Call our team", supportEmail: "Email us",
     supportAvailability: "LocaHome assistance",
+    supportCenterTitle: "Support center",
+    supportTicketIntro: "Send a private support request and track our team’s reply from your account.",
+    supportCategory: "Request topic", supportSubject: "Subject", supportMessage: "Describe your issue",
+    supportSend: "Send request", supportSending: "Sending…", supportSent: "Your request has been sent.",
+    supportHistory: "My requests", supportNoTickets: "No requests yet.",
+    supportStatusOpen: "Open", supportStatusAnswered: "Answered", supportStatusClosed: "Closed",
+    supportReply: "LocaHome reply", supportAdminInbox: "Customer requests", supportAdminReply: "Reply",
+    supportReplyPlaceholder: "Your reply…", supportReplySent: "Reply saved.", supportLoadError: "Could not load support: ",
+    supportCategoryBooking: "Booking", supportCategoryProperty: "Rental / listing", supportCategoryHotel: "Hotel / riad",
+    supportCategoryAccount: "Account", supportCategoryPayment: "Payment", supportCategorySafety: "Safety", supportCategoryOther: "Other",
     footerBrowseListings: "Browse listings",
     footerMessages: "Open my messages",
     footerLanguage: "Language",
@@ -1252,6 +1272,16 @@ const translations = {
     supportDesc: "عندك سؤال حول الحجز أو الإعلان أو حسابك؟ تواصل مباشرة مع فريق LocaHome.",
     supportPhone: "اتصل بفريقنا", supportEmail: "راسلنا عبر البريد",
     supportAvailability: "مساعدة LocaHome",
+    supportCenterTitle: "مركز المساعدة",
+    supportTicketIntro: "أرسل طلب مساعدة خاصاً وتابع رد فريقنا من حسابك.",
+    supportCategory: "موضوع الطلب", supportSubject: "الموضوع", supportMessage: "اشرح المشكلة",
+    supportSend: "إرسال الطلب", supportSending: "جارٍ الإرسال…", supportSent: "تم إرسال طلبك.",
+    supportHistory: "طلباتي", supportNoTickets: "لا توجد طلبات حالياً.",
+    supportStatusOpen: "مفتوح", supportStatusAnswered: "تم الرد", supportStatusClosed: "مغلق",
+    supportReply: "رد LocaHome", supportAdminInbox: "طلبات العملاء", supportAdminReply: "إرسال الرد",
+    supportReplyPlaceholder: "اكتب الرد…", supportReplySent: "تم حفظ الرد.", supportLoadError: "تعذر تحميل الدعم: ",
+    supportCategoryBooking: "حجز", supportCategoryProperty: "كراء / إعلان", supportCategoryHotel: "فندق / رياض",
+    supportCategoryAccount: "الحساب", supportCategoryPayment: "الدفع", supportCategorySafety: "السلامة", supportCategoryOther: "أخرى",
     footerBrowseListings: "تصفح الإعلانات",
     footerMessages: "افتح رسائلي",
     footerLanguage: "اللغة",
@@ -3615,6 +3645,145 @@ function DashboardTrustCenter({ userId, t, bookingTrustError, onCompleteProfile 
     </section>
   );
 }
+
+
+function SupportCenter({ userId, t }) {
+  const [category, setCategory] = useState("booking");
+  const [subject, setSubject] = useState("");
+  const [message, setMessage] = useState("");
+  const [tickets, setTickets] = useState([]);
+  const [adminTickets, setAdminTickets] = useState([]);
+  const [isAdmin, setIsAdmin] = useState(false);
+  const [drafts, setDrafts] = useState({});
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+
+  const loadTickets = useCallback(async () => {
+    if (!userId || !supabase) return;
+    try {
+      const { data, error: ownError } = await supabase.rpc("get_my_support_tickets");
+      if (ownError) throw ownError;
+      setTickets(data || []);
+      const { data: adminFlag, error: adminError } = await supabase.rpc("is_platform_admin");
+      if (adminError) throw adminError;
+      setIsAdmin(Boolean(adminFlag));
+      if (adminFlag) {
+        const { data: adminData, error: listError } = await supabase.rpc("admin_list_support_tickets");
+        if (listError) throw listError;
+        setAdminTickets(adminData || []);
+      } else {
+        setAdminTickets([]);
+      }
+      setError("");
+    } catch (loadError) {
+      setError(t.supportLoadError + loadError.message);
+    }
+  }, [userId, t.supportLoadError]);
+
+  useEffect(() => { loadTickets(); }, [loadTickets]);
+
+  async function submitTicket(event) {
+    event.preventDefault();
+    if (busy) return;
+    setBusy(true); setError(""); setNotice("");
+    try {
+      const { error: submitError } = await supabase.rpc("submit_support_ticket", {
+        p_category: category, p_subject: subject, p_message: message
+      });
+      if (submitError) throw submitError;
+      setSubject(""); setMessage("");
+      setNotice(t.supportSent);
+      await loadTickets();
+    } catch (submitError) {
+      setError(submitError.message);
+    } finally { setBusy(false); }
+  }
+
+  async function replyToTicket(ticket, status = "answered") {
+    const reply = String(drafts[ticket.id] || "").trim();
+    if (!reply || busy) return;
+    setBusy(true); setError(""); setNotice("");
+    try {
+      const { error: replyError } = await supabase.rpc("admin_reply_support_ticket", {
+        p_ticket_id: ticket.id, p_reply: reply, p_status: status
+      });
+      if (replyError) throw replyError;
+      setDrafts((current) => ({ ...current, [ticket.id]: "" }));
+      setNotice(t.supportReplySent);
+      await loadTickets();
+    } catch (replyError) {
+      setError(replyError.message);
+    } finally { setBusy(false); }
+  }
+
+  const statusLabel = (status) => status === "answered" ? t.supportStatusAnswered
+    : status === "closed" ? t.supportStatusClosed : t.supportStatusOpen;
+  const categoryLabel = (value) => ({
+    booking: t.supportCategoryBooking, property: t.supportCategoryProperty,
+    hotel: t.supportCategoryHotel, account: t.supportCategoryAccount,
+    payment: t.supportCategoryPayment, safety: t.supportCategorySafety,
+    other: t.supportCategoryOther
+  }[value] || value);
+
+  return (
+    <section className="trust-card support-center-card">
+      <header><h4>{t.supportCenterTitle}</h4><p>{t.supportTicketIntro}</p></header>
+      <form className="support-ticket-form" onSubmit={submitTicket}>
+        <label>{t.supportCategory}
+          <select value={category} onChange={(event) => setCategory(event.target.value)}>
+            {["booking","property","hotel","account","payment","safety","other"].map((value) =>
+              <option key={value} value={value}>{categoryLabel(value)}</option>
+            )}
+          </select>
+        </label>
+        <label>{t.supportSubject}
+          <input value={subject} onChange={(event) => setSubject(event.target.value)}
+            minLength={4} maxLength={160} required />
+        </label>
+        <label>{t.supportMessage}
+          <textarea value={message} onChange={(event) => setMessage(event.target.value)}
+            minLength={10} maxLength={4000} rows={4} required />
+        </label>
+        <button className="primary" type="submit" disabled={busy}>{busy ? t.supportSending : t.supportSend}</button>
+      </form>
+      {error && <p className="availability-error" role="alert">{error}</p>}
+      {notice && <p className="trust-inline-success" role="status">{notice}</p>}
+      <div className="support-ticket-list">
+        <h5>{t.supportHistory}</h5>
+        {tickets.length === 0 ? <p>{t.supportNoTickets}</p> : tickets.map((ticket) =>
+          <article className="support-ticket-item" key={ticket.id}>
+            <div className="support-ticket-meta"><strong>{ticket.subject}</strong><span>{statusLabel(ticket.status)}</span></div>
+            <small>{categoryLabel(ticket.category)} · {new Date(ticket.created_at).toLocaleString()}</small>
+            <p>{ticket.message}</p>
+            {ticket.admin_reply && <div className="support-ticket-reply"><strong>{t.supportReply}</strong><p>{ticket.admin_reply}</p></div>}
+          </article>
+        )}
+      </div>
+      {isAdmin && <div className="support-ticket-list support-admin-inbox">
+        <h5>{t.supportAdminInbox} ({adminTickets.length})</h5>
+        {adminTickets.map((ticket) => <article className="support-ticket-item" key={ticket.id}>
+          <div className="support-ticket-meta"><strong>{ticket.subject}</strong><span>{statusLabel(ticket.status)}</span></div>
+          <small>{ticket.user_email} · {categoryLabel(ticket.category)} · {new Date(ticket.created_at).toLocaleString()}</small>
+          <p>{ticket.message}</p>
+          {ticket.admin_reply && <p className="support-ticket-reply">{ticket.admin_reply}</p>}
+          {ticket.status !== "closed" && <>
+            <textarea rows={3} maxLength={4000} value={drafts[ticket.id] || ""}
+              placeholder={t.supportReplyPlaceholder}
+              onChange={(event) => setDrafts((current) => ({ ...current, [ticket.id]: event.target.value }))} />
+            <div className="admin-inline-actions">
+              <button className="primary" type="button" disabled={busy || !(drafts[ticket.id] || "").trim()}
+                onClick={() => replyToTicket(ticket, "answered")}>{t.supportAdminReply}</button>
+              <button className="secondary" type="button" disabled={busy || !(drafts[ticket.id] || "").trim()}
+                onClick={() => replyToTicket(ticket, "closed")}>{t.supportStatusClosed}</button>
+            </div>
+          </>}
+        </article>)}
+      </div>}
+    </section>
+  );
+}
+
 
 function normalizeProfile(profileData) {
   const roles = Array.isArray(profileData?.roles)
@@ -9165,6 +9334,10 @@ function App() {
             <h2>{t.supportTitle}</h2>
             <p>{t.supportDesc}</p>
           </div>
+          {user ? <button className="primary support-open-ticket" type="button" onClick={() => {
+            setAppView("manage-support");
+            document.getElementById("dashboard")?.scrollIntoView({ behavior: "smooth", block: "start" });
+          }}>{t.supportCenterTitle}</button> : <p className="support-login-note">{lang === "ar" ? "سجّل الدخول لفتح طلب دعم ومتابعته." : lang === "en" ? "Sign in to open and track a support request." : "Connectez-vous pour ouvrir et suivre une demande."}</p>}
           <div className="support-contact-grid">
             <a className="support-contact-card support-phone-card" href="tel:+212663861353">
               <span className="support-contact-icon" aria-hidden="true">☎</span>
@@ -9246,8 +9419,10 @@ function App() {
                 <a href="#favorites-dashboard" onClick={(event) => { event.preventDefault(); setAppView("manage-favorites"); }}><span aria-hidden="true">♡</span>{t.myFavorites}</a>
                 {canManageListings && <a href="#host-settings" onClick={(event) => { event.preventDefault(); setAppView("manage-settings"); }}><span aria-hidden="true">⚙</span>{lang === "ar" ? "إعدادات المضيف" : lang === "en" ? "Host settings" : "Paramètres hôte"}</a>}
                 <a href="#trust-center" onClick={(event) => { event.preventDefault(); setAppView("manage-trust"); }}><span aria-hidden="true">✓</span>{t.trustCenter}</a>
+                <a href="#support-center" onClick={(event) => { event.preventDefault(); setAppView("manage-support"); }}><span aria-hidden="true">?</span>{t.supportCenterTitle}</a>
               </nav>
 
+              {appView === "manage-support" && <SupportCenter userId={userId} t={t} />}
               {appView === "manage-trust" && (
                 <DashboardTrustCenter
                   userId={userId}
