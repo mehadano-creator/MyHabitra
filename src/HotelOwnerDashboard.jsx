@@ -688,6 +688,12 @@ export default function HotelOwnerDashboard({ supabase, user, lang = "fr", baseT
             <div><h3>{hotel.name}</h3><p>{hotel.city}, {hotel.country} · {hotel.currency}</p></div>
             <span className={"hotel-status " + hotel.verification_status}>{hotel.verification_status}</span>
           </div>
+          <div className="hotel-owner-stats" aria-label={lang === "ar" ? "ملخص الأداء" : lang === "en" ? "Performance overview" : "Vue d’ensemble"}>
+            <div><span>{lang === "ar" ? "طلبات معلقة" : lang === "en" ? "Pending requests" : "Demandes en attente"}</span><strong>{bookings.filter((item) => item.status === "pending").length}</strong></div>
+            <div><span>{lang === "ar" ? "حجوزات مؤكدة" : lang === "en" ? "Confirmed stays" : "Séjours confirmés"}</span><strong>{bookings.filter((item) => item.status === "accepted" || item.status === "checked_in").length}</strong></div>
+            <div><span>{lang === "ar" ? "مجموع الحجوزات المقبولة" : lang === "en" ? "Accepted booking value" : "Valeur des réservations acceptées"}</span><strong>{bookings.filter((item) => item.status === "accepted" || item.status === "checked_in" || item.status === "completed").reduce((sum, item) => sum + Number(item.total_price || 0), 0).toLocaleString()} {hotel.currency}</strong></div>
+            <div><span>{lang === "ar" ? "الغرف المسجلة" : lang === "en" ? "Rooms listed" : "Chambres enregistrées"}</span><strong>{hotel.room_management_mode === "room_types" ? (hotel.hotel_room_types || []).reduce((sum, item) => sum + Number(item.total_rooms || 0), 0) : (hotel.hotel_rooms || []).length}</strong></div>
+          </div>
           <div className="hotel-owner-form">
             <div className="section-heading">
               <h3>{lang === "ar" ? "تعديل المنشور" : lang === "fr" ? "Modifier l'annonce" : "Edit listing"}</h3>
