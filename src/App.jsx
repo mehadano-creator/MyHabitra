@@ -6875,10 +6875,7 @@ function App() {
 
       // Always route through the mounted dashboard page. Do not navigate to a
       // hash target that may not exist on the currently selected page.
-      openDashboardPage(
-        isOwnerBooking ? "manage-requests" : "manage-bookings",
-        isOwnerBooking ? "booking-requests" : "bookings"
-      );
+      openDashboardPage("manage-reservations", "reservations");
       window.setTimeout(() => {
         document.getElementById(`booking-${booking.id}`)?.scrollIntoView({
           behavior: "smooth",
@@ -8202,6 +8199,21 @@ function App() {
             {user && (
               <>
                 <button
+                  className="inbox-nav inbox-nav-reservations"
+                  type="button"
+                  title={lang === "ar" ? "الحجوزات" : lang === "en" ? "Reservations" : "Réservations"}
+                  aria-label={lang === "ar" ? "الحجوزات" : lang === "en" ? "Reservations" : "Réservations"}
+                  onClick={() => {
+                    setMobileNavOpen(false);
+                    setNotificationPanelOpen(false);
+                    openDashboardPage("manage-reservations", "reservations");
+                  }}
+                >
+                  <span className="inbox-nav-icon" aria-hidden="true">▣</span>
+                  <span className="inbox-nav-label">{lang === "ar" ? "الحجوزات" : lang === "en" ? "Reservations" : "Réservations"}</span>
+                  {(tenantBookings.length + ownerBookings.length) > 0 && <span className="nav-count">{tenantBookings.length + ownerBookings.length > 99 ? "99+" : tenantBookings.length + ownerBookings.length}</span>}
+                </button>
+                <button
                   className="inbox-nav inbox-nav-messages"
                   type="button"
                   title={lang === "ar" ? "الرسائل" : lang === "en" ? "Messages" : "Messages"}
@@ -8991,6 +9003,11 @@ function App() {
               </header>
 
               <nav className="dashboard-nav" aria-label={t.dashboardNavigation}>
+                <button type="button" className="dashboard-nav-reservations" onClick={() => openDashboardPage("manage-reservations", "reservations")}>
+                  <span aria-hidden="true">▣</span>
+                  {lang === "ar" ? "الحجوزات" : lang === "en" ? "Reservations" : "Réservations"}
+                  {(tenantBookings.length + ownerBookings.length) > 0 && <span className="dashboard-nav-count">{tenantBookings.length + ownerBookings.length > 99 ? "99+" : tenantBookings.length + ownerBookings.length}</span>}
+                </button>
                 <button type="button" onClick={() => openDashboardPage("manage-bookings", "bookings")}><span aria-hidden="true">▤</span>{t.myBookings}</button>
                 {canManageListings && <a href="#booking-requests" onClick={(event) => { event.preventDefault(); openDashboardPage("manage-requests", "booking-requests"); }}><span aria-hidden="true">↗</span>{t.bookingRequests}</a>}
                 {(canManageListings || canRequestRentalBookings) && <a href="#stays" onClick={(event) => { event.preventDefault(); openDashboardPage("manage-stays", "stays"); }}><span aria-hidden="true">◷</span>{t.upcomingAndActive}</a>}
@@ -9226,6 +9243,47 @@ function App() {
                     <HotelOwnerDashboard supabase={supabase} user={user} lang={lang} baseT={t} />
                   </div>
                 </div>
+              )}
+
+              {appView === "manage-reservations" && (
+                <section className="dashboard-role-section dashboard-reservations-page" id="reservations">
+                  <div className="dashboard-heading dashboard-reservations-heading">
+                    <div>
+                      <p className="dashboard-reservations-eyebrow">{lang === "ar" ? "إدارة الإقامات" : lang === "en" ? "STAY MANAGEMENT" : "GESTION DES SÉJOURS"}</p>
+                      <h3>{lang === "ar" ? "الحجوزات" : lang === "en" ? "Reservations" : "Réservations"}</h3>
+                      <p>{lang === "ar" ? "تتبع طلباتك والحجوزات التي توصلت بها في مكان واحد." : lang === "en" ? "Track your booking requests and reservations received, all in one place." : "Suivez vos demandes et les réservations reçues au même endroit."}</p>
+                    </div>
+                    <button className="secondary dashboard-refresh" type="button" disabled={bookingsLoading} onClick={() => setBookingRefreshTick((current) => current + 1)}>{t.tryAgain}</button>
+                  </div>
+                  {bookingsError && <p className="availability-error" role="alert">{bookingsError}</p>}
+                  {trustDataError && <p className="availability-error" role="alert">{trustDataError}</p>}
+                  {bookingsLoading ? (
+                    <p className="availability-state" role="status">{t.loading}</p>
+                  ) : (
+                    <>
+                      {canManageListings && (
+                        <div className="dashboard-reservations-group">
+                          <div className="dashboard-reservations-group-title">
+                            <h4>{lang === "ar" ? "الطلبات الواردة" : lang === "en" ? "Requests received" : "Demandes reçues"}</h4>
+                            <span>{ownerBookings.length}</span>
+                          </div>
+                          {ownerBookings.length > 0
+                            ? renderBookingCards(ownerBookings.map((booking) => ({ booking, ownerView: true })))
+                            : <p className="dashboard-empty">{t.noBookingRequests}</p>}
+                        </div>
+                      )}
+                      <div className="dashboard-reservations-group">
+                        <div className="dashboard-reservations-group-title">
+                          <h4>{lang === "ar" ? "طلباتي وحجوزاتي" : lang === "en" ? "My booking requests" : "Mes demandes de réservation"}</h4>
+                          <span>{tenantBookings.length}</span>
+                        </div>
+                        {tenantBookings.length > 0
+                          ? renderBookingCards(tenantBookings.map((booking) => ({ booking, ownerView: false })))
+                          : <p className="dashboard-empty">{t.noBookings}</p>}
+                      </div>
+                    </>
+                  )}
+                </section>
               )}
 
               {appView === "manage-bookings" && (
