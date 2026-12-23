@@ -34,6 +34,7 @@ function mapHotel(row) {
     : 0;
   return {
     ...row,
+    currency: row.currency || "MAD",
     hotel_category: row.category,
     star_rating: Number(row.metadata?.star_rating || 0),
     rating: Number(guestRating.toFixed(1)),
@@ -804,7 +805,7 @@ export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = 
               onToggleFavorite={() => onToggleFavorite?.(hotel.id, "hotel")}
               lang={lang}
               t={t}
-              formatPrice={(price) => `${new Intl.NumberFormat(lang === "ar" ? "ar-MA" : lang === "fr" ? "fr-FR" : "en-US", { maximumFractionDigits: 2 }).format(Number(price) || 0)} ${hotel.currency}`}
+              formatPrice={(price) => `${new Intl.NumberFormat(lang === "ar" ? "ar-MA" : lang === "fr" ? "fr-FR" : "en-US", { maximumFractionDigits: 2 }).format(Number(price) || 0)} ${hotel.currency || "MAD"}`}
             />
           ))}
         </div>
