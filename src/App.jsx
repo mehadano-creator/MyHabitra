@@ -19,6 +19,29 @@ const SUPPORTED_CURRENCIES = [
   "PLN", "QAR", "RON", "SAR", "SEK", "SGD", "THB", "TND", "TRY", "TWD",
   "TZS", "UAH", "UGX", "USD", "VND", "XOF", "XAF", "ZAR"
 ];
+const COUNTRY_CURRENCY = {
+  Morocco: "MAD", France: "EUR", Germany: "EUR", Spain: "EUR", Italy: "EUR",
+  Portugal: "EUR", Netherlands: "EUR", Belgium: "EUR", Austria: "EUR",
+  Ireland: "EUR", Greece: "EUR", Finland: "EUR", Luxembourg: "EUR",
+  "United States": "USD", "United States of America": "USD",
+  "United Kingdom": "GBP", Canada: "CAD", Australia: "AUD", "New Zealand": "NZD",
+  Switzerland: "CHF", Japan: "JPY", China: "CNY", India: "INR",
+  "United Arab Emirates": "AED", "Saudi Arabia": "SAR", Qatar: "QAR",
+  Kuwait: "KWD", Bahrain: "BHD", Oman: "OMR", Egypt: "EGP",
+  "South Africa": "ZAR", Nigeria: "NGN", Kenya: "KES", Ghana: "GHS",
+  Senegal: "XOF", "Côte d’Ivoire": "XOF", "Ivory Coast": "XOF",
+  Cameroon: "XAF", Tunisia: "TND", Algeria: "DZD", Turkey: "TRY",
+  Singapore: "SGD", Malaysia: "MYR", Thailand: "THB", Indonesia: "IDR",
+  Philippines: "PHP", Vietnam: "VND", Mexico: "MXN", Brazil: "BRL",
+  Argentina: "ARS", Chile: "CLP", Colombia: "COP", Peru: "PEN",
+  Poland: "PLN", Sweden: "SEK", Norway: "NOK", Denmark: "DKK",
+  "Czechia": "CZK", "Czech Republic": "CZK", Hungary: "HUF", Romania: "RON",
+  Ukraine: "UAH", Israel: "ILS", Pakistan: "PKR", Bangladesh: "BDT",
+  Nepal: "NPR", Iraq: "IQD", Jordan: "JOD"
+};
+function getCurrencyForCountry(country) {
+  return COUNTRY_CURRENCY[String(country || "").trim()] || "USD";
+}
 
 const translations = {
   fr: {
@@ -1690,7 +1713,7 @@ const defaultSearchFilters = {
 const emptyProfile = {
   full_name: "",
   phone: "",
-  country: "Morocco",
+  country: "",
   city: "",
   avatar_url: "",
   roles: []
@@ -1736,8 +1759,8 @@ function amenityGroupLabel(id, lang = "fr") {
 const emptyPropertyForm = {
   title: "",
   city: "",
-  country: "Morocco",
-  currency: "MAD",
+  country: "",
+  currency: "USD",
   property_type: "Apartment",
   type: "Rent",
   rental_period: "monthly",
@@ -3590,7 +3613,7 @@ function normalizeProfile(profileData) {
     ...profileData,
     full_name: profileData?.full_name || "",
     phone: profileData?.phone || "",
-    country: profileData?.country || "Morocco",
+    country: profileData?.country || "",
     city: profileData?.city || "",
     avatar_url: profileData?.avatar_url || "",
     roles
@@ -3702,11 +3725,7 @@ function PropertyCard({
   const images = getPropertyImageUrls(property);
   const [activeImageIndex, setActiveImageIndex] = useState(0);
   const image = images[activeImageIndex] || images[0];
-  const countryName = property.country === "France"
-    ? t.france
-    : property.country === "Morocco"
-      ? t.morocco
-      : property.country;
+  const countryName = property.country || "";
   const purposeName = getPropertyPurposeLabel(property, t);
 
   return (
@@ -4047,11 +4066,7 @@ function PropertyDetailPage({
   const mapUrl = coordinates
     ? `https://www.openstreetmap.org/export/embed.html?bbox=${coordinates.longitude - 0.01}%2C${coordinates.latitude - 0.01}%2C${coordinates.longitude + 0.01}%2C${coordinates.latitude + 0.01}&layer=mapnik&marker=${coordinates.latitude}%2C${coordinates.longitude}`
     : null;
-  const countryName = property?.country === "France"
-    ? t.france
-    : property?.country === "Morocco"
-      ? t.morocco
-      : property?.country;
+  const countryName = property?.country || "";
   const purposeName = property ? getPropertyPurposeLabel(property, t) : "";
   const rentalPeriod = property?.type === "Rent"
     ? getPropertyRentalPeriod(property)
@@ -6178,7 +6193,7 @@ function App() {
                       <p><span>{t.phone}</span><strong>{profile?.phone || t.notSet}</strong></p>
                       <p>
                         <span>{t.country}</span>
-                        <strong>{profile?.country === "France" ? t.france : t.morocco}</strong>
+                        <strong>{profile?.country || t.notSet}</strong>
                       </p>
                       <p><span>{t.city}</span><strong>{profile?.city || t.notSet}</strong></p>
                       <p><span>{t.age}</span><strong>{privateProfileDraft.age || t.notSet}</strong></p>
@@ -6949,7 +6964,7 @@ function App() {
     navigateToHome("#properties");
   }
 
-  const marketCurrency = profile?.country === "France" ? "EUR" : "MAD";
+  const marketCurrency = getCurrencyForCountry(profile?.country);
   const formatPrice = (price, currency = marketCurrency) => {
     const displayCurrency = SUPPORTED_CURRENCIES.includes(currency)
       ? currency
@@ -7695,7 +7710,7 @@ function App() {
     }
     clearPropertyPhotoPreviews();
     setEditingPropertyId(null);
-    setForm({ ...emptyPropertyForm, country: profile?.country || "Morocco" });
+    setForm({ ...emptyPropertyForm, country: profile?.country || "", currency: getCurrencyForCountry(profile?.country) });
     setMapLocation({ latitude: null, longitude: null });
     setPropertyPhotos([]);
     setPropertyPhotoUrlDraft("");
@@ -7722,8 +7737,8 @@ function App() {
       ...emptyPropertyForm,
       title: property.title || "",
       city: property.city || "",
-      country: property.country || profile?.country || "Morocco",
-      currency: property.currency || "MAD",
+      country: property.country || profile?.country || "",
+      currency: property.currency || getCurrencyForCountry(property.country || profile?.country),
       property_type: property.property_type || "Apartment",
       type: property.type || "Rent",
       rental_period: property.rental_period || "monthly",
@@ -8009,7 +8024,7 @@ function App() {
         bedrooms: Number(form.bedrooms),
         bathrooms: Number(form.bathrooms),
         amenities: Array.isArray(form.amenities) ? form.amenities : [],
-        currency: form.currency || "MAD",
+        currency: form.currency || getCurrencyForCountry(form.country),
         image: photoUrls[0] || "",
         images: photoUrls,
         description: form.description.trim()
@@ -8464,8 +8479,8 @@ function App() {
             <div className="hero-content">
               <div className="hero-brand-stage">
                 <BrandLogo className="hero-brand-lockup hero-brand-engraved" />
-                <span className="hero-morocco-flag" role="img" aria-label="Drapeau du Maroc">
-                  <span aria-hidden="true">★</span>
+                <span className="hero-morocco-flag" role="img" aria-label="Worldwide destinations">
+                  <span aria-hidden="true">🌍</span>
                 </span>
               </div>
               <p className="hero-kicker">{lang === "ar" ? "إقامتك القادمة تبدأ من هنا" : lang === "en" ? "A BETTER WAY TO FIND YOUR PLACE" : "LE PLAISIR DE TROUVER LE BON ENDROIT"}</p>
@@ -10490,7 +10505,7 @@ function App() {
                   )}
 
                 <label>
-                  {t.price} ({form.currency || "MAD"}
+                  {t.price} ({form.currency || getCurrencyForCountry(form.country)}
                   {form.type === "Rent"
                     ? `/${t.rentalPeriodSuffixes[form.rental_period]}`
                     : ""})
@@ -10685,7 +10700,7 @@ function App() {
               <div className="listing-preview-heading">
                 <div>
                   <h3>{form.title.trim() || (lang === "ar" ? "عنوان العقار" : lang === "en" ? "Property title" : "Titre du logement")}</h3>
-                  <p>{[form.city, form.country === "France" ? "France" : "Maroc"].filter(Boolean).join(", ")}</p>
+                  <p>{[form.city, form.country].filter(Boolean).join(", ")}</p>
                 </div>
                 <strong>{form.price ? formatPrice(Number(form.price), form.currency || "MAD") : "—"}<small> / {t.rentalPeriodSuffixes[form.rental_period] || ""}</small></strong>
               </div>
