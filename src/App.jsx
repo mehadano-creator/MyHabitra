@@ -228,6 +228,10 @@ const translations = {
     image: "Lien de l'image (facultatif)", imagePlaceholder: "Lien de l'image",
     description: "Description", publish: "Publier le bien",
     confirmDelete: "Voulez-vous vraiment supprimer ce bien ?",
+    listingDeleteConfirm: "Supprimer définitivement cette annonce ? Cette action est irréversible.",
+    listingDeleting: "Suppression…",
+    listingDeleteError: "Impossible de supprimer cette annonce : ",
+    listingHasBookings: "Cette annonce est liée à des réservations. Annulez ou traitez les réservations avant de la supprimer.",
     publishError: "Impossible de publier : ",
     deleteError: "Erreur : ",
     demoMode: "Mode démo : vérifiez la connexion à la base de données.",
@@ -746,6 +750,10 @@ const translations = {
     image: "Image URL (optional)", imagePlaceholder: "Image link",
     description: "Description", publish: "Publish property",
     confirmDelete: "Delete this property?",
+    listingDeleteConfirm: "Permanently delete this listing? This action cannot be undone.",
+    listingDeleting: "Deleting…",
+    listingDeleteError: "Could not delete this listing: ",
+    listingHasBookings: "This listing is linked to bookings. Resolve the bookings before deleting it.",
     publishError: "Could not publish: ",
     deleteError: "Error: ",
     demoMode: "Demo mode: database connection needs checking.",
@@ -1263,6 +1271,10 @@ const translations = {
     image: "رابط الصورة (اختياري)", imagePlaceholder: "رابط الصورة",
     description: "الوصف", publish: "نشر العقار",
     confirmDelete: "هل تريد فعلاً حذف هذا العقار؟",
+    listingDeleteConfirm: "واش متأكد بغيتي تحذف هاد الإعلان نهائياً؟ هاد العملية ما يمكنش التراجع عليها.",
+    listingDeleting: "جارٍ الحذف…",
+    listingDeleteError: "تعذر حذف الإعلان: ",
+    listingHasBookings: "هاد الإعلان مرتبط بحجوزات. خاص معالجة الحجوزات قبل الحذف.",
     publishError: "تعذر النشر: ", deleteError: "خطأ: ",
     demoMode: "وضع تجريبي: تحقق من الاتصال بقاعدة البيانات.",
     rentType: "كراء",
@@ -4555,6 +4567,8 @@ function App() {
   const [propertyPhotoUrlDraft, setPropertyPhotoUrlDraft] = useState("");
   const [propertyFormError, setPropertyFormError] = useState("");
   const [propertySaving, setPropertySaving] = useState(false);
+  const [deletingPropertyId, setDeletingPropertyId] = useState(null);
+  const [propertyDeleteError, setPropertyDeleteError] = useState("");
   const propertyPhotoPreviewUrlsRef = useRef(new Set());
   const [loading, setLoading] = useState(true);
   const [message, setMessage] = useState("");
@@ -7064,6 +7078,52 @@ function App() {
     setDetailRefreshTick((current) => current + 1);
   }
 
+  async function deleteOwnedProperty(property) {
+    if (!user || !supabase || !property?.id) return;
+    if (property.owner_id !== user.id) {
+      setPropertyDeleteError(t.listingDeleteError + "Unauthorized");
+      return;
+    }
+    if (!window.confirm(t.listingDeleteConfirm)) return;
+
+    setDeletingPropertyId(String(property.id));
+    setPropertyDeleteError("");
+    try {
+      const { data, error } = await supabase
+        .from("properties")
+        .delete()
+        .eq("id", property.id)
+        .eq("owner_id", user.id)
+        .select("id")
+        .single();
+
+      if (error) {
+        if (error.code === "23503") {
+          throw new Error(t.listingHasBookings);
+        }
+        throw error;
+      }
+      if (!data) throw new Error(t.listingDeleteError);
+
+      const isDeleted = (item) => String(item.id) !== String(data.id);
+      setProperties((current) => current.filter(isDeleted));
+      setLiveProperties((current) => current.filter(isDeleted));
+      setSearchResults((current) => current.filter(isDeleted));
+      setDetailProperty((current) => (
+        current && String(current.id) === String(data.id) ? null : current
+      ));
+      setPropertyDeleteError("");
+    } catch (error) {
+      setPropertyDeleteError(
+        error.message === t.listingHasBookings
+          ? error.message
+          : t.listingDeleteError + error.message
+      );
+    } finally {
+      setDeletingPropertyId(null);
+    }
+  }
+
   async function setPropertyAvailabilityStatus(propertyId, status) {
     if (!user || !supabase) throw new Error(t.availabilityDataUnavailable);
     if (!["available", "temporarily_unavailable"].includes(status)) {
@@ -8568,6 +8628,7 @@ function App() {
                       + {t.add}
                     </button>
                   </div>
+                  {propertyDeleteError && <p className="property-form-error" role="alert">{propertyDeleteError}</p>}
                   {ownedProperties.length > 0 ? (
                     <div className="dashboard-list">
                       {ownedProperties.map((property) => {
@@ -8597,6 +8658,14 @@ function App() {
                                 onClick={() => navigateToProperty(property)}
                               >
                                 {t.viewShort}
+                              </button>
+                              <button
+                                className="secondary listing-delete-button"
+                                type="button"
+                                disabled={deletingPropertyId !== null}
+                                onClick={() => deleteOwnedProperty(property)}
+                              >
+                                {deletingPropertyId === String(property.id) ? t.listingDeleting : t.delete}
                               </button>
                             </div>
                             {property.type === "Rent" && (
