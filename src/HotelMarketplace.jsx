@@ -73,7 +73,7 @@ export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = 
       try {
         const { data, error } = await supabase
           .from("hotels")
-          .select("*, hotel_room_types(*), hotel_rooms(*), hotel_reviews(*)")
+          .select("*, hotel_room_types(*), hotel_rooms(*), hotel_reviews(id, hotel_id, rating, comment, created_at)")
           .eq("verification_status", "verified")
           .order("created_at", { ascending: false });
         if (error) throw error;
@@ -287,6 +287,14 @@ export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = 
 
           <div className="hotel-booking-form">
             <h3>{t.bookYourStay || "Book your stay"}</h3>
+            <div className="hotel-booking-guest-counts">
+              <label>{lang === "ar" ? "تاريخ الوصول" : lang === "en" ? "Check-in" : "Arrivée"}
+                <input type="date" min={new Date().toISOString().slice(0, 10)} value={checkIn} onChange={(event) => { setCheckIn(event.target.value); if (checkOut && event.target.value >= checkOut) setCheckOut(""); }} />
+              </label>
+              <label>{lang === "ar" ? "تاريخ المغادرة" : lang === "en" ? "Check-out" : "Départ"}
+                <input type="date" min={checkIn || new Date().toISOString().slice(0, 10)} value={checkOut} onChange={(event) => setCheckOut(event.target.value)} />
+              </label>
+            </div>
             <p>{checkIn && checkOut ? (nights + " " + (t.nights || "nights")) : (t.selectDates || "Choose dates to continue.")}</p>
             {selectedHotel.room_management_mode === "room_types" ? (
               <label>
@@ -313,6 +321,11 @@ export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = 
               </label>
             )}
             <div className="hotel-booking-guest-counts">
+              {selectedHotel.room_management_mode === "room_types" && (
+                <label>{lang === "ar" ? "عدد الغرف" : lang === "en" ? "Rooms" : "Chambres"}
+                  <input type="number" min="1" max="20" value={rooms} onChange={(event) => setRooms(String(Math.max(1, Math.min(20, Number(event.target.value) || 1))))} />
+                </label>
+              )}
               <label>{t.hotelSearchGuests || (lang === "ar" ? "البالغون" : lang === "en" ? "Adults" : "Adultes")}
                 <input type="number" min="1" max="100" value={guests} onChange={(event) => setGuests(event.target.value)} />
               </label>
