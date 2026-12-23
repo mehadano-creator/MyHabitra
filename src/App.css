@@ -10382,3 +10382,37 @@ input:focus, select:focus, textarea:focus {
 }
 
 /* Reservation hub release build verification. */
+
+
+/* LocaHome private support center */
+.support-center-card { display: grid; gap: 1.1rem; }
+.support-center-card > header h4, .support-ticket-list h5 { margin: 0 0 .35rem; }
+.support-center-card > header p { margin: 0; color: var(--muted, #64748b); }
+.support-ticket-form { display: grid; gap: .85rem; }
+.support-ticket-form label { display: grid; gap: .4rem; font-weight: 600; }
+.support-ticket-form input, .support-ticket-form select, .support-ticket-form textarea,
+.support-admin-inbox textarea {
+  width: 100%; min-width: 0; border: 1px solid var(--border, #dbe3ea);
+  border-radius: 12px; padding: .8rem .9rem; background: var(--surface, #fff);
+  color: inherit; font: inherit; box-sizing: border-box;
+}
+.support-ticket-form textarea, .support-admin-inbox textarea { resize: vertical; }
+.support-ticket-list { display: grid; gap: .8rem; }
+.support-ticket-item {
+  min-width: 0; padding: 1rem; border: 1px solid var(--border, #dbe3ea);
+  border-radius: 14px; background: var(--surface, #fff); overflow-wrap: anywhere;
+}
+.support-ticket-item p { white-space: pre-wrap; margin: .65rem 0 0; }
+.support-ticket-item small { display: block; margin-top: .35rem; color: var(--muted, #64748b); }
+.support-ticket-meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem; }
+.support-ticket-meta span { border-radius: 999px; padding: .25rem .65rem; background: var(--surface-muted, #eef3f6); font-size: .82rem; }
+.support-ticket-reply { margin-top: .8rem; padding: .8rem; border-inline-start: 3px solid var(--brand, #31c6a0); background: var(--surface-muted, #f2f7f6); border-radius: 8px; }
+.support-ticket-reply p { margin-top: .35rem; }
+.support-admin-inbox { border-top: 1px solid var(--border, #dbe3ea); padding-top: 1rem; }
+.support-open-ticket { margin: .5rem 0 1rem; }
+.support-login-note { margin: .5rem 0 1rem; color: var(--muted, #64748b); }
+@media (max-width: 640px) {
+  .support-ticket-item { padding: .8rem; }
+  .support-ticket-meta { align-items: flex-start; }
+  .support-ticket-form button, .support-admin-inbox .admin-inline-actions button { width: 100%; }
+}
