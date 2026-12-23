@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { supabase } from "./supabase";
 import de from "./translations/de.js";
+import es from "./translations/es.js";
 import HotelMarketplace from "./HotelMarketplace.jsx";
 import HostSettings from "./HostSettings.jsx";
 import HotelOwnerDashboard from "./HotelOwnerDashboard.jsx";
@@ -1771,7 +1772,8 @@ const translations = {
       hotel_waitlist_available: "قد تكون غرفة توفرت لطلبك في لائحة انتظار الفندق"
     }
   },
-  de
+  de,
+  es
 };
 
 function BrandLogo({ className = "" }) {
@@ -4914,7 +4916,7 @@ function App() {
     const storedLanguage = localStorage.getItem("locahome_language")
       || localStorage.getItem("myhabitra_language")
       || "fr";
-    return ["fr", "en", "ar", "de"].includes(storedLanguage) ? storedLanguage : "fr";
+    return ["fr", "en", "ar", "de", "es"].includes(storedLanguage) ? storedLanguage : "fr";
   });
   const t = translations[lang] || translations.fr;
   const isArabic = lang === "ar";
@@ -5145,7 +5147,7 @@ function App() {
   useEffect(() => {
     localStorage.setItem("locahome_language", lang);
     localStorage.removeItem("myhabitra_language");
-    document.documentElement.lang = ({ fr: "fr-FR", en: "en", ar: "ar-MA", de: "de-DE" })[lang] || "fr-FR";
+    document.documentElement.lang = ({ fr: "fr-FR", en: "en", ar: "ar-MA", de: "de-DE", es: "es-ES" })[lang] || "fr-FR";
     document.documentElement.dir = isArabic ? "rtl" : "ltr";
   }, [lang, isArabic]);
 
@@ -8744,6 +8746,8 @@ function App() {
                 <option value="en">English</option>
                 <option value="ar">العربية</option>
               <option value="de">Deutsch</option>
+            <option value="es">Español</option>
+              <option value="es">Español</option>
               </select>
               <span className="language-picker-chevron" aria-hidden="true">⌄</span>
             </div>
