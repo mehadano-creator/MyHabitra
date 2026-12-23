@@ -28,10 +28,16 @@ function mapHotel(row) {
     ...roomTypes.flatMap((item) => item.photos || []),
     ...rooms.flatMap((item) => item.photos || [])
   ];
+  const reviews = Array.isArray(row.hotel_reviews) ? row.hotel_reviews : [];
+  const guestRating = reviews.length
+    ? reviews.reduce((sum, review) => sum + Number(review.rating || 0), 0) / reviews.length
+    : 0;
   return {
     ...row,
     hotel_category: row.category,
     star_rating: Number(row.metadata?.star_rating || 0),
+    rating: Number(guestRating.toFixed(1)),
+    review_count: reviews.length,
     amenities: Array.isArray(row.metadata?.amenities) ? row.metadata.amenities : [],
     price_per_night: prices.length ? Math.min(...prices) : 0,
     main_image_url: row.metadata?.main_image_url || photos[0] || "",
@@ -227,7 +233,7 @@ export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = 
     const sortedHotels = [...matchingHotels].sort((a, b) => {
       if (sortOrder === "price_asc") return Number(a.price_per_night || 0) - Number(b.price_per_night || 0);
       if (sortOrder === "price_desc") return Number(b.price_per_night || 0) - Number(a.price_per_night || 0);
-      if (sortOrder === "rating") return Number(b.star_rating || 0) - Number(a.star_rating || 0);
+      if (sortOrder === "rating") return Number(b.rating || 0) - Number(a.rating || 0) || Number(b.star_rating || 0) - Number(a.star_rating || 0);
       return new Date(b.created_at || 0) - new Date(a.created_at || 0);
     });
     return favoritesOnly
