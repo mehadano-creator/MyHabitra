@@ -615,3 +615,20 @@
 .dashboard-favorite-hotels .hotel-section-heading h2 {
   font-size: clamp(21px, 2.5vw, 28px);
 }
+
+/* Shared LocaHome visual language for hotel and riad discovery. */
+.hotel-marketplace-section{width:min(1320px,calc(100% - 48px));margin:46px auto 38px;padding:0;color:#172b3c}
+.hotel-marketplace-section .hotel-section-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;margin-bottom:22px}
+.hotel-marketplace-section .hotel-section-heading h2{margin:0;color:#172b3c;font-size:clamp(24px,2.5vw,34px);font-weight:900;letter-spacing:-.035em}
+.hotel-marketplace-section .hotel-section-heading .eyebrow{margin:0 0 8px;color:#159875;font-size:10px;font-weight:900;letter-spacing:.1em}
+.hotel-marketplace-section .hotel-section-heading p:last-child{color:#687988;line-height:1.7}
+.hotel-marketplace-section .hotel-cards-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.hotel-marketplace-section .hotel-card{border:1px solid #e7ece9;border-radius:18px;background:#fff;box-shadow:0 5px 20px rgba(16,29,44,.055);transition:transform .2s,box-shadow .2s}
+.hotel-marketplace-section .hotel-card:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(16,29,44,.11)}
+.hotel-marketplace-section .hotel-card .property-image{aspect-ratio:1.42/1;border-radius:0}
+.hotel-marketplace-section .hotel-card .property-info{padding:15px}
+.hotel-marketplace-section .hotel-owner-entry{min-height:42px;padding:9px 15px;border:1px solid #cce9de;border-radius:12px;background:#eff9f4;color:#11795e;font-weight:850}
+.hotel-marketplace-section .hotel-feedback{padding:22px;border:1px dashed #d9e5df;border-radius:16px;background:#f8fbf9;color:#60717d;text-align:center}
+@media(max-width:1000px){.hotel-marketplace-section .hotel-cards-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.hotel-marketplace-section{width:calc(100% - 28px);margin:30px auto}.hotel-marketplace-section .hotel-section-heading{align-items:flex-start;flex-direction:column}.hotel-marketplace-section .hotel-cards-grid{gap:12px}}
+@media(max-width:480px){.hotel-marketplace-section .hotel-cards-grid{grid-template-columns:1fr}}
