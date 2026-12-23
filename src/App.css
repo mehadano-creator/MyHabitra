@@ -10097,3 +10097,89 @@ input:focus, select:focus, textarea:focus {
   .trust-card form button.primary { width: 100% !important; }
   .property-card, .hotel-card, .category-card { border-radius: 18px !important; }
 }
+
+/* Dedicated reservations hub */
+.dashboard-reservations-page {
+  display: grid;
+  gap: 24px;
+}
+.dashboard-reservations-heading {
+  align-items: center;
+  padding: 26px;
+  border: 1px solid rgba(16, 29, 44, 0.08);
+  border-radius: 24px;
+  background: linear-gradient(135deg, #ffffff 0%, #f3fbf8 100%);
+}
+.dashboard-reservations-eyebrow {
+  margin: 0 0 8px;
+  color: #259d80;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+}
+.dashboard-reservations-heading h3 {
+  margin: 0;
+  color: #101d2c;
+  font-size: clamp(1.6rem, 4vw, 2.15rem);
+}
+.dashboard-reservations-heading p:not(.dashboard-reservations-eyebrow) {
+  margin: 8px 0 0;
+  color: #65717d;
+  line-height: 1.6;
+}
+.dashboard-reservations-group {
+  display: grid;
+  gap: 14px;
+  padding: 20px;
+  border: 1px solid rgba(16, 29, 44, 0.09);
+  border-radius: 20px;
+  background: #fff;
+}
+.dashboard-reservations-group-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.dashboard-reservations-group-title h4 {
+  margin: 0;
+  color: #182536;
+  font-size: 1.05rem;
+  font-weight: 750;
+}
+.dashboard-reservations-group-title > span {
+  display: inline-flex;
+  min-width: 30px;
+  height: 30px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 9px;
+  border-radius: 999px;
+  background: #e9f8f3;
+  color: #168568;
+  font-size: 0.82rem;
+  font-weight: 800;
+}
+.dashboard-nav-reservations {
+  border-color: rgba(49, 198, 160, 0.35) !important;
+  background: #effbf7 !important;
+}
+.dashboard-nav-reservations:hover {
+  background: #e1f7ef !important;
+}
+.inbox-nav-reservations {
+  border-color: rgba(49, 198, 160, 0.42) !important;
+}
+@media (max-width: 640px) {
+  .dashboard-reservations-heading,
+  .dashboard-reservations-group {
+    padding: 16px;
+    border-radius: 17px;
+  }
+  .dashboard-reservations-heading {
+    align-items: flex-start;
+  }
+  .dashboard-reservations-heading .dashboard-refresh {
+    flex-shrink: 0;
+  }
+}
