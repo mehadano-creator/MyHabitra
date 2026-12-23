@@ -261,3 +261,152 @@
   .app .hero .hero-search-button,
   .app .hero .hero-search-fields .hero-search-button {grid-column:auto!important}
 }
+
+
+/* Desktop layout polish: restore generous spacing without changing the
+   mobile layout that is already working well. */
+@media (min-width: 901px) {
+  .app .navbar {
+    padding-inline: clamp(28px, 5vw, 84px) !important;
+    gap: clamp(18px, 2vw, 30px) !important;
+  }
+  .app .nav-content {
+    gap: clamp(22px, 2.5vw, 38px) !important;
+  }
+  .app .nav-links {
+    gap: clamp(14px, 1.7vw, 26px) !important;
+  }
+  .app .nav-actions {
+    gap: 12px !important;
+  }
+  .app .hero {
+    margin-bottom: 42px !important;
+  }
+  .app .featured-section,
+  .app .categories-section,
+  .app .properties-section,
+  .app .why-section,
+  .app .support-section,
+  .app .home-pathways {
+    width: min(1360px, calc(100% - 88px)) !important;
+    max-width: 1360px !important;
+    margin: 58px auto !important;
+    padding-inline: 0 !important;
+  }
+  .app .section-heading {
+    gap: 28px !important;
+    margin-bottom: 28px !important;
+  }
+  .app .featured-grid,
+  .app .property-grid,
+  .app .hotel-cards-grid,
+  .app .category-grid {
+    gap: clamp(18px, 1.8vw, 28px) !important;
+  }
+  .app .home-quick-links {
+    width: min(1280px, calc(100% - 88px)) !important;
+    gap: 18px !important;
+    margin: 34px auto 38px !important;
+  }
+  .app .home-trust-strip {
+    width: min(1280px, calc(100% - 88px)) !important;
+    margin: 38px auto 52px !important;
+    gap: 8px !important;
+  }
+  .app .dashboard-section {
+    width: min(1440px, calc(100% - 88px)) !important;
+    max-width: 1440px !important;
+    margin: 52px auto 76px !important;
+    padding: clamp(32px, 3.2vw, 52px) !important;
+  }
+  .app .dashboard-welcome {
+    gap: 28px !important;
+    margin-bottom: 28px !important;
+  }
+  .app .dashboard-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px !important;
+    margin: 24px 0 30px !important;
+  }
+  .app .dashboard-stats {
+    gap: 18px !important;
+    margin-block: 24px 30px !important;
+  }
+  .app .dashboard-section > .dashboard-role-section {
+    margin-top: 26px !important;
+    padding: clamp(24px, 2.5vw, 36px) !important;
+  }
+  .app .dashboard-heading {
+    gap: 24px !important;
+    margin-bottom: 24px !important;
+  }
+  .app .dashboard-section .dashboard-list {
+    gap: 14px !important;
+  }
+  .app .dashboard-section .dashboard-item {
+    margin-bottom: 12px;
+    padding: 18px 20px !important;
+  }
+  .app .hotel-owner-dashboard {
+    display: grid;
+    gap: 24px;
+    width: 100%;
+    max-width: 1120px;
+    margin: 28px auto 0;
+  }
+  .app .hotel-owner-form {
+    display: grid;
+    gap: 20px;
+    margin: 0;
+    padding: clamp(24px, 2.6vw, 36px);
+    border: 1px solid #e5ece9;
+    border-radius: 22px;
+    background: #fff;
+    box-shadow: 0 12px 34px rgba(16, 29, 44, .055);
+  }
+  .app .hotel-owner-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px 22px;
+  }
+  .app .hotel-owner-form label {
+    display: grid;
+    align-content: start;
+    gap: 9px;
+    min-width: 0;
+    margin: 0;
+    line-height: 1.45;
+  }
+  .app .hotel-owner-form input,
+  .app .hotel-owner-form select,
+  .app .hotel-owner-form textarea {
+    width: 100%;
+    min-width: 0;
+    min-height: 48px;
+    padding: 12px 14px;
+  }
+  .app .hotel-owner-form textarea {
+    min-height: 116px;
+    resize: vertical;
+  }
+  .app .hotel-owner-form-actions,
+  .app .hotel-booking-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin-top: 8px;
+  }
+  .app .hotel-owner-summary,
+  .app .hotel-owner-list,
+  .app .hotel-owner-bookings {
+    display: grid;
+    gap: 16px;
+  }
+  .app .hotel-owner-photo-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+  }
+}
