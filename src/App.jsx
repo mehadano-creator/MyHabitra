@@ -465,6 +465,10 @@ const translations = {
     verificationIdentityHint: "Téléversez le recto et le verso de votre carte nationale (ou un PDF lisible). Le document reste privé et sera vérifié par LocaHome.",
     verificationHost: "Demander le statut Hôte",
     verificationHostHint: "Joignez votre pièce d’identité et une preuve de propriété ou une autorisation de mise en location. Pour un hôtel ou un hébergement touristique, ajoutez les autorisations exigées pour votre activité.",
+    hostApplicationReady: "Votre identité est vérifiée. Vous pouvez maintenant demander le statut Hôte en envoyant vos justificatifs.",
+    hostApplicationPending: "Votre demande Hôte est en attente de vérification par LocaHome. La publication reste bloquée jusqu’à son approbation.",
+    hostApplicationApproved: "Votre statut Hôte est approuvé. Vous pouvez publier vos logements.",
+    hostListingApprovalRequired: "Votre identité doit être vérifiée et votre demande Hôte approuvée avant de publier une annonce.",
     verificationHostFilesLimit: "Pour une demande Hôte, joignez au minimum 2 documents et au maximum 5.",
     verificationProfileIncomplete: "Complétez votre profil (nom, téléphone, ville, âge et numéro de CIN) avant de demander le statut Hôte. Vous devez avoir au moins 18 ans.",
     verificationCompleteProfile: "Compléter mon profil",
@@ -997,6 +1001,10 @@ const translations = {
     verificationIdentityHint: "Upload both sides of your national ID (or one readable PDF). Your document stays private and is reviewed by LocaHome.",
     verificationHost: "Apply to become a host",
     verificationHostHint: "Attach your identity document and proof of ownership or written permission to rent the property. Hotels and tourist accommodation must also provide the permits required for their activity.",
+    hostApplicationReady: "Your identity is verified. You can now apply for Host status by submitting your supporting documents.",
+    hostApplicationPending: "Your Host application is awaiting LocaHome review. Publishing remains blocked until it is approved.",
+    hostApplicationApproved: "Your Host status is approved. You can publish your rentals.",
+    hostListingApprovalRequired: "Your identity must be verified and your Host application approved before you can publish a listing.",
     verificationHostFilesLimit: "For a host application, attach at least 2 and no more than 5 documents.",
     verificationProfileIncomplete: "Complete your profile (name, phone, city, age and national ID number) before applying. You must be at least 18.",
     verificationCompleteProfile: "Complete my profile",
@@ -1527,6 +1535,10 @@ const translations = {
     verificationIdentityHint: "حمّل الوجه الأمامي والخلفي للبطاقة الوطنية، أو ملف PDF واضح. الوثيقة تبقى سرية ولا تراجعها إلا إدارة LocaHome.",
     verificationHost: "طلب صفة مضيف Hôte",
     verificationHostHint: "أرفق وثيقة الهوية وإثبات الملكية أو تفويضاً بالكراء. وبالنسبة للفنادق والإيواء السياحي، أرفق التراخيص المطلوبة حسب النشاط.",
+    hostApplicationReady: "تم التحقق من هويتك. يمكنك الآن طلب صفة مضيف عبر إرسال الوثائق المطلوبة.",
+    hostApplicationPending: "طلب صفة المضيف ديالك كيتراجع دابا من طرف LocaHome. النشر ممنوع حتى تتم الموافقة عليه.",
+    hostApplicationApproved: "تمت الموافقة على صفة المضيف. يمكنك الآن نشر عقاراتك.",
+    hostListingApprovalRequired: "خاص التحقق من الهوية والموافقة على طلب صفة المضيف قبل نشر أي إعلان.",
     verificationHostFilesLimit: "لطلب صفة المضيف، أرفق وثيقتين على الأقل و5 وثائق كحد أقصى.",
     verificationProfileIncomplete: "أكمل ملفك الشخصي (الاسم والهاتف والمدينة والعمر ورقم البطاقة الوطنية) قبل طلب صفة المضيف. يجب أن يكون عمرك 18 سنة على الأقل.",
     verificationCompleteProfile: "إكمال ملفي الشخصي",
@@ -2881,6 +2893,8 @@ function DashboardTrustCenter({ userId, t, bookingTrustError, onCompleteProfile 
   const [verificationPropertyId, setVerificationPropertyId] = useState("");
   const [verificationFiles, setVerificationFiles] = useState([]);
   const [verificationRequests, setVerificationRequests] = useState([]);
+  const [identityVerified, setIdentityVerified] = useState(false);
+  const [hostApproved, setHostApproved] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
   const [adminData, setAdminData] = useState(null);
   const [loadedUserId, setLoadedUserId] = useState(null);
@@ -2902,6 +2916,24 @@ function DashboardTrustCenter({ userId, t, bookingTrustError, onCompleteProfile 
       );
       if (requestError) throw requestError;
       setVerificationRequests(requestData || []);
+      const { data: profileStatus, error: profileStatusError } = await supabase
+        .from("profiles")
+        .select("identity_verified_at, verified_at, roles")
+        .eq("id", userId)
+        .maybeSingle();
+      if (profileStatusError) throw profileStatusError;
+      const nextIdentityVerified = Boolean(profileStatus?.identity_verified_at);
+      const nextHostApproved = Boolean(
+        profileStatus?.verified_at
+        && Array.isArray(profileStatus?.roles)
+        && profileStatus.roles.includes("owner")
+      );
+      setIdentityVerified(nextIdentityVerified);
+      setHostApproved(nextHostApproved);
+      if (!nextIdentityVerified || nextHostApproved
+        || requestData?.some((request) => request.verification_type === "host" && request.status === "pending")) {
+        setVerificationType("identity");
+      }
       setError("");
     } catch (loadError) {
       setError(t.trustDataError + loadError.message);
@@ -3168,15 +3200,41 @@ function DashboardTrustCenter({ userId, t, bookingTrustError, onCompleteProfile 
                 value={verificationType}
                 onChange={(event) => setVerificationType(event.target.value)}
               >
-                <option value="host">{t.verificationHost}</option>
+                {identityVerified && !hostApproved && (
+                  <option value="host">{t.verificationHost}</option>
+                )}
                 <option value="identity">{t.verificationIdentity}</option>
-                <option value="property">{t.verificationProperty}</option>
+                {hostApproved && (
+                  <option value="property">{t.verificationProperty}</option>
+                )}
               </select>
             </label>
+            {identityVerified && !hostApproved && !verificationRequests.some(
+              (request) => request.verification_type === "host" && request.status === "pending"
+            ) && (
+              <div className="verification-host-requirements">
+                <p>{t.hostApplicationReady}</p>
+                <button
+                  className="secondary verification-profile-button"
+                  type="button"
+                  onClick={() => setVerificationType("host")}
+                >
+                  {t.verificationHost}
+                </button>
+              </div>
+            )}
+            {hostApproved && (
+              <p className="trust-inline-success" role="status">{t.hostApplicationApproved}</p>
+            )}
+            {verificationRequests.some(
+              (request) => request.verification_type === "host" && request.status === "pending"
+            ) && (
+              <p className="verification-host-requirements" role="status">{t.hostApplicationPending}</p>
+            )}
             {verificationType === "identity" && (
               <p className="verification-host-requirements">{t.verificationIdentityHint}</p>
             )}
-            {verificationType === "host" && (
+            {verificationType === "host" && identityVerified && !hostApproved && (
               <>
                 <p className="verification-host-requirements">{t.verificationHostHint}</p>
                 <button className="secondary verification-profile-button" type="button" onClick={onCompleteProfile}>
@@ -7440,7 +7498,30 @@ function App() {
     await copyPropertyLink(property);
   }
 
-  function openPropertyForm() {
+  async function openPropertyForm() {
+    if (!requireLogin()) return;
+    if (!supabase || !user?.id) return;
+    try {
+      const { data: hostProfile, error: hostProfileError } = await supabase
+        .from("profiles")
+        .select("identity_verified_at, verified_at, roles")
+        .eq("id", user.id)
+        .maybeSingle();
+      if (hostProfileError) throw hostProfileError;
+      const canPublish = Boolean(
+        hostProfile?.identity_verified_at
+        && hostProfile?.verified_at
+        && Array.isArray(hostProfile?.roles)
+        && hostProfile.roles.includes("owner")
+      );
+      if (!canPublish) {
+        openIdentityVerification();
+        return;
+      }
+    } catch (eligibilityError) {
+      setPropertyFormError(t.hostListingApprovalRequired + " " + eligibilityError.message);
+      return;
+    }
     clearPropertyPhotoPreviews();
     setEditingPropertyId(null);
     setForm({ ...emptyPropertyForm, country: profile?.country || "Morocco" });
@@ -7692,6 +7773,21 @@ function App() {
     let photoUploadPending = false;
 
     try {
+      if (editingPropertyId === null) {
+        const { data: hostProfile, error: hostProfileError } = await supabase
+          .from("profiles")
+          .select("identity_verified_at, verified_at, roles")
+          .eq("id", user.id)
+          .maybeSingle();
+        if (hostProfileError) throw hostProfileError;
+        const canPublish = Boolean(
+          hostProfile?.identity_verified_at
+          && hostProfile?.verified_at
+          && Array.isArray(hostProfile?.roles)
+          && hostProfile.roles.includes("owner")
+        );
+        if (!canPublish) throw new Error(t.hostListingApprovalRequired);
+      }
       const photoUrls = [];
       for (const photo of propertyPhotos) {
         if (photo.file) {
