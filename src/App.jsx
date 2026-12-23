@@ -74,7 +74,8 @@ const translations = {
     bookingRequests: "Demandes de réservation",
     noActiveStays: "Aucun séjour actif ou à venir.",
     noBookingRequests: "Aucune demande en attente.",
-    messagesAndNotifications: "Messages et notifications",
+    messagesAndNotifications: "Messages",
+    myBookings: "Mes réservations",
     profileSettings: "Profil et paramètres",
     listed: "Biens publiés", saved: "Favoris enregistrés",
     contacts: "Demandes de contact", myProperties: "Biens disponibles",
@@ -605,7 +606,8 @@ const translations = {
     bookingRequests: "Booking requests",
     noActiveStays: "No active or upcoming stays.",
     noBookingRequests: "No pending requests.",
-    messagesAndNotifications: "Messages and notifications",
+    messagesAndNotifications: "Messages",
+    myBookings: "My bookings",
     profileSettings: "Profile and settings",
     listed: "Listed properties", saved: "Saved favorites",
     contacts: "Contact requests", myProperties: "Available properties",
@@ -1135,7 +1137,8 @@ const translations = {
     bookingRequests: "طلبات الحجز",
     noActiveStays: "لا توجد إقامات جارية أو قادمة.",
     noBookingRequests: "لا توجد طلبات قيد الانتظار.",
-    messagesAndNotifications: "الرسائل والإشعارات",
+    messagesAndNotifications: "الرسائل",
+    myBookings: "حجوزاتي",
     profileSettings: "الملف الشخصي والإعدادات",
     listed: "العقارات المنشورة", saved: "المفضلة المحفوظة",
     contacts: "طلبات التواصل", myProperties: "العقارات المتاحة",
@@ -6605,6 +6608,7 @@ function App() {
       const markedRead = await markNotificationAsRead(notification);
       setNotificationPanelOpen(!markedRead);
       setSelectedConversationId(conversation.id);
+      setAppView("manage-messages");
       navigateToHome("#messages");
     } catch (error) {
       setNotificationsError(t.notificationOpenError + error.message);
@@ -6652,6 +6656,7 @@ function App() {
 
       setFocusedBookingId(String(notification.booking_id));
       setBookingRefreshTick((current) => current + 1);
+      setAppView("manage-bookings");
       const markedRead = await markNotificationAsRead(notification);
       setNotificationPanelOpen(!markedRead);
       if (propertyRouteId !== null) {
@@ -7044,9 +7049,9 @@ function App() {
   const upcomingStayEntries = dashboardBookingEntries.filter(({ booking }) =>
     booking.status === "accepted" && booking.check_in > today
   );
-  const pendingRequestEntries = dashboardBookingEntries.filter(({ booking }) =>
-    booking.status === "pending"
-  );
+  const pendingRequestEntries = ownerBookings
+    .filter((booking) => booking.status === "pending")
+    .map((booking) => ({ booking, ownerView: true }));
   const bookingHistoryEntries = dashboardBookingEntries.filter(({ booking }) =>
     booking.status !== "pending"
     && !(booking.status === "accepted" && booking.check_out > today)
@@ -8689,8 +8694,9 @@ function App() {
               <nav className="dashboard-nav" aria-label={t.dashboardNavigation}>
                 {(canManageListings || canRequestRentalBookings) && (
                   <>
+                    <a href="#bookings" onClick={(event) => { event.preventDefault(); setAppView("manage-bookings"); }}><span aria-hidden="true">▤</span>{t.myBookings}</a>
+                    {canManageListings && <a href="#booking-requests" onClick={(event) => { event.preventDefault(); setAppView("manage-requests"); }}><span aria-hidden="true">↗</span>{t.bookingRequests}</a>}
                     <a href="#stays" onClick={(event) => { event.preventDefault(); setAppView("manage-stays"); }}><span aria-hidden="true">◷</span>{t.upcomingAndActive}</a>
-                    <a href="#booking-requests" onClick={(event) => { event.preventDefault(); setAppView("manage-requests"); }}><span aria-hidden="true">↗</span>{t.bookingRequests}</a>
                     {bookingHistoryEntries.length > 0 && (
                       <a href="#booking-history" onClick={(event) => { event.preventDefault(); setAppView("manage-history"); }}>
                         <span aria-hidden="true">▤</span>{t.bookingHistory}
@@ -8706,7 +8712,7 @@ function App() {
                   }}
                 >
                   <span aria-hidden="true">✉</span>
-                  {t.messagesAndNotifications}
+                  {t.messages}
                   {unreadMessageCount > 0 && (
                     <span className="dashboard-nav-count">
                       {unreadMessageCount > 99 ? "99+" : unreadMessageCount}
@@ -8791,14 +8797,14 @@ function App() {
                 </section>
               )}
 
-              {canManageListings && (appView === "manage" || appView === "manage-settings") && (
+              {canManageListings && appView === "manage-settings" && (
                 <HostSettings supabase={supabase} user={user} lang={lang} />
               )}
 
-              {(appView === "manage" || appView === "manage-trust") && renderProfileSection()}
+              {appView === "manage-trust" && renderProfileSection()}
 
 
-              {canManageListings && (appView === "manage" || appView === "manage-listings") && (
+              {canManageListings && appView === "manage-listings" && (
                 <div
                   className="dashboard-role-section dashboard-listings-section"
                   id="properties-dashboard"
@@ -8904,7 +8910,25 @@ function App() {
                 </div>
               )}
 
-              {(canManageListings || canRequestRentalBookings) && (appView === "manage" || appView === "manage-stays") && (
+              {canRequestRentalBookings && appView === "manage-bookings" && (
+                <section className="dashboard-role-section dashboard-bookings-page" id="bookings">
+                  <div className="dashboard-heading">
+                    <div>
+                      <h3>{t.myBookings}</h3>
+                      <p>{lang === "ar" ? "جميع طلبات الحجوزات التي أرسلتها وحالة كل واحدة." : lang === "en" ? "All booking requests you have sent and their current status." : "Toutes les demandes que vous avez envoyées et leur statut."}</p>
+                    </div>
+                    <button className="secondary dashboard-refresh" type="button" disabled={bookingsLoading} onClick={() => setBookingRefreshTick((current) => current + 1)}>{t.tryAgain}</button>
+                  </div>
+                  {bookingsError && <p className="availability-error" role="alert">{bookingsError}</p>}
+                  {trustDataError && <p className="availability-error" role="alert">{trustDataError}</p>}
+                  {bookingsLoading ? <p className="availability-state" role="status">{t.loading}</p> :
+                    tenantBookings.length > 0
+                      ? renderBookingCards(tenantBookings.map((booking) => ({ booking, ownerView: false })))
+                      : <p className="dashboard-empty">{t.noBookings}</p>}
+                </section>
+              )}
+
+              {(canManageListings || canRequestRentalBookings) && appView === "manage-stays" && (
                   <section
                     className="dashboard-role-section dashboard-stays-section"
                     id="stays"
@@ -8921,7 +8945,7 @@ function App() {
                   </section>
               )}
 
-              {(canManageListings || canRequestRentalBookings) && (appView === "manage" || appView === "manage-requests") && (
+              {canManageListings && appView === "manage-requests" && (
                   <section
                     className="dashboard-role-section dashboard-requests-section"
                     id="booking-requests"
@@ -8939,7 +8963,7 @@ function App() {
                   </section>
               )}
 
-              {(canManageListings || canRequestRentalBookings) && (appView === "manage" || appView === "manage-history") && bookingHistoryEntries.length > 0 && (
+              {(canManageListings || canRequestRentalBookings) && appView === "manage-history" && bookingHistoryEntries.length > 0 && (
                     <section
                       className="dashboard-role-section dashboard-history-section"
                       id="booking-history"
@@ -8951,7 +8975,7 @@ function App() {
                     </section>
               )}
 
-              {canReviewSavedProperties && (appView === "manage" || appView === "manage-favorites") && (
+              {canReviewSavedProperties && appView === "manage-favorites" && (
                 <div
                   className="dashboard-role-section dashboard-favorites-section"
                   id="favorites-dashboard"
@@ -8986,7 +9010,7 @@ function App() {
 
 
 
-              {(appView === "manage" || appView === "manage-messages") && (
+              {appView === "manage-messages" && (
               <section className="dashboard-role-section messaging-section" id="messages">
                 <div className="dashboard-heading">
                   <h3>{t.messagesAndNotifications}</h3>
