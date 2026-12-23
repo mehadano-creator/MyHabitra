@@ -373,7 +373,7 @@ export default function HotelOwnerDashboard({ supabase, user, lang = "fr", baseT
         {loading && <p role="status">{t.loading || "Loading..."}</p>}
         {error && <p className="hotel-feedback error" role="alert">{error}</p>}
         {notice && <p className="hotel-feedback success" role="status">{notice}</p>}
-        {!loading && !hotel && <p className="hotel-feedback">{isArabic ? "مازال ما سجلتيش فندق. تقدر تضيفه من إدارة العقارات." : isEnglish ? "No hotel profile yet. Create one from property management." : "Aucun hôtel enregistré. Créez votre établissement depuis la gestion des annonces."}</p>}
+        {!loading && !hotel && <p className="hotel-feedback">{isArabic ? "مازال ما سجلتيش فندق. دخل لصفحة «فندقي» باش تنشئ المؤسسة وتضيف الغرف." : isEnglish ? "No hotel profile yet. Open My hotel to create your property and add rooms." : "Aucun hôtel enregistré. Ouvrez « Mon hôtel » pour créer votre établissement et ajouter des chambres."}</p>}
         {!loading && hotel && bookings.length === 0 && <p className="hotel-feedback">{t.noReservations || (isArabic ? "لا توجد حجوزات فندقية حالياً." : "No hotel reservations yet.")}</p>}
         {hotel && bookings.length > 0 && (
           <div className="hotel-owner-bookings">
