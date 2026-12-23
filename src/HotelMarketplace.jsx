@@ -150,7 +150,7 @@ export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = 
       const matchesFavorites = !showFavorites || favorites.map(String).includes(favoriteKey);
       return matchesDestination && matchesFavorites;
     });
-  }, [hotels, destination, sharedStayType]);
+  }, [hotels, destination, sharedStayType, favorites, showFavorites]);
 
   const selectedRoomType = selectedHotel?.hotel_room_types?.find((item) => item.id === selectedRoomTypeId);
   const selectedRooms = selectedHotel?.hotel_rooms?.filter((item) => selectedRoomIds.includes(item.id)) || [];
