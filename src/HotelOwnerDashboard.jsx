@@ -1,9 +1,18 @@
 import { useEffect, useState } from "react";
 import { hotelTranslations } from "./hotelTranslations.js";
 
+const SUPPORTED_CURRENCIES = [
+  "AED", "ARS", "AUD", "BDT", "BHD", "BRL", "CAD", "CHF", "CLP", "CNY",
+  "COP", "CZK", "DKK", "DZD", "EGP", "EUR", "GBP", "GHS", "HKD", "HUF",
+  "IDR", "ILS", "INR", "IQD", "JOD", "JPY", "KES", "KRW", "KWD", "MAD",
+  "MXN", "MYR", "NGN", "NOK", "NPR", "NZD", "OMR", "PEN", "PHP", "PKR",
+  "PLN", "QAR", "RON", "SAR", "SEK", "SGD", "THB", "TND", "TRY", "TWD",
+  "TZS", "UAH", "UGX", "USD", "VND", "XOF", "XAF", "ZAR"
+];
+
 const emptyHotel = {
-  name: "", description: "", address: "", city: "", country: "Morocco",
-  currency: "MAD", category: "hotel", room_management_mode: "room_types",
+  name: "", description: "", address: "", city: "", country: "",
+  currency: "", category: "hotel", room_management_mode: "room_types",
   booking_mode: "request_to_book"
 };
 
@@ -113,7 +122,7 @@ export default function HotelOwnerDashboard({ supabase, user, lang = "fr", baseT
         name: hotelDraft.name.trim(),
         address: hotelDraft.address.trim(),
         city: hotelDraft.city.trim(),
-        country: hotelDraft.country.trim() || "Morocco"
+        country: hotelDraft.country.trim()
       });
       if (insertError) throw insertError;
       setNotice(t.hotelCreatedPending || "Hotel submitted for verification.");
@@ -132,7 +141,7 @@ export default function HotelOwnerDashboard({ supabase, user, lang = "fr", baseT
       description: hotel?.description || "",
       address: hotel?.address || "",
       city: hotel?.city || "",
-      country: hotel?.country || "Morocco",
+      country: hotel?.country || "",
       currency: hotel?.currency || "MAD",
       category: hotel?.category || "hotel",
       room_management_mode: hotel?.room_management_mode || "room_types",
@@ -157,7 +166,7 @@ export default function HotelOwnerDashboard({ supabase, user, lang = "fr", baseT
           description: hotelEditDraft.description.trim() || null,
           address: hotelEditDraft.address.trim(),
           city: hotelEditDraft.city.trim(),
-          country: hotelEditDraft.country.trim() || "Morocco",
+          country: hotelEditDraft.country.trim(),
           currency: hotelEditDraft.currency,
           category: hotelEditDraft.category,
           room_management_mode: hotelEditDraft.room_management_mode,
@@ -493,7 +502,7 @@ export default function HotelOwnerDashboard({ supabase, user, lang = "fr", baseT
           <div className="hotel-owner-grid">
             <label>{t.city || "City"}<input required value={hotelDraft.city} onChange={(e) => setHotelDraft({ ...hotelDraft, city: e.target.value })} /></label>
             <label>{t.country || "Country"}<input required value={hotelDraft.country} onChange={(e) => setHotelDraft({ ...hotelDraft, country: e.target.value })} /></label>
-            <label>{t.currency || "Currency"}<select value={hotelDraft.currency} onChange={(e) => setHotelDraft({ ...hotelDraft, currency: e.target.value })}><option value="MAD">MAD</option><option value="EUR">EUR</option></select></label>
+            <label>{t.currency || "Currency"}<select required value={hotelDraft.currency} onChange={(e) => setHotelDraft({ ...hotelDraft, currency: e.target.value })}><option value="">{t.selectCurrency || "Select currency"}</option>{SUPPORTED_CURRENCIES.map((code) => <option key={code} value={code}>{code}</option>)}</select></label>
             <label>{t.hotelCategory || "Category"}<select value={hotelDraft.category} onChange={(e) => setHotelDraft({ ...hotelDraft, category: e.target.value })}><option value="hotel">Hotel</option><option value="riad">Riad</option><option value="guesthouse">Guest house</option><option value="resort">Resort</option><option value="boutique_hotel">Boutique hotel</option><option value="serviced_apartment">Serviced apartment</option></select></label>
             <label>{t.roomManagementMode || "Room management"}<select value={hotelDraft.room_management_mode} onChange={(e) => setHotelDraft({ ...hotelDraft, room_management_mode: e.target.value })}><option value="room_types">{t.roomTypes || "Room types"}</option><option value="individual_rooms">{t.individualRooms || "Individual rooms"}</option></select></label>
             <label>{t.bookingMode || "Booking mode"}<select value={hotelDraft.booking_mode} onChange={(e) => setHotelDraft({ ...hotelDraft, booking_mode: e.target.value })}><option value="request_to_book">{t.requestToBook || "Request to book"}</option><option value="instant">{t.instantBooking || "Instant booking"}</option><option value="both">{t.bothBookingModes || "Both"}</option></select></label>
@@ -523,7 +532,7 @@ export default function HotelOwnerDashboard({ supabase, user, lang = "fr", baseT
                 <div className="hotel-owner-grid">
                   <label>{t.city || "City"}<input required value={hotelEditDraft.city} onChange={(e) => setHotelEditDraft({ ...hotelEditDraft, city: e.target.value })} /></label>
                   <label>{t.country || "Country"}<input required value={hotelEditDraft.country} onChange={(e) => setHotelEditDraft({ ...hotelEditDraft, country: e.target.value })} /></label>
-                  <label>{t.currency || "Currency"}<select value={hotelEditDraft.currency} onChange={(e) => setHotelEditDraft({ ...hotelEditDraft, currency: e.target.value })}><option value="MAD">MAD</option><option value="EUR">EUR</option></select></label>
+                  <label>{t.currency || "Currency"}<select required value={hotelEditDraft.currency} onChange={(e) => setHotelEditDraft({ ...hotelEditDraft, currency: e.target.value })}><option value="">{t.selectCurrency || "Select currency"}</option>{SUPPORTED_CURRENCIES.map((code) => <option key={code} value={code}>{code}</option>)}</select></label>
                   <label>{t.hotelCategory || "Category"}<select value={hotelEditDraft.category} onChange={(e) => setHotelEditDraft({ ...hotelEditDraft, category: e.target.value })}><option value="hotel">Hotel</option><option value="riad">Riad</option><option value="guesthouse">Guest house</option><option value="resort">Resort</option><option value="boutique_hotel">Boutique hotel</option><option value="serviced_apartment">Serviced apartment</option></select></label>
                   <label>{t.bookingMode || "Booking mode"}<select value={hotelEditDraft.booking_mode} onChange={(e) => setHotelEditDraft({ ...hotelEditDraft, booking_mode: e.target.value })}><option value="request_to_book">{t.requestToBook || "Request to book"}</option><option value="instant">{t.instantBooking || "Instant booking"}</option><option value="both">{t.bothBookingModes || "Both"}</option></select></label>
                 </div>
