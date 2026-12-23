@@ -711,7 +711,7 @@ export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = 
               hotel={hotel}
               favorite={favorites.map(String).includes(String(hotel.id))}
               onSelect={setSelectedHotel}
-              onToggleFavorite={() => onToggleFavorite?.(hotel.id)}
+              onToggleFavorite={() => onToggleFavorite?.(hotel.id, "hotel")}
               lang={lang}
               t={t}
               formatPrice={(price) => Number(price).toLocaleString() + " " + hotel.currency}
