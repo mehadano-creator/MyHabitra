@@ -1,4 +1,4 @@
-name = "locahome"
+name = "applocahome"
 main = "src/worker.js"
 compatibility_date = "2025-01-01"
 
