@@ -16,6 +16,7 @@ import "./locahome-theme.css";
 import "./locahome-experience.css";
 import "./locahome-signature.css";
 import "./locahome-homepage-fix.css";
+import "./locahome-final-polish.css";
 
 const SUPPORTED_CURRENCIES = [
   "AED", "AFN", "AMD", "ARS", "AUD", "AZN", "BDT", "BGN", "BHD", "BIF",
