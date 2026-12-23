@@ -8529,6 +8529,22 @@ function App() {
             onVerifyIdentity={openIdentityVerification}
             onSubmitReport={submitMarketplaceReport}
           />
+        ) : appView === "manage-hotels" ? (
+          <section className="dashboard-section dashboard-hotel-management-page" id="my-hotel">
+            <div className="dashboard-role-section">
+              <div className="dashboard-heading">
+                <div>
+                  <p className="eyebrow">{lang === "ar" ? "فضاء أصحاب الفنادق" : lang === "en" ? "HOTEL OWNER SPACE" : "ESPACE HÔTELIER"}</p>
+                  <h2>{lang === "ar" ? "إضافة وإدارة الفندق أو الرياض" : lang === "en" ? "Add and manage your hotel or riad" : "Ajouter et gérer votre hôtel ou riad"}</h2>
+                  <p>{lang === "ar" ? "عمّر الاستمارة لتسجيل مؤسستك وإضافة الغرف." : lang === "en" ? "Complete the form to register your property and add rooms." : "Remplissez le formulaire pour enregistrer votre établissement et ajouter les chambres."}</p>
+                </div>
+                <button type="button" className="secondary" onClick={() => { setAppView("home"); window.history.pushState(null, "", "/#dashboard"); window.setTimeout(() => document.getElementById("dashboard")?.scrollIntoView({ behavior: "smooth", block: "start" }), 100); }}>
+                  {lang === "ar" ? "رجوع" : lang === "en" ? "Back" : "Retour"}
+                </button>
+              </div>
+              <HotelOwnerDashboard key={`hotel-owner-standalone-${user?.id || "guest"}`} supabase={supabase} user={user} lang={lang} baseT={t} />
+            </div>
+          </section>
         ) : (
           <>
         <section className="hero" id="home">
