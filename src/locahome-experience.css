@@ -668,3 +668,36 @@
   .app[data-view="explore"] .properties-section,
   .app[data-view="favorites"] .properties-section { width:calc(100% - 24px); }
 }
+
+
+/* Independent dashboard destinations: each management tool opens on its own. */
+.app[data-view^="manage-"] .dashboard-section > .dashboard-welcome,
+.app[data-view^="manage-"] .dashboard-section > .dashboard-nav { display:flex; }
+.app[data-view^="manage-"] .dashboard-section > :not(.dashboard-welcome):not(.dashboard-nav) { display:none !important; }
+.app[data-view="manage-stays"] #dashboard > #stays,
+.app[data-view="manage-requests"] #dashboard > #booking-requests,
+.app[data-view="manage-history"] #dashboard > #booking-history,
+.app[data-view="manage-listings"] #dashboard > #properties-dashboard,
+.app[data-view="manage-favorites"] #dashboard > #favorites-dashboard,
+.app[data-view="manage-messages"] #dashboard > #messages,
+.app[data-view="manage-settings"] #dashboard > #host-settings,
+.app[data-view="manage-trust"] #dashboard > #trust-center,
+.app[data-view="manage-stays"] #dashboard > #stays *,
+.app[data-view="manage-requests"] #dashboard > #booking-requests *,
+.app[data-view="manage-history"] #dashboard > #booking-history *,
+.app[data-view="manage-listings"] #dashboard > #properties-dashboard *,
+.app[data-view="manage-favorites"] #dashboard > #favorites-dashboard *,
+.app[data-view="manage-messages"] #dashboard > #messages *,
+.app[data-view="manage-settings"] #dashboard > #host-settings *,
+.app[data-view="manage-trust"] #dashboard > #trust-center * { display:revert; }
+.app[data-view^="manage-"] .dashboard-section { display:block !important; }
+.app[data-view^="manage-"] .dashboard-section > .dashboard-welcome,
+.app[data-view^="manage-"] .dashboard-section > .dashboard-nav { display:flex !important; }
+.app[data-view="manage-stays"] #stays,
+.app[data-view="manage-requests"] #booking-requests,
+.app[data-view="manage-history"] #booking-history,
+.app[data-view="manage-listings"] #properties-dashboard,
+.app[data-view="manage-favorites"] #favorites-dashboard,
+.app[data-view="manage-messages"] #messages,
+.app[data-view="manage-settings"] #host-settings,
+.app[data-view="manage-trust"] #trust-center { display:block !important; }
