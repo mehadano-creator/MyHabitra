@@ -3879,6 +3879,9 @@ function PropertyDetailPage({
   favorites,
   userId,
   contactError,
+  contactPreview,
+  onContinueContact,
+  onCloseContactPreview,
   shareMessage,
   conversationOpening,
   lang,
@@ -4371,6 +4374,42 @@ function PropertyDetailPage({
                   >
                     {conversationOpening ? t.contactingOwner : t.contactOwner}
                   </button>
+                  {contactPreview?.property?.id === property.id && (
+                    <div className="contact-preview-card" role="status">
+                      <div className="contact-preview-property">
+                        {getPropertyImageUrls(property)[0] ? (
+                          <img src={getPropertyImageUrls(property)[0]} alt={property.title || t.unknownProperty} />
+                        ) : (
+                          <div className="contact-preview-image-fallback">⌂</div>
+                        )}
+                        <div>
+                          <strong>{property.title || t.unknownProperty}</strong>
+                          <span>{[property.city, property.country].filter(Boolean).join(", ")}</span>
+                          <b>{formatPropertyPrice(property, formatPrice, t)}</b>
+                        </div>
+                      </div>
+                      <div className="contact-preview-host">
+                        <UserAvatar
+                          url={contactPreview.ownerProfile?.avatar_url}
+                          name={contactPreview.ownerProfile?.full_name || (lang === "ar" ? "المضيف" : lang === "en" ? "Host" : "Hôte")}
+                          className="conversation-avatar"
+                          unknownLabel={lang === "ar" ? "المضيف" : lang === "en" ? "Host" : "Hôte"}
+                        />
+                        <div>
+                          <strong>{contactPreview.ownerProfile?.full_name || (lang === "ar" ? "المضيف" : lang === "en" ? "Host" : "Hôte")}</strong>
+                          <span>{lang === "ar" ? "يمكنك الآن مراسلته مباشرة" : lang === "en" ? "You can now message the host" : "Vous pouvez maintenant lui écrire"}</span>
+                        </div>
+                      </div>
+                      <div className="contact-preview-actions">
+                        <button className="primary" type="button" onClick={onContinueContact}>
+                          {lang === "ar" ? "ابدأ المحادثة" : lang === "en" ? "Open conversation" : "Ouvrir la conversation"}
+                        </button>
+                        <button className="secondary" type="button" onClick={onCloseContactPreview}>
+                          {lang === "ar" ? "إغلاق" : lang === "en" ? "Close" : "Fermer"}
+                        </button>
+                      </div>
+                    </div>
+                  )}
                   {property.owner_id && (
                     <button
                       className="secondary detail-contact-button"
