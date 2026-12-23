@@ -5632,6 +5632,47 @@ function App() {
     localStorage.setItem("myhabitra_favorites", serializedFavorites);
   }, [favorites]);
 
+  // Merge device favorites into the signed-in account and keep them in sync across devices.
+  useEffect(() => {
+    if (!user?.id || !supabase) return undefined;
+    let active = true;
+    async function syncAccountFavorites() {
+      try {
+        let localIds = [];
+        try {
+          const saved = JSON.parse(localStorage.getItem("locahome_favorites") ?? localStorage.getItem("myhabitra_favorites") ?? "[]");
+          if (Array.isArray(saved)) localIds = [...new Set(saved.map(String))];
+        } catch { localIds = []; }
+        const propertyIds = localIds.filter((id) => /^\\d+$/.test(id)).map(Number);
+        const hotelIds = localIds.filter((id) => /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id));
+        const [savedResult, propertiesResult, hotelsResult] = await Promise.all([
+          supabase.from("user_favorites").select("entity_type, entity_id").eq("user_id", user.id),
+          propertyIds.length ? supabase.from("properties").select("id").in("id", propertyIds) : Promise.resolve({ data: [], error: null }),
+          hotelIds.length ? supabase.from("hotels").select("id").in("id", hotelIds) : Promise.resolve({ data: [], error: null })
+        ]);
+        if (savedResult.error) throw savedResult.error;
+        if (propertiesResult.error) throw propertiesResult.error;
+        if (hotelsResult.error) throw hotelsResult.error;
+        const existing = savedResult.data || [];
+        const existingKeys = new Set(existing.map((item) => `${item.entity_type}:${item.entity_id}`));
+        const legacyRows = [
+          ...(propertiesResult.data || []).map((item) => ({ user_id: user.id, entity_type: "property", entity_id: String(item.id) })),
+          ...(hotelsResult.data || []).map((item) => ({ user_id: user.id, entity_type: "hotel", entity_id: String(item.id) }))
+        ].filter((item) => !existingKeys.has(`${item.entity_type}:${item.entity_id}`));
+        if (legacyRows.length) {
+          const { error: insertError } = await supabase.from("user_favorites").insert(legacyRows);
+          if (insertError && insertError.code !== "23505") throw insertError;
+        }
+        const mergedIds = [...new Set([...localIds, ...existing.map((item) => String(item.entity_id)), ...legacyRows.map((item) => item.entity_id)])];
+        if (active) setFavorites(mergedIds);
+      } catch (error) {
+        console.warn("Account favorites could not be synchronized:", error?.message || error);
+      }
+    }
+    syncAccountFavorites();
+    return () => { active = false; };
+  }, [user?.id, supabase]);
+
   useEffect(() => {
     if (!supabase) {
       return undefined;
@@ -7149,30 +7190,28 @@ function App() {
     }
   }
 
-  const toggleFavorite = (id) => {
+  const toggleFavorite = (id, entityType = "property") => {
     if (id === null || id === undefined || String(id).trim() === "") return;
     const normalizedId = String(id);
+    const normalizedType = entityType === "hotel" ? "hotel" : "property";
     let current = favorites.map(String);
     try {
-      const stored = JSON.parse(
-        localStorage.getItem("locahome_favorites")
-          ?? localStorage.getItem("myhabitra_favorites")
-          ?? "[]"
-      );
-      if (Array.isArray(stored)) {
-        current = [...new Set(stored
-          .filter((value) => value !== null && value !== undefined && String(value).trim() !== "")
-          .map(String))];
-      }
-    } catch {
-      // Keep the in-memory list if the saved value is malformed.
-    }
-    const next = current.includes(normalizedId)
-      ? current.filter((item) => item !== normalizedId)
-      : [...current, normalizedId];
+      const stored = JSON.parse(localStorage.getItem("locahome_favorites") ?? localStorage.getItem("myhabitra_favorites") ?? "[]");
+      if (Array.isArray(stored)) current = [...new Set(stored.filter((value) => value !== null && value !== undefined && String(value).trim() !== "").map(String))];
+    } catch { /* Keep the in-memory favorites if local data is malformed. */ }
+    const removing = current.includes(normalizedId);
+    const next = removing ? current.filter((item) => item !== normalizedId) : [...current, normalizedId];
     localStorage.setItem("locahome_favorites", JSON.stringify(next));
     localStorage.setItem("myhabitra_favorites", JSON.stringify(next));
     setFavorites(next);
+    if (user?.id && supabase) {
+      const request = removing
+        ? supabase.from("user_favorites").delete().eq("user_id", user.id).eq("entity_type", normalizedType).eq("entity_id", normalizedId)
+        : supabase.from("user_favorites").insert({ user_id: user.id, entity_type: normalizedType, entity_id: normalizedId });
+      request.then(({ error }) => {
+        if (error && error.code !== "23505") console.warn("Favorite sync failed:", error.message);
+      });
+    }
   };
 
   function openFavorites() {
