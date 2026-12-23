@@ -247,6 +247,69 @@ export default function HotelOwnerDashboard({ supabase, user, lang = "fr", baseT
     }
   }
 
+  async function addRoomPhotos(table, room, event) {
+    const files = Array.from(event.target.files || []);
+    event.target.value = "";
+    if (!hotel || !files.length) return;
+    const extensions = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
+    if (files.some((file) => !extensions[file.type] || file.size > 10 * 1024 * 1024)) {
+      setError(lang === "ar" ? "استعمل صور JPG أو PNG أو WEBP، بحد أقصى 10 ميغابايت للصورة." : "Use JPG, PNG or WEBP images up to 10 MB each.");
+      return;
+    }
+    setSaving(true);
+    setError("");
+    setNotice("");
+    try {
+      const uploadedUrls = [];
+      for (const file of files) {
+        const objectPath = `${user.id}/hotels/${hotel.id}/${table}/${room.id}/${crypto.randomUUID()}.${extensions[file.type]}`;
+        const { error: uploadError } = await supabase.storage.from("locahome-media").upload(objectPath, file, {
+          cacheControl: "3600", contentType: file.type, upsert: false
+        });
+        if (uploadError) throw uploadError;
+        uploadedUrls.push(supabase.storage.from("locahome-media").getPublicUrl(objectPath).data.publicUrl);
+      }
+      const photos = [...(Array.isArray(room.photos) ? room.photos : []), ...uploadedUrls];
+      const { error: updateError } = await supabase.from(table)
+        .update({ photos })
+        .eq("id", room.id)
+        .eq("hotel_id", hotel.id);
+      if (updateError) throw updateError;
+      setHotel((current) => ({
+        ...current,
+        [table]: (current?.[table] || []).map((item) => item.id === room.id ? { ...item, photos } : item)
+      }));
+      setNotice(lang === "ar" ? "تمت إضافة صور الغرفة." : lang === "fr" ? "Photos de la chambre ajoutées." : "Room photos added.");
+    } catch (err) {
+      setError(err?.message || "Could not upload room photos.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function removeRoomPhoto(table, room, photoUrl) {
+    if (!hotel) return;
+    const photos = (Array.isArray(room.photos) ? room.photos : []).filter((url) => url !== photoUrl);
+    setSaving(true);
+    setError("");
+    try {
+      const { error: updateError } = await supabase.from(table)
+        .update({ photos })
+        .eq("id", room.id)
+        .eq("hotel_id", hotel.id);
+      if (updateError) throw updateError;
+      setHotel((current) => ({
+        ...current,
+        [table]: (current?.[table] || []).map((item) => item.id === room.id ? { ...item, photos } : item)
+      }));
+      setNotice(lang === "ar" ? "تم حذف الصورة من الغرفة." : lang === "fr" ? "Photo retirée de la chambre." : "Room photo removed.");
+    } catch (err) {
+      setError(err?.message || "Could not remove room photo.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
   async function updateRoomPrice(table, room) {
     const label = lang === "ar" ? "الثمن الجديد" : lang === "fr" ? "Nouveau prix" : "New price";
     const value = window.prompt(label, String(room.price_per_night ?? ""));
@@ -504,7 +567,20 @@ export default function HotelOwnerDashboard({ supabase, user, lang = "fr", baseT
               </div>
               <label>{t.description || "Description"}<textarea value={roomDraft.description} onChange={(e) => setRoomDraft({ ...roomDraft, description: e.target.value })} /></label>
               <button className="primary" type="submit" disabled={saving}>{t.addRoomType || "Save room type"}</button>
-              <ul className="hotel-owner-list">{(hotel.hotel_room_types || []).map((item) => <li key={item.id}>{item.name} · {item.total_rooms} · {item.price_per_night} {hotel.currency} <button type="button" className="secondary" disabled={saving} onClick={() => updateRoomPrice("hotel_room_types", item)}>{lang === "ar" ? "تعديل الثمن" : lang === "fr" ? "Modifier le prix" : "Edit price"}</button></li>)}</ul>
+              <ul className="hotel-owner-list">{(hotel.hotel_room_types || []).map((item) => (
+                <li key={item.id}>
+                  <div><strong>{item.name}</strong> · {item.total_rooms} · {item.price_per_night} {hotel.currency}
+                    <button type="button" className="secondary" disabled={saving} onClick={() => updateRoomPrice("hotel_room_types", item)}>{lang === "ar" ? "تعديل الثمن" : lang === "fr" ? "Modifier le prix" : "Edit price"}</button>
+                  </div>
+                  <div className="hotel-owner-photo-grid">
+                    {(item.photos || []).map((url) => <div className="hotel-owner-photo-item" key={url}><img src={url} alt={item.name} loading="lazy" /><button type="button" className="secondary" disabled={saving} onClick={() => removeRoomPhoto("hotel_room_types", item, url)}>{lang === "ar" ? "حذف" : lang === "fr" ? "Supprimer" : "Remove"}</button></div>)}
+                  </div>
+                  <label className="hotel-photo-upload">{lang === "ar" ? "صور هذا النوع من الغرف" : lang === "fr" ? "Photos de ce type de chambre" : "Photos for this room type"}
+                    <input type="file" accept="image/jpeg,image/png,image/webp" multiple disabled={saving} onChange={(event) => addRoomPhotos("hotel_room_types", item, event)} />
+                    <small>JPG, PNG ou WEBP · 10 MB max/photo</small>
+                  </label>
+                </li>
+              ))}</ul>
             </form>
           ) : (
             <form className="hotel-owner-form" onSubmit={createIndividualRoom}>
@@ -517,7 +593,20 @@ export default function HotelOwnerDashboard({ supabase, user, lang = "fr", baseT
               </div>
               <label>{t.description || "Description"}<textarea value={individualRoomDraft.description} onChange={(e) => setIndividualRoomDraft({ ...individualRoomDraft, description: e.target.value })} /></label>
               <button className="primary" type="submit" disabled={saving}>{t.addRoom || "Save room"}</button>
-              <ul className="hotel-owner-list">{(hotel.hotel_rooms || []).map((item) => <li key={item.id}>{item.room_number} · {item.capacity} · {item.price_per_night} {hotel.currency} · {item.status} <button type="button" className="secondary" disabled={saving} onClick={() => updateRoomPrice("hotel_rooms", item)}>{lang === "ar" ? "تعديل الثمن" : lang === "fr" ? "Modifier le prix" : "Edit price"}</button></li>)}</ul>
+              <ul className="hotel-owner-list">{(hotel.hotel_rooms || []).map((item) => (
+                <li key={item.id}>
+                  <div><strong>{item.room_number}</strong> · {item.capacity} · {item.price_per_night} {hotel.currency} · {item.status}
+                    <button type="button" className="secondary" disabled={saving} onClick={() => updateRoomPrice("hotel_rooms", item)}>{lang === "ar" ? "تعديل الثمن" : lang === "fr" ? "Modifier le prix" : "Edit price"}</button>
+                  </div>
+                  <div className="hotel-owner-photo-grid">
+                    {(item.photos || []).map((url) => <div className="hotel-owner-photo-item" key={url}><img src={url} alt={item.room_number} loading="lazy" /><button type="button" className="secondary" disabled={saving} onClick={() => removeRoomPhoto("hotel_rooms", item, url)}>{lang === "ar" ? "حذف" : lang === "fr" ? "Supprimer" : "Remove"}</button></div>)}
+                  </div>
+                  <label className="hotel-photo-upload">{lang === "ar" ? "صور هذه الغرفة" : lang === "fr" ? "Photos de cette chambre" : "Photos for this room"}
+                    <input type="file" accept="image/jpeg,image/png,image/webp" multiple disabled={saving} onChange={(event) => addRoomPhotos("hotel_rooms", item, event)} />
+                    <small>JPG, PNG ou WEBP · 10 MB max/photo</small>
+                  </label>
+                </li>
+              ))}</ul>
             </form>
           )}
 
