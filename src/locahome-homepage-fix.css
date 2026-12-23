@@ -186,3 +186,8 @@
   .app .home-trust-item { gap:7px!important; padding:8px 6px!important; }
   .app .categories-section { padding-inline:14px!important; }
 }
+
+@media(max-width:1050px) {
+  .app .hero .hero-content { position:relative!important; z-index:2!important; }
+  .app .hero .hero-search { position:relative!important; z-index:5!important; inset:auto!important; width:100%!important; margin:22px 0 0!important; }
+}
