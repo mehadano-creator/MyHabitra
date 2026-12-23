@@ -11,6 +11,11 @@ function nightsBetween(checkIn, checkOut) {
   return Math.max(0, Math.round((end - start) / 86400000));
 }
 
+function localDateString() {
+  const now = new Date();
+  return new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+}
+
 function mapHotel(row) {
   const roomTypes = row.hotel_room_types || [];
   const rooms = row.hotel_rooms || [];
@@ -182,6 +187,19 @@ export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = 
       setBookingError(t.selectRoom || "Choose the requested number of rooms.");
       return;
     }
+    const requestedGuests = Math.max(1, Number.parseInt(guests, 10) || 1)
+      + Math.max(0, Number.parseInt(children, 10) || 0);
+    const selectedCapacity = selectedHotel.room_management_mode === "individual_rooms"
+      ? selectedRooms.reduce((sum, room) => sum + Number(room.capacity || 0), 0)
+      : Number(selectedRoomType?.capacity || 0) * roomCount;
+    if (requestedGuests > selectedCapacity) {
+      setBookingError(lang === "ar"
+        ? `عدد الضيوف يفوق سعة الغرف المختارة (${selectedCapacity}).`
+        : lang === "en"
+          ? `The selected rooms can accommodate up to ${selectedCapacity} guests.`
+          : `La capacité des chambres sélectionnées est limitée à ${selectedCapacity} voyageurs.`);
+      return;
+    }
     setBookingBusy(true);
     try {
       const { data: identityProfile, error: identityError } = await supabase
@@ -292,10 +310,10 @@ export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = 
             <h3>{t.bookYourStay || "Book your stay"}</h3>
             <div className="hotel-booking-guest-counts">
               <label>{lang === "ar" ? "تاريخ الوصول" : lang === "en" ? "Check-in" : "Arrivée"}
-                <input type="date" min={new Date().toISOString().slice(0, 10)} value={checkIn} onChange={(event) => { setCheckIn(event.target.value); if (checkOut && event.target.value >= checkOut) setCheckOut(""); }} />
+                <input type="date" min={localDateString()} value={checkIn} onChange={(event) => { setCheckIn(event.target.value); if (checkOut && event.target.value >= checkOut) setCheckOut(""); }} />
               </label>
               <label>{lang === "ar" ? "تاريخ المغادرة" : lang === "en" ? "Check-out" : "Départ"}
-                <input type="date" min={checkIn || new Date().toISOString().slice(0, 10)} value={checkOut} onChange={(event) => setCheckOut(event.target.value)} />
+                <input type="date" min={checkIn || localDateString()} value={checkOut} onChange={(event) => setCheckOut(event.target.value)} />
               </label>
             </div>
             <p>{checkIn && checkOut ? (nights + " " + (t.nights || "nights")) : (t.selectDates || "Choose dates to continue.")}</p>
