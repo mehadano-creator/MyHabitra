@@ -2010,7 +2010,7 @@ function getBookingEstimate(property, checkIn, checkOut) {
 }
 
 function formatBookingPrice(price, currency, lang) {
-  const locale = lang === "fr" ? "fr-FR" : lang === "ar" ? "ar-MA" : "en-US";
+  const locale = ({ fr: "fr-FR", en: "en-US", ar: "ar-MA", de: "de-DE", es: "es-ES", it: "it-IT", pt: "pt-PT", nl: "nl-NL" })[lang] || "fr-FR";
   return new Intl.NumberFormat(locale, {
     style: "currency",
     currency: SUPPORTED_CURRENCIES.includes(currency) ? currency : "MAD",
@@ -2038,7 +2038,7 @@ function formatListingDate(value, lang) {
   if (!value) return "";
   const [year, month, day] = String(value).slice(0, 10).split("-").map(Number);
   const date = new Date(Date.UTC(year, month - 1, day));
-  const locale = lang === "fr" ? "fr-FR" : lang === "ar" ? "ar-MA" : "en-US";
+  const locale = ({ fr: "fr-FR", en: "en-US", ar: "ar-MA", de: "de-DE", es: "es-ES", it: "it-IT", pt: "pt-PT", nl: "nl-NL" })[lang] || "fr-FR";
   return new Intl.DateTimeFormat(locale, {
     dateStyle: "medium",
     timeZone: "UTC"
@@ -2135,7 +2135,7 @@ function AvailabilityCalendar({
 }) {
   const [month, setMonth] = useState(initialAvailabilityCalendarMonth);
   const isArabic = lang === "ar";
-  const locale = lang === "fr" ? "fr-FR" : lang === "ar" ? "ar-MA" : "en-US";
+  const locale = ({ fr: "fr-FR", en: "en-US", ar: "ar-MA", de: "de-DE", es: "es-ES", it: "it-IT", pt: "pt-PT", nl: "nl-NL" })[lang] || "fr-FR";
   const monthName = new Intl.DateTimeFormat(locale, {
     month: "long",
     year: "numeric"
@@ -2242,7 +2242,7 @@ function BookingDatePicker({
   t
 }) {
   const [month, setMonth] = useState(initialAvailabilityCalendarMonth);
-  const locale = lang === "fr" ? "fr-FR" : lang === "ar" ? "ar-MA" : "en-US";
+  const locale = ({ fr: "fr-FR", en: "en-US", ar: "ar-MA", de: "de-DE", es: "es-ES", it: "it-IT", pt: "pt-PT", nl: "nl-NL" })[lang] || "fr-FR";
   const monthName = new Intl.DateTimeFormat(locale, {
     month: "long",
     year: "numeric"
@@ -5145,7 +5145,7 @@ function App() {
   useEffect(() => {
     localStorage.setItem("locahome_language", lang);
     localStorage.removeItem("myhabitra_language");
-    document.documentElement.lang = lang === "ar" ? "ar-MA" : lang === "fr" ? "fr" : "en";
+    document.documentElement.lang = ({ fr: "fr-FR", en: "en", ar: "ar-MA", de: "de-DE" })[lang] || "fr-FR";
     document.documentElement.dir = isArabic ? "rtl" : "ltr";
   }, [lang, isArabic]);
 
@@ -8740,10 +8740,10 @@ function App() {
                 }}
                 aria-label={t.footerLanguage}
               >
-                <option value="fr">🇫🇷 Français</option>
-                <option value="en">🇬🇧 English</option>
-                <option value="ar">🇲🇦 العربية</option>
-              <option value="de">🇩🇪 Deutsch</option>
+                <option value="fr">Français</option>
+                <option value="en">English</option>
+                <option value="ar">العربية</option>
+              <option value="de">Deutsch</option>
               </select>
               <span className="language-picker-chevron" aria-hidden="true">⌄</span>
             </div>
@@ -10853,10 +10853,10 @@ function App() {
               value={lang}
               onChange={(event) => setLang(event.target.value)}
             >
-              <option value="fr">🇫🇷 Français</option>
-              <option value="en">🇬🇧 English</option>
-              <option value="ar">🇲🇦 العربية</option>
-              <option value="de">🇩🇪 Deutsch</option>
+              <option value="fr">Français</option>
+              <option value="en">English</option>
+              <option value="ar">العربية</option>
+              <option value="de">Deutsch</option>
             </select>
             <span className="language-picker-chevron" aria-hidden="true">⌄</span>
           </div>
