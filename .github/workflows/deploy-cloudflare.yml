@@ -34,6 +34,9 @@ jobs:
       - name: Lint project
         run: npm run lint
 
+      - name: Run automated tests
+        run: npm test
+
       - name: Build Vite application
         run: npm run build
         env:
