@@ -7736,6 +7736,18 @@ function App() {
                 )}
               </>
             )}
+            {user && canManageListings && (
+              <button
+                className="my-posts-nav"
+                type="button"
+                onClick={() => {
+                  setAppView("manage-listings");
+                  navigateToHome("#dashboard");
+                }}
+              >
+                {lang === "ar" ? "منشوراتي" : lang === "en" ? "My posts" : "Mes posts"}
+              </button>
+            )}
             {user && (
               <button
                 className="profile-nav"
