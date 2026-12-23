@@ -15,7 +15,7 @@
   "categories": ["travel", "lifestyle"],
   "icons": [
     {
-      "src": "/locahome-mark.svg",
+      "src": "/locahome-mark.svg?v=2",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"
