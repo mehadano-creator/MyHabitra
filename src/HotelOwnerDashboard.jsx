@@ -43,7 +43,7 @@ const emptyHotel = {
 const emptyRoom = { name: "", description: "", capacity: "2", beds: "1", price_per_night: "", total_rooms: "1" };
 const emptyIndividualRoom = { room_number: "", description: "", capacity: "2", beds: "1", price_per_night: "" };
 
-export default function HotelOwnerDashboard({ supabase, user, lang = "fr", baseT = {}, bookingsOnly = false }) {
+export default function HotelOwnerDashboard({ supabase, user, lang = "fr", baseT = {}, bookingsOnly = false, preferredHotelId = null }) {
   const t = { ...(hotelTranslations[lang] || hotelTranslations.fr), ...baseT };
   const [hotel, setHotel] = useState(null);
   const [hotels, setHotels] = useState([]);
@@ -141,7 +141,7 @@ export default function HotelOwnerDashboard({ supabase, user, lang = "fr", baseT
         setBookings([]);
       } else {
         const rows = data || [];
-        const selected = rows[0] || null;
+        const selected = rows.find((item) => item.id === preferredHotelId) || rows[0] || null;
         setHotels(rows);
         setHotel(selected);
         setSelectedHotelId(selected?.id || "");
@@ -161,7 +161,7 @@ export default function HotelOwnerDashboard({ supabase, user, lang = "fr", baseT
     }
     load();
     return () => { active = false; };
-  }, [supabase, user?.id]);
+  }, [supabase, user?.id, preferredHotelId]);
 
   async function createHotel(event) {
     event.preventDefault();
