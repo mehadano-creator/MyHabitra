@@ -1483,3 +1483,12 @@
   .hotel-guest-booking-heading { align-items: flex-start; }
   .hotel-guest-booking-card > button { width: 100%; }
 }
+
+/* Owner reservation filters: compact, scrollable and keyboard-friendly. */
+.hotel-owner-booking-filters{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.hotel-owner-booking-filters button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:38px;padding:7px 12px;border:1px solid #e1e8e5;border-radius:999px;background:#fff;color:#34443f;font:inherit;font-size:13px;font-weight:650;cursor:pointer;transition:background .18s ease,border-color .18s ease,color .18s ease}
+.hotel-owner-booking-filters button span{display:inline-grid;min-width:21px;height:21px;place-items:center;padding:0 5px;border-radius:999px;background:#f0f4f2;color:#52645c;font-size:11px;font-weight:800}
+.hotel-owner-booking-filters button.active{border-color:#31c6a0;background:#eafaf4;color:#116b54}
+.hotel-owner-booking-filters button.active span{background:#d2f4e7;color:#116b54}
+.hotel-owner-booking-filters button:focus-visible{outline:3px solid rgba(49,198,160,.3);outline-offset:2px}
+@media(max-width:600px){.hotel-owner-booking-filters{flex-wrap:nowrap;overflow-x:auto;padding:2px 1px 8px;scrollbar-width:thin}.hotel-owner-booking-filters button{flex:0 0 auto}}
