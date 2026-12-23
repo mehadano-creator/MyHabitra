@@ -1,7 +1,7 @@
 /**
  * LocaHome Cloudflare Worker.
  * Static files and SPA fallback are handled by the Workers Assets binding.
- * Apply defensive browser security headers without caching authenticated data.
+ * Scheduled email delivery runs only when all server secrets are configured.
  */
 export default {
   async fetch(request, env) {
@@ -29,4 +29,40 @@ export default {
       }
     );
   },
+
+  async scheduled(_controller, env, ctx) {
+    ctx.waitUntil((async () => {
+      const required = [
+        "SUPABASE_URL",
+        "SUPABASE_SERVICE_ROLE_KEY",
+        "RESEND_API_KEY",
+        "EMAIL_FROM_ADDRESS"
+      ];
+      const missing = required.filter((key) => !env[key]);
+      if (missing.length) {
+        console.warn("LocaHome email dispatcher is paused; missing Worker secrets:", missing.join(", "));
+        return;
+      }
+
+      const baseUrl = env.SUPABASE_URL.replace(/\\/+$/, "");
+      const response = await fetch(`${baseUrl}/functions/v1/marketplace-email-dispatcher`, {
+        method: "POST",
+        headers: {
+          authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`,
+          apikey: env.SUPABASE_SERVICE_ROLE_KEY,
+          "content-type": "application/json",
+          "x-resend-api-key": env.RESEND_API_KEY,
+          "x-email-from-address": env.EMAIL_FROM_ADDRESS
+        },
+        body: "{}"
+      });
+
+      if (!response.ok) {
+        const detail = (await response.text()).slice(0, 500);
+        throw new Error(`LocaHome email dispatcher failed (${response.status}): ${detail}`);
+      }
+      const result = await response.json();
+      console.log("LocaHome email batch:", JSON.stringify(result));
+    })());
+  }
 };
