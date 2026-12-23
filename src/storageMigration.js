@@ -15,22 +15,6 @@ const NEW_KEYS = {
 };
 
 /**
- * Validates and parses JSON from localStorage
- * @param {string} value - The raw localStorage value
- * @returns {any} Parsed value or null if invalid
- */
-function parseStorageValue(value) {
-  if (!value) return null;
-  
-  try {
-    return JSON.parse(value);
-  } catch (error) {
-    console.warn("Failed to parse storage value:", error.message);
-    return null;
-  }
-}
-
-/**
  * Validates language preference
  * @param {any} value - The language value to validate
  * @returns {string|null} Valid language code or null
