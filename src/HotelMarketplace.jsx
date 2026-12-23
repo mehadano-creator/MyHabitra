@@ -292,7 +292,6 @@ export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = 
     : Number(selectedRoomType?.price_per_night || 0) * roomCount;
   const totalPrice = pricePerNight * nights;
   const bookingMode = selectedHotel?.booking_mode || "request_to_book";
-  const isOwnHotel = Boolean(user?.id && selectedHotel?.owner_id === user.id);
 
   async function submitBooking(mode) {
     setBookingMessage("");
@@ -322,7 +321,7 @@ export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = 
         return;
       }
     }
-    if (!isOwnHotel && selectedHotel.room_management_mode === "individual_rooms" && selectedRooms.reduce((sum, room) => sum + Number(room.capacity || 0), 0) < adultCount + childCount) {
+    if (selectedHotel.room_management_mode === "individual_rooms" && selectedRooms.reduce((sum, room) => sum + Number(room.capacity || 0), 0) < adultCount + childCount) {
       setBookingError(lang === "ar" ? "سعة الغرف المختارة غير كافية." : lang === "fr" ? "La capacité des chambres choisies est insuffisante." : "Selected rooms do not have enough capacity.");
       return;
     }
@@ -330,7 +329,7 @@ export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = 
       setBookingError(t.selectRoom || "Choose a room type.");
       return;
     }
-    if (!isOwnHotel && selectedHotel.room_management_mode === "individual_rooms" && selectedRoomIds.length !== roomCount) {
+    if (selectedHotel.room_management_mode === "individual_rooms" && selectedRoomIds.length !== roomCount) {
       setBookingError(t.selectRoom || "Choose the requested number of rooms.");
       return;
     }
@@ -377,7 +376,7 @@ export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = 
     } catch (error) {
       const errorMessage = error?.message || "Booking could not be completed.";
       const soldOut = /not enough rooms|unavailable|already booked|select exactly the requested individual rooms/i.test(errorMessage);
-      if (isOwnHotel && soldOut) {
+      if (soldOut) {
         try {
           const { data: waitlistId, error: waitlistError } = await supabase.rpc("join_hotel_waitlist", {
             p_hotel_id: selectedHotel.id,
