@@ -1861,7 +1861,7 @@ const emptyPropertyForm = {
   title: "",
   city: "",
   country: "",
-  currency: "USD",
+  currency: "MAD",
   property_type: "Apartment",
   type: "Rent",
   rental_period: "monthly",
@@ -5009,7 +5009,20 @@ function App() {
   const [occupancyError, setOccupancyError] = useState("");
   const [occupancyRefreshTick, setOccupancyRefreshTick] = useState(0);
   const [occupancyLoadedKey, setOccupancyLoadedKey] = useState("");
-  const [favorites, setFavorites] = useState([]);
+  const [favorites, setFavorites] = useState(() => {
+    try {
+      const saved = JSON.parse(
+        localStorage.getItem("locahome_favorites")
+          ?? localStorage.getItem("myhabitra_favorites")
+          ?? "[]"
+      );
+      return Array.isArray(saved)
+        ? [...new Set(saved.filter((id) => id !== null && id !== undefined && String(id).trim() !== "").map(String))]
+        : [];
+    } catch {
+      return [];
+    }
+  });
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState("All");
   const [advancedFilters, setAdvancedFilters] = useState(defaultSearchFilters);
@@ -5051,13 +5064,13 @@ function App() {
   const [heroPurpose, setHeroPurpose] = useState("All");
   const [heroPropertyType, setHeroPropertyType] = useState("All");
   const [heroBudget, setHeroBudget] = useState("");
-  const [heroCurrency, setHeroCurrency] = useState("USD");
+  const [heroCurrency, setHeroCurrency] = useState("MAD");
   const [assistantMessages, setAssistantMessages] = useState([]);
   const [assistantDraft, setAssistantDraft] = useState("");
   const [assistantTask, setAssistantTask] = useState(null);
   const [assistantBusy, setAssistantBusy] = useState(false);
   const [assistantBudget, setAssistantBudget] = useState("");
-  const [assistantBudgetCurrency, setAssistantBudgetCurrency] = useState("USD");
+  const [assistantBudgetCurrency, setAssistantBudgetCurrency] = useState("MAD");
   const [assistantCity, setAssistantCity] = useState("");
   const [assistantEstimate, setAssistantEstimate] = useState({
     city: "",
@@ -5388,16 +5401,6 @@ function App() {
 
   // Load properties
   useEffect(() => {
-    try {
-      const savedValue = localStorage.getItem("locahome_favorites")
-        ?? localStorage.getItem("myhabitra_favorites")
-        ?? "[]";
-      const saved = JSON.parse(savedValue);
-      setFavorites(Array.isArray(saved) ? [...new Set(saved.filter((id) => id !== null && id !== undefined && String(id).trim() !== "").map(String))] : []);
-    } catch {
-      setFavorites([]);
-    }
-
     async function load() {
       if (!supabase) {
         console.debug("Properties loader: supabase not available");
@@ -5696,49 +5699,105 @@ function App() {
     t.searchError
   ]);
 
+  // Keep guest favorites separate from each signed-in account, and migrate legacy
+  // device favorites into the current account only once.
   useEffect(() => {
-    const serializedFavorites = JSON.stringify(favorites.map(String));
-    localStorage.setItem("locahome_favorites", serializedFavorites);
-    localStorage.setItem("myhabitra_favorites", serializedFavorites);
-  }, [favorites]);
-
-  // Merge device favorites into the signed-in account and keep them in sync across devices.
-  useEffect(() => {
-    if (!user?.id || !supabase) return undefined;
     let active = true;
-    async function syncAccountFavorites() {
+
+    if (!user?.id || !supabase) {
+      let guestIds = [];
       try {
-        let localIds = [];
-        try {
-          const saved = JSON.parse(localStorage.getItem("locahome_favorites") ?? localStorage.getItem("myhabitra_favorites") ?? "[]");
-          if (Array.isArray(saved)) localIds = [...new Set(saved.map(String))];
-        } catch { localIds = []; }
+        const saved = JSON.parse(
+          localStorage.getItem("locahome_favorites")
+            ?? localStorage.getItem("myhabitra_favorites")
+            ?? "[]"
+        );
+        if (Array.isArray(saved)) guestIds = [...new Set(saved.map(String))];
+      } catch {
+        guestIds = [];
+      }
+      setFavorites((current) => (
+        current.length === guestIds.length
+        && current.every((id, index) => id === guestIds[index])
+          ? current
+          : guestIds
+      ));
+      return () => { active = false; };
+    }
+
+    async function syncAccountFavorites() {
+      const accountStorageKey = `locahome_favorites_user_${user.id}`;
+      try {
+        const readIds = (key) => {
+          try {
+            const parsed = JSON.parse(localStorage.getItem(key) || "[]");
+            return Array.isArray(parsed)
+              ? [...new Set(parsed.filter((id) => id !== null && id !== undefined && String(id).trim() !== "").map(String))]
+              : [];
+          } catch {
+            return [];
+          }
+        };
+
+        const accountIds = readIds(accountStorageKey);
+        const guestIds = readIds("locahome_favorites").concat(readIds("myhabitra_favorites"));
+        const localIds = [...new Set([...accountIds, ...guestIds])];
         const propertyIds = localIds.filter((id) => /^\\d+$/.test(id)).map(Number);
         const hotelIds = localIds.filter((id) => /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id));
+
         const [savedResult, propertiesResult, hotelsResult] = await Promise.all([
           supabase.from("user_favorites").select("entity_type, entity_id").eq("user_id", user.id),
-          propertyIds.length ? supabase.from("properties").select("id").in("id", propertyIds) : Promise.resolve({ data: [], error: null }),
-          hotelIds.length ? supabase.from("hotels").select("id").in("id", hotelIds) : Promise.resolve({ data: [], error: null })
+          propertyIds.length
+            ? supabase.from("properties").select("id").in("id", propertyIds)
+            : Promise.resolve({ data: [], error: null }),
+          hotelIds.length
+            ? supabase.from("hotels").select("id").in("id", hotelIds)
+            : Promise.resolve({ data: [], error: null })
         ]);
+
         if (savedResult.error) throw savedResult.error;
         if (propertiesResult.error) throw propertiesResult.error;
         if (hotelsResult.error) throw hotelsResult.error;
+        if (!active) return;
+
         const existing = savedResult.data || [];
         const existingKeys = new Set(existing.map((item) => `${item.entity_type}:${item.entity_id}`));
-        const legacyRows = [
-          ...(propertiesResult.data || []).map((item) => ({ user_id: user.id, entity_type: "property", entity_id: String(item.id) })),
-          ...(hotelsResult.data || []).map((item) => ({ user_id: user.id, entity_type: "hotel", entity_id: String(item.id) }))
-        ].filter((item) => !existingKeys.has(`${item.entity_type}:${item.entity_id}`));
-        if (legacyRows.length) {
-          const { error: insertError } = await supabase.from("user_favorites").insert(legacyRows);
+        const validLocalRows = [
+          ...(propertiesResult.data || []).map((item) => ({
+            user_id: user.id,
+            entity_type: "property",
+            entity_id: String(item.id)
+          })),
+          ...(hotelsResult.data || []).map((item) => ({
+            user_id: user.id,
+            entity_type: "hotel",
+            entity_id: String(item.id)
+          }))
+        ];
+        const rowsToInsert = validLocalRows.filter(
+          (item) => !existingKeys.has(`${item.entity_type}:${item.entity_id}`)
+        );
+
+        if (rowsToInsert.length) {
+          const { error: insertError } = await supabase.from("user_favorites").insert(rowsToInsert);
           if (insertError && insertError.code !== "23505") throw insertError;
         }
-        const mergedIds = [...new Set([...localIds, ...existing.map((item) => String(item.entity_id)), ...legacyRows.map((item) => item.entity_id)])];
-        if (active) setFavorites(mergedIds);
+
+        const mergedIds = [...new Set([
+          ...existing.map((item) => String(item.entity_id)),
+          ...validLocalRows.map((item) => item.entity_id)
+        ])];
+
+        if (!active) return;
+        localStorage.setItem(accountStorageKey, JSON.stringify(mergedIds));
+        localStorage.removeItem("locahome_favorites");
+        localStorage.removeItem("myhabitra_favorites");
+        setFavorites(mergedIds);
       } catch (error) {
         console.warn("Account favorites could not be synchronized:", error?.message || error);
       }
     }
+
     syncAccountFavorites();
     return () => { active = false; };
   }, [user?.id, supabase]);
@@ -7271,8 +7330,10 @@ function App() {
     } catch { /* Keep the in-memory favorites if local data is malformed. */ }
     const removing = current.includes(normalizedId);
     const next = removing ? current.filter((item) => item !== normalizedId) : [...current, normalizedId];
-    localStorage.setItem("locahome_favorites", JSON.stringify(next));
-    localStorage.setItem("myhabitra_favorites", JSON.stringify(next));
+    const storageKey = user?.id
+      ? `locahome_favorites_user_${user.id}`
+      : "locahome_favorites";
+    localStorage.setItem(storageKey, JSON.stringify(next));
     setFavorites(next);
     if (user?.id && supabase) {
       const request = removing
