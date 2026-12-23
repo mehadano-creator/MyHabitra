@@ -193,7 +193,7 @@ export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = 
         throw new Error(t.bookingIdentityRequired || "Identity verification is required before booking.");
       }
 
-      const { error } = await supabase.rpc("create_hotel_booking", {
+      const { data: createdBookingId, error } = await supabase.rpc("create_hotel_booking", {
         p_hotel_id: selectedHotel.id,
         p_check_in: checkIn,
         p_check_out: checkOut,
@@ -209,6 +209,18 @@ export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = 
         ? (t.hotelBookingConfirmed || "Your booking is confirmed.")
         : (t.hotelBookingRequestSent || "Your booking request has been sent."));
       setSelectedRoomIds([]);
+      if (createdBookingId) {
+        const { data: refreshedBookings, error: refreshError } = await supabase
+          .from("hotel_bookings")
+          .select("*, hotels(name, city, country)")
+          .eq("guest_id", user.id)
+          .order("created_at", { ascending: false });
+        if (refreshError) setGuestBookingsError(refreshError.message);
+        else {
+          setGuestBookings(refreshedBookings || []);
+          setGuestBookingsError("");
+        }
+      }
     } catch (error) {
       setBookingError(error?.message || "Booking could not be completed.");
     } finally {
