@@ -8530,8 +8530,8 @@ function App() {
             onSubmitReport={submitMarketplaceReport}
           />
         ) : appView === "manage-hotels" ? (
-          <section className="dashboard-section dashboard-hotel-management-page" id="my-hotel">
-            <div className="dashboard-role-section">
+          <section className="hotel-management-page dashboard-hotel-management-page" id="my-hotel">
+            <div className="hotel-management-content">
               <div className="dashboard-heading">
                 <div>
                   <p className="eyebrow">{lang === "ar" ? "فضاء أصحاب الفنادق" : lang === "en" ? "HOTEL OWNER SPACE" : "ESPACE HÔTELIER"}</p>
