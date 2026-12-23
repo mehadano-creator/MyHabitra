@@ -10890,3 +10890,37 @@ pre, code { max-width: 100%; overflow-wrap: anywhere; }
   .legal-section { padding: 17px; border-radius: 13px; }
   .legal-intro, .legal-section p { line-height: 1.75; }
 }
+
+
+/* Desktop account actions: a predictable two-row grid, never a crowded strip. */
+@media (min-width: 1001px) {
+  .nav-content .nav-actions {
+    display: grid !important;
+    grid-template-columns: repeat(4, max-content) !important;
+    grid-auto-flow: row !important;
+    align-items: center !important;
+    justify-content: end !important;
+    justify-items: stretch !important;
+    gap: 10px 12px !important;
+    width: 100% !important;
+  }
+
+  .nav-content .nav-actions > * {
+    width: 100% !important;
+    min-width: max-content !important;
+    min-height: 42px !important;
+    margin: 0 !important;
+  }
+
+  .nav-content .nav-actions .language-select {
+    width: 100% !important;
+  }
+}
+
+@media (min-width: 1001px) and (max-width: 1120px) {
+  .nav-content .nav-actions {
+    grid-template-columns: repeat(4, max-content) !important;
+    justify-content: start !important;
+    gap: 8px 9px !important;
+  }
+}
