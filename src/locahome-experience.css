@@ -701,3 +701,13 @@
 .app[data-view="manage-messages"] #messages,
 .app[data-view="manage-settings"] #host-settings,
 .app[data-view="manage-trust"] #trust-center { display:block !important; }
+
+/* Keep the selected dashboard panel visible after the generic sibling filter. */
+.app[data-view="manage-stays"] .dashboard-section > #stays,
+.app[data-view="manage-requests"] .dashboard-section > #booking-requests,
+.app[data-view="manage-history"] .dashboard-section > #booking-history,
+.app[data-view="manage-listings"] .dashboard-section > #properties-dashboard,
+.app[data-view="manage-favorites"] .dashboard-section > #favorites-dashboard,
+.app[data-view="manage-messages"] .dashboard-section > #messages,
+.app[data-view="manage-settings"] .dashboard-section > #host-settings,
+.app[data-view="manage-trust"] .dashboard-section > #trust-center { display:block !important; }
