@@ -1390,3 +1390,28 @@
   .hotel-review-editor > div { display: grid; grid-template-columns: minmax(0, 1fr); }
   .hotel-review-editor button { width: 100%; }
 }
+
+
+/* LocaHome guest waitlist retry action. */
+.hotel-waitlist-action {
+  flex: 0 0 auto;
+  min-height: 42px;
+  padding: 9px 14px;
+  border: 1px solid #cfe4d8;
+  border-radius: 10px;
+  background: #f2faf5;
+  color: #285f45;
+  font-weight: 750;
+  white-space: normal;
+}
+.hotel-waitlist-action:hover:not(:disabled) {
+  border-color: #8bc9a7;
+  background: #e8f6ed;
+}
+.hotel-waitlist-action:disabled {
+  opacity: .45;
+  cursor: not-allowed;
+}
+@media (max-width: 600px) {
+  .hotel-waitlist-action { width: 100%; }
+}
