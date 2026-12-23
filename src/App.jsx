@@ -8780,7 +8780,7 @@ function App() {
             documentType={appView.slice("legal-".length)}
             onBack={() => {
               setAppView("home");
-              window.history.pushState(null, "", "/#home");
+              window.history.replaceState(null, "", "/#home");
             }}
           />
         ) : appView === "manage-hotels" ? (
