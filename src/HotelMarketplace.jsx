@@ -31,6 +31,8 @@ function mapHotel(row) {
   return {
     ...row,
     hotel_category: row.category,
+    star_rating: Number(row.metadata?.star_rating || 0),
+    amenities: Array.isArray(row.metadata?.amenities) ? row.metadata.amenities : [],
     price_per_night: prices.length ? Math.min(...prices) : 0,
     main_image_url: row.metadata?.main_image_url || photos[0] || "",
     hotel_room_types: roomTypes,
@@ -327,6 +329,10 @@ export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = 
               <h3>{selectedHotel.name}</h3>
               <p>{[selectedHotel.address, selectedHotel.city, selectedHotel.country].filter(Boolean).join(", ")}</p>
               <p>{selectedHotel.description}</p>
+              {selectedHotel.star_rating > 0 && <p className="hotel-detail-stars">{"★".repeat(selectedHotel.star_rating)} <span>{selectedHotel.star_rating}/5</span></p>}
+              {selectedHotel.amenities?.length > 0 && <div className="hotel-detail-amenities"><strong>{lang === "ar" ? "التجهيزات والخدمات" : lang === "fr" ? "Équipements et services" : "Amenities & facilities"}</strong><p>{selectedHotel.amenities.join(" · ")}</p></div>}
+              {(selectedHotel.metadata?.check_in_time || selectedHotel.metadata?.check_out_time) && <p className="hotel-detail-times">{lang === "ar" ? "الدخول" : lang === "fr" ? "Arrivée" : "Check-in"}: {selectedHotel.metadata?.check_in_time || "15:00"} · {lang === "ar" ? "المغادرة" : lang === "fr" ? "Départ" : "Check-out"}: {selectedHotel.metadata?.check_out_time || "11:00"}</p>}
+              {selectedHotel.metadata?.house_rules && <p className="hotel-detail-rules">{selectedHotel.metadata.house_rules}</p>}
             </div>
           </div>
 
