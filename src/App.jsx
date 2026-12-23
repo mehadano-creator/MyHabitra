@@ -1997,7 +1997,9 @@ function AvailabilitySummary({ availability, lang, t }) {
       {availability.status === "rented" && availability.nextAvailable && (
         <span>
           {t.nextAvailable}: {formatListingDate(availability.nextAvailable, lang)}
-        </span>      )}    </div>  );
+        </span>      )}
+    </div>
+  );
 }
 
 const initialAvailabilityCalendarMonth = (() => {
@@ -3995,8 +3997,10 @@ function PropertyDetailPage({
         setOwnerVerified(Boolean(ownerVerificationResult.data));
         setPropertyReviewsError("");
         console.debug("PropertyDetailPage: Review load complete");      } catch (error) {
-        console.error("PropertyDetailPage: Review load error:", error);        if (active) {
-          setPropertyReviews([]);          setReviewSummary(null);
+        console.error("PropertyDetailPage: Review load error:", error);
+        if (active) {
+          setPropertyReviews([]);
+          setReviewSummary(null);
           setPropertyReviewsError(t.trustDataError + (error?.message ?? String(error)));
         }
       } finally {
@@ -4852,7 +4856,7 @@ function App() {
       if (section) {
         section.scrollIntoView({ behavior: "smooth", block: "start" });
       } else {
-        document.getElementById("my-hotel")?.scrollIntoView({ behavior: "smooth", block: "start" });
+        document.getElementById("dashboard")?.scrollIntoView({ behavior: "smooth", block: "start" });
       }
     }, 220);
   }, [authReady, user]);
@@ -5993,9 +5997,11 @@ function App() {
     }
     setAuthLoading(true);
     setAuthMessage("");
+
     try {
       if (authMode === "reset-request") {
-        const redirectUrl = new URL("/", window.location.origin);        redirectUrl.searchParams.set("flow", "password-recovery");
+        const redirectUrl = new URL("/", window.location.origin);
+        redirectUrl.searchParams.set("flow", "password-recovery");
         const redirectTo = redirectUrl.toString();
         const { error } = await supabase.auth.resetPasswordForEmail(
           authEmail.trim(),
@@ -7992,9 +7998,11 @@ function App() {
         } else {          photoUrls.push(photo.url);
         }
       }
+
       const property = {
         title: form.title.trim(),
-        city: form.city.trim(),        country: form.country,
+        city: form.city.trim(),
+        country: form.country,
         property_type: form.property_type,
         type: form.type,
         rental_period: form.type === "Rent" ? form.rental_period : null,
@@ -8628,9 +8636,7 @@ function App() {
             if (!requireLogin()) return;
             setAppView("manage-hotels");
             setMobileNavOpen(false);
-            window.requestAnimationFrame(() => {
-              document.getElementById("dashboard")?.scrollIntoView({ behavior: "smooth", block: "start" });
-            });
+            window.scrollTo({ top: 0, behavior: "smooth" });
           }}
           isHost={false}
         />
@@ -9097,9 +9103,7 @@ function App() {
                     setAppView("manage-hotels");
                     setMobileNavOpen(false);
                     setNotificationPanelOpen(false);
-                    window.requestAnimationFrame(() => {
-                      document.getElementById("my-hotel")?.scrollIntoView({ behavior: "smooth", block: "start" });
-                    });
+                    window.scrollTo({ top: 0, behavior: "smooth" });
                   }}
                 >
                   <span aria-hidden="true">▤</span>
@@ -9994,3 +9998,868 @@ function App() {
                             ))}
                           </tr>
                           <tr>
+                            <th scope="row">{t.aiLocation}</th>
+                            {chatMessage.comparison.map((property) => (
+                              <td key={property.id}>
+                                {[property.city, property.country].filter(Boolean).join(", ") || t.unspecified}
+                              </td>
+                            ))}
+                          </tr>
+                          <tr>
+                            <th scope="row">{t.listingPurpose}</th>
+                            {chatMessage.comparison.map((property) => (
+                              <td key={property.id}>
+                                {getPropertyPurposeLabel(property, t)}
+                              </td>
+                            ))}
+                          </tr>
+                          <tr>
+                            <th scope="row">{t.propertyType}</th>
+                            {chatMessage.comparison.map((property) => (
+                              <td key={property.id}>
+                                {t.propertyTypeNames[property.property_type] || t.unspecified}
+                              </td>
+                            ))}
+                          </tr>
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
+                  {chatMessage.estimate && (
+                    <div className="ai-estimate-card">
+                      <h4>{t.aiEstimateRange}</h4>
+                      <strong>
+                        {formatPrice(chatMessage.estimate.low, chatMessage.estimate.currency)}
+                        {" – "}
+                        {formatPrice(chatMessage.estimate.high, chatMessage.estimate.currency)}
+                        {chatMessage.estimate.rentalPeriod
+                          ? ` / ${t.rentalPeriodSuffixes[chatMessage.estimate.rentalPeriod]}`
+                          : ""}
+                      </strong>
+                      <p>
+                        {t.aiEstimateBasis
+                          .replace("{count}", String(chatMessage.estimate.count))
+                          .replace("{area}", String(chatMessage.estimate.area))
+                          .replace("{city}", chatMessage.estimate.city)}
+                      </p>
+                      <p className="ai-estimate-disclaimer">{t.aiEstimateDisclaimer}</p>
+                    </div>
+                  )}
+                  <time dateTime={chatMessage.created_at}>
+                    {formatMessageTimestamp(chatMessage.created_at)}
+                  </time>
+                </article>
+              ))}
+            </div>
+
+            <div className="ai-suggestions">
+              <p>{t.aiSuggestions}</p>
+              <div className="ai-suggestion-list">
+                <button type="button" disabled={assistantBusy} onClick={() => beginAssistantTask("budget")}>
+                  {t.aiBudgetPrompt}
+                </button>
+                <button type="button" disabled={assistantBusy} onClick={() => beginAssistantTask("city")}>
+                  {t.aiCityPrompt}
+                </button>
+                <button type="button" disabled={assistantBusy} onClick={() => beginAssistantTask("compare")}>
+                  {t.aiComparePrompt}
+                </button>
+                <button type="button" disabled={assistantBusy} onClick={() => beginAssistantTask("estimate")}>
+                  {t.aiEstimatePrompt}
+                </button>
+                <button type="button" disabled={assistantBusy} onClick={() => beginAssistantTask("procedures")}>
+                  {t.aiProcedurePrompt}
+                </button>
+              </div>
+            </div>
+
+            {assistantTask === "budget" && (
+              <form className="ai-task-form" onSubmit={searchAssistantBudget}>
+                <h3>{t.aiBudgetTitle}</h3>
+                <p>{t.aiBudgetInstruction}</p>
+                <div className="form-row">
+                  <div>
+                    <label htmlFor="ai-budget">{t.aiBudgetAmount}</label>
+                    <input
+                      id="ai-budget"
+                      type="number"
+                      min="1"
+                      step="any"
+                      required
+                      value={assistantBudget}
+                      onChange={(event) => setAssistantBudget(event.target.value)}
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="ai-budget-currency">{t.currency}</label>
+                    <select
+                      id="ai-budget-currency"
+                      value={assistantBudgetCurrency}
+                      onChange={(event) => setAssistantBudgetCurrency(event.target.value)}
+                    >
+                      {SUPPORTED_CURRENCIES.map((currencyCode) => <option key={currencyCode} value={currencyCode}>{currencyCode}</option>)}
+                    </select>
+                  </div>
+                </div>
+                <button className="primary" type="submit" disabled={assistantBusy}>
+                  {t.aiFindListings}
+                </button>
+              </form>
+            )}
+
+            {assistantTask === "city" && (
+              <form className="ai-task-form" onSubmit={searchAssistantCity}>
+                <h3>{t.aiCityTitle}</h3>
+                <p>{t.aiCityInstruction}</p>
+                <label htmlFor="ai-city">{t.aiSelectCity}</label>
+                <input
+                  id="ai-city"
+                  type="text"
+                  maxLength="120"
+                  required
+                  value={assistantCity}
+                  onChange={(event) => setAssistantCity(event.target.value)}
+                />
+                <button className="primary" type="submit" disabled={assistantBusy}>
+                  {t.aiFindListings}
+                </button>
+              </form>
+            )}
+
+            {assistantTask === "compare" && (
+              <form className="ai-task-form" onSubmit={compareAssistantProperties}>
+                <h3>{t.aiCompareTitle}</h3>
+                <p>{t.aiCompareInstruction}</p>
+                {!supabase ? (
+                  <p role="status">{t.aiDataUnavailable}</p>
+                ) : liveProperties.length === 0 ? (
+                  <p role="status">{t.aiNoLiveListings}</p>
+                ) : (
+                  <div className="ai-comparison-options">
+                    {liveProperties.map((property) => (
+                      <label className="ai-comparison-option" key={property.id}>
+                        <input
+                          type="checkbox"
+                          checked={comparisonSelection.includes(String(property.id))}
+                          onChange={(event) => setComparisonSelection((current) =>
+                            event.target.checked
+                              ? [...new Set([...current, String(property.id)])]
+                              : current.filter((id) => id !== String(property.id))
+                          )}
+                        />
+                        <span>
+                          <strong>{property.title}</strong>
+                          <small>
+                            {property.city} · {formatPropertyPrice(property, formatPrice, t)}
+                          </small>
+                        </span>
+                      </label>
+                    ))}
+                  </div>
+                )}
+                <button
+                  className="primary"
+                  type="submit"
+                  disabled={assistantBusy || comparisonSelection.length < 2}
+                >
+                  {t.aiCompareSelected}
+                </button>
+              </form>
+            )}
+
+            {assistantTask === "estimate" && (
+              <form className="ai-task-form" onSubmit={estimateAssistantPrice}>
+                <h3>{t.aiEstimateTitle}</h3>
+                <p>{t.aiEstimateInstruction}</p>
+                <label htmlFor="ai-estimate-city">{t.aiSelectCity}</label>
+                <input
+                  id="ai-estimate-city"
+                  type="text"
+                  maxLength="120"
+                  required
+                  value={assistantEstimate.city}
+                  onChange={(event) => setAssistantEstimate((current) => ({
+                    ...current,
+                    city: event.target.value
+                  }))}
+                />
+                <div className="form-row">
+                  <div>
+                    <label htmlFor="ai-estimate-type">{t.propertyType}</label>
+                    <select
+                      id="ai-estimate-type"
+                      value={assistantEstimate.propertyType}
+                      onChange={(event) => setAssistantEstimate((current) => ({
+                        ...current,
+                        propertyType: event.target.value
+                      }))}
+                    >
+                      <option value="All">{t.allOptions}</option>
+                      {propertyTypeValues.map((propertyType) => (
+                        <option value={propertyType} key={propertyType}>
+                          {t.propertyTypeNames[propertyType]}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+                {assistantEstimate.purpose === "Rent" && (
+                  <div>
+                    <label htmlFor="ai-estimate-rental-period">{t.rentalPeriod}</label>
+                    <select
+                      id="ai-estimate-rental-period"
+                      value={assistantEstimate.rentalPeriod}
+                      onChange={(event) => setAssistantEstimate((current) => ({
+                        ...current,
+                        rentalPeriod: event.target.value
+                      }))}
+                    >
+                      {rentalPeriodValues.map((period) => (
+                        <option value={period} key={period}>
+                          {t.rentalPeriods[period]}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                )}
+                <div className="form-row">
+                  <div>
+                    <label htmlFor="ai-estimate-area">{t.aiTargetArea}</label>
+                    <input
+                      id="ai-estimate-area"
+                      type="number"
+                      min="1"
+                      step="any"
+                      required
+                      value={assistantEstimate.area}
+                      onChange={(event) => setAssistantEstimate((current) => ({
+                        ...current,
+                        area: event.target.value
+                      }))}
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="ai-estimate-currency">{t.currency}</label>
+                    <select
+                      id="ai-estimate-currency"
+                      value={assistantEstimate.currency}
+                      onChange={(event) => setAssistantEstimate((current) => ({
+                        ...current,
+                        currency: event.target.value
+                      }))}
+                    >
+                      {SUPPORTED_CURRENCIES.map((currencyCode) => <option key={currencyCode} value={currencyCode}>{currencyCode}</option>)}
+                    </select>
+                  </div>
+                </div>
+                <button className="primary" type="submit" disabled={assistantBusy}>
+                  {t.aiEstimateAction}
+                </button>
+              </form>
+            )}
+
+            {assistantBusy && <p className="ai-working" role="status">{t.searchingProperties}</p>}
+            <form className="ai-chat-compose" onSubmit={submitAssistantMessage}>
+              <label className="visually-hidden" htmlFor="ai-chat-input">
+                {t.aiPlaceholder}
+              </label>
+              <textarea
+                id="ai-chat-input"
+                rows="2"
+                maxLength="2000"
+                placeholder={t.aiPlaceholder}
+                value={assistantDraft}
+                onChange={(event) => setAssistantDraft(event.target.value)}
+                disabled={assistantBusy}
+              />
+              <button
+                className="primary"
+                type="submit"
+                disabled={assistantBusy || !assistantDraft.trim()}
+              >
+                {t.aiSend}
+              </button>
+            </form>
+          </div>
+        </section>
+          </>
+        )}
+      </main>
+
+      <footer
+        className="footer"
+        onClick={(event) => {
+          if (propertyRouteId === null) return;
+          const link = event.target.closest?.("a[href^='#']");
+          if (!link) return;
+          const target = link.getAttribute("href");
+          if (
+            ["#dashboard", "#messages"].includes(target)
+            && !requireLogin()
+          ) {
+            return;
+          }
+          event.preventDefault();
+          navigateToHome(target);
+        }}
+      >
+        <div className="footer-brand">
+          <a className="logo" href="#home">
+            <BrandLogo className="footer-brand-lockup" />
+          </a>
+          <p>{t.slogan}</p>
+          <small>© 2026 LocaHome. {t.footerRights}</small>
+        </div>
+        <div className="footer-column">
+          <h2>{t.footerExplore}</h2>
+          <a href="#properties">{t.explore}</a>
+          <a href="#categories">{t.categoriesNav}</a>
+          <a href="#ai">{t.ai}</a>
+        </div>
+        <div className="footer-column">
+          <h2>{t.footerManage}</h2>
+          <a href="#dashboard" onClick={(event) => {
+            if (!requireLogin()) event.preventDefault();
+          }}>{t.manage}</a>
+          <a href="#messages" onClick={openMessagesFromFooter}>{t.footerMessages}</a>
+        </div>
+        <div className="footer-column footer-contact">
+          <h2>{t.footerContact}</h2>
+          <p>{t.footerContactDesc}</p>
+          <a href="#support">{t.supportNav} <span aria-hidden="true">→</span></a>
+          <a href="tel:+212663861353" dir="ltr">0663861353</a>
+          <a href="mailto:mehadano@gmail.com" dir="ltr">mehadano@gmail.com</a>
+        </div>
+        <div className="footer-language">
+          <label htmlFor="footer-language">{t.footerLanguage}</label>
+          <select
+            id="footer-language"
+            value={lang}
+            onChange={(event) => setLang(event.target.value)}
+          >
+            <option value="fr">🇫🇷 Français</option>
+            <option value="en">🇬🇧 English</option>
+            <option value="ar">🇲🇦 العربية</option>
+          </select>
+        </div>
+      </footer>
+
+      {showForm && user && (
+        <div
+          className="modal-backdrop"
+          onClick={(event) => {
+            if (event.target === event.currentTarget && !propertySaving) {
+              closePropertyForm();
+            }
+          }}
+        >
+          <div className="modal-card form-card" onClick={(e) => e.stopPropagation()}>
+            <button
+              className="close-btn"
+              type="button"
+              aria-label={t.close}
+              disabled={propertySaving}
+              onClick={closePropertyForm}
+            >
+              ×
+            </button>
+            <div className="modal-body">
+              <p className="eyebrow">{t.marketplace}</p>
+              <h2>{editingPropertyId !== null ? t.editProperty : t.addTitle}</h2>
+
+              <form className="property-form" onSubmit={addProperty}>
+                <label>{t.title}</label>
+                <input required value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} />
+
+                <label>{t.city}</label>
+                <input required value={form.city} onChange={(e) => setForm({ ...form, city: e.target.value })} placeholder="Casablanca" />
+
+                <label htmlFor="listing-country">{t.country}</label>
+                <input
+                  id="listing-country"
+                  type="text"
+                  required
+                  autoComplete="country-name"
+                  value={form.country}
+                  placeholder={lang === "ar" ? "اكتب البلد" : lang === "fr" ? "Saisissez le pays" : "Enter country"}
+                  onChange={(e) => { setForm({ ...form, country: e.target.value }); setMapLocation({ latitude: null, longitude: null }); }}
+                />
+
+                <label htmlFor="listing-currency">{t.currency}</label>
+                <select
+                  id="listing-currency"
+                  required
+                  value={form.currency}
+                  onChange={(e) => setForm({ ...form, currency: e.target.value })}
+                >
+                  {SUPPORTED_CURRENCIES.map((currencyCode) => <option key={currencyCode} value={currencyCode}>{currencyCode}</option>)}
+                </select>
+
+                <MoroccoMapPicker
+                  country={form.country}
+                  lang={lang}
+                  value={mapLocation}
+                  onChange={(next) => {
+                    setMapLocation({ latitude: next.latitude, longitude: next.longitude });
+                    if (next.city) setForm((current) => ({ ...current, city: next.city }));
+                  }}
+                />
+
+                <label htmlFor="listing-property-type">{t.propertyType}</label>
+                <select
+                  id="listing-property-type"
+                  required
+                  value={form.property_type}
+                  onChange={(e) => setForm({
+                    ...form,
+                    property_type: e.target.value
+                  })}
+                >
+                  {propertyTypeValues.map((propertyType) => (
+                    <option key={propertyType} value={propertyType}>
+                      {t.propertyTypeNames[propertyType]}
+                    </option>
+                  ))}
+                </select>
+
+                {form.type === "Rent" && (
+                  <>
+                    <label htmlFor="listing-rental-period">{t.rentalPeriod}</label>
+                    <select
+                      id="listing-rental-period"
+                      required
+                      value={form.rental_period}
+                      onChange={(event) => setForm({
+                        ...form,
+                        rental_period: event.target.value
+                      })}
+                    >
+                      {rentalPeriodValues.map((period) => (
+                        <option key={period} value={period}>
+                          {t.rentalPeriods[period]}
+                        </option>
+                      ))}
+                    </select>
+                  </>
+                )}
+
+                {form.type === "Rent"
+                  && ["daily", "weekly"].includes(form.rental_period) && (
+                    <fieldset className="rental-availability-fields">
+                      <legend>{t.availability}</legend>
+                      <div className="form-row">
+                        <div>
+                          <label htmlFor="listing-availability-start">{t.availableFrom}</label>
+                          <input
+                            id="listing-availability-start"
+                            type="date"
+                            value={form.availability_start}
+                            onChange={(event) => setForm({
+                              ...form,
+                              availability_start: event.target.value
+                            })}
+                          />
+                        </div>
+                        <div>
+                          <label htmlFor="listing-availability-end">{t.availableUntil}</label>
+                          <input
+                            id="listing-availability-end"
+                            type="date"
+                            value={form.availability_end}
+                            onChange={(event) => setForm({
+                              ...form,
+                              availability_end: event.target.value
+                            })}
+                          />
+                        </div>
+                      </div>
+                      <div className="form-row">
+                        <div>
+                          <label htmlFor="listing-check-in">{t.checkIn}</label>
+                          <input
+                            id="listing-check-in"
+                            type="time"
+                            value={form.check_in_time}
+                            onChange={(event) => setForm({
+                              ...form,
+                              check_in_time: event.target.value
+                            })}
+                          />
+                        </div>
+                        <div>
+                          <label htmlFor="listing-check-out">{t.checkOut}</label>
+                          <input
+                            id="listing-check-out"
+                            type="time"
+                            value={form.check_out_time}
+                            onChange={(event) => setForm({
+                              ...form,
+                              check_out_time: event.target.value
+                            })}
+                          />
+                        </div>
+                      </div>
+                    </fieldset>
+                  )}
+
+                <label>
+                  {t.price} ({form.currency || getCurrencyForCountry(form.country)}
+                  {form.type === "Rent"
+                    ? `/${t.rentalPeriodSuffixes[form.rental_period]}`
+                    : ""})
+                </label>
+                <input required type="number" min="1" value={form.price} onChange={(e) => setForm({ ...form, price: e.target.value })} />
+
+                <label>{t.area}</label>
+                <input required type="number" min="1" value={form.area} onChange={(e) => setForm({ ...form, area: e.target.value })} />
+
+                <div className="form-row">
+                  <div>
+                    <label>{t.bedrooms}</label>
+                    <input type="number" min="0" value={form.bedrooms} onChange={(e) => setForm({ ...form, bedrooms: e.target.value })} />
+                  </div>
+                  <div>
+                    <label>{t.bathrooms}</label>
+                    <input type="number" min="0" value={form.bathrooms} onChange={(e) => setForm({ ...form, bathrooms: e.target.value })} />
+                  </div>
+                </div>
+
+                <fieldset className="listing-amenities-fieldset">
+                  <legend>{lang === "ar" ? "التجهيزات والخدمات المتوفرة" : lang === "en" ? "Available amenities & services" : "Équipements et services disponibles"}</legend>
+                  <p className="property-role-hint">{lang === "ar" ? "علّم فقط على الخدمات والتجهيزات الموجودة فعلاً في العقار." : lang === "en" ? "Select only amenities and services actually available at this property." : "Cochez uniquement les équipements et services réellement disponibles."}</p>
+                  <div className="listing-amenities-options">
+                    {PROPERTY_AMENITY_GROUPS.map((group) => (
+                      <section className="listing-amenity-group" key={group.id}>
+                        <h4>{amenityGroupLabel(group.id, lang)}</h4>
+                        <div className="listing-amenities-options">
+                          {group.items.map((amenityId) => (
+                            <label className="listing-amenity-option" key={amenityId}>
+                              <input
+                                type="checkbox"
+                                checked={form.amenities.includes(amenityId)}
+                                onChange={(event) => setForm((current) => ({
+                                  ...current,
+                                  amenities: event.target.checked
+                                    ? [...new Set([...current.amenities, amenityId])]
+                                    : current.amenities.filter((item) => item !== amenityId)
+                                }))}
+                              />
+                              <span>{amenityLabel(amenityId, lang)}</span>
+                            </label>
+                          ))}
+                        </div>
+                      </section>
+                    ))}
+                  </div>
+                </fieldset>
+
+                <fieldset className="property-photo-picker">
+                  <legend>{t.addPhotos}</legend>
+                  <p>{t.photoRequirements}</p>
+                  <label className="photo-file-control" htmlFor="property-photo-files">
+                    {t.choosePhoto}
+                  </label>
+                  <input
+                    className="photo-file-input"
+                    id="property-photo-files"
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    multiple
+                    disabled={propertySaving}
+                    onChange={handlePropertyPhotoFiles}
+                  />
+                  <label htmlFor="property-photo-url">{t.addPhotoByUrl}</label>
+                  <div className="photo-url-entry">
+                    <input
+                      id="property-photo-url"
+                      type="url"
+                      inputMode="url"
+                      value={propertyPhotoUrlDraft}
+                      disabled={propertySaving}
+                      placeholder={t.photoUrlPlaceholder}
+                      onChange={(event) => setPropertyPhotoUrlDraft(event.target.value)}
+                    />
+                    <button
+                      className="secondary"
+                      type="button"
+                      disabled={propertySaving}
+                      onClick={addPropertyPhotoUrl}
+                    >
+                      {t.addPhotoUrl}
+                    </button>
+                  </div>
+                  <p className="photo-count">
+                    {t.photoCount}: {propertyPhotos.length}/{MAX_PROPERTY_PHOTOS}
+                  </p>
+                  {propertyPhotos.length > 0 && (
+                    <div className="property-photo-grid">
+                      {propertyPhotos.map((photo, index) => (
+                        <article className="property-photo-item" key={photo.id}>
+                          <img src={photo.url} alt={`${t.addPhotos} ${index + 1}`} />
+                          {index === 0 && (
+                            <span className="cover-photo-badge">{t.coverPhoto}</span>
+                          )}
+                          <div className="property-photo-actions">
+                            <button
+                              className="secondary"
+                              type="button"
+                              disabled={propertySaving || index === 0}
+                              aria-label={t.makeCover}
+                              onClick={() => movePropertyPhoto(photo.id, -index)}
+                            >
+                              {t.makeCover}
+                            </button>
+                            <button
+                              className="secondary"
+                              type="button"
+                              disabled={propertySaving || index === 0}
+                              aria-label={t.movePhotoEarlier}
+                              onClick={() => movePropertyPhoto(photo.id, -1)}
+                            >
+                              ‹
+                            </button>
+                            <button
+                              className="secondary"
+                              type="button"
+                              disabled={
+                                propertySaving || index === propertyPhotos.length - 1
+                              }
+                              aria-label={t.movePhotoLater}
+                              onClick={() => movePropertyPhoto(photo.id, 1)}
+                            >
+                              ›
+                            </button>
+                            <button
+                              className="secondary"
+                              type="button"
+                              disabled={propertySaving}
+                              aria-label={t.removePhoto}
+                              onClick={() => removePropertyPhoto(photo.id)}
+                            >
+                              {t.removePhoto}
+                            </button>
+                          </div>
+                        </article>
+                      ))}
+                    </div>
+                  )}
+                </fieldset>
+
+                <label>{t.description}</label>
+                <textarea value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
+
+                {propertyFormError && (
+                  <p className="property-form-error" role="alert">{propertyFormError}</p>
+                )}
+                <button
+                  className="secondary full-btn listing-preview-trigger"
+                  type="button"
+                  disabled={propertySaving}
+                  onClick={() => setShowListingPreview(true)}
+                >
+                  <span aria-hidden="true">◉</span>
+                  {lang === "ar" ? "معاينة الإعلان قبل النشر" : lang === "en" ? "Preview listing" : "Prévisualiser l’annonce"}
+                </button>
+                <button
+                  className="primary full-btn"
+                  type="submit"
+                  disabled={propertySaving}
+                >
+                  {propertySaving
+                    ? t.savingProperty
+                    : editingPropertyId !== null ? t.updateProperty : t.publish}
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {showListingPreview && showForm && (
+        <div className="modal-backdrop listing-preview-backdrop" onClick={() => setShowListingPreview(false)}>
+          <section className="modal-card listing-preview-modal" role="dialog" aria-modal="true" aria-labelledby="listing-preview-title" onClick={(event) => event.stopPropagation()}>
+            <button className="close-btn" type="button" aria-label={lang === "ar" ? "إغلاق المعاينة" : "Close preview"} onClick={() => setShowListingPreview(false)}>×</button>
+            <div className="listing-preview-content">
+              <p className="eyebrow">{lang === "ar" ? "كما سيظهر للمكتري" : lang === "en" ? "RENTER VIEW" : "APERÇU CÔTÉ LOCATAIRE"}</p>
+              <h2 id="listing-preview-title">{lang === "ar" ? "معاينة إعلانك" : lang === "en" ? "Your listing preview" : "Aperçu de votre annonce"}</h2>
+              <div className="listing-preview-gallery">
+                {propertyPhotos.length ? (
+                  propertyPhotos.slice(0, 5).map((photo, index) => <img key={photo.id} src={photo.url} alt={form.title || "Property"} className={index === 0 ? "listing-preview-cover" : ""} />)
+                ) : <div className="listing-preview-no-photo">{lang === "ar" ? "أضف صوراً ليظهر العقار هنا" : lang === "en" ? "Add photos to show your property here" : "Ajoutez des photos pour présenter le logement"}</div>}
+              </div>
+              {form.amenities.length > 0 && (
+                <div className="listing-amenities listing-preview-amenities">
+                  <h3>{lang === "ar" ? "التجهيزات والخدمات" : lang === "en" ? "Amenities & services" : "Équipements et services"}</h3>
+                  <div className="listing-amenities-grid">
+                    {form.amenities.map((amenity) => <span className="listing-amenity-chip" key={amenity}>{amenityLabel(amenity, lang)}</span>)}
+                  </div>
+                </div>
+              )}
+              <div className="listing-preview-heading">
+                <div>
+                  <h3>{form.title.trim() || (lang === "ar" ? "عنوان العقار" : lang === "en" ? "Property title" : "Titre du logement")}</h3>
+                  <p>{[form.city, form.country].filter(Boolean).join(", ")}</p>
+                </div>
+                <strong>{form.price ? formatPrice(Number(form.price), form.currency || getCurrencyForCountry(form.country)) : "—"}<small> / {t.rentalPeriodSuffixes[form.rental_period] || ""}</small></strong>
+              </div>
+              <div className="listing-preview-facts">
+                <span>{t.propertyTypeNames[form.property_type] || form.property_type}</span>
+                <span>{form.area || "—"} m²</span>
+                <span>{form.bedrooms || "0"} {t.bedrooms}</span>
+                <span>{form.bathrooms || "0"} {t.bathrooms}</span>
+              </div>
+              <p className="listing-preview-description">{form.description.trim() || (lang === "ar" ? "الوصف ديال العقار غادي يبان هنا." : lang === "en" ? "Your property description will appear here." : "La description de votre logement apparaîtra ici.")}</p>
+              <div className="listing-preview-location">
+                <span aria-hidden="true">⌖</span>
+                {mapLocation.latitude !== null && mapLocation.longitude !== null
+                  ? `${Number(mapLocation.latitude).toFixed(5)}, ${Number(mapLocation.longitude).toFixed(5)}`
+                  : (lang === "ar" ? "لم يتم تحديد الموقع بعد" : lang === "en" ? "Location not pinned yet" : "Emplacement non défini")}
+              </div>
+              <button className="primary full-btn" type="button" onClick={() => setShowListingPreview(false)}>
+                {lang === "ar" ? "العودة للتعديل" : lang === "en" ? "Back to editing" : "Retour à la modification"}
+              </button>
+            </div>
+          </section>
+        </div>
+      )}
+
+      {showAuth && (
+        <div className="modal-backdrop" onClick={() => setShowAuth(false)}>
+          <div className="modal-card form-card" onClick={(e) => e.stopPropagation()}>
+            <button className="close-btn" onClick={() => setShowAuth(false)}>×</button>
+            <div className="modal-body">
+              <BrandLogo className="auth-brand-lockup" />
+              <p className="eyebrow">{t.authEyebrow}</p>
+              <h2>
+                {authMode === "login"
+                  ? t.loginTitle
+                  : authMode === "signup"
+                    ? t.signupTitle
+                    : t.resetPasswordTitle}
+              </h2>
+
+              <form className="property-form" onSubmit={handleAuth}>
+                {authMode !== "update-password" && (
+                  <>
+                    <label htmlFor="auth-email">{t.email}</label>
+                    <input
+                      id="auth-email"
+                      type="email"
+                      required
+                      autoComplete="email"
+                      value={authEmail}
+                      onChange={(e) => setAuthEmail(e.target.value)}
+                      placeholder="name@example.com"
+                    />
+                  </>
+                )}
+
+                {!["reset-request"].includes(authMode) && (
+                  <>
+                    <label htmlFor="auth-password">
+                      {authMode === "update-password" ? t.newPassword : t.password}
+                    </label>
+                    <input
+                      id="auth-password"
+                      type="password"
+                      required
+                      minLength="6"
+                      autoComplete={authMode === "login" ? "current-password" : "new-password"}
+                      value={authPassword}
+                      onChange={(e) => setAuthPassword(e.target.value)}
+                      placeholder="••••••••"
+                    />
+                  </>
+                )}
+
+                {authMode === "update-password" && (
+                  <>
+                    <label htmlFor="auth-password-confirm">{t.confirmPassword}</label>
+                    <input
+                      id="auth-password-confirm"
+                      type="password"
+                      required
+                      minLength="6"
+                      autoComplete="new-password"
+                      value={authPasswordConfirm}
+                      onChange={(e) => setAuthPasswordConfirm(e.target.value)}
+                      placeholder="••••••••"
+                    />
+                  </>
+                )}
+
+                {authMessage && <p role="status">{authMessage}</p>}
+
+                <button
+                  className="primary full-btn"
+                  type="submit"
+                  disabled={authLoading || !authReady}
+                >
+                  {authLoading
+                    ? "..."
+                    : authMode === "login"
+                      ? t.loginButton
+                      : authMode === "signup"
+                        ? t.signupButton
+                        : authMode === "reset-request"
+                          ? t.sendResetLink
+                          : t.updatePassword}
+                </button>
+              </form>
+
+              {authMode === "login" && (
+                <>
+                  <p className="auth-mode-switch">
+                    <button
+                      className="view-btn"
+                      type="button"
+                      onClick={() => {
+                        setAuthMode("reset-request");
+                        setAuthMessage("");
+                      }}
+                    >
+                      {t.forgotPassword}
+                    </button>
+                  </p>
+                  <p>
+                    {t.noAccount}{" "}
+                    <button className="view-btn" type="button" onClick={() => {
+                      setAuthMode("signup");
+                      setAuthMessage("");
+                    }}>
+                      {t.signup}
+                    </button>
+                  </p>
+                </>
+              )}
+              {authMode === "signup" && (
+                <p>
+                  {t.haveAccount}{" "}
+                  <button className="view-btn" type="button" onClick={() => {
+                    setAuthMode("login");
+                    setAuthMessage("");
+                  }}>
+                    {t.login}
+                  </button>
+                </p>
+              )}
+              {authMode === "reset-request" && (
+                <p>
+                  {t.haveAccount}{" "}
+                  <button className="view-btn" type="button" onClick={() => {
+                    setAuthMode("login");
+                    setAuthMessage("");
+                  }}>
+                    {t.login}
+                  </button>
+                </p>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+export default App;
