@@ -1,53 +1,47 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { hotelTranslations } from "./hotelTranslations.js";
+
+function localDateString() {
+  const now = new Date();
+  return new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+}
 
 export default function HotelGuestBookings({ supabase, user, lang = "fr", compact = false }) {
   const t = hotelTranslations[lang] || hotelTranslations.fr;
+  const isArabic = lang === "ar";
+  const isEnglish = lang === "en";
   const [bookings, setBookings] = useState([]);
+  const [reviewedIds, setReviewedIds] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [busyId, setBusyId] = useState("");
+  const [ratings, setRatings] = useState({});
+  const [comments, setComments] = useState({});
 
-  async function loadBookings() {
+  const loadBookings = useCallback(async () => {
     if (!user || !supabase) {
       setBookings([]);
+      setReviewedIds([]);
       setLoading(false);
       return;
     }
     setLoading(true);
-    const { data, error: loadError } = await supabase
-      .from("hotel_bookings")
-      .select("*, hotels(name, city, country)")
-      .eq("guest_id", user.id)
-      .order("created_at", { ascending: false });
-    if (loadError) setError(loadError.message);
+    const [bookingResult, reviewResult] = await Promise.all([
+      supabase.from("hotel_bookings").select("*, hotels(name, city, country)")
+        .eq("guest_id", user.id).order("created_at", { ascending: false }),
+      supabase.from("hotel_reviews").select("booking_id").eq("guest_id", user.id)
+    ]);
+    if (bookingResult.error) setError(bookingResult.error.message);
     else {
-      setBookings(data || []);
+      setBookings(bookingResult.data || []);
       setError("");
     }
+    if (reviewResult.error) setError(reviewResult.error.message);
+    else setReviewedIds((reviewResult.data || []).map((review) => review.booking_id));
     setLoading(false);
-  }
-
-  useEffect(() => {
-    let active = true;
-    async function run() {
-      if (!user || !supabase) {
-        if (active) { setBookings([]); setLoading(false); }
-        return;
-      }
-      const { data, error: loadError } = await supabase
-        .from("hotel_bookings")
-        .select("*, hotels(name, city, country)")
-        .eq("guest_id", user.id)
-        .order("created_at", { ascending: false });
-      if (!active) return;
-      if (loadError) setError(loadError.message);
-      else { setBookings(data || []); setError(""); }
-      setLoading(false);
-    }
-    run();
-    return () => { active = false; };
   }, [supabase, user?.id]);
+
+  useEffect(() => { loadBookings(); }, [loadBookings]);
 
   async function cancelBooking(id) {
     setBusyId(id);
@@ -63,37 +57,82 @@ export default function HotelGuestBookings({ supabase, user, lang = "fr", compac
     }
   }
 
+  async function submitReview(bookingId) {
+    setBusyId(bookingId);
+    setError("");
+    try {
+      const { error: reviewError } = await supabase.rpc("submit_hotel_review", {
+        p_booking_id: bookingId,
+        p_rating: Number(ratings[bookingId] || 5),
+        p_comment: comments[bookingId] || ""
+      });
+      if (reviewError) throw reviewError;
+      await loadBookings();
+    } catch (err) {
+      setError(err?.message || "Could not submit your review.");
+    } finally {
+      setBusyId("");
+    }
+  }
+
   if (!user) return null;
+  const copy = (ar, en, fr) => isArabic ? ar : isEnglish ? en : fr;
   return (
     <section className={compact ? "hotel-guest-bookings is-compact" : "hotel-guest-bookings"} aria-labelledby="hotel-guest-bookings-title">
       <div className="section-heading">
         <div>
-          <p className="eyebrow">{lang === "ar" ? "حجوزاتي" : lang === "en" ? "MY STAYS" : "MES SÉJOURS"}</p>
+          <p className="eyebrow">{copy("حجوزاتي", "MY STAYS", "MES SÉJOURS")}</p>
           <h3 id="hotel-guest-bookings-title">{t.myHotelBookings || "My hotel reservations"}</h3>
         </div>
         <button type="button" className="secondary" onClick={loadBookings} disabled={loading}>
-          {lang === "ar" ? "تحديث" : lang === "en" ? "Refresh" : "Actualiser"}
+          {copy("تحديث", "Refresh", "Actualiser")}
         </button>
       </div>
       {error && <p className="hotel-feedback error" role="alert">{error}</p>}
       {loading ? <p className="hotel-feedback" role="status">{t.loading || "Loading..."}</p> :
         bookings.length === 0 ? <p className="hotel-feedback">{t.noHotelBookings || "No hotel reservations yet."}</p> : (
           <div className="hotel-owner-bookings">
-            {bookings.map((booking) => (
-              <article className="hotel-owner-booking" key={booking.id}>
-                <div>
-                  <strong>{booking.hotels?.name || (t.hotelsNav || "Hotel")}</strong>
-                  <p>{[booking.hotels?.city, booking.hotels?.country].filter(Boolean).join(", ")}</p>
-                  <p>{booking.check_in} → {booking.check_out} · {booking.num_rooms} {t.rooms || "rooms"} · {booking.num_adults} {t.guests || "guests"}</p>
-                  <small>{booking.total_price} {booking.currency} · {(t.bookingStatusLabels?.[booking.status] || booking.status)}</small>
-                </div>
-                {(booking.status === "pending" || booking.status === "accepted") && (
-                  <button type="button" className="secondary" disabled={busyId === booking.id} onClick={() => cancelBooking(booking.id)}>
-                    {busyId === booking.id ? (t.processing || "Processing...") : (t.cancel || "Cancel")}
-                  </button>
-                )}
-              </article>
-            ))}
+            {bookings.map((booking) => {
+              const canReview = booking.status === "accepted" && booking.check_out <= localDateString() && !reviewedIds.includes(booking.id);
+              return (
+                <article className="hotel-owner-booking" key={booking.id}>
+                  <div>
+                    <strong>{booking.hotels?.name || (t.hotelsNav || "Hotel")}</strong>
+                    <p>{[booking.hotels?.city, booking.hotels?.country].filter(Boolean).join(", ")}</p>
+                    <p>{booking.check_in} → {booking.check_out} · {booking.num_rooms} {t.rooms || "rooms"} · {booking.num_adults} {t.guests || "guests"}</p>
+                    <small>{booking.total_price} {booking.currency} · {(t.bookingStatusLabels?.[booking.status] || booking.status)}</small>
+                  </div>
+                  {(booking.status === "pending" || booking.status === "accepted") && (
+                    <button type="button" className="secondary" disabled={busyId === booking.id} onClick={() => cancelBooking(booking.id)}>
+                      {busyId === booking.id ? (t.processing || "Processing...") : (t.cancel || "Cancel")}
+                    </button>
+                  )}
+                  {canReview && (
+                    <form className="hotel-review-form" onSubmit={(event) => { event.preventDefault(); submitReview(booking.id); }}>
+                      <strong>{copy("قيّم إقامتك", "Review your stay", "Évaluez votre séjour")}</strong>
+                      <label>
+                        {copy("التقييم", "Rating", "Note")}
+                        <select value={ratings[booking.id] || "5"} onChange={(event) => setRatings((current) => ({ ...current, [booking.id]: event.target.value }))}>
+                          <option value="5">★★★★★ · 5</option>
+                          <option value="4">★★★★☆ · 4</option>
+                          <option value="3">★★★☆☆ · 3</option>
+                          <option value="2">★★☆☆☆ · 2</option>
+                          <option value="1">★☆☆☆☆ · 1</option>
+                        </select>
+                      </label>
+                      <label>
+                        {copy("تعليقك (اختياري)", "Your comment (optional)", "Votre commentaire (facultatif)")}
+                        <textarea maxLength={2000} value={comments[booking.id] || ""} onChange={(event) => setComments((current) => ({ ...current, [booking.id]: event.target.value }))} />
+                      </label>
+                      <button type="submit" className="primary" disabled={busyId === booking.id}>
+                        {busyId === booking.id ? (t.processing || "Processing...") : copy("نشر التقييم", "Publish review", "Publier l’avis")}
+                      </button>
+                    </form>
+                  )}
+                  {reviewedIds.includes(booking.id) && <small className="hotel-review-submitted">{copy("تم نشر تقييمك", "Your review is published", "Votre avis est publié")}</small>}
+                </article>
+              );
+            })}
           </div>
         )}
     </section>
