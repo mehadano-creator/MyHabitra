@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://locahome.mehadano.workers.dev/sitemap.xml
