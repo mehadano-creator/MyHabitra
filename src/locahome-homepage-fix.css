@@ -567,3 +567,142 @@
   .app .hotel-cards-grid,
   .app .category-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
 }
+
+
+/* LocaHome desktop layout correction — consistent spacing and stable navigation. */
+@media (min-width: 761px) {
+  .app, .app * { box-sizing: border-box; }
+  .app .navbar {
+    display: grid !important;
+    grid-template-columns: minmax(150px, 190px) minmax(0, 1fr) !important;
+    align-items: center !important;
+    gap: clamp(18px, 2.2vw, 34px) !important;
+    min-height: 82px !important;
+    padding: 14px clamp(22px, 4vw, 64px) !important;
+  }
+  .app .navbar .logo { width: 100% !important; min-width: 0 !important; }
+  .app .navbar .nav-content {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) auto !important;
+    align-items: center !important;
+    justify-content: initial !important;
+    gap: 14px 20px !important;
+    min-width: 0 !important;
+  }
+  .app .navbar .nav-links {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    justify-content: flex-end !important;
+    gap: 7px 9px !important;
+    min-width: 0 !important;
+  }
+  .app .navbar .nav-links > a,
+  .app .navbar .nav-links > button {
+    min-height: 40px !important;
+    padding: 9px 12px !important;
+    font-size: 12px !important;
+  }
+  .app .navbar .nav-actions {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    justify-content: flex-end !important;
+    gap: 8px !important;
+  }
+  .app main {
+    display: flow-root;
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+  .app main > .hero { margin-bottom: 52px !important; }
+  .app .hero-layout {
+    width: min(1320px, calc(100% - 64px)) !important;
+    max-width: 1320px !important;
+    margin-inline: auto !important;
+    gap: clamp(28px, 4vw, 58px) !important;
+  }
+  .app .hero-content { min-width: 0 !important; }
+  .app .hero-visual { min-width: 0 !important; }
+  .app .home-quick-links,
+  .app .home-trust-strip,
+  .app .featured-section,
+  .app .categories-section,
+  .app .properties-section,
+  .app .hotel-marketplace-section,
+  .app .why-section,
+  .app .support-section {
+    width: min(1320px, calc(100% - 64px)) !important;
+    max-width: 1320px !important;
+    margin-inline: auto !important;
+  }
+  .app .home-quick-links { margin-block: 42px 52px !important; gap: 18px !important; }
+  .app .featured-section,
+  .app .categories-section,
+  .app .properties-section,
+  .app .hotel-marketplace-section,
+  .app .why-section { margin-block: 56px !important; }
+  .app .support-section { margin-block: 64px !important; }
+  .app .section-heading { margin-bottom: 28px !important; }
+  .app .featured-grid,
+  .app .property-grid,
+  .app .hotel-cards-grid,
+  .app .category-grid,
+  .app .why-grid,
+  .app .support-contact-grid {
+    gap: clamp(16px, 1.7vw, 26px) !important;
+    min-width: 0 !important;
+  }
+  .app .property-card,
+  .app .hotel-card,
+  .app .category-card,
+  .app .why-card,
+  .app .support-contact-card { min-width: 0 !important; }
+  .app .dashboard-section {
+    width: min(1440px, calc(100% - 64px)) !important;
+    max-width: 1440px !important;
+    margin: 44px auto 72px !important;
+    padding: clamp(26px, 3vw, 44px) !important;
+  }
+  .app .dashboard-section > * + * { margin-top: 24px !important; }
+  .app .dashboard-section .dashboard-nav {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 10px !important;
+    margin-block: 22px 28px !important;
+  }
+  .app .dashboard-section .dashboard-stats,
+  .app .dashboard-section .dashboard-reservations-stats {
+    gap: 16px !important;
+    margin-block: 22px 28px !important;
+  }
+  .app .dashboard-section .dashboard-role-section {
+    margin-top: 26px !important;
+    padding: clamp(22px, 2.4vw, 34px) !important;
+  }
+  .app .dashboard-section .dashboard-list,
+  .app .dashboard-section .dashboard-reservations-results,
+  .app .hotel-owner-summary,
+  .app .hotel-owner-list,
+  .app .hotel-owner-bookings { gap: 14px !important; }
+  .app .hotel-owner-dashboard {
+    width: min(1120px, calc(100% - 48px)) !important;
+    max-width: 1120px !important;
+    margin: 30px auto !important;
+    gap: 24px !important;
+  }
+  .app .hotel-owner-form { padding: clamp(24px, 2.5vw, 38px) !important; gap: 20px !important; }
+  .app .hotel-owner-grid { gap: 18px 22px !important; }
+  .app input, .app select, .app textarea { max-width: 100%; }
+}
+@media (min-width: 761px) and (max-width: 1100px) {
+  .app .navbar { grid-template-columns: 145px minmax(0, 1fr) !important; gap: 14px !important; }
+  .app .navbar .nav-content { grid-template-columns: minmax(0, 1fr) !important; gap: 8px !important; }
+  .app .navbar .nav-links { justify-content: flex-start !important; }
+  .app .navbar .nav-actions { justify-content: flex-start !important; }
+  .app .hero-layout { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important; }
+  .app .featured-grid,
+  .app .property-grid,
+  .app .hotel-cards-grid,
+  .app .category-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+}
