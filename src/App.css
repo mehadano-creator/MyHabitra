@@ -9448,7 +9448,21 @@ body { background: #fff; color: var(--market-ink); }
 }
 .contact-preview-property b { color: var(--text, #101d2c); font-size: .9rem; }
 .contact-preview-host { padding-top: 12px; border-top: 1px solid rgba(100, 116, 139, .18); }
-.contact-preview-host .conversation-avatar { width: 48px; height: 48px; flex: 0 0 48px; }
+.contact-preview-host-avatar, .contact-preview-host-avatar-fallback {
+  width: 48px;
+  height: 48px;
+  flex: 0 0 48px;
+  border-radius: 50%;
+  object-fit: cover;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+.contact-preview-host-avatar-fallback {
+  background: rgba(49, 198, 160, .14);
+  color: #167d68;
+  font-weight: 700;
+}
 .contact-preview-actions { display: flex; gap: 8px; }
 .contact-preview-actions button { flex: 1; min-height: 42px; }
 @media (max-width: 520px) {
