@@ -31,7 +31,7 @@ function mapHotel(row) {
   };
 }
 
-export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = {}, onRequireLogin, sharedDestination = "", sharedCheckIn = "", sharedCheckOut = "", sharedGuests = "2", sharedChildren = "0", sharedStayType = "All", hideSearchBar = false, isHost = false }) {
+export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = {}, onRequireLogin, sharedDestination = "", sharedCheckIn = "", sharedCheckOut = "", sharedGuests = "2", sharedChildren = "0", sharedStayType = "All", hideSearchBar = false, isHost = false, favorites = [], showFavorites = false, onToggleFavorite = () => {} }) {
   const t = { ...(hotelTranslations[lang] || hotelTranslations.fr), ...baseT };
   const [hotels, setHotels] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -142,11 +142,14 @@ export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = 
     if (sharedStayType !== "All" && sharedStayType !== "Hotels") return [];
     const query = destination.trim().toLocaleLowerCase();
     if (!query) return hotels;
-    return hotels.filter((hotel) =>
-      [hotel.name, hotel.city, hotel.country, hotel.address]
+    return hotels.filter((hotel) => {
+      const matchesDestination = !query || [hotel.name, hotel.city, hotel.country, hotel.address]
         .filter(Boolean)
-        .some((value) => String(value).toLocaleLowerCase().includes(query))
-    );
+        .some((value) => String(value).toLocaleLowerCase().includes(query));
+      const favoriteKey = `hotel:${hotel.id}`;
+      const matchesFavorites = !showFavorites || favorites.map(String).includes(favoriteKey);
+      return matchesDestination && matchesFavorites;
+    });
   }, [hotels, destination, sharedStayType]);
 
   const selectedRoomType = selectedHotel?.hotel_room_types?.find((item) => item.id === selectedRoomTypeId);
@@ -359,8 +362,9 @@ export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = 
             <HotelListingCard
               key={hotel.id}
               hotel={hotel}
+              favorite={favorites.map(String).includes(`hotel:${hotel.id}`)}
               onSelect={setSelectedHotel}
-              onToggleFavorite={() => {}}
+              onToggleFavorite={() => onToggleFavorite(`hotel:${hotel.id}`)}
               lang={lang}
               t={t}
               formatPrice={(price) => Number(price).toLocaleString() + " " + hotel.currency}
