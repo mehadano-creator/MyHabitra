@@ -5057,11 +5057,16 @@ function App() {
   useEffect(() => {
     const isPropertyPage = propertyRouteId !== null;
     const isProfilePage = publicProfileId !== null;
+    const viewTitles = {
+      hotels: lang === "ar" ? "الفنادق والرياض | LocaHome" : lang === "en" ? "Hotels & Riads | LocaHome" : "Hôtels et riads | LocaHome",
+      explore: lang === "ar" ? "استكشف أماكن الإقامة | LocaHome" : lang === "en" ? "Explore rentals | LocaHome" : "Explorer les locations | LocaHome",
+      "manage-hotels": lang === "ar" ? "إدارة الفندق | LocaHome" : lang === "en" ? "Manage your hotel | LocaHome" : "Gérer votre hôtel | LocaHome",
+    };
     const pageTitle = isPropertyPage && detailProperty?.title
       ? `${detailProperty.title} | LocaHome`
       : isProfilePage
         ? (lang === "ar" ? "الملف العام | LocaHome" : lang === "en" ? "Public profile | LocaHome" : "Profil public | LocaHome")
-        : (lang === "ar" ? "LocaHome — اعثر على إقامتك في كل مكان" : lang === "en" ? "LocaHome — Find your place, anywhere" : "LocaHome — Trouvez votre séjour, partout");
+        : (viewTitles[appView] || (lang === "ar" ? "LocaHome — اعثر على إقامتك في كل مكان" : lang === "en" ? "LocaHome — Find your place, anywhere" : "LocaHome — Trouvez votre séjour, partout"));
     const propertyDescription = detailProperty?.description?.replace(/\\s+/g, " ").trim().slice(0, 300);
     const description = isPropertyPage && propertyDescription ? propertyDescription : t.heroDesc;
     const canonicalUrl = `${window.location.origin}${window.location.pathname}`;
@@ -5105,7 +5110,7 @@ function App() {
     canonical.rel = "canonical";
     canonical.href = canonicalUrl;
     if (!canonical.isConnected) document.head.appendChild(canonical);
-  }, [propertyRouteId, publicProfileId, detailProperty, t.heroDesc, lang]);
+  }, [propertyRouteId, publicProfileId, detailProperty, t.heroDesc, lang, appView]);
 
   useEffect(() => {
     function syncPropertyRoute() {
