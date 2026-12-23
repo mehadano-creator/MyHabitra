@@ -141,6 +141,10 @@ export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = 
 
   useEffect(() => {
     if (!selectedHotel) return;
+    if (selectedHotel.owner_id === user.id) {
+      setBookingError(lang === "ar" ? "مايمكنش تحجز الفندق ديالك." : lang === "fr" ? "Vous ne pouvez pas réserver votre propre hôtel." : "You cannot book your own hotel.");
+      return;
+    }
     setSelectedRoomTypeId(selectedHotel.hotel_room_types?.[0]?.id || "");
     setSelectedRoomIds([]);
     setBookingMessage("");
@@ -171,6 +175,7 @@ export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = 
     : Number(selectedRoomType?.price_per_night || 0) * roomCount;
   const totalPrice = pricePerNight * nights;
   const bookingMode = selectedHotel?.booking_mode || "request_to_book";
+  const isOwnHotel = Boolean(user?.id && selectedHotel?.owner_id === user.id);
 
   async function submitBooking(mode) {
     setBookingMessage("");
@@ -356,6 +361,11 @@ export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = 
             ) : <p className="hotel-feedback">{lang === "ar" ? "لا توجد تقييمات بعد." : lang === "en" ? "No guest reviews yet." : "Aucun avis pour le moment."}</p>}
           </section>
 
+          {isOwnHotel ? (
+            <div className="hotel-feedback" role="status">
+              {lang === "ar" ? "هذا الفندق تابع لحسابك. تقدر تدبّر الفندق والغرف ديالك، ولكن مايمكنش تحجزو كضيف." : lang === "fr" ? "Cet hôtel appartient à votre compte. Vous pouvez gérer l’établissement et ses chambres, mais vous ne pouvez pas le réserver en tant que client." : "This hotel belongs to your account. You can manage the property and its rooms, but you cannot book it as a guest."}
+            </div>
+          ) : (
           <div className="hotel-booking-form">
             <h3>{t.bookYourStay || "Book your stay"}</h3>
             <div className="hotel-booking-guest-counts">
@@ -431,6 +441,7 @@ export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = 
               )}
             </div>
           </div>
+          )}
         </div>
       ) : (
         <div className="hotel-cards-grid">
