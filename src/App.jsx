@@ -9094,11 +9094,11 @@ function App() {
         </section>
 
         <nav className="home-quick-links" aria-label={lang === "ar" ? "اختصارات الصفحة الرئيسية" : lang === "en" ? "Homepage shortcuts" : "Raccourcis de la page d’accueil"}>
-          <a className="home-quick-link home-quick-link-primary" href="#properties">
+          <a className="home-quick-link home-quick-link-primary" href="#properties" onClick={(event) => { event.preventDefault(); setAppView("explore"); navigateToHome("#properties"); }}>
             <span className="home-quick-icon" aria-hidden="true">⌕</span>
             <span><strong>{lang === "ar" ? "اكتشف الإقامات" : lang === "en" ? "Explore stays" : "Explorer les séjours"}</strong><small>{lang === "ar" ? "قلب على سكنك" : lang === "en" ? "Find your place" : "Trouvez votre logement"}</small></span>
           </a>
-          <a className="home-quick-link" href="#categories">
+          <a className="home-quick-link" href="#categories" onClick={(event) => { event.preventDefault(); setAppView("explore"); navigateToHome("#categories"); }}>
             <span className="home-quick-icon" aria-hidden="true">▦</span>
             <span><strong>{lang === "ar" ? "التصنيفات" : lang === "en" ? "Categories" : "Catégories"}</strong><small>{lang === "ar" ? "شقق، دور وفيلات" : lang === "en" ? "Apartments, homes, villas" : "Appartements, maisons, villas"}</small></span>
           </a>
@@ -9140,7 +9140,7 @@ function App() {
               <h2>{t.featuredTitle}</h2>
               <p>{t.featuredDesc}</p>
             </div>
-            <a className="text-link" href="#properties">
+            <a className="text-link" href="#properties" onClick={(event) => { event.preventDefault(); setAppView("explore"); navigateToHome("#properties"); }}>
               {t.exploreBtn} <span aria-hidden="true">→</span>
             </a>
           </div>
@@ -9191,18 +9191,23 @@ function App() {
               { value: "House", icon: "⌂" },
               { value: "Villa", icon: "◇" },
               { value: "Studio", icon: "▣" },
-            ].map((category) => (
-              <button
-                className="category-card"
-                key={category.value}
-                type="button"
-                onClick={() => selectPropertyCategory(category.value)}
-              >
-                <span aria-hidden="true">{category.icon}</span>
-                <strong>{t.propertyTypeNames[category.value]}</strong>
-                <span className="category-arrow" aria-hidden="true">↗</span>
-              </button>
-            ))}
+            ].map((category) => {
+              const count = liveProperties.filter((property) => property.property_type === category.value).length;
+              return (
+                <button
+                  className="category-card"
+                  key={category.value}
+                  type="button"
+                  onClick={() => selectPropertyCategory(category.value)}
+                  aria-label={`${t.propertyTypeNames[category.value]} · ${count} ${lang === "ar" ? "إعلان" : lang === "en" ? "listings" : "annonces"}`}
+                >
+                  <span aria-hidden="true">{category.icon}</span>
+                  <strong>{t.propertyTypeNames[category.value]}</strong>
+                  <small className="category-count">{count} {lang === "ar" ? "إعلان" : lang === "en" ? "listings" : "annonces"}</small>
+                  <span className="category-arrow" aria-hidden="true">↗</span>
+                </button>
+              );
+            })}
           </div>
         </section>
 
