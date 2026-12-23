@@ -7843,25 +7843,24 @@ function App() {
   }
 
   function openDashboardPage(view, targetId) {
-    setAppView(view);
     setMobileNavOpen(false);
-    navigateToHome("#dashboard");
-    window.requestAnimationFrame(() => {
-      window.requestAnimationFrame(() => {
-        const target = document.getElementById(targetId);
-        if (target) {
-          target.scrollIntoView({
-            behavior: "smooth",
-            block: "start"
-          });
-        } else {
-          document.getElementById("dashboard")?.scrollIntoView({
-            behavior: "smooth",
-            block: "start"
-          });
-        }
+    setPublicProfileId(null);
+    setMyProfileRoute(false);
+    setPropertyRouteId(null);
+    setDetailProperty(null);
+    setDetailLoading(false);
+    setDetailError("");
+    setDetailNotFound(false);
+    setAppView(view);
+    window.history.pushState(null, "", `/#${targetId}`);
+
+    // Wait for React to render the selected dashboard page before scrolling.
+    window.setTimeout(() => {
+      document.getElementById(targetId)?.scrollIntoView({
+        behavior: "smooth",
+        block: "start"
       });
-    });
+    }, 120);
   }
 
   return (
@@ -8740,7 +8739,7 @@ function App() {
               </header>
 
               <nav className="dashboard-nav" aria-label={t.dashboardNavigation}>
-                <a href="#bookings" onClick={(event) => { event.preventDefault(); openDashboardPage("manage-bookings", "bookings"); }}><span aria-hidden="true">▤</span>{t.myBookings}</a>
+                <button type="button" onClick={() => openDashboardPage("manage-bookings", "bookings")}><span aria-hidden="true">▤</span>{t.myBookings}</button>
                 {canManageListings && <a href="#booking-requests" onClick={(event) => { event.preventDefault(); openDashboardPage("manage-requests", "booking-requests"); }}><span aria-hidden="true">↗</span>{t.bookingRequests}</a>}
                 {(canManageListings || canRequestRentalBookings) && <a href="#stays" onClick={(event) => { event.preventDefault(); openDashboardPage("manage-stays", "stays"); }}><span aria-hidden="true">◷</span>{t.upcomingAndActive}</a>}
                 {bookingHistoryEntries.length > 0 && (
@@ -8748,12 +8747,9 @@ function App() {
                     <span aria-hidden="true">▤</span>{t.bookingHistory}
                   </a>
                 )}
-                <a
-                  href="#messages"
-                  onClick={(event) => {
-                    event.preventDefault();
-                    openDashboardPage("manage-messages", "messages");
-                  }}
+                <button
+                  type="button"
+                  onClick={() => openDashboardPage("manage-messages", "messages")}
                 >
                   <span aria-hidden="true">✉</span>
                   {t.messages}
@@ -8762,7 +8758,7 @@ function App() {
                       {unreadMessageCount > 99 ? "99+" : unreadMessageCount}
                     </span>
                   )}
-                </a>
+                </button>
                 <a
                   href="#notifications"
                   onClick={(event) => {
