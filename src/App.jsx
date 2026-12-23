@@ -9239,14 +9239,20 @@ function App() {
               )}
 
               {appView === "manage-hotels" && (
-                <section className="dashboard-role-section dashboard-hotel-management-page" id="my-hotel">
+                <section
+                  className="dashboard-role-section dashboard-hotel-management-page"
+                  id="my-hotel"
+                  style={{ display: "block", visibility: "visible", opacity: 1, height: "auto", minHeight: 320, overflow: "visible", position: "relative", zIndex: 1 }}
+                >
                   <div className="dashboard-heading">
                     <div>
-                      <h3>{lang === "ar" ? "إدارة الفندق" : lang === "en" ? "Hotel management" : "Gestion de mon hôtel"}</h3>
-                      <p>{lang === "ar" ? "أنشئ مؤسستك الفندقية وأدر الغرف والأسعار والتوفر والحجوزات." : lang === "en" ? "Create your hotel and manage rooms, rates, availability and reservations." : "Créez votre établissement et gérez les chambres, tarifs, disponibilités et réservations."}</p>
+                      <h3>{lang === "ar" ? "إدارة الفندق والرياض" : lang === "en" ? "Hotel & riad management" : "Gestion de mon hôtel / riad"}</h3>
+                      <p>{lang === "ar" ? "سجّل الفندق أو الرياض ديالك، ومن بعد زِد أنواع الغرف والأسعار والصور." : lang === "en" ? "Register your hotel or riad, then add room types, prices and photos." : "Enregistrez votre hôtel ou riad, puis ajoutez les types de chambres, tarifs et photos."}</p>
                     </div>
                   </div>
-                  <HotelOwnerDashboard supabase={supabase} user={user} lang={lang} baseT={t} />
+                  <div style={{ display: "block", visibility: "visible", opacity: 1, minHeight: 220 }}>
+                    <HotelOwnerDashboard key={`hotel-owner-${user?.id || "guest"}-${appView}`} supabase={supabase} user={user} lang={lang} baseT={t} />
+                  </div>
                 </section>
               )}
 
