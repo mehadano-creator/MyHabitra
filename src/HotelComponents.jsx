@@ -100,6 +100,13 @@ export function HotelListingCard({
   );
 }
 
+function hotelSearchLocalDate(date = new Date()) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
 // ============================================================================
 // HOTEL SEARCH COMPONENT
 // ============================================================================
@@ -144,8 +151,13 @@ export function HotelSearchBar({
           <span>{t.hotelSearchCheckIn || "Check-in"}</span>
           <input
             type="date"
+            min={hotelSearchLocalDate()}
             value={checkIn}
-            onChange={(e) => onCheckInChange(e.target.value)}
+            onChange={(e) => {
+              const nextCheckIn = e.target.value;
+              onCheckInChange(nextCheckIn);
+              if (checkOut && nextCheckIn && checkOut <= nextCheckIn) onCheckOutChange("");
+            }}
             disabled={disabled}
           />
         </label>
@@ -154,6 +166,7 @@ export function HotelSearchBar({
           <span>{t.hotelSearchCheckOut || "Check-out"}</span>
           <input
             type="date"
+            min={checkIn || hotelSearchLocalDate()}
             value={checkOut}
             onChange={(e) => onCheckOutChange(e.target.value)}
             disabled={disabled}
@@ -166,6 +179,7 @@ export function HotelSearchBar({
             type="number"
             min="1"
             max="100"
+            step="1"
             value={guests}
             onChange={(e) => onGuestsChange(e.target.value)}
             disabled={disabled}
@@ -178,6 +192,7 @@ export function HotelSearchBar({
             type="number"
             min="0"
             max="100"
+            step="1"
             value={children}
             onChange={(e) => onChildrenChange(e.target.value)}
             disabled={disabled}
@@ -189,6 +204,8 @@ export function HotelSearchBar({
           <input
             type="number"
             min="1"
+            max="20"
+            step="1"
             value={rooms}
             onChange={(e) => onRoomsChange(e.target.value)}
             disabled={disabled}
