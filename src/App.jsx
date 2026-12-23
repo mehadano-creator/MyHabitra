@@ -7919,13 +7919,19 @@ function App() {
         <section className="hero" id="home">
           <div className="hero-layout">
             <div className="hero-content">
-              <BrandLogo className="hero-brand-lockup" />
-              <p className="eyebrow">{t.eyebrow}</p>
-              <h1>{t.slogan.slice(0, t.slogan.lastIndexOf(" "))} <span>{t.slogan.slice(t.slogan.lastIndexOf(" ") + 1)}</span></h1>
-              <p className="description">{t.heroDesc}</p>
+              <div className="hero-brand-stage">
+                <BrandLogo className="hero-brand-lockup hero-brand-engraved" />
+                <span className="hero-morocco-flag" role="img" aria-label="Drapeau du Maroc">
+                  <span aria-hidden="true">★</span>
+                </span>
+              </div>
+              <p className="hero-welcome">
+                {lang === "ar" ? <>مرحباً بك في <span>LocaHome</span></> : lang === "en" ? <>Welcome to <span>LocaHome</span></> : <>Bienvenue chez <span>LocaHome</span></>}
+              </p>
+              <p className="description">{lang === "ar" ? "اكتشف إقامات مميزة، واستمتع بتجربة كراء سهلة وآمنة." : lang === "en" ? "Discover remarkable stays and enjoy a simple, trusted rental experience." : "Découvrez de belles adresses et profitez d’une expérience de location simple et sereine."}</p>
 
               <form className="hero-search" onSubmit={submitHeroSearch}>
-                <h2>{t.heroSearchTitle}</h2>
+                <h2>{lang === "ar" ? "هل تبحث عن مكان؟" : lang === "en" ? "Looking for a place?" : "Vous cherchez un endroit ?"}</h2>
                 <div className="hero-search-fields">
                   <label className="hero-search-location" htmlFor="hero-location">
                     <span>{t.heroLocation}</span>
