@@ -295,6 +295,8 @@ button.secondary:hover:not(:disabled) {
 }
 
 /* Property Card Branding */
+.property-card-clickable { cursor: pointer; }
+.property-card-clickable:focus-visible { outline: 3px solid var(--mint, #31c6a0); outline-offset: 4px; }
 .property-card {
   border-radius: 12px;
   overflow: hidden;
