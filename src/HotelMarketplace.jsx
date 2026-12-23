@@ -58,6 +58,7 @@ export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = 
   const [bookingMessage, setBookingMessage] = useState("");
   const [bookingError, setBookingError] = useState("");
   const [guestBookings, setGuestBookings] = useState([]);
+  const [waitlistRequests, setWaitlistRequests] = useState([]);
   const [guestBookingsError, setGuestBookingsError] = useState("");
   const [cancellingBookingId, setCancellingBookingId] = useState("");
 
@@ -141,15 +142,27 @@ export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = 
 
   useEffect(() => {
     if (!selectedHotel) return;
-    if (selectedHotel.owner_id === user.id) {
-      setBookingError(lang === "ar" ? "مايمكنش تحجز الفندق ديالك." : lang === "fr" ? "Vous ne pouvez pas réserver votre propre hôtel." : "You cannot book your own hotel.");
-      return;
-    }
     setSelectedRoomTypeId(selectedHotel.hotel_room_types?.[0]?.id || "");
     setSelectedRoomIds([]);
     setBookingMessage("");
     setBookingError("");
   }, [selectedHotel]);
+
+  useEffect(() => {
+    let active = true;
+    async function loadWaitlist() {
+      if (!user || !supabase) { setWaitlistRequests([]); return; }
+      const { data, error } = await supabase
+        .from("hotel_waitlist_requests")
+        .select("*, hotels(name, city, country)")
+        .eq("guest_id", user.id)
+        .order("created_at", { ascending: false });
+      if (!active) return;
+      if (!error) setWaitlistRequests(data || []);
+    }
+    loadWaitlist();
+    return () => { active = false; };
+  }, [supabase, user?.id]);
 
   const filteredHotels = useMemo(() => {
     if (sharedStayType !== "All" && sharedStayType !== "Hotels") return [];
@@ -205,7 +218,7 @@ export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = 
         return;
       }
     }
-    if (selectedHotel.room_management_mode === "individual_rooms" && selectedRooms.reduce((sum, room) => sum + Number(room.capacity || 0), 0) < adultCount + childCount) {
+    if (!isOwnHotel && selectedHotel.room_management_mode === "individual_rooms" && selectedRooms.reduce((sum, room) => sum + Number(room.capacity || 0), 0) < adultCount + childCount) {
       setBookingError(lang === "ar" ? "سعة الغرف المختارة غير كافية." : lang === "fr" ? "La capacité des chambres choisies est insuffisante." : "Selected rooms do not have enough capacity.");
       return;
     }
@@ -213,7 +226,7 @@ export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = 
       setBookingError(t.selectRoom || "Choose a room type.");
       return;
     }
-    if (selectedHotel.room_management_mode === "individual_rooms" && selectedRoomIds.length !== roomCount) {
+    if (!isOwnHotel && selectedHotel.room_management_mode === "individual_rooms" && selectedRoomIds.length !== roomCount) {
       setBookingError(t.selectRoom || "Choose the requested number of rooms.");
       return;
     }
@@ -258,7 +271,42 @@ export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = 
         }
       }
     } catch (error) {
-      setBookingError(error?.message || "Booking could not be completed.");
+      const errorMessage = error?.message || "Booking could not be completed.";
+      const soldOut = /not enough rooms|unavailable|already booked/i.test(errorMessage);
+      if (isOwnHotel && soldOut) {
+        try {
+          const { data: waitlistId, error: waitlistError } = await supabase.rpc("join_hotel_waitlist", {
+            p_hotel_id: selectedHotel.id,
+            p_check_in: checkIn,
+            p_check_out: checkOut,
+            p_num_adults: adultCount,
+            p_num_children: childCount,
+            p_num_rooms: roomCount,
+            p_room_type_id: selectedHotel.room_management_mode === "room_types" ? selectedRoomTypeId : null
+          });
+          if (waitlistError) throw waitlistError;
+          setWaitlistRequests((current) => [{
+            id: waitlistId,
+            hotel_id: selectedHotel.id,
+            guest_id: user.id,
+            check_in: checkIn,
+            check_out: checkOut,
+            num_rooms: roomCount,
+            status: "waiting",
+            hotels: { name: selectedHotel.name, city: selectedHotel.city, country: selectedHotel.country }
+          }, ...current]);
+          setBookingError("");
+          setBookingMessage(lang === "ar"
+            ? "الفندق عامر بالكامل. تسجل طلبك فـ لائحة الانتظار، وغادي يبان ليك ملي تفرغ شي غرفة."
+            : lang === "fr"
+              ? "L’hôtel est complet. Votre demande est ajoutée à la liste d’attente. Vous serez informé lorsqu’une chambre se libérera."
+              : "The hotel is fully booked. Your request is on the waitlist and will be marked when a room becomes available.");
+        } catch (waitlistError) {
+          setBookingError(waitlistError?.message || errorMessage);
+        }
+      } else {
+        setBookingError(errorMessage);
+      }
     } finally {
       setBookingBusy(false);
     }
@@ -361,11 +409,6 @@ export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = 
             ) : <p className="hotel-feedback">{lang === "ar" ? "لا توجد تقييمات بعد." : lang === "en" ? "No guest reviews yet." : "Aucun avis pour le moment."}</p>}
           </section>
 
-          {isOwnHotel ? (
-            <div className="hotel-feedback" role="status">
-              {lang === "ar" ? "هذا الفندق تابع لحسابك. تقدر تدبّر الفندق والغرف ديالك، ولكن مايمكنش تحجزو كضيف." : lang === "fr" ? "Cet hôtel appartient à votre compte. Vous pouvez gérer l’établissement et ses chambres, mais vous ne pouvez pas le réserver en tant que client." : "This hotel belongs to your account. You can manage the property and its rooms, but you cannot book it as a guest."}
-            </div>
-          ) : (
           <div className="hotel-booking-form">
             <h3>{t.bookYourStay || "Book your stay"}</h3>
             <div className="hotel-booking-guest-counts">
@@ -441,7 +484,6 @@ export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = 
               )}
             </div>
           </div>
-          )}
         </div>
       ) : (
         <div className="hotel-cards-grid">
@@ -481,6 +523,26 @@ export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = 
               ))}
             </div>
           )}
+        </div>
+      )}
+      {user && waitlistRequests.length > 0 && (
+        <div className="hotel-guest-bookings">
+          <h3>{lang === "ar" ? "لائحة انتظار الفنادق" : lang === "fr" ? "Ma liste d’attente" : "My hotel waitlist"}</h3>
+          <div className="hotel-owner-bookings">
+            {waitlistRequests.map((request) => (
+              <article className="hotel-owner-booking" key={request.id}>
+                <div>
+                  <strong>{request.hotels?.name || t.hotelsNav || "Hotel"}</strong>
+                  <p>{request.check_in} → {request.check_out} · {request.num_rooms} {t.rooms || "rooms"}</p>
+                  <small>{request.status === "availability_open"
+                    ? (lang === "ar" ? "تفرغات غرفة — عاود جرّب الحجز" : lang === "fr" ? "Disponibilité détectée — réessayez la réservation" : "Availability detected — retry your booking")
+                    : request.status === "waiting"
+                      ? (lang === "ar" ? "في لائحة الانتظار" : lang === "fr" ? "En attente" : "Waiting")
+                      : request.status}</small>
+                </div>
+              </article>
+            ))}
+          </div>
         </div>
       )}
       {isHost && (
