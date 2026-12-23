@@ -11,6 +11,11 @@ function nightsBetween(checkIn, checkOut) {
   return Math.max(0, Math.round((end - start) / 86400000));
 }
 
+function localDateString() {
+  const now = new Date();
+  return new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+}
+
 function mapHotel(row) {
   const roomTypes = row.hotel_room_types || [];
   const rooms = row.hotel_rooms || [];
@@ -31,7 +36,7 @@ function mapHotel(row) {
   };
 }
 
-export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = {}, onRequireLogin, sharedDestination = "", sharedCheckIn = "", sharedCheckOut = "", sharedGuests = "2", sharedChildren = "0", sharedStayType = "All", hideSearchBar = false, isHost = false }) {
+export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = {}, onRequireLogin, sharedDestination = "", sharedCheckIn = "", sharedCheckOut = "", sharedGuests = "2", sharedChildren = "0", sharedStayType = "All", hideSearchBar = false, isHost = false, favorites = [], showFavorites = false, onToggleFavorite = () => {} }) {
   const t = { ...(hotelTranslations[lang] || hotelTranslations.fr), ...baseT };
   const [hotels, setHotels] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -142,12 +147,15 @@ export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = 
     if (sharedStayType !== "All" && sharedStayType !== "Hotels") return [];
     const query = destination.trim().toLocaleLowerCase();
     if (!query) return hotels;
-    return hotels.filter((hotel) =>
-      [hotel.name, hotel.city, hotel.country, hotel.address]
+    return hotels.filter((hotel) => {
+      const matchesDestination = !query || [hotel.name, hotel.city, hotel.country, hotel.address]
         .filter(Boolean)
-        .some((value) => String(value).toLocaleLowerCase().includes(query))
-    );
-  }, [hotels, destination, sharedStayType]);
+        .some((value) => String(value).toLocaleLowerCase().includes(query));
+      const favoriteKey = `hotel:${hotel.id}`;
+      const matchesFavorites = !showFavorites || favorites.map(String).includes(favoriteKey);
+      return matchesDestination && matchesFavorites;
+    });
+  }, [hotels, destination, sharedStayType, favorites, showFavorites]);
 
   const selectedRoomType = selectedHotel?.hotel_room_types?.find((item) => item.id === selectedRoomTypeId);
   const selectedRooms = selectedHotel?.hotel_rooms?.filter((item) => selectedRoomIds.includes(item.id)) || [];
@@ -177,6 +185,19 @@ export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = 
     }
     if (selectedHotel.room_management_mode === "individual_rooms" && selectedRoomIds.length !== roomCount) {
       setBookingError(t.selectRoom || "Choose the requested number of rooms.");
+      return;
+    }
+    const requestedGuests = Math.max(1, Number.parseInt(guests, 10) || 1)
+      + Math.max(0, Number.parseInt(children, 10) || 0);
+    const selectedCapacity = selectedHotel.room_management_mode === "individual_rooms"
+      ? selectedRooms.reduce((sum, room) => sum + Number(room.capacity || 0), 0)
+      : Number(selectedRoomType?.capacity || 0) * roomCount;
+    if (requestedGuests > selectedCapacity) {
+      setBookingError(lang === "ar"
+        ? `عدد الضيوف يفوق سعة الغرف المختارة (${selectedCapacity}).`
+        : lang === "en"
+          ? `The selected rooms can accommodate up to ${selectedCapacity} guests.`
+          : `La capacité des chambres sélectionnées est limitée à ${selectedCapacity} voyageurs.`);
       return;
     }
     setBookingBusy(true);
@@ -289,10 +310,10 @@ export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = 
             <h3>{t.bookYourStay || "Book your stay"}</h3>
             <div className="hotel-booking-guest-counts">
               <label>{lang === "ar" ? "تاريخ الوصول" : lang === "en" ? "Check-in" : "Arrivée"}
-                <input type="date" min={new Date().toISOString().slice(0, 10)} value={checkIn} onChange={(event) => { setCheckIn(event.target.value); if (checkOut && event.target.value >= checkOut) setCheckOut(""); }} />
+                <input type="date" min={localDateString()} value={checkIn} onChange={(event) => { setCheckIn(event.target.value); if (checkOut && event.target.value >= checkOut) setCheckOut(""); }} />
               </label>
               <label>{lang === "ar" ? "تاريخ المغادرة" : lang === "en" ? "Check-out" : "Départ"}
-                <input type="date" min={checkIn || new Date().toISOString().slice(0, 10)} value={checkOut} onChange={(event) => setCheckOut(event.target.value)} />
+                <input type="date" min={checkIn || localDateString()} value={checkOut} onChange={(event) => setCheckOut(event.target.value)} />
               </label>
             </div>
             <p>{checkIn && checkOut ? (nights + " " + (t.nights || "nights")) : (t.selectDates || "Choose dates to continue.")}</p>
@@ -359,8 +380,9 @@ export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = 
             <HotelListingCard
               key={hotel.id}
               hotel={hotel}
+              favorite={favorites.map(String).includes(`hotel:${hotel.id}`)}
               onSelect={setSelectedHotel}
-              onToggleFavorite={() => {}}
+              onToggleFavorite={() => onToggleFavorite(`hotel:${hotel.id}`)}
               lang={lang}
               t={t}
               formatPrice={(price) => Number(price).toLocaleString() + " " + hotel.currency}

@@ -100,12 +100,6 @@ export default function HotelOwnerDashboard({ supabase, user, lang = "fr", baseT
     return () => { active = false; };
   }, [supabase, user?.id]);
 
-  useEffect(() => {
-    if (!bookingsOnly || !hotel?.id || !supabase) return undefined;
-    const timer = window.setInterval(() => refreshBookings(hotel.id), 20000);
-    return () => window.clearInterval(timer);
-  }, [bookingsOnly, hotel?.id, supabase]);
-
   async function createHotel(event) {
     event.preventDefault();
     setError("");
