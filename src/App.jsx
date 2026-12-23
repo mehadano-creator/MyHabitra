@@ -8865,6 +8865,7 @@ function App() {
                       && <p className="dashboard-empty">{t.noBookingRequests}</p>
                     )}
                   </section>
+              )}
 
               {(canManageListings || canRequestRentalBookings) && (appView === "manage" || appView === "manage-history") && bookingHistoryEntries.length > 0 && (
                     <section
