@@ -11,6 +11,15 @@ import "./App.css";
 import "./locahome-theme.css";
 import "./locahome-experience.css";
 
+const SUPPORTED_CURRENCIES = [
+  "AED", "ARS", "AUD", "BDT", "BHD", "BRL", "CAD", "CHF", "CLP", "CNY",
+  "COP", "CZK", "DKK", "DZD", "EGP", "EUR", "GBP", "GHS", "HKD", "HUF",
+  "IDR", "ILS", "INR", "IQD", "JOD", "JPY", "KES", "KRW", "KWD", "MAD",
+  "MXN", "MYR", "NGN", "NOK", "NPR", "NZD", "OMR", "PEN", "PHP", "PKR",
+  "PLN", "QAR", "RON", "SAR", "SEK", "SGD", "THB", "TND", "TRY", "TWD",
+  "TZS", "UAH", "UGX", "USD", "VND", "XOF", "XAF", "ZAR"
+];
+
 const translations = {
   fr: {
     home: "Accueil", explore: "Explorer", hotelsNav: "Hôtels", manage: "Gestion",
@@ -6242,17 +6251,17 @@ function App() {
                       </div>
                       <div>
                         <label htmlFor="profile-country">{t.country}</label>
-                        <select
+                        <input
                           id="profile-country"
+                          type="text"
+                          autoComplete="country-name"
                           value={profileDraft.country}
+                          placeholder={lang === "ar" ? "البلد" : lang === "fr" ? "Pays" : "Country"}
                           onChange={(e) => setProfileDraft({
                             ...profileDraft,
                             country: e.target.value
                           })}
-                        >
-                          <option value="Morocco">{t.morocco}</option>
-                          <option value="France">{t.france}</option>
-                        </select>
+                        />
                       </div>
                     </div>
 
@@ -8535,8 +8544,7 @@ function App() {
                         value={heroCurrency}
                         onChange={(event) => setHeroCurrency(event.target.value)}
                       >
-                        <option value="MAD">MAD</option>
-                        <option value="EUR">EUR</option>
+                        {SUPPORTED_CURRENCIES.map((currencyCode) => <option key={currencyCode} value={currencyCode}>{currencyCode}</option>)}
                       </select>
                     </div>
                   </label>
@@ -8753,19 +8761,16 @@ function App() {
               <div className="advanced-filter-grid">
                 <div className="search-filter-field">
                   <label htmlFor="search-country">{t.country}</label>
-                  <select
+                  <input
                     id="search-country"
-                    value={advancedFilters.country}
+                    type="text"
+                    value={advancedFilters.country === "All" ? "" : advancedFilters.country}
+                    placeholder={lang === "ar" ? "جميع البلدان أو اكتب بلداً" : lang === "fr" ? "Tous les pays ou saisir un pays" : "All countries or enter a country"}
                     onChange={(e) => setAdvancedFilters((current) => ({
                       ...current,
-                      country: e.target.value
+                      country: e.target.value.trim() || "All"
                     }))}
-                  >
-                    <option value="All">{t.allOptions}</option>
-                    <option value="Morocco">{t.morocco}</option>
-                    <option value="France">{t.france}</option>
-                    <option value="Unspecified">{t.unspecified}</option>
-                  </select>
+                  />
                 </div>
 
                 <div className="search-filter-field">
@@ -8825,8 +8830,7 @@ function App() {
                     }))}
                   >
                     <option value="All">{t.allOptions}</option>
-                    <option value="MAD">MAD</option>
-                    <option value="EUR">EUR</option>
+                    {SUPPORTED_CURRENCIES.map((currencyCode) => <option key={currencyCode} value={currencyCode}>{currencyCode}</option>)}
                   </select>
                 </div>
 
@@ -10078,8 +10082,7 @@ function App() {
                       value={assistantBudgetCurrency}
                       onChange={(event) => setAssistantBudgetCurrency(event.target.value)}
                     >
-                      <option value="MAD">MAD</option>
-                      <option value="EUR">EUR</option>
+                      {SUPPORTED_CURRENCIES.map((currencyCode) => <option key={currencyCode} value={currencyCode}>{currencyCode}</option>)}
                     </select>
                   </div>
                 </div>
@@ -10230,8 +10233,7 @@ function App() {
                         currency: event.target.value
                       }))}
                     >
-                      <option value="MAD">MAD</option>
-                      <option value="EUR">EUR</option>
+                      {SUPPORTED_CURRENCIES.map((currencyCode) => <option key={currencyCode} value={currencyCode}>{currencyCode}</option>)}
                     </select>
                   </div>
                 </div>
@@ -10358,15 +10360,15 @@ function App() {
                 <input required value={form.city} onChange={(e) => setForm({ ...form, city: e.target.value })} placeholder="Casablanca" />
 
                 <label htmlFor="listing-country">{t.country}</label>
-                <select
+                <input
                   id="listing-country"
+                  type="text"
                   required
+                  autoComplete="country-name"
                   value={form.country}
+                  placeholder={lang === "ar" ? "اكتب البلد" : lang === "fr" ? "Saisissez le pays" : "Enter country"}
                   onChange={(e) => { setForm({ ...form, country: e.target.value }); setMapLocation({ latitude: null, longitude: null }); }}
-                >
-                  <option value="Morocco">{t.morocco}</option>
-                  <option value="France">{t.france}</option>
-                </select>
+                />
 
                 <MoroccoMapPicker
                   key={form.country}
