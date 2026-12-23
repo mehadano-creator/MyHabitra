@@ -8696,7 +8696,7 @@ function App() {
           sharedCheckOut={heroCheckOut}
           sharedGuests={heroGuests}
           sharedChildren={heroChildren}
-          sharedStayType={heroPropertyType}
+          sharedStayType={appView === "hotels" ? "Hotels" : heroPropertyType}
           hideSearchBar
           supabase={supabase}
           user={user}
