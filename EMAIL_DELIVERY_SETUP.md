@@ -34,4 +34,4 @@ Review pending events in the dashboard before enabling delivery if any of their 
 
 ## Authentication password protection
 
-Supabase leaked-password protection is a hosted Auth setting, not a SQL migration. It is available on the Supabase Pro plan and above. In the dashboard open **Authentication → Sign In / Providers → Email**, enable **Prevent use of leaked passwords**, and save. On the Free plan this feature is unavailable; set a minimum password length of at least 8 characters and the strongest available character requirements instead.
+Supabase leaked-password protection is a hosted Auth setting, not a SQL migration. It is available on the Supabase Pro plan and above. In the dashboard open **Authentication → Sign In / Providers → Email**, enable **Prevent use of leaked passwords**, and save. On the Free plan this feature is unavailable. LocaHome now enforces a stronger client-side rule for new sign-ups and password resets: at least 10 characters, including lowercase, uppercase, a number, and a symbol. This does not replace a server-side Supabase Auth policy, so keep the hosted Auth password settings as strong as the Free plan allows.
