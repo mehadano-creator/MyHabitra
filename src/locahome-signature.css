@@ -257,3 +257,111 @@ body{background:var(--lh-paper)}
  .app[dir="rtl"] .hero-visual{inset:0 -16px}
  .app[dir="rtl"] .hero-search-fields>label{border-left:0}
 }
+
+
+/* Final component pass — selectors matched to the live React components */
+.app .detail-container{width:min(1320px,calc(100% - 36px));margin:24px auto 64px}
+.app .detail-back-row{margin-bottom:18px}
+.app .detail-back-button,.app .hotel-back-link{display:inline-flex;align-items:center;gap:8px;padding:9px 13px;border:1px solid #e7e2f0;border-radius:11px;background:#fff;color:#5d28a4;font-weight:750}
+.app .detail-state-card,.app .detail-state-icon{border-radius:16px}
+.app .detail-heading-copy h1{color:#12142f;font-weight:900;letter-spacing:-.04em}
+.app .detail-location{color:#6a7085}
+.app .detail-heading-actions{display:flex;gap:9px;flex-wrap:wrap}
+.app .detail-share-action,.app .detail-report-toggle{border:1px solid #e6e1ef;border-radius:12px;background:#fff;color:#54258e;padding:9px 13px}
+.app .detail-gallery{display:grid;gap:9px;overflow:hidden;border-radius:20px}
+.app .detail-gallery-main{min-height:320px;border-radius:18px;overflow:hidden;background:#eeeaf5}
+.app .detail-gallery-main img,.app .detail-thumbnails img{width:100%;height:100%;object-fit:cover}
+.app .detail-thumbnails{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.app .detail-thumbnails button{height:105px;overflow:hidden;border:0;border-radius:12px;padding:0;background:#f1edf7}
+.app .detail-information-card,.app .detail-reviews-card,.app .detail-availability-card,.app .detail-stay-card,.app .detail-map-card,.app .detail-contact-card{padding:22px}
+.app .detail-description{color:#565d73;line-height:1.8}
+.app .detail-specifications{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.app .listing-amenities-grid{display:flex;flex-wrap:wrap;gap:9px}
+.app .listing-amenity-chip{padding:8px 11px;border:1px solid #eae5f2;border-radius:999px;background:#fbfaff;color:#45465f}
+.app .review-summary{padding:14px;border-radius:14px;background:#f8f4ff}
+.app .property-review{padding:14px 0;border-bottom:1px solid #efedf4}
+.app .detail-price{color:#751bd0;font-size:25px;font-weight:900}
+.app .detail-sidebar-specs{display:grid;gap:9px;color:#5e6478}
+.app .contact-preview-property,.app .contact-preview-host{display:flex;align-items:center;gap:12px}
+.app .contact-preview-image-fallback,.app .contact-preview-host-avatar,.app .contact-preview-host-avatar-fallback{width:54px;height:54px;flex:0 0 54px;overflow:hidden;border-radius:13px;background:#f0eaff}
+.app .contact-preview-image-fallback img,.app .contact-preview-host-avatar img{width:100%;height:100%;object-fit:cover}
+.app .contact-preview-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.app .detail-secondary-actions{display:flex;flex-wrap:wrap;gap:8px}
+.app .detail-similar-section{margin-top:34px}
+.app .gallery-lightbox{z-index:500;background:rgba(5,7,25,.94);backdrop-filter:blur(8px)}
+.app .gallery-lightbox-content{max-width:min(1100px,94vw);max-height:88vh;border-radius:16px;overflow:hidden}
+.app .gallery-lightbox-close,.app .gallery-lightbox-arrow{border:1px solid rgba(255,255,255,.35);border-radius:50%;background:rgba(12,14,42,.55);color:#fff}
+.app .dashboard-hotel-entry{padding:17px;border:1px solid #e6ddf2;border-radius:17px;background:linear-gradient(115deg,#f5edff,#effcf8)}
+.app .dashboard-page-back{display:inline-flex;align-items:center;gap:7px;margin-bottom:14px;color:#6f20bf;font-weight:800}
+.app .dashboard-overview{display:grid;gap:16px}
+.app .dashboard-refresh{border:1px solid #e5dcef;border-radius:11px;background:#fff;color:#6322a8;padding:9px 12px}
+.app .dashboard-listings-section,.app .dashboard-reservations-page,.app .dashboard-bookings-page,.app .dashboard-favorites-section,.app .dashboard-hotel-reservations-section{margin-top:18px}
+.app .dashboard-property-group,.app .dashboard-reservations-group{padding:15px;border:1px solid #e9e5f2;border-radius:16px;background:#fff}
+.app .dashboard-item{display:flex;align-items:center;gap:13px}
+.app .dashboard-reservations-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.app .dashboard-reservations-eyebrow{color:#7620c9;font-size:12px;font-weight:850;letter-spacing:.06em}
+.app .dashboard-reservations-toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
+.app .dashboard-reservations-search input,.app .dashboard-reservations-filters select{min-height:42px;border:1px solid #e7e2ef;border-radius:11px;padding:9px 12px;background:#fff}
+.app .dashboard-reservations-results{display:grid;gap:12px}
+.app .dashboard-reservation-stat{display:flex;align-items:center;gap:10px}
+.app .dashboard-reservation-stat-icon,.app .stat-icon{width:42px;height:42px;display:grid;place-items:center;border-radius:13px;background:#f1e8ff;color:#7020c5}
+.app .dashboard-notification-menu{z-index:250;padding:14px;border:1px solid #e8e3f0;border-radius:16px;background:#fff;box-shadow:0 15px 42px rgba(15,12,43,.17)}
+.app .hotel-marketplace-section{padding-top:22px}
+.app .hotel-section-heading{display:flex;align-items:end;justify-content:space-between;gap:12px}
+.app .hotel-owner-entry{padding:15px 18px;border:1px solid #e8dff4;border-radius:15px;background:#f8f2ff;color:#6820b4;font-weight:800}
+.app .hotel-feedback{padding:12px 14px;border-radius:12px;margin:12px 0}
+.app .hotel-feedback.error{background:#fff0f1;color:#a1263a;border:1px solid #f5cbd1}
+.app .hotel-feedback.success{background:#eafff7;color:#12614d;border:1px solid #b9efdc}
+.app .hotel-cards-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.app .hotel-card{overflow:hidden;border:1px solid #e9e5f2;border-radius:18px;background:#fff;box-shadow:0 6px 22px rgba(29,20,67,.06)}
+.app .hotel-card .property-image{aspect-ratio:1.5/1;overflow:hidden}
+.app .hotel-card .property-image img{width:100%;height:100%;object-fit:cover}
+.app .hotel-card .property-header{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.app .hotel-card .property-title{color:#171832;font-size:17px;font-weight:850}
+.app .hotel-card .property-location,.app .hotel-card .property-description{color:#697087}
+.app .hotel-card .price{color:#741bd0;font-size:20px;font-weight:900}
+.app .hotel-card .unit{color:#777b8d;font-size:12px}
+.app .hotel-search-bar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) auto;gap:10px;padding:14px;border:1px solid #e9e5f2;border-radius:17px;background:#fff}
+.app .hotel-search-bar .search-field{display:grid;gap:5px;color:#41445d;font-size:12px;font-weight:800}
+.app .hotel-search-bar input,.app .hotel-search-bar select{min-height:42px;border:1px solid #e7e2ef;border-radius:10px;padding:9px 11px}
+.app .hotel-detail-panel,.app .hotel-booking-form,.app .hotel-booking-panel{padding:20px;border:1px solid #e9e5f2;border-radius:18px;background:#fff}
+.app .hotel-detail-header{display:flex;align-items:flex-start;justify-content:space-between;gap:15px}
+.app .hotel-room-types-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.app .room-type-selector,.app .room-management-tab{padding:15px;border:1px solid #e8e3ef;border-radius:14px;background:#fff}
+.app .room-type-selector:focus-within,.app .room-type-selector.selected{border-color:#a56bd8;background:#fbf7ff}
+.app .room-type-price{color:#741bd0;font-weight:900;font-size:18px}
+.app .amenity-tag{display:inline-flex;margin:3px;padding:5px 8px;border-radius:999px;background:#effbf8;color:#176b5b;font-size:11px}
+.app .hotel-price-summary,.app .booking-summary{padding:14px;border-radius:14px;background:#f8f5ff}
+.app .hotel-booking-actions,.app .booking-actions,.app .dual-booking-buttons{display:flex;gap:9px;flex-wrap:wrap}
+.app .hotel-owner-dashboard{display:grid;gap:16px}
+.app .hotel-owner-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.app .hotel-owner-form,.app .hotel-owner-summary{padding:20px;border:1px solid #e8e3f0;border-radius:18px;background:#fff}
+.app .hotel-owner-form label{display:grid;gap:6px;color:#34344e;font-weight:750}
+.app .hotel-owner-form input,.app .hotel-owner-form select,.app .hotel-owner-form textarea{width:100%;min-height:43px;padding:10px 12px;border:1px solid #e4dfec;border-radius:10px;background:#fff;color:#24243d}
+.app .hotel-photo-upload{padding:16px;border:1px dashed #cfc1e2;border-radius:14px;background:#fbf8ff}
+.app .hotel-owner-photo-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.app .hotel-owner-photo-item{aspect-ratio:1;overflow:hidden;border-radius:12px}
+.app .hotel-owner-photo-item img{width:100%;height:100%;object-fit:cover}
+.app .hotel-reservations-inbox,.app .hotel-owner-bookings{display:grid;gap:12px}
+.app .hotel-owner-booking{padding:15px;border:1px solid #e9e5f2;border-radius:15px;background:#fff}
+.app .hotel-owner-booking .hotel-booking-actions{margin-top:12px}
+.app .hotel-owner-list{display:grid;gap:10px}
+@media(max-width:900px){
+ .app .hotel-cards-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .app .hotel-search-bar{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .app .hotel-owner-grid{grid-template-columns:1fr}
+ .app .detail-specifications{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:600px){
+ .app .detail-container{width:calc(100% - 24px)}
+ .app .detail-gallery-main{min-height:230px}
+ .app .detail-thumbnails{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .app .detail-thumbnails button{height:78px}
+ .app .detail-information-card,.app .detail-reviews-card,.app .detail-availability-card,.app .detail-stay-card,.app .detail-map-card,.app .detail-contact-card{padding:15px}
+ .app .hotel-cards-grid,.app .hotel-room-types-grid{grid-template-columns:1fr}
+ .app .hotel-search-bar{grid-template-columns:1fr 1fr}
+ .app .hotel-detail-header{flex-direction:column}
+ .app .hotel-owner-photo-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .app .dashboard-reservations-heading{align-items:flex-start;flex-direction:column}
+ .app .dashboard-reservations-toolbar{display:grid;grid-template-columns:1fr}
+}
