@@ -1905,7 +1905,7 @@ function isBookingRangeAvailable(checkIn, checkOut, periods) {
   );
 }
 
-function getPriceUnitLabel(currency, purpose, t) {
+function getPriceUnitLabel(currency, purpose, t, lang = "fr") {
   const currencyLabel = currency === "All" ? (lang === "ar" ? "جميع العملات" : lang === "fr" ? "Toutes les devises" : "All currencies") : currency;
   const periodSuffix = rentalPeriodValues.includes(purpose)
     ? t.rentalPeriodSuffixes[purpose]
@@ -1997,8 +1997,7 @@ function AvailabilitySummary({ availability, lang, t }) {
       {availability.status === "rented" && availability.nextAvailable && (
         <span>
           {t.nextAvailable}: {formatListingDate(availability.nextAvailable, lang)}
-        </span>
-      )}
+        </span>      )}
     </div>
   );
 }
@@ -3997,8 +3996,7 @@ function PropertyDetailPage({
         setReviewSummary(summaryResult.data || null);
         setOwnerVerified(Boolean(ownerVerificationResult.data));
         setPropertyReviewsError("");
-        console.debug("PropertyDetailPage: Review load complete");
-      } catch (error) {
+        console.debug("PropertyDetailPage: Review load complete");      } catch (error) {
         console.error("PropertyDetailPage: Review load error:", error);
         if (active) {
           setPropertyReviews([]);
@@ -5997,7 +5995,6 @@ function App() {
       setAuthMessage(t.authUnavailable);
       return;
     }
-
     setAuthLoading(true);
     setAuthMessage("");
 
@@ -7296,9 +7293,10 @@ function App() {
   const searchPriceUnit = getPriceUnitLabel(
     advancedFilters.currency,
     filter,
-    t
+    t,
+    lang
   );
-  const heroPriceUnit = getPriceUnitLabel(heroCurrency, heroPurpose, t);
+  const heroPriceUnit = getPriceUnitLabel(heroCurrency, heroPurpose, t, lang);
 
   const userRoles = profile?.roles || [];
   const visibleNotifications = notificationsOwnerId === user?.id
@@ -7997,8 +7995,7 @@ function App() {
           uploadedPhotoPaths.push(uploadedPhoto.objectPath);
           photoUrls.push(uploadedPhoto.publicUrl);
           photoUploadPending = false;
-        } else {
-          photoUrls.push(photo.url);
+        } else {          photoUrls.push(photo.url);
         }
       }
 
@@ -9997,8 +9994,7 @@ function App() {
                           </tr>
                           <tr>
                             <th scope="row">{t.bathrooms}</th>
-                            {chatMessage.comparison.map((property) => (
-                              <td key={property.id}>{property.bathrooms ?? t.unspecified}</td>
+                            {chatMessage.comparison.map((property) => (                              <td key={property.id}>{property.bathrooms ?? t.unspecified}</td>
                             ))}
                           </tr>
                           <tr>
