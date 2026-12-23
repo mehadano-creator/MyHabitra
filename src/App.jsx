@@ -8720,7 +8720,7 @@ function App() {
               )}
 
               {canManageListings && (appView === "manage" || appView === "manage-settings") && (
-                <HostSettings supabase={supabase} user={user} lang={lang} baseT={t} />
+                <HostSettings supabase={supabase} user={user} lang={lang} />
               )}
 
               {(appView === "manage" || appView === "manage-trust") && renderProfileSection()}
