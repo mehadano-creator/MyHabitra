@@ -141,12 +141,11 @@ export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = 
   const filteredHotels = useMemo(() => {
     if (sharedStayType !== "All" && sharedStayType !== "Hotels") return [];
     const query = destination.trim().toLocaleLowerCase();
-    if (!query) return hotels;
-    const matchingHotels = hotels.filter((hotel) =>
+    const matchingHotels = query ? hotels.filter((hotel) =>
       [hotel.name, hotel.city, hotel.country, hotel.address]
         .filter(Boolean)
         .some((value) => String(value).toLocaleLowerCase().includes(query))
-    );
+    ) : hotels;
     return favoritesOnly
       ? matchingHotels.filter((hotel) => favorites.map(String).includes(String(hotel.id)))
       : matchingHotels;
