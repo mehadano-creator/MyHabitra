@@ -8215,7 +8215,7 @@ function App() {
                   key={property.id}
                   property={property}
                   reviewSummary={propertyReviewSummaries[String(property.id)]}
-                  favorite={favorites.includes(property.id)}
+                  favorite={favorites.includes(String(property.id))}
                   availabilityInfo={getAvailabilityFor(property)}
                   onToggleFavorite={() => toggleFavorite(property.id)}
                   onSelect={() => navigateToProperty(property)}
