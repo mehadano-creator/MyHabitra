@@ -531,11 +531,15 @@ export default function HotelOwnerDashboard({ supabase, user, lang = "fr", baseT
     setError("");
     setNotice("");
     try {
-      const { error: actionError } = action === "cancel"
+      const { data: actionResult, error: actionError } = action === "cancel"
         ? await supabase.rpc("cancel_hotel_booking", { p_booking_id: bookingId })
         : await supabase.rpc("respond_to_hotel_booking", { p_booking_id: bookingId, p_decision: action });
       if (actionError) throw actionError;
-      setNotice(t.bookingUpdated || "Booking updated.");
+      if (action !== "cancel" && actionResult === false) {
+        setNotice(lang === "ar" ? "انتهت صلاحية الطلب ولم يعد بالإمكان قبوله." : lang === "en" ? "This request expired and can no longer be accepted." : "Cette demande a expiré et ne peut plus être acceptée.");
+      } else {
+        setNotice(t.bookingUpdated || "Booking updated.");
+      }
       await refreshBookings(hotel.id);
     } catch (err) {
       setError(err?.message || "Could not update booking.");
