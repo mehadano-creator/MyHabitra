@@ -578,6 +578,7 @@ const translations = {
       booking_cancelled: "Une réservation a été annulée",
       booking_completed: "Votre réservation est terminée",
       hotel_booking_request: "Nouvelle demande de réservation d’hôtel",
+      hotel_booking_instant: "Nouvelle réservation instantanée d’hôtel",
       hotel_booking_accepted: "Réservation d’hôtel confirmée",
       hotel_booking_rejected: "Demande de réservation d’hôtel refusée",
       hotel_booking_cancelled: "Réservation d’hôtel annulée"
@@ -1114,6 +1115,7 @@ const translations = {
       booking_cancelled: "A booking was cancelled",
       booking_completed: "Your booking is complete",
       hotel_booking_request: "New hotel booking request",
+      hotel_booking_instant: "New instant hotel booking",
       hotel_booking_accepted: "Hotel booking confirmed",
       hotel_booking_rejected: "Hotel booking request rejected",
       hotel_booking_cancelled: "Hotel booking cancelled"
@@ -1648,6 +1650,7 @@ const translations = {
       booking_cancelled: "تم إلغاء حجز",
       booking_completed: "اكتمل حجزك",
       hotel_booking_request: "طلب حجز فندق جديد",
+      hotel_booking_instant: "حجز فندقي فوري جديد",
       hotel_booking_accepted: "تم تأكيد حجز الفندق",
       hotel_booking_rejected: "تم رفض طلب حجز الفندق",
       hotel_booking_cancelled: "تم إلغاء حجز الفندق"
