@@ -8634,9 +8634,7 @@ function App() {
           onToggleFavorite={toggleFavorite}
           onManageHotel={() => {
             if (!requireLogin()) return;
-            setAppView("manage-hotels");
-            setMobileNavOpen(false);
-            window.scrollTo({ top: 0, behavior: "smooth" });
+            openDashboardPage("manage-hotels", "my-hotel");
           }}
           isHost={false}
         />
@@ -9100,10 +9098,8 @@ function App() {
                   type="button"
                   className="primary dashboard-hotel-entry"
                   onClick={() => {
-                    setAppView("manage-hotels");
-                    setMobileNavOpen(false);
                     setNotificationPanelOpen(false);
-                    window.scrollTo({ top: 0, behavior: "smooth" });
+                    openDashboardPage("manage-hotels", "my-hotel");
                   }}
                 >
                   <span aria-hidden="true">▤</span>
@@ -9156,7 +9152,7 @@ function App() {
                 {canManageListings && (
                   <a href="#properties-dashboard" onClick={(event) => { event.preventDefault(); setAppView("manage-listings"); }}><span aria-hidden="true">⌂</span>{lang === "ar" ? "منشوراتي" : lang === "en" ? "My listings" : "Mes annonces"}</a>
                 )}
-                <a href="#my-hotel" onClick={(event) => { event.preventDefault(); setAppView("manage-hotels"); }}><span aria-hidden="true">▤</span>{lang === "ar" ? "فندقي" : lang === "en" ? "My hotel" : "Mon hôtel"}</a>
+                <a href="#my-hotel" onClick={(event) => { event.preventDefault(); openDashboardPage("manage-hotels", "my-hotel"); }}><span aria-hidden="true">▤</span>{lang === "ar" ? "فندقي" : lang === "en" ? "My hotel" : "Mon hôtel"}</a>
                 <a href="#favorites-dashboard" onClick={(event) => { event.preventDefault(); setAppView("manage-favorites"); }}><span aria-hidden="true">♡</span>{t.myFavorites}</a>
                 {canManageListings && <a href="#host-settings" onClick={(event) => { event.preventDefault(); setAppView("manage-settings"); }}><span aria-hidden="true">⚙</span>{lang === "ar" ? "إعدادات المضيف" : lang === "en" ? "Host settings" : "Paramètres hôte"}</a>}
                 <a href="#trust-center" onClick={(event) => { event.preventDefault(); setAppView("manage-trust"); }}><span aria-hidden="true">✓</span>{t.trustCenter}</a>
@@ -9577,8 +9573,7 @@ function App() {
                       onRequireLogin={requireLogin}
                       onManageHotel={() => {
                         if (!requireLogin()) return;
-                        setAppView("manage-hotels");
-                        window.scrollTo({ top: 0, behavior: "smooth" });
+                        openDashboardPage("manage-hotels", "my-hotel");
                       }}
                     />
                   </div>
