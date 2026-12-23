@@ -8979,6 +8979,18 @@ function App() {
                 <a href="#trust-center" onClick={(event) => { event.preventDefault(); setAppView("manage-trust"); }}><span aria-hidden="true">✓</span>{t.trustCenter}</a>
               </nav>
 
+              {appView === "manage-trust" && (
+                <DashboardTrustCenter
+                  userId={userId}
+                  t={t}
+                  bookingTrustError={[
+                    trustDataError,
+                    propertyReviewSummaryError
+                  ].filter(Boolean).join(" · ")}
+                  onCompleteProfile={openProfileEditor}
+                />
+              )}
+
               {appView.startsWith("manage-") && (
                 <button
                   className="dashboard-page-back secondary"
