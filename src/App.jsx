@@ -1883,7 +1883,7 @@ function isBookingRangeAvailable(checkIn, checkOut, periods) {
 }
 
 function getPriceUnitLabel(currency, purpose, t) {
-  const currencyLabel = currency === "All" ? "MAD / EUR" : currency;
+  const currencyLabel = currency === "All" ? (lang === "ar" ? "جميع العملات" : lang === "fr" ? "Toutes les devises" : "All currencies") : currency;
   const periodSuffix = rentalPeriodValues.includes(purpose)
     ? t.rentalPeriodSuffixes[purpose]
     : null;
@@ -6951,7 +6951,7 @@ function App() {
 
   const marketCurrency = profile?.country === "France" ? "EUR" : "MAD";
   const formatPrice = (price, currency = marketCurrency) => {
-    const displayCurrency = ["MAD", "EUR"].includes(currency)
+    const displayCurrency = SUPPORTED_CURRENCIES.includes(currency)
       ? currency
       : marketCurrency;
 
@@ -10491,7 +10491,7 @@ function App() {
                   )}
 
                 <label>
-                  {t.price} ({form.country === "France" ? "EUR" : "MAD"}
+                  {t.price} ({form.currency || "MAD"}
                   {form.type === "Rent"
                     ? `/${t.rentalPeriodSuffixes[form.rental_period]}`
                     : ""})
@@ -10688,7 +10688,7 @@ function App() {
                   <h3>{form.title.trim() || (lang === "ar" ? "عنوان العقار" : lang === "en" ? "Property title" : "Titre du logement")}</h3>
                   <p>{[form.city, form.country === "France" ? "France" : "Maroc"].filter(Boolean).join(", ")}</p>
                 </div>
-                <strong>{form.price ? formatPrice(Number(form.price), form.country === "France" ? "EUR" : "MAD") : "—"}<small> / {t.rentalPeriodSuffixes[form.rental_period] || ""}</small></strong>
+                <strong>{form.price ? formatPrice(Number(form.price), form.currency || "MAD") : "—"}<small> / {t.rentalPeriodSuffixes[form.rental_period] || ""}</small></strong>
               </div>
               <div className="listing-preview-facts">
                 <span>{t.propertyTypeNames[form.property_type] || form.property_type}</span>
