@@ -10574,3 +10574,90 @@ pre, code { max-width: 100%; overflow-wrap: anywhere; }
   .dashboard-reservations-filters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .dashboard-reservations-filters > * { width: 100%; }
 }
+
+
+/* Desktop account actions: give profile, inbox and sign-out their own clean row. */
+@media (min-width: 1201px) {
+  .navbar {
+    align-items: center;
+    gap: 18px clamp(18px, 2vw, 34px);
+    padding-inline: clamp(22px, 3.2vw, 56px);
+  }
+
+  .navbar > .logo,
+  .navbar > .navbar-brand-lockup {
+    flex: 0 0 auto;
+  }
+
+  .nav-content {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: center;
+    gap: 9px;
+    min-width: 0;
+    width: 0;
+  }
+
+  .nav-content .nav-links {
+    display: flex;
+    flex: 0 1 auto;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 4px clamp(10px, 1.15vw, 18px);
+    width: 100%;
+    min-width: 0;
+  }
+
+  .nav-content .nav-actions {
+    display: flex;
+    flex: 0 1 auto;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    width: 100%;
+    min-width: 0;
+    padding-top: 9px;
+    border-top: 1px solid #e8eeec;
+  }
+
+  .nav-actions > button,
+  .nav-actions > .language-select {
+    flex: 0 0 auto;
+    min-height: 38px;
+    max-width: 100%;
+    margin: 0;
+  }
+
+  .nav-actions .inbox-nav {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 8px 10px;
+    border-radius: 9px;
+    white-space: nowrap;
+  }
+
+  .nav-actions .inbox-nav-label {
+    display: inline;
+    white-space: nowrap;
+  }
+
+  .nav-actions .profile-nav,
+  .nav-actions .add-nav {
+    padding: 10px 15px;
+    white-space: nowrap;
+  }
+}
+
+@media (min-width: 1201px) and (max-width: 1450px) {
+  .navbar { padding-inline: 22px; gap: 16px; }
+  .nav-content .nav-links { gap: 4px 10px; font-size: 11px; }
+  .nav-content .nav-actions { gap: 6px; }
+  .nav-actions .inbox-nav { padding-inline: 8px; }
+  .nav-actions .inbox-nav-label { font-size: 11px; }
+}
