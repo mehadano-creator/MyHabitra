@@ -31,7 +31,7 @@ const COUNTRY_CURRENCY = {
 };
 function currencyForCountry(country) {
   const key = String(country || "").trim();
-  return COUNTRY_CURRENCY[key] || "USD";
+  return COUNTRY_CURRENCY[key] || "";
 }
 
 const emptyHotel = {
