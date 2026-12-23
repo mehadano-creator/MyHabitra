@@ -6865,9 +6865,9 @@ function App() {
         const markedRead = await markNotificationAsRead(notification);
         setNotificationPanelOpen(!markedRead);
         if (data.guest_id === user.id) {
-          navigateToHome("#hotels");
+          openDashboardPage("manage-bookings", "bookings");
         } else {
-          openDashboardPage("manage-hotels", "my-hotel");
+          openDashboardPage("manage-reservations", "reservations");
         }
       } catch (error) {
         setNotificationsError(t.notificationOpenError + error.message);
