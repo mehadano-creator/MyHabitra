@@ -6603,7 +6603,7 @@ function App() {
       let ownerProfile = null;
       try {
         const { data: participants } = await supabase.rpc("get_my_conversation_participant_profiles");
-        ownerProfile = (participants || []).find((item) => item.conversation_id === conversation.id) || null;
+        ownerProfile = (participants || []).find((item) => item.conversation_id === conversation.id && item.user_id === property.owner_id) || null;
         if (ownerProfile) {
           setConversationProfiles((current) => ({ ...current, [conversation.id]: ownerProfile }));
         }
