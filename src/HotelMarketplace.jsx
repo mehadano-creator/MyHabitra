@@ -31,7 +31,7 @@ function mapHotel(row) {
   };
 }
 
-export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = {}, onRequireLogin, onManageHotel, sharedDestination = "", sharedCheckIn = "", sharedCheckOut = "", sharedGuests = "2", sharedChildren = "0", sharedStayType = "All", hideSearchBar = false, isHost = false }) {
+export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = {}, onRequireLogin, onManageHotel, favorites = [], onToggleFavorite, favoritesOnly = false, sharedDestination = "", sharedCheckIn = "", sharedCheckOut = "", sharedGuests = "2", sharedChildren = "0", sharedStayType = "All", hideSearchBar = false, isHost = false }) {
   const t = { ...(hotelTranslations[lang] || hotelTranslations.fr), ...baseT };
   const [hotels, setHotels] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -142,12 +142,15 @@ export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = 
     if (sharedStayType !== "All" && sharedStayType !== "Hotels") return [];
     const query = destination.trim().toLocaleLowerCase();
     if (!query) return hotels;
-    return hotels.filter((hotel) =>
+    const matchingHotels = hotels.filter((hotel) =>
       [hotel.name, hotel.city, hotel.country, hotel.address]
         .filter(Boolean)
         .some((value) => String(value).toLocaleLowerCase().includes(query))
     );
-  }, [hotels, destination, sharedStayType]);
+    return favoritesOnly
+      ? matchingHotels.filter((hotel) => favorites.map(String).includes(String(hotel.id)))
+      : matchingHotels;
+  }, [hotels, destination, sharedStayType, favoritesOnly, favorites]);
 
   const selectedRoomType = selectedHotel?.hotel_room_types?.find((item) => item.id === selectedRoomTypeId);
   const selectedRooms = selectedHotel?.hotel_rooms?.filter((item) => selectedRoomIds.includes(item.id)) || [];
@@ -252,7 +255,9 @@ export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = 
       {loading && <p className="hotel-feedback">{t.loading || "Loading hotels..."}</p>}
       {!loading && loadError && <p className="hotel-feedback error" role="alert">{loadError}</p>}
       {!loading && !loadError && filteredHotels.length === 0 && (
-        <p className="hotel-feedback">{t.noHotelsFound || "No verified hotels found for this destination yet."}</p>
+        <p className="hotel-feedback">{favoritesOnly
+          ? (lang === "ar" ? "مازال ما عندك حتى فندق فالمفضلة." : lang === "en" ? "You have no favorite hotels yet." : "Vous n'avez pas encore d'hôtel favori.")
+          : (t.noHotelsFound || "No verified hotels found for this destination yet.")}</p>
       )}
 
       {selectedHotel ? (
@@ -372,8 +377,9 @@ export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = 
             <HotelListingCard
               key={hotel.id}
               hotel={hotel}
+              favorite={favorites.map(String).includes(String(hotel.id))}
               onSelect={setSelectedHotel}
-              onToggleFavorite={() => {}}
+              onToggleFavorite={() => onToggleFavorite?.(hotel.id)}
               lang={lang}
               t={t}
               formatPrice={(price) => Number(price).toLocaleString() + " " + hotel.currency}
