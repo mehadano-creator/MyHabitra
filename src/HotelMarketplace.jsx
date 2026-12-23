@@ -844,11 +844,23 @@ export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = 
           {guestBookings.length === 0 ? <p>{t.noHotelBookings || "No hotel reservations yet."}</p> : (
             <div className="hotel-owner-bookings">
               {guestBookings.map((booking) => (
-                <article className="hotel-owner-booking" key={booking.id}>
-                  <div>
-                    <strong>{booking.hotels?.name || (t.hotelsNav || "Hotel")}</strong>
-                    <p>{booking.check_in} → {booking.check_out} · {booking.num_rooms} {t.rooms || "rooms"}</p>
-                    <small>{booking.total_price} {booking.currency} · {(t.bookingStatusLabels?.[booking.status] || booking.status)}</small>
+                <article className="hotel-owner-booking hotel-guest-booking-card" key={booking.id}>
+                  <div className="hotel-guest-booking-main">
+                    <div className="hotel-guest-booking-heading">
+                      <strong>{booking.hotels?.name || (t.hotelsNav || "Hotel")}</strong>
+                      <span className={`hotel-booking-status status-${["pending", "accepted", "rejected", "cancelled", "checked_out"].includes(booking.status) ? booking.status : "other"}`}>
+                        {t.bookingStatusLabels?.[booking.status] || booking.status}
+                      </span>
+                    </div>
+                    <p className="hotel-guest-booking-dates">
+                      {new Date(`${booking.check_in}T00:00:00`).toLocaleDateString(lang === "ar" ? "ar-MA" : lang === "fr" ? "fr-FR" : lang === "de" ? "de-DE" : lang === "es" ? "es-ES" : lang === "it" ? "it-IT" : "en-GB", { day: "numeric", month: "short", year: "numeric" })}
+                      <span aria-hidden="true"> → </span>
+                      {new Date(`${booking.check_out}T00:00:00`).toLocaleDateString(lang === "ar" ? "ar-MA" : lang === "fr" ? "fr-FR" : lang === "de" ? "de-DE" : lang === "es" ? "es-ES" : lang === "it" ? "it-IT" : "en-GB", { day: "numeric", month: "short", year: "numeric" })}
+                      <span> · {booking.num_rooms} {t.rooms || "rooms"}</span>
+                    </p>
+                    <strong className="hotel-guest-booking-total">
+                      {new Intl.NumberFormat(lang === "ar" ? "ar-MA" : lang === "fr" ? "fr-FR" : lang === "de" ? "de-DE" : lang === "es" ? "es-ES" : lang === "it" ? "it-IT" : "en-GB", { maximumFractionDigits: 2 }).format(Number(booking.total_price) || 0)} {booking.currency || "MAD"}
+                    </strong>
                     {["accepted", "checked_out"].includes(booking.status) && booking.check_out <= localDateString() && (
                       reviewedBookingIds.includes(String(booking.id)) ? (
                         <small className="hotel-review-submitted">{lang === "ar" ? "شكراً! قيّمتي هاد الإقامة" : lang === "en" ? "Thanks — review submitted" : "Merci — avis publié"}</small>
