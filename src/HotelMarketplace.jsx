@@ -228,7 +228,7 @@ export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = 
     }
   }
 
-  if (sharedStayType !== "All" && sharedStayType !== "Hotels") return null;
+  if (sharedStayType !== "Hotels") return null;
 
   return (
     <section className="hotel-marketplace-section" id="hotels">
