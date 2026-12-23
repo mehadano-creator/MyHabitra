@@ -463,3 +463,49 @@
   .hotel-owner-summary { align-items: flex-start; flex-direction: column; }
   .hotel-owner-form button.primary { width: 100%; }
 }
+
+/* Hotel reservations embedded in the unified reservations hub */
+.dashboard-hotel-reservations-section {
+  margin-top: 26px;
+  padding-top: 24px;
+  border-top: 1px solid rgba(16, 29, 44, .1);
+}
+.hotel-reservations-inbox {
+  display: grid;
+  gap: 16px;
+  padding: 20px;
+  border: 1px solid rgba(16, 29, 44, .1);
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 8px 28px rgba(16, 29, 44, .045);
+}
+.hotel-reservations-inbox .section-heading {
+  align-items: center;
+  gap: 12px;
+}
+.hotel-reservations-inbox .section-heading h3 {
+  margin: 3px 0;
+}
+.hotel-reservations-inbox .hotel-owner-bookings {
+  display: grid;
+  gap: 10px;
+}
+.hotel-reservations-inbox .hotel-owner-booking {
+  border-radius: 14px;
+  border: 1px solid #e7ecef;
+  background: #fbfcfd;
+}
+@media (max-width: 640px) {
+  .hotel-reservations-inbox {
+    padding: 14px;
+    border-radius: 16px;
+  }
+  .hotel-reservations-inbox .section-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .hotel-reservations-inbox .hotel-owner-booking {
+    display: grid;
+    gap: 12px;
+  }
+}
