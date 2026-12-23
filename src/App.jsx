@@ -5934,7 +5934,7 @@ function App() {
     clearAvatarPreview();
     setAvatarFile(null);
     const normalizedProfile = normalizeProfile(profile);
-    const approvedHost = Boolean(profile?.verified_at && profile?.roles?.includes("owner"));
+    const approvedHost = Boolean(profile?.identity_verified_at && profile?.verified_at && profile?.roles?.includes("owner"));
     setProfileDraft(approvedHost ? { ...normalizedProfile, roles: ["owner"] } : normalizedProfile);
     setProfileMessage("");
     setProfileEditing(true);
@@ -6212,7 +6212,7 @@ function App() {
                             : "Choisissez un seul type de compte. Le rôle super administrateur est attribué uniquement par LocaHome."}
                       </p>
                       <div className="profile-role-options">
-                        {(profile?.verified_at && profile?.roles?.includes("owner") ? ["owner"] : profileRoles).map((role) => (
+                        {(profile?.identity_verified_at && profile?.verified_at && profile?.roles?.includes("owner") ? ["owner"] : profileRoles).map((role) => (
                           <label className="profile-role-option" key={role}>
                             <input
                               type="radio"
@@ -6306,7 +6306,7 @@ function App() {
         country: profileDraft.country,
         city: profileDraft.city.trim() || null,
         avatar_url: savedAvatarUrl,
-        roles: [...new Set(selectedRoles.filter((role) => profileRoles.includes(role)))]
+        roles: approvedHost ? ["owner"] : [...new Set(selectedRoles.filter((role) => profileRoles.includes(role)))]
       };
 
       const { data, error } = await supabase
@@ -7117,7 +7117,7 @@ function App() {
   const visibleNotificationUnreadCount = notificationsOwnerId === user?.id
     ? notificationUnreadCount
     : 0;
-  const canManageListings = userRoles.some((role) => listingRoles.includes(role));
+  const canManageListings = Boolean(profile?.identity_verified_at && profile?.verified_at && userRoles.some((role) => listingRoles.includes(role)));
   const canReviewSavedProperties = userRoles.some((role) =>
     savedPropertyRoles.includes(role)
   );
