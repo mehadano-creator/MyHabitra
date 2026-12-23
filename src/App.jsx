@@ -1737,6 +1737,7 @@ const emptyPropertyForm = {
   title: "",
   city: "",
   country: "Morocco",
+  currency: "MAD",
   property_type: "Apartment",
   type: "Rent",
   rental_period: "monthly",
@@ -1868,7 +1869,7 @@ function formatBookingPrice(price, currency, lang) {
   const locale = lang === "fr" ? "fr-FR" : lang === "ar" ? "ar-MA" : "en-US";
   return new Intl.NumberFormat(locale, {
     style: "currency",
-    currency: ["MAD", "EUR"].includes(currency) ? currency : "MAD",
+    currency: SUPPORTED_CURRENCIES.includes(currency) ? currency : "MAD",
     minimumFractionDigits: 0,
     maximumFractionDigits: 2
   }).format(Number(price) || 0);
@@ -3589,7 +3590,7 @@ function normalizeProfile(profileData) {
     ...profileData,
     full_name: profileData?.full_name || "",
     phone: profileData?.phone || "",
-    country: profileData?.country === "France" ? "France" : "Morocco",
+    country: profileData?.country || "Morocco",
     city: profileData?.city || "",
     avatar_url: profileData?.avatar_url || "",
     roles
@@ -7722,6 +7723,7 @@ function App() {
       title: property.title || "",
       city: property.city || "",
       country: property.country || profile?.country || "Morocco",
+      currency: property.currency || "MAD",
       property_type: property.property_type || "Apartment",
       type: property.type || "Rent",
       rental_period: property.rental_period || "monthly",
@@ -8007,7 +8009,7 @@ function App() {
         bedrooms: Number(form.bedrooms),
         bathrooms: Number(form.bathrooms),
         amenities: Array.isArray(form.amenities) ? form.amenities : [],
-        currency: form.country === "France" ? "EUR" : "MAD",
+        currency: form.currency || "MAD",
         image: photoUrls[0] || "",
         images: photoUrls,
         description: form.description.trim()
@@ -10369,6 +10371,16 @@ function App() {
                   placeholder={lang === "ar" ? "اكتب البلد" : lang === "fr" ? "Saisissez le pays" : "Enter country"}
                   onChange={(e) => { setForm({ ...form, country: e.target.value }); setMapLocation({ latitude: null, longitude: null }); }}
                 />
+
+                <label htmlFor="listing-currency">{t.currency}</label>
+                <select
+                  id="listing-currency"
+                  required
+                  value={form.currency}
+                  onChange={(e) => setForm({ ...form, currency: e.target.value })}
+                >
+                  {SUPPORTED_CURRENCIES.map((currencyCode) => <option key={currencyCode} value={currencyCode}>{currencyCode}</option>)}
+                </select>
 
                 <MoroccoMapPicker
                   key={form.country}
