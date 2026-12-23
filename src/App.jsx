@@ -6802,9 +6802,10 @@ function App() {
         ]);
       }
 
-      const markedRead = await markNotificationAsRead(notification);
-      setNotificationPanelOpen(!markedRead);
+      setNotificationPanelOpen(false);
+      await markNotificationAsRead(notification);
       setSelectedConversationId(conversation.id);
+      setMessageError("");
       openDashboardPage("manage-messages", "messages");
     } catch (error) {
       setNotificationsError(t.notificationOpenError + error.message);
@@ -6850,27 +6851,40 @@ function App() {
         booking = data;
       }
 
+      // Determine the destination from the property's actual owner, not only
+      // from ownerBookings which may still be loading when a notification is tapped.
+      let propertyOwnerId = null;
+      if (booking.property_id) {
+        const { data: propertyOwner, error: propertyOwnerError } = await supabase
+          .from("properties")
+          .select("owner_id")
+          .eq("id", booking.property_id)
+          .maybeSingle();
+        if (propertyOwnerError) throw propertyOwnerError;
+        propertyOwnerId = propertyOwner?.owner_id || null;
+      }
+
+      const isOwnerBooking = propertyOwnerId === user.id
+        || ownerBookings.some((item) => String(item.id) === String(notification.booking_id))
+        || notification.notification_type === "booking_request";
+
       setFocusedBookingId(String(notification.booking_id));
       setBookingRefreshTick((current) => current + 1);
-      const isOwnerBooking = ownerBookings.some((item) => String(item.id) === String(notification.booking_id));
+      setNotificationPanelOpen(false);
+      await markNotificationAsRead(notification);
+
+      // Always route through the mounted dashboard page. Do not navigate to a
+      // hash target that may not exist on the currently selected page.
       openDashboardPage(
         isOwnerBooking ? "manage-requests" : "manage-bookings",
         isOwnerBooking ? "booking-requests" : "bookings"
       );
-      const markedRead = await markNotificationAsRead(notification);
-      setNotificationPanelOpen(!markedRead);
-      if (propertyRouteId !== null) {
-        navigateToHome("#bookings");
-        return;
-      }
-      window.requestAnimationFrame(() => {
-        window.requestAnimationFrame(() => {
-          document.getElementById(`booking-${booking.id}`)?.scrollIntoView({
-            behavior: "smooth",
-            block: "center"
-          });
+      window.setTimeout(() => {
+        document.getElementById(`booking-${booking.id}`)?.scrollIntoView({
+          behavior: "smooth",
+          block: "center"
         });
-      });
+      }, 320);
     } catch (error) {
       setNotificationsError(t.notificationOpenError + error.message);
     }
