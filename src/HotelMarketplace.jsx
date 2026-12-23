@@ -804,7 +804,7 @@ export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = 
               onToggleFavorite={() => onToggleFavorite?.(hotel.id, "hotel")}
               lang={lang}
               t={t}
-              formatPrice={(price) => Number(price).toLocaleString() + " " + hotel.currency}
+              formatPrice={(price) => `${new Intl.NumberFormat(lang === "ar" ? "ar-MA" : lang === "fr" ? "fr-FR" : "en-US", { maximumFractionDigits: 2 }).format(Number(price) || 0)} ${hotel.currency}`}
             />
           ))}
         </div>
