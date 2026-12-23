@@ -724,18 +724,33 @@ export default function HotelOwnerDashboard({ supabase, user, lang = "fr", baseT
   }, [hotel?.id, supabase]);
 
   useEffect(() => {
-    if (!bookingsOnly || !hotel?.id || !supabase) return undefined;
-    const timer = window.setInterval(async () => {
+    if (!hotel?.id || !supabase) return undefined;
+    let active = true;
+    const refresh = async () => {
       const { data, error: bookingError } = await supabase
         .from("hotel_bookings")
         .select("*")
         .eq("hotel_id", hotel.id)
         .order("created_at", { ascending: false });
+      if (!active) return;
       if (bookingError) setError(bookingError.message);
       else setBookings(data || []);
-    }, 20000);
-    return () => window.clearInterval(timer);
-  }, [bookingsOnly, hotel?.id, supabase]);
+    };
+    const channel = supabase
+      .channel(`locahome-hotel-owner-bookings-${hotel.id}`)
+      .on("postgres_changes", {
+        event: "*", schema: "public", table: "hotel_bookings",
+        filter: `hotel_id=eq.${hotel.id}`
+      }, refresh)
+      .subscribe();
+    // Polling remains as a fallback if a browser or network drops Realtime.
+    const timer = window.setInterval(refresh, 20000);
+    return () => {
+      active = false;
+      window.clearInterval(timer);
+      supabase.removeChannel(channel);
+    };
+  }, [hotel?.id, supabase]);
 
   async function updateBooking(bookingId, action) {
     setBookingBusyId(bookingId);
