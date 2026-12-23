@@ -9197,7 +9197,7 @@ function App() {
                   <p className="messaging-error" role="alert">{conversationProfilesError}</p>
                 )}
 
-                <div className="messaging-layout">
+                <div className={`messaging-layout ${activeConversation ? "has-active-conversation" : ""}`}>
                   <div className="conversation-list" aria-label={t.messages}>
                     {conversationsLoading && conversations.length === 0 ? (
                       <p className="messaging-empty">{t.loading}</p>
@@ -9259,6 +9259,15 @@ function App() {
                     {activeConversation ? (
                       <>
                         <div className="message-thread-heading">
+                          <button
+                            className="message-back-button"
+                            type="button"
+                            onClick={() => setSelectedConversationId(null)}
+                            aria-label={t.messages}
+                          >
+                            <span aria-hidden="true">‹</span>
+                            <span>{t.messages}</span>
+                          </button>
                           <UserAvatar
                             url={activeConversationProfile?.avatar_url}
                             name={activeConversationProfile?.full_name || t.otherParticipant}
