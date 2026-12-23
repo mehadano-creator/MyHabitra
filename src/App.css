@@ -10185,3 +10185,198 @@ input:focus, select:focus, textarea:focus {
 }
 
 /* Ensure the dedicated reservations experience is included in the production build. */
+
+/* Reservations hub: searchable, filterable and responsive */
+.dashboard-reservations-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+.dashboard-reservation-stat {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  padding: 18px;
+  border: 1px solid rgba(16, 29, 44, .08);
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 8px 24px rgba(16, 29, 44, .035);
+}
+.dashboard-reservation-stat-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  background: #eef3ff;
+  color: #5142a1;
+  font-size: 1.35rem;
+}
+.dashboard-reservation-stat.is-pending .dashboard-reservation-stat-icon {
+  background: #fff6e6;
+  color: #a86b13;
+}
+.dashboard-reservation-stat.is-upcoming .dashboard-reservation-stat-icon {
+  background: #e8f8f2;
+  color: #168568;
+}
+.dashboard-reservation-stat > div {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+.dashboard-reservation-stat strong {
+  color: #101d2c;
+  font-size: 1.45rem;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+.dashboard-reservation-stat > div span {
+  color: #697583;
+  font-size: .82rem;
+  line-height: 1.35;
+}
+.dashboard-reservations-toolbar {
+  display: grid;
+  gap: 14px;
+  padding: 18px;
+  border: 1px solid rgba(16, 29, 44, .08);
+  border-radius: 18px;
+  background: #fff;
+}
+.dashboard-reservations-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0 14px;
+  border: 1px solid #dce3e8;
+  border-radius: 13px;
+  background: #fbfcfd;
+  color: #687583;
+}
+.dashboard-reservations-search > span {
+  font-size: 1.5rem;
+  line-height: 1;
+}
+.dashboard-reservations-search input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: #172536;
+  font: inherit;
+  box-shadow: none;
+}
+.dashboard-reservations-search:focus-within {
+  border-color: #31c6a0;
+  box-shadow: 0 0 0 3px rgba(49, 198, 160, .12);
+}
+.dashboard-reservations-filters {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 2px 1px 5px;
+  scrollbar-width: thin;
+}
+.dashboard-reservations-filters button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  gap: 7px;
+  min-height: 38px;
+  padding: 0 15px;
+  border: 1px solid #e0e6e9;
+  border-radius: 999px;
+  background: #fff;
+  color: #526071;
+  font: inherit;
+  font-size: .86rem;
+  font-weight: 650;
+  cursor: pointer;
+  transition: background .18s ease, color .18s ease, border-color .18s ease;
+}
+.dashboard-reservations-filters button.is-active {
+  border-color: #101d2c;
+  background: #101d2c;
+  color: #fff;
+}
+.dashboard-reservations-filters button span {
+  display: inline-grid;
+  min-width: 20px;
+  height: 20px;
+  place-items: center;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: rgba(255,255,255,.18);
+  font-size: .72rem;
+}
+.dashboard-reservations-results {
+  display: grid;
+  gap: 22px;
+}
+.dashboard-reservations-empty {
+  display: grid;
+  justify-items: center;
+  gap: 9px;
+  padding: 48px 20px;
+  border: 1px dashed #d7e0e4;
+  border-radius: 20px;
+  background: #fbfdfc;
+  text-align: center;
+}
+.dashboard-reservations-empty > span {
+  display: grid;
+  width: 58px;
+  height: 58px;
+  place-items: center;
+  border-radius: 18px;
+  background: #e9f8f3;
+  color: #168568;
+  font-size: 1.8rem;
+}
+.dashboard-reservations-empty h4 {
+  margin: 5px 0 0;
+  color: #172536;
+  font-size: 1.08rem;
+}
+.dashboard-reservations-empty p {
+  max-width: 420px;
+  margin: 0 0 8px;
+  color: #687583;
+  line-height: 1.6;
+}
+[dir="rtl"] .dashboard-reservation-stat,
+[dir="rtl"] .dashboard-reservations-search {
+  text-align: right;
+}
+@media (max-width: 680px) {
+  .dashboard-reservations-stats {
+    grid-template-columns: 1fr;
+    gap: 9px;
+  }
+  .dashboard-reservation-stat {
+    padding: 13px 15px;
+    border-radius: 15px;
+  }
+  .dashboard-reservation-stat-icon {
+    width: 40px;
+    height: 40px;
+    flex-basis: 40px;
+  }
+  .dashboard-reservations-toolbar {
+    padding: 13px;
+    border-radius: 16px;
+  }
+  .dashboard-reservations-filters {
+    margin-inline: -2px;
+  }
+  .dashboard-reservations-filters button {
+    min-height: 36px;
+    padding-inline: 12px;
+  }
+}
