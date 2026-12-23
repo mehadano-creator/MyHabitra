@@ -583,7 +583,8 @@ const translations = {
       hotel_booking_accepted: "Réservation d’hôtel confirmée",
       hotel_booking_rejected: "Demande de réservation d’hôtel refusée",
       hotel_booking_cancelled: "Réservation d’hôtel annulée",
-      hotel_booking_expired: "La demande de réservation d’hôtel a expiré"
+      hotel_booking_expired: "La demande de réservation d’hôtel a expiré",
+      hotel_waitlist_available: "Une chambre pourrait être disponible pour votre demande en liste d’attente"
     }
   },
   en: {
@@ -1122,7 +1123,8 @@ const translations = {
       hotel_booking_accepted: "Hotel booking confirmed",
       hotel_booking_rejected: "Hotel booking request rejected",
       hotel_booking_cancelled: "Hotel booking cancelled",
-      hotel_booking_expired: "Hotel booking request expired"
+      hotel_booking_expired: "Hotel booking request expired",
+      hotel_waitlist_available: "A room may now be available for your hotel waitlist request"
     }
   },
   ar: {
@@ -1659,7 +1661,8 @@ const translations = {
       hotel_booking_accepted: "تم تأكيد حجز الفندق",
       hotel_booking_rejected: "تم رفض طلب حجز الفندق",
       hotel_booking_cancelled: "تم إلغاء حجز الفندق",
-      hotel_booking_expired: "انتهت صلاحية طلب حجز الفندق"
+      hotel_booking_expired: "انتهت صلاحية طلب حجز الفندق",
+      hotel_waitlist_available: "قد تكون غرفة توفرت لطلبك في لائحة انتظار الفندق"
     }
   }
 };
