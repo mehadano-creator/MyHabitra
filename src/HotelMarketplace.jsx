@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { HotelListingCard, HotelSearchBar } from "./HotelComponents.jsx";
 import { hotelTranslations } from "./hotelTranslations.js";
 import HotelOwnerDashboard from "./HotelOwnerDashboard.jsx";
@@ -73,6 +73,9 @@ export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = 
   const [bookingMessage, setBookingMessage] = useState("");
   const [bookingError, setBookingError] = useState("");
   const [guestBookings, setGuestBookings] = useState([]);
+  const [guestBookingRefreshTick, setGuestBookingRefreshTick] = useState(0);
+  const [waitlistRefreshTick, setWaitlistRefreshTick] = useState(0);
+  const waitlistSnapshotRef = useRef({ userId: null, availableIds: null });
   const [waitlistRequests, setWaitlistRequests] = useState([]);
   const [guestBookingsError, setGuestBookingsError] = useState("");
   const [cancellingBookingId, setCancellingBookingId] = useState("");
@@ -188,6 +191,27 @@ export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = 
     }
     loadGuestBookings();
     return () => { active = false; };
+  }, [supabase, user?.id, guestBookingRefreshTick]);
+
+  useEffect(() => {
+    if (!user?.id || !supabase) return undefined;
+    const channel = supabase
+      .channel(`locahome-hotel-guest-updates-${user.id}`)
+      .on("postgres_changes", {
+        event: "*", schema: "public", table: "hotel_bookings", filter: `guest_id=eq.${user.id}`
+      }, () => setGuestBookingRefreshTick((current) => current + 1))
+      .on("postgres_changes", {
+        event: "*", schema: "public", table: "hotel_waitlist_requests", filter: `guest_id=eq.${user.id}`
+      }, () => setWaitlistRefreshTick((current) => current + 1))
+      .subscribe();
+    const fallbackPoll = window.setInterval(() => {
+      setGuestBookingRefreshTick((current) => current + 1);
+      setWaitlistRefreshTick((current) => current + 1);
+    }, 20000);
+    return () => {
+      window.clearInterval(fallbackPoll);
+      supabase.removeChannel(channel);
+    };
   }, [supabase, user?.id]);
 
   async function submitHotelReview(bookingId) {
@@ -245,7 +269,11 @@ export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = 
     let active = true;
     let knownAvailable = new Set();
     async function loadWaitlist() {
-      if (!user || !supabase) { setWaitlistRequests([]); return; }
+      if (!user || !supabase) {
+        setWaitlistRequests([]);
+        waitlistSnapshotRef.current = { userId: null, availableIds: null };
+        return;
+      }
       const { data, error } = await supabase
         .from("hotel_waitlist_requests")
         .select("*, hotels(name, city, country)")
@@ -253,12 +281,19 @@ export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = 
         .order("created_at", { ascending: false });
       if (!active || error) return;
       const requests = data || [];
-      const newlyAvailable = requests.filter((request) =>
-        request.status === "availability_open" && !knownAvailable.has(request.id)
-      );
-      knownAvailable = new Set(requests.filter((request) =>
-        request.status === "availability_open"
-      ).map((request) => request.id));
+      const availableIds = new Set(requests
+        .filter((request) => request.status === "availability_open")
+        .map((request) => request.id));
+      const previousSnapshot = waitlistSnapshotRef.current;
+      const isFirstSnapshotForUser = previousSnapshot.userId !== user.id
+        || previousSnapshot.availableIds === null;
+      const newlyAvailable = isFirstSnapshotForUser
+        ? []
+        : requests.filter((request) =>
+            request.status === "availability_open"
+            && !previousSnapshot.availableIds.has(request.id)
+          );
+      waitlistSnapshotRef.current = { userId: user.id, availableIds };
       setWaitlistRequests(requests);
       if (newlyAvailable.length) {
         setBookingMessage(lang === "ar"
@@ -271,7 +306,7 @@ export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = 
     loadWaitlist();
     const refreshInterval = window.setInterval(loadWaitlist, 20000);
     return () => { active = false; window.clearInterval(refreshInterval); };
-  }, [supabase, user?.id, lang]);
+  }, [supabase, user?.id, lang, waitlistRefreshTick]);
 
   useEffect(() => {
     let active = true;
