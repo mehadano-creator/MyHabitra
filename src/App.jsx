@@ -5149,7 +5149,7 @@ function App() {
   useEffect(() => {
     localStorage.setItem("locahome_language", lang);
     localStorage.removeItem("myhabitra_language");
-    document.documentElement.lang = ({ fr: "fr-FR", en: "en", ar: "ar-MA", de: "de-DE", es: "es-ES" })[lang] || "fr-FR";
+    document.documentElement.lang = ({ fr: "fr-FR", en: "en", ar: "ar-MA", de: "de-DE", es: "es-ES", it: "it-IT" })[lang] || "fr-FR";
     document.documentElement.dir = isArabic ? "rtl" : "ltr";
   }, [lang, isArabic]);
 
