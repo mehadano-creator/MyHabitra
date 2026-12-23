@@ -8600,6 +8600,12 @@ function App() {
           lang={lang}
           baseT={t}
           onRequireLogin={requireLogin}
+          onManageHotel={() => {
+            if (!requireLogin()) return;
+            setAppView("manage-hotels");
+            setMobileNavOpen(false);
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          }}
           isHost={false}
         />
 
