@@ -11311,3 +11311,148 @@ pre, code { max-width: 100%; overflow-wrap: anywhere; }
   .navbar .nav-actions > * { padding-inline: 9px !important; font-size: 12px !important; }
   .navbar .nav-actions .language-picker-nav { flex-basis: 138px !important; width: 138px !important; min-width: 128px !important; }
 }
+
+
+/* LocaHome responsive navigation polish: tablet and mobile menu grid. */
+@media (max-width: 1000px) {
+  .navbar {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 10px 14px !important;
+    min-width: 0 !important;
+    padding: 10px clamp(14px, 3vw, 28px) !important;
+  }
+
+  .navbar > .logo {
+    flex: 0 1 auto !important;
+    min-width: 0 !important;
+    max-width: min(70%, 230px) !important;
+  }
+
+  .navbar > .mobile-nav-toggle {
+    display: grid !important;
+    flex: 0 0 44px !important;
+    width: 44px !important;
+    height: 44px !important;
+    margin-inline-start: auto !important;
+  }
+
+  .navbar > .nav-content {
+    display: none !important;
+    flex: 0 0 100% !important;
+    order: 3 !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+  }
+
+  .navbar > .nav-content.open {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 14px !important;
+    padding: 14px !important;
+    border: 1px solid #e4ebe8 !important;
+    border-radius: 16px !important;
+    background: #fff !important;
+    box-shadow: 0 16px 38px rgba(16, 29, 44, .10) !important;
+  }
+
+  .navbar .nav-content.open .nav-links {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    align-items: stretch !important;
+    justify-content: stretch !important;
+    gap: 8px !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    padding: 0 0 12px !important;
+    border-bottom: 1px solid #e8eeec !important;
+  }
+
+  .navbar .nav-content.open .nav-links > * {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 44px !important;
+    padding: 9px 11px !important;
+    border-radius: 10px !important;
+    white-space: normal !important;
+    text-align: start !important;
+  }
+
+  .navbar .nav-content.open .nav-actions {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    align-items: stretch !important;
+    justify-content: stretch !important;
+    gap: 9px !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+  }
+
+  .navbar .nav-content.open .nav-actions > * {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    min-height: 44px !important;
+    margin: 0 !important;
+    white-space: normal !important;
+    box-sizing: border-box !important;
+  }
+
+  .navbar .nav-content.open .nav-actions > .language-picker-nav,
+  .navbar .nav-content.open .nav-actions > .profile-nav,
+  .navbar .nav-content.open .nav-actions > .add-nav,
+  .navbar .nav-content.open .nav-actions > .host-publish-nav,
+  .navbar .nav-content.open .nav-actions > .my-posts-nav {
+    grid-column: 1 / -1 !important;
+  }
+
+  .navbar .nav-content.open .nav-actions > .language-picker-nav {
+    display: flex !important;
+    justify-content: flex-start !important;
+    min-width: 0 !important;
+    padding-inline: 12px !important;
+  }
+
+  .navbar .nav-content.open .nav-actions > .language-picker-nav .language-select {
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+
+  .navbar .nav-content.open .nav-actions > .inbox-nav {
+    flex-direction: row !important;
+    gap: 8px !important;
+    padding: 9px 8px !important;
+    border: 1px solid #e1e9e6 !important;
+    border-radius: 12px !important;
+    background: #f7fbf9 !important;
+    color: #172b3a !important;
+  }
+
+  .navbar .nav-content.open .nav-actions > .inbox-nav .inbox-nav-label {
+    display: inline !important;
+    min-width: 0 !important;
+    font-size: 12px !important;
+    white-space: normal !important;
+  }
+}
+
+@media (max-width: 420px) {
+  .navbar .nav-content.open { padding: 11px !important; }
+  .navbar .nav-content.open .nav-links,
+  .navbar .nav-content.open .nav-actions { gap: 7px !important; }
+  .navbar .nav-content.open .nav-links > * { padding-inline: 8px !important; font-size: 12px !important; }
+  .navbar .nav-content.open .nav-actions > .inbox-nav { min-height: 52px !important; }
+  .navbar .nav-content.open .nav-actions > .inbox-nav .inbox-nav-label { font-size: 11px !important; }
+}
