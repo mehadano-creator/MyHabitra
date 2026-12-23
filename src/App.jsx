@@ -6681,11 +6681,29 @@ function App() {
   }
 
   const toggleFavorite = (id) => {
+    if (id === null || id === undefined || String(id).trim() === "") return;
     const normalizedId = String(id);
-    setFavorites((old) => old.includes(normalizedId)
-      ? old.filter((item) => item !== normalizedId)
-      : [...old, normalizedId]
-    );
+    let current = favorites.map(String);
+    try {
+      const stored = JSON.parse(
+        localStorage.getItem("locahome_favorites")
+          ?? localStorage.getItem("myhabitra_favorites")
+          ?? "[]"
+      );
+      if (Array.isArray(stored)) {
+        current = [...new Set(stored
+          .filter((value) => value !== null && value !== undefined && String(value).trim() !== "")
+          .map(String))];
+      }
+    } catch {
+      // Keep the in-memory list if the saved value is malformed.
+    }
+    const next = current.includes(normalizedId)
+      ? current.filter((item) => item !== normalizedId)
+      : [...current, normalizedId];
+    localStorage.setItem("locahome_favorites", JSON.stringify(next));
+    localStorage.setItem("myhabitra_favorites", JSON.stringify(next));
+    setFavorites(next);
   };
 
   function openFavorites() {
@@ -8732,9 +8750,7 @@ function App() {
                 {canManageListings && (
                   <a href="#properties-dashboard" onClick={(event) => { event.preventDefault(); setAppView("manage-listings"); }}><span aria-hidden="true">⌂</span>{lang === "ar" ? "منشوراتي" : lang === "en" ? "My listings" : "Mes annonces"}</a>
                 )}
-                {canReviewSavedProperties && (
-                  <a href="#favorites-dashboard" onClick={(event) => { event.preventDefault(); setAppView("manage-favorites"); }}><span aria-hidden="true">♡</span>{t.myFavorites}</a>
-                )}
+                <a href="#favorites-dashboard" onClick={(event) => { event.preventDefault(); setAppView("manage-favorites"); }}><span aria-hidden="true">♡</span>{t.myFavorites}</a>
                 {canManageListings && <a href="#host-settings" onClick={(event) => { event.preventDefault(); setAppView("manage-settings"); }}><span aria-hidden="true">⚙</span>{lang === "ar" ? "إعدادات المضيف" : lang === "en" ? "Host settings" : "Paramètres hôte"}</a>}
                 <a href="#trust-center" onClick={(event) => { event.preventDefault(); setAppView("manage-trust"); }}><span aria-hidden="true">✓</span>{t.trustCenter}</a>
               </nav>
@@ -8985,7 +9001,7 @@ function App() {
                     </section>
               )}
 
-              {canReviewSavedProperties && appView === "manage-favorites" && (
+              {appView === "manage-favorites" && (
                 <div
                   className="dashboard-role-section dashboard-favorites-section"
                   id="favorites-dashboard"
