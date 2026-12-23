@@ -31,6 +31,16 @@
   <body>
     <div id="root"></div>
     <noscript>Activez JavaScript pour utiliser LocaHome.</noscript>
+    <script>
+      // Prevent mobile browsers from restoring a stale scroll position (for example, Support)
+      // when the single-page app is reopened at its home route.
+      if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+      if (location.pathname === "/" && (!location.hash || location.hash === "#support")) {
+        if (location.hash === "#support") history.replaceState(null, "", location.pathname + location.search);
+        window.scrollTo(0, 0);
+        requestAnimationFrame(() => window.scrollTo(0, 0));
+      }
+    </script>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>
