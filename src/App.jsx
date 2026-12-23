@@ -3622,7 +3622,9 @@ function PropertyCard({
   lang,
   t
 }) {
-  const image = getPropertyImageUrls(property)[0];
+  const images = getPropertyImageUrls(property);
+  const [activeImageIndex, setActiveImageIndex] = useState(0);
+  const image = images[activeImageIndex] || images[0];
   const countryName = property.country === "France"
     ? t.france
     : property.country === "Morocco"
@@ -3654,12 +3656,42 @@ function PropertyCard({
             </span>
           )}
         </div>
+        {images.length > 1 && (
+          <>
+            <button
+              className="property-image-arrow property-image-prev"
+              type="button"
+              aria-label={lang === "ar" ? "الصورة السابقة" : lang === "en" ? "Previous photo" : "Photo précédente"}
+              onClick={(event) => {
+                event.stopPropagation();
+                setActiveImageIndex((current) => (current - 1 + images.length) % images.length);
+              }}
+            >‹</button>
+            <button
+              className="property-image-arrow property-image-next"
+              type="button"
+              aria-label={lang === "ar" ? "الصورة التالية" : lang === "en" ? "Next photo" : "Photo suivante"}
+              onClick={(event) => {
+                event.stopPropagation();
+                setActiveImageIndex((current) => (current + 1) % images.length);
+              }}
+            >›</button>
+            <div className="property-image-dots" aria-label={`${activeImageIndex + 1} / ${images.length}`}>
+              {images.slice(0, 5).map((_, index) => (
+                <span key={index} className={index === activeImageIndex % 5 ? "active" : ""} />
+              ))}
+            </div>
+          </>
+        )}
         <button
           className={`heart-btn ${favorite ? "active" : ""}`}
           type="button"
           aria-label={favorite ? t.removeFavoriteLabel : t.addFavoriteLabel}
           aria-pressed={favorite}
-          onClick={onToggleFavorite}
+          onClick={(event) => {
+            event.stopPropagation();
+            onToggleFavorite();
+          }}
         >
           {favorite ? "♥" : "♡"}
         </button>
