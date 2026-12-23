@@ -9545,6 +9545,7 @@ function App() {
                       sharedStayType="Hotels"
                       hideSearchBar
                       favoritesOnly
+                      hideGuestBookings
                       favorites={favorites}
                       onToggleFavorite={toggleFavorite}
                       onRequireLogin={requireLogin}
