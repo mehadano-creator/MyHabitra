@@ -5933,7 +5933,9 @@ function App() {
   function editProfile() {
     clearAvatarPreview();
     setAvatarFile(null);
-    setProfileDraft(normalizeProfile(profile));
+    const normalizedProfile = normalizeProfile(profile);
+    const approvedHost = Boolean(profile?.verified_at && profile?.roles?.includes("owner"));
+    setProfileDraft(approvedHost ? { ...normalizedProfile, roles: ["owner"] } : normalizedProfile);
     setProfileMessage("");
     setProfileEditing(true);
   }
@@ -6210,7 +6212,7 @@ function App() {
                             : "Choisissez un seul type de compte. Le rôle super administrateur est attribué uniquement par LocaHome."}
                       </p>
                       <div className="profile-role-options">
-                        {profileRoles.map((role) => (
+                        {(profile?.verified_at && profile?.roles?.includes("owner") ? ["owner"] : profileRoles).map((role) => (
                           <label className="profile-role-option" key={role}>
                             <input
                               type="radio"
@@ -6254,6 +6256,10 @@ function App() {
     e.preventDefault();
     if (!user || !supabase) return;
 
+    const approvedHost = Boolean(profile?.verified_at && profile?.roles?.includes("owner"));
+    if (approvedHost) {
+      profileDraft.roles = ["owner"];
+    }
     if (profileDraft.roles.length !== 1 || !profileRoles.includes(profileDraft.roles[0])) {
       setProfileMessage(t.rolesRequired);
       return;
