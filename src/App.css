@@ -13680,3 +13680,237 @@ button:disabled, input:disabled, select:disabled, textarea:disabled {
 @media (prefers-reduced-motion: reduce) {
   .property-card, .category-card, .stat-card, .app button { transition: none !important; }
 }
+
+
+/* Support, notifications, booking and dialog surfaces */
+.modal-backdrop {
+  z-index: 300;
+  padding: clamp(12px,3vw,28px);
+  background: rgba(17,17,17,.48);
+  backdrop-filter: blur(7px);
+}
+.modal-card {
+  width: min(680px,100%);
+  max-height: min(90dvh,900px);
+  overflow: auto;
+  border: 1px solid rgba(255,255,255,.55);
+  border-radius: 24px;
+  background: #FFFFFF;
+  box-shadow: 0 28px 90px rgba(17,17,17,.24);
+}
+.modal-body { padding: clamp(22px,4vw,34px); }
+.modal-body > h2 {
+  margin: 4px 42px 22px 0;
+  color: #111111;
+  font-size: clamp(24px,3vw,32px);
+  font-weight: 800;
+  letter-spacing: -.04em;
+  line-height: 1.15;
+}
+.modal-card .close-btn {
+  position: sticky;
+  top: 12px;
+  z-index: 2;
+  float: inline-end;
+  display: grid;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  border: 1px solid #EEEEEE;
+  border-radius: 50%;
+  background: #FFFFFF;
+  color: #484848;
+  font-size: 24px;
+  box-shadow: 0 2px 8px rgba(0,0,0,.06);
+}
+.property-form, .support-ticket-form, .booking-request-form {
+  display: grid;
+  gap: 12px;
+}
+.property-form label, .support-ticket-form label, .booking-request-form > label {
+  display: grid;
+  gap: 7px;
+  color: #484848;
+  font-size: 13px;
+  font-weight: 650;
+}
+.property-form input, .property-form select, .property-form textarea,
+.support-ticket-form input, .support-ticket-form select, .support-ticket-form textarea,
+.booking-request-form input, .booking-request-form select, .booking-request-form textarea {
+  width: 100%;
+  min-width: 0;
+  padding: 12px 14px;
+  border: 1px solid #DDDDDD;
+  border-radius: 12px;
+  background: #FFFFFF;
+  color: #111111;
+}
+.property-form textarea, .support-ticket-form textarea, .booking-request-form textarea {
+  min-height: 112px;
+  resize: vertical;
+  line-height: 1.55;
+}
+.property-form .form-row {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 12px;
+}
+.property-form .form-row > div { min-width: 0; }
+.property-form-error, .notification-error, .availability-error {
+  padding: 11px 13px;
+  border: 1px solid #FECACA;
+  border-radius: 12px;
+  background: #FEF2F2;
+  color: #B42336;
+  font-size: 13px;
+}
+.property-form-success, .trust-inline-success {
+  padding: 11px 13px;
+  border: 1px solid #DDD6FE;
+  border-radius: 12px;
+  background: #F8F5FF;
+  color: #5B21B6;
+  font-size: 13px;
+}
+.notification-menu { position: relative; }
+.notification-toggle {
+  min-height: 42px;
+  border: 1px solid #DDDDDD;
+  border-radius: 999px;
+  background: #FFFFFF;
+  color: #484848;
+}
+.notification-toggle:hover, .notification-toggle[aria-expanded="true"] {
+  border-color: #C4B5FD;
+  background: #F8F5FF;
+  color: #6D28D9;
+}
+.notification-count {
+  display: inline-grid;
+  min-width: 20px;
+  height: 20px;
+  place-items: center;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: #7C3AED;
+  color: #FFFFFF;
+  font-size: 10px;
+  font-weight: 800;
+}
+.notification-panel {
+  position: absolute;
+  top: calc(100% + 12px);
+  inset-inline-end: 0;
+  z-index: 180;
+  width: min(390px,calc(100vw - 28px));
+  max-height: min(68dvh,560px);
+  overflow: auto;
+  border: 1px solid #EEEEEE;
+  border-radius: 18px;
+  background: #FFFFFF;
+  box-shadow: var(--lh-shadow-float,0 16px 42px rgba(17,17,17,.12));
+}
+.notification-panel-heading {
+  position: sticky;
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 18px;
+  border-bottom: 1px solid #EEEEEE;
+  background: rgba(255,255,255,.97);
+  backdrop-filter: blur(10px);
+}
+.notification-panel-heading h2 { color: #111111; font-size: 16px; }
+.notification-mark-all {
+  border: 0;
+  background: transparent;
+  color: #6D28D9;
+  font-size: 12px;
+  font-weight: 700;
+}
+.notification-empty {
+  padding: 24px 18px;
+  color: #717171;
+  font-size: 13px;
+  text-align: center;
+}
+.support-section { padding-block: clamp(44px,6vw,76px); }
+.support-center-card {
+  display: grid;
+  gap: 20px;
+  padding: clamp(18px,3vw,28px);
+  border: 1px solid #EEEEEE;
+  border-radius: 20px;
+  background: #FFFFFF;
+  box-shadow: var(--lh-shadow-card);
+}
+.support-center-card > header {
+  display: grid;
+  gap: 7px;
+}
+.support-center-card > header h4 {
+  color: #111111;
+  font-size: clamp(20px,2.5vw,25px);
+  font-weight: 800;
+  letter-spacing: -.03em;
+}
+.support-center-card > header p { color: #717171; font-size: 13px; line-height: 1.65; }
+.support-ticket-form { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px; }
+.support-ticket-form label { min-width: 0; }
+.support-ticket-form label:nth-child(3) { grid-column: 1 / -1; }
+.support-ticket-form button { grid-column: 1 / -1; justify-self: start; min-width: 180px; }
+.support-ticket-list {
+  display: grid;
+  gap: 12px;
+  padding-top: 18px;
+  border-top: 1px solid #EEEEEE;
+}
+.support-ticket-list h5 { color: #111111; font-size: 15px; }
+.support-ticket-item {
+  padding: 14px 16px;
+  border: 1px solid #EEEEEE;
+  border-radius: 14px;
+  background: #FAFAFA;
+}
+.booking-request-form {
+  padding: 18px;
+  border: 1px solid #EEEEEE;
+  border-radius: 16px;
+  background: #FFFFFF;
+}
+.booking-price-summary {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 13px 14px;
+  border: 1px solid #DDD6FE;
+  border-radius: 13px;
+  background: #F8F5FF;
+  color: #5B21B6;
+  font-size: 13px;
+  font-weight: 650;
+}
+.booking-success {
+  border: 1px solid #DDD6FE;
+  border-radius: 16px;
+  background: #F8F5FF;
+  color: #5B21B6;
+}
+@media (max-width: 600px) {
+  .modal-backdrop { align-items: end; padding: 0; }
+  .modal-card {
+    width: 100%;
+    max-height: 92dvh;
+    border-radius: 22px 22px 0 0;
+    border-bottom: 0;
+  }
+  .modal-body { padding: 22px 18px calc(24px + env(safe-area-inset-bottom)); }
+  .property-form .form-row, .support-ticket-form { grid-template-columns: minmax(0,1fr); }
+  .support-ticket-form label:nth-child(3), .support-ticket-form button { grid-column: auto; }
+  .support-ticket-form button { width: 100%; }
+  .notification-panel { position: fixed; top: 72px; inset-inline: 12px; width: auto; max-height: calc(100dvh - 96px); }
+  .booking-request-form { padding: 14px; }
+}
