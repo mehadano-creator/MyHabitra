@@ -41,28 +41,37 @@ test("hotel and host settings navigation targets are mounted by their components
   assert.match(hostSettings, /id="host-settings"/);
 });
 
-test("dashboard destination panels are scoped inside the actual content wrapper", () => {
-  const css = readFileSync(new URL("./locahome-experience.css", import.meta.url), "utf8");
+test("dashboard destination panels are isolated inside the loaded App.css content wrapper", () => {
+  const css = readFileSync(new URL("./App.css", import.meta.url), "utf8");
   assert.match(app, /<div className="dashboard-main-content">/);
   for (const [view, id] of [
     ["manage-reservations", "reservations"],
     ["manage-bookings", "bookings"],
+    ["manage-stays", "stays"],
+    ["manage-requests", "booking-requests"],
     ["manage-history", "booking-history"],
-    ["manage-messages", "messages"],
+    ["manage-listings", "properties-dashboard"],
     ["manage-favorites", "favorites-dashboard"],
+    ["manage-messages", "messages"],
+    ["manage-settings", "host-settings"],
     ["manage-support", "support-center"],
+    ["manage-trust", "profile-settings"],
   ]) {
     assert.ok(
-      css.includes(`.app[data-view="${view}"] #dashboard .dashboard-main-content #${id}`),
+      css.includes(`.app[data-view="${view}"] #dashboard .dashboard-main-content > #${id}`),
       `Missing visible-panel selector for ${view} -> #${id}`
     );
   }
-  assert.ok(css.includes('.app[data-view="manage-trust"] #dashboard .dashboard-main-content #profile-settings > :not(#trust-center)'));
+  assert.ok(css.includes('.app[data-view^="manage-"]:not([data-view="manage-hotels"]) #dashboard .dashboard-main-content > :not(.dashboard-page-back)'));
+  assert.doesNotMatch(
+    css,
+    /#dashboard\\.dashboard-section\\s*>\\s*:not\\([^\\n]*\\)\\s*\\{\\s*display\\s*:\\s*none\\s*!important/
+  );
 });
 
 test("hotel management is rendered and styled as a standalone route", () => {
   assert.match(app, /appView === "manage-hotels" \? \(\s*<section className="hotel-management-page dashboard-hotel-management-page" id="my-hotel"/);
-  const css = readFileSync(new URL("./locahome-experience.css", import.meta.url), "utf8");
+  const css = readFileSync(new URL("./App.css", import.meta.url), "utf8");
   assert.ok(css.includes('.app[data-view="manage-hotels"] main > .hotel-management-page'));
   assert.doesNotMatch(css, /data-view="manage-hotels" #dashboard/);
 });
@@ -72,7 +81,7 @@ test("notifications opens the messages page and expands its notification panel",
 });
 
 test("legacy direct-child dashboard isolation cannot hide the content wrapper", () => {
-  const css = readFileSync(new URL("./locahome-experience.css", import.meta.url), "utf8");
+  const css = readFileSync(new URL("./App.css", import.meta.url), "utf8");
   assert.doesNotMatch(
     css,
     /#dashboard\\.dashboard-section\\s*>\\s*:not\\(\\.dashboard-welcome\\):not\\(\\.dashboard-nav\\)\\s*\\{\\s*display\\s*:\\s*none\\s*!important/
@@ -81,7 +90,7 @@ test("legacy direct-child dashboard isolation cannot hide the content wrapper", 
 });
 
 test("focused dashboard routes never hide the dashboard content wrapper", () => {
-  const css = readFileSync(new URL("./locahome-experience.css", import.meta.url), "utf8");
+  const css = readFileSync(new URL("./App.css", import.meta.url), "utf8");
   assert.ok(css.includes('.app[data-view^="manage-"]:not([data-view="manage-hotels"]) #dashboard.dashboard-section > .dashboard-main-content'));
   assert.ok(css.includes('display: block !important;'));
   assert.doesNotMatch(
