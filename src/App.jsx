@@ -1978,7 +1978,7 @@ Object.assign(translations.it, { bookingFinalStatus:"Questo è l’esito attuale
 
 
 function BrandLogo({ className = "" }) {
-  const darkSurface = className.includes("footer") || className.includes("navbar") || className.includes("promo") || className.includes("hero");
+  const darkSurface = className.includes("footer") || className.includes("navbar") || className.includes("promo") || className.includes("hero") || className.includes("dashboard-sidebar");
   const logoSource = darkSurface
     ? "/brand/locahome-official.svg"
     : "/brand/locahome-official-light.svg";
