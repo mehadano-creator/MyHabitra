@@ -107,7 +107,7 @@ export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = 
       try {
         const { data, error } = await supabase
           .from("hotels")
-          .select("*, hotel_room_types(*), hotel_rooms(*), hotel_reviews(id, hotel_id, rating, comment, created_at)")
+          .select("id, owner_id, name, description, address, city, website, room_management_mode, verification_status, category, currency, created_at, updated_at, metadata, country, booking_mode, hotel_room_types(id, hotel_id, name, description, capacity, beds, price_per_night, currency, total_rooms, amenities, photos, created_at, updated_at), hotel_rooms(id, hotel_id, description, capacity, beds, price_per_night, currency, status, amenities, photos, created_at, updated_at), hotel_reviews(id, hotel_id, rating, comment, created_at)")
           .eq("verification_status", "verified")
           .order("created_at", { ascending: false });
         if (error) throw error;
@@ -133,7 +133,7 @@ export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = 
       .on("postgres_changes", { event: "*", schema: "public", table: "hotel_reviews" }, async () => {
         const { data, error } = await supabase
           .from("hotels")
-          .select("*, hotel_room_types(*), hotel_rooms(*), hotel_reviews(id, hotel_id, rating, comment, created_at)")
+          .select("id, owner_id, name, description, address, city, website, room_management_mode, verification_status, category, currency, created_at, updated_at, metadata, country, booking_mode, hotel_room_types(id, hotel_id, name, description, capacity, beds, price_per_night, currency, total_rooms, amenities, photos, created_at, updated_at), hotel_rooms(id, hotel_id, description, capacity, beds, price_per_night, currency, status, amenities, photos, created_at, updated_at), hotel_reviews(id, hotel_id, rating, comment, created_at)")
           .eq("verification_status", "verified")
           .order("created_at", { ascending: false });
         if (!active || error || !data) return;
@@ -232,7 +232,7 @@ export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = 
       setReviewRating(5);
       const { data } = await supabase
         .from("hotels")
-        .select("*, hotel_room_types(*), hotel_rooms(*), hotel_reviews(id, hotel_id, rating, comment, created_at)")
+        .select("id, owner_id, name, description, address, city, website, room_management_mode, verification_status, category, currency, created_at, updated_at, metadata, country, booking_mode, hotel_room_types(id, hotel_id, name, description, capacity, beds, price_per_night, currency, total_rooms, amenities, photos, created_at, updated_at), hotel_rooms(id, hotel_id, description, capacity, beds, price_per_night, currency, status, amenities, photos, created_at, updated_at), hotel_reviews(id, hotel_id, rating, comment, created_at)")
         .eq("verification_status", "verified");
       if (data) setHotels(data.map(mapHotel));
     } catch (error) {
