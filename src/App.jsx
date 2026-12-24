@@ -5153,7 +5153,17 @@ function App() {
   useEffect(() => {
     if (!mobileNavOpen) return undefined;
     const previousOverflow = document.body.style.overflow;
+    const menu = document.getElementById("mobile-primary-navigation");
+    const trigger = document.querySelector(".mobile-nav-toggle");
     document.body.style.overflow = "hidden";
+
+    // Move keyboard focus into the opened drawer and return it to the trigger
+    // when the drawer closes, without scrolling the page unexpectedly.
+    const firstAction = menu?.querySelector(
+      'a[href], button:not([disabled]), select:not([disabled]), input:not([disabled])'
+    );
+    firstAction?.focus({ preventScroll: true });
+
     const closeOnEscape = (event) => {
       if (event.key === "Escape") setMobileNavOpen(false);
     };
@@ -5161,6 +5171,7 @@ function App() {
     return () => {
       document.body.style.overflow = previousOverflow;
       window.removeEventListener("keydown", closeOnEscape);
+      trigger?.focus({ preventScroll: true });
     };
   }, [mobileNavOpen]);
   const [appView, setAppView] = useState(() => {
