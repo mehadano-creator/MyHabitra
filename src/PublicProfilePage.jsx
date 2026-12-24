@@ -37,7 +37,7 @@ export default function PublicProfilePage({ supabase, profileId, lang = "fr", on
         if ((publicProfile.roles || []).includes("owner")) {
           const { data: propertyRows, error: propertyError } = await supabase
             .from("properties")
-            .select("*")
+            .select("id, title, city, country, image, images, price, currency, rental_period, type, moderation_status, created_at")
             .eq("owner_id", profileId)
             .eq("type", "Rent")
             .eq("moderation_status", "published")
