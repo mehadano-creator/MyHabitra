@@ -52,9 +52,12 @@ test("dashboard destination panels are scoped inside the actual content wrapper"
     ["manage-favorites", "favorites-dashboard"],
     ["manage-support", "support-center"],
   ]) {
-    assert.match(css, new RegExp(String.raw`data-view=["']${view}["'][^\\n]*dashboard-main-content[^\\n]*#${id}`));
+    assert.ok(
+      css.includes(`.app[data-view="${view}"] #dashboard .dashboard-main-content #${id}`),
+      `Missing visible-panel selector for ${view} -> #${id}`
+    );
   }
-  assert.match(css, /data-view="manage-trust"[\\s\\S]*#profile-settings > :not\\(#trust-center\\)/);
+  assert.ok(css.includes('.app[data-view="manage-trust"] #dashboard .dashboard-main-content #profile-settings > :not(#trust-center)'));
 });
 
 test("hotel management is rendered and styled as a standalone route", () => {
