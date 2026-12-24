@@ -9067,7 +9067,7 @@ function App() {
         />
 
         <div
-          className={`nav-content ${mobileNavOpen ? "open" : ""}`
+          className={`nav-content ${mobileNavOpen ? "open" : ""}`}
           id="primary-navigation"
         >
           <div className="nav-links">
