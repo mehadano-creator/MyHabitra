@@ -645,3 +645,13 @@ const hotelFeatureCopy = {
   it:{ breakfastIncluded:"Colazione inclusa", pool:"Piscina", parking:"Parcheggio", restaurant:"Ristorante", airportTransfer:"Trasferimento aeroportuale", petsAllowed:"Animali ammessi", smokingAllowed:"Fumare consentito", reception24h:"Reception 24 ore", flexible:"Flessibile", moderate:"Moderata", strict:"Rigida", roomWord:"Camera", activeLabel:"Attivo", pausedLabel:"In pausa" }
 };
 Object.entries(hotelFeatureCopy).forEach(([language, values]) => Object.assign(hotelTranslations[language], values));
+
+const hotelOwnerSmallLabels = {
+  fr:{ cancellationPolicy:"Politique d’annulation", photoFormatHint:"JPG, PNG ou WEBP · 10 Mo max/photo", seasonPlaceholder:"Ex. : offre d’été" },
+  en:{ cancellationPolicy:"Cancellation policy", photoFormatHint:"JPG, PNG or WEBP · max 10 MB/photo", seasonPlaceholder:"e.g. Summer offer" },
+  ar:{ cancellationPolicy:"سياسة الإلغاء", photoFormatHint:"JPG أو PNG أو WEBP، بحد أقصى 10 ميغابايت للصورة.", seasonPlaceholder:"مثلاً: عرض الصيف" },
+  de:{ cancellationPolicy:"Stornierungsbedingungen", photoFormatHint:"JPG, PNG oder WEBP · max. 10 MB pro Foto", seasonPlaceholder:"z. B. Sommerangebot" },
+  es:{ cancellationPolicy:"Política de cancelación", photoFormatHint:"JPG, PNG o WEBP · máximo 10 MB por foto", seasonPlaceholder:"p. ej., oferta de verano" },
+  it:{ cancellationPolicy:"Politica di cancellazione", photoFormatHint:"JPG, PNG o WEBP · max 10 MB per foto", seasonPlaceholder:"es. offerta estiva" }
+};
+Object.entries(hotelOwnerSmallLabels).forEach(([language, values]) => Object.assign(hotelTranslations[language], values));
