@@ -443,6 +443,8 @@ const translations = {
     notSet: "Non renseigné",
     profileName: "Nom complet",
     age: "Âge",
+    birthYear: "Année de naissance",
+    calculatedAge: "Âge calculé",
     nationalId: "Numéro de la carte nationale",
     privateDetailsNote: "Ces informations restent privées et ne sont visibles que par vous.",
     phone: "Téléphone",
@@ -994,6 +996,8 @@ const translations = {
     notSet: "Not set",
     profileName: "Full name",
     age: "Age",
+    birthYear: "Year of birth",
+    calculatedAge: "Calculated age",
     nationalId: "National ID number",
     privateDetailsNote: "These details are private and visible only to you.",
     phone: "Phone",
@@ -1543,6 +1547,8 @@ const translations = {
     notSet: "غير محدد",
     profileName: "الاسم الكامل",
     age: "العمر",
+    birthYear: "سنة الازدياد",
+    calculatedAge: "العمر المحسوب",
     nationalId: "رقم البطاقة الوطنية",
     privateDetailsNote: "هذه المعلومات خاصة ولا تظهر إلا لك.",
     phone: "الهاتف",
@@ -3380,7 +3386,7 @@ function DashboardTrustCenter({ userId, t, bookingTrustError, onCompleteProfile 
             .eq("id", userId)
             .maybeSingle(),
           supabase.from("profile_private_details")
-            .select("age, national_id_number")
+            .select("age, birth_year, national_id_number")
             .eq("user_id", userId)
             .maybeSingle()
         ]);
@@ -5214,11 +5220,14 @@ function App() {
   const [conversationProfilesError, setConversationProfilesError] = useState("");
   const [profile, setProfile] = useState(null);
   const [profileDraft, setProfileDraft] = useState(emptyProfile);
-  const [privateProfileDraft, setPrivateProfileDraft] = useState({ age: "", national_id_number: "" });
+  const [privateProfileDraft, setPrivateProfileDraft] = useState({ birth_year: "", age: "", national_id_number: "" });
   const [profileLoading, setProfileLoading] = useState(false);
   const [profileSaving, setProfileSaving] = useState(false);
   const [profileEditing, setProfileEditing] = useState(false);
   const [profileMessage, setProfileMessage] = useState("");
+  const calculatedProfileAge = privateProfileDraft.birth_year
+    ? new Date().getFullYear() - Number(privateProfileDraft.birth_year)
+    : "";
 
   const [conversations, setConversations] = useState([]);
   const [conversationsLoading, setConversationsLoading] = useState(false);
@@ -5618,7 +5627,7 @@ function App() {
     if (!userId || !supabase) {
       setProfile(null);
       setProfileDraft(emptyProfile);
-      setPrivateProfileDraft({ age: "", national_id_number: "" });
+      setPrivateProfileDraft({ birth_year: "", age: "", national_id_number: "" });
       setProfileLoading(false);
       setProfileEditing(false);
       setProfileMessage("");
@@ -5654,8 +5663,12 @@ function App() {
             console.warn("Private profile details could not be loaded:", privateError.message);
             setPrivateProfileDraft({ age: "", national_id_number: "" });
           } else {
+            const birthYear = privateData?.birth_year == null
+              ? (privateData?.age == null ? "" : String(new Date().getFullYear() - Number(privateData.age)))
+              : String(privateData.birth_year);
             setPrivateProfileDraft({
-              age: privateData?.age == null ? "" : String(privateData.age),
+              birth_year: birthYear,
+              age: birthYear ? String(new Date().getFullYear() - Number(birthYear)) : "",
               national_id_number: privateData?.national_id_number || ""
             });
           }
@@ -6876,7 +6889,7 @@ function App() {
                         <strong>{profile?.country || t.notSet}</strong>
                       </p>
                       <p><span>{t.city}</span><strong>{profile?.city || t.notSet}</strong></p>
-                      <p><span>{t.age}</span><strong>{privateProfileDraft.age || t.notSet}</strong></p>
+                      <p><span>{t.age}</span><strong>{calculatedProfileAge || t.notSet}</strong></p>
                       <p><span>{t.nationalId}</span><strong>{privateProfileDraft.national_id_number ? "••••••" : t.notSet}</strong></p>
                       <p><span>{t.currency}</span><strong>{marketCurrency}</strong></p>
                     </div>
@@ -6963,16 +6976,25 @@ function App() {
 
                     <div className="form-row">
                       <div>
-                        <label htmlFor="profile-age">{t.age}</label>
+                        <label htmlFor="profile-birth-year">{t.birthYear}</label>
                         <input
-                          id="profile-age"
+                          id="profile-birth-year"
                           type="number"
-                          min="18"
-                          max="120"
+                          min={Math.max(1900, new Date().getFullYear() - 120)}
+                          max={new Date().getFullYear() - 18}
+                          step="1"
                           inputMode="numeric"
-                          value={privateProfileDraft.age}
-                          onChange={(e) => setPrivateProfileDraft((current) => ({ ...current, age: e.target.value }))}
+                          placeholder="1998"
+                          value={privateProfileDraft.birth_year}
+                          onChange={(e) => setPrivateProfileDraft((current) => ({
+                            ...current,
+                            birth_year: e.target.value,
+                            age: e.target.value ? String(new Date().getFullYear() - Number(e.target.value)) : ""
+                          }))}
                         />
+                        <small className="profile-role-hint" aria-live="polite">
+                          {t.calculatedAge}: {calculatedProfileAge || t.notSet}
+                        </small>
                       </div>
                       <div>
                         <label htmlFor="profile-national-id">{t.nationalId}</label>
@@ -7150,13 +7172,21 @@ function App() {
 
       if (error) throw error;
 
+      const birthYear = privateProfileDraft.birth_year === "" ? null : Number(privateProfileDraft.birth_year);
+      const calculatedAge = birthYear === null ? null : new Date().getFullYear() - birthYear;
       const privateDetails = {
         user_id: user.id,
-        age: privateProfileDraft.age === "" ? null : Number(privateProfileDraft.age),
+        birth_year: birthYear,
+        // Keep the legacy age value in sync for existing verification checks.
+        age: calculatedAge,
         national_id_number: privateProfileDraft.national_id_number.trim() || null,
         updated_at: new Date().toISOString()
       };
-      if (privateDetails.age !== null && (!Number.isInteger(privateDetails.age) || privateDetails.age < 18 || privateDetails.age > 120)) {
+      if (birthYear !== null && (
+        !Number.isInteger(birthYear)
+        || birthYear < Math.max(1900, new Date().getFullYear() - 120)
+        || calculatedAge < 18
+      )) {
         throw new Error(t.ageRangeValidation);
       }
       const { error: privateSaveError } = await supabase
