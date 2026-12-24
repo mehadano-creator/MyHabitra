@@ -5305,6 +5305,7 @@ function App() {
   const [assistantBusy, setAssistantBusy] = useState(false);
   const [assistantBudget, setAssistantBudget] = useState("");
   const [assistantBudgetCurrency, setAssistantBudgetCurrency] = useState("MAD");
+  const [assistantBudgetCity, setAssistantBudgetCity] = useState("");
   const [assistantCity, setAssistantCity] = useState("");
   const [assistantEstimate, setAssistantEstimate] = useState({
     city: "",
@@ -7691,6 +7692,7 @@ function App() {
     if (task === "budget") {
       if (!promptText) {
         setAssistantBudget("");
+        setAssistantBudgetCity("");
         setAssistantBudgetCurrency(marketCurrency);
       }
     } else if (task === "city") {
@@ -7825,7 +7827,7 @@ function App() {
     }
 
     const selectedProperties = liveProperties.filter((property) =>
-      comparisonSelection.includes(String(property.id))
+      property.type === "Rent" && comparisonSelection.includes(String(property.id))
     );
     if (selectedProperties.length < 2) {
       appendAssistantMessage("assistant", t.aiNoLiveListings);
@@ -7932,6 +7934,8 @@ function App() {
     } else if (/budget|under|below|within|moins|inférieur|أقل|ميزاني/.test(normalizedPrompt)) {
       task = "budget";
       setAssistantBudgetCurrency(marketCurrency);
+      const cityMatch = prompt.match(/(?:\\bin\\b|\\bat\\b|\\bnear\\b|\\bà\\b|\\bdans\\b|في|بمدينة)\\s+([^,،;؛]+?)(?=\\s+(?:under|below|less than|maximum|max|moins|inférieur|أقل|تحت|بحدود|بميزانية)|[,،;؛]|$)/i);
+      setAssistantBudgetCity(cityMatch?.[1]?.trim() || "");
       const amount = prompt.match(/\d[\d\s,.]*/)?.[0];
       const parsedAmount = amount
         ? Number(amount.replace(/[^\d]/g, ""))
@@ -10883,6 +10887,14 @@ function App() {
                     </select>
                   </div>
                 </div>
+                <label htmlFor="ai-budget-city">{t.aiSelectCity}</label>
+                <input
+                  id="ai-budget-city"
+                  type="text"
+                  maxLength="120"
+                  value={assistantBudgetCity}
+                  onChange={(event) => setAssistantBudgetCity(event.target.value)}
+                />
                 <button className="primary" type="submit" disabled={assistantBusy}>
                   {t.aiFindListings}
                 </button>
