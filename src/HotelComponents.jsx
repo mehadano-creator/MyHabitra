@@ -66,7 +66,7 @@ export function HotelListingCard({
 
         {hotel.hasSearchAvailability === false && (
           <p className="hotel-availability-status" role="status">
-            {lang === "ar" ? "عامر فهاد التواريخ — تقدر تسجل فالانتظار" : lang === "fr" ? "Complet à ces dates — liste d’attente disponible" : "Fully booked for these dates — join the waitlist"}
+            {t.fullyBookedWaitlist || "Fully booked for these dates — join the waitlist"}
           </p>
         )}
 
@@ -81,7 +81,7 @@ export function HotelListingCard({
 
         <div className="property-footer">
           <div className="price-section">
-            <span className="price">{pricePerNight > 0 ? formatPrice(pricePerNight) : (lang === "ar" ? "السعر عند الطلب" : lang === "fr" ? "Prix sur demande" : "Price on request")}</span>
+            <span className="price">{pricePerNight > 0 ? formatPrice(pricePerNight) : (t.priceOnRequest || "Price on request")}</span>
             <span className="unit">{t.nightPrice || "per night"}</span>
           </div>
           <button
@@ -174,7 +174,7 @@ export function HotelSearchBar({
         </label>
 
         <label className="search-field">
-          <span>{t.hotelSearchGuests || (lang === "ar" ? "البالغون" : lang === "en" ? "Adults" : "Adultes")}</span>
+          <span>{t.hotelSearchGuests || (t.hotelSearchAdults || "Adults")}</span>
           <input
             type="number"
             min="1"
@@ -187,7 +187,7 @@ export function HotelSearchBar({
         </label>
 
         <label className="search-field">
-          <span>{t.hotelSearchChildren || (lang === "ar" ? "الأطفال" : lang === "en" ? "Children" : "Enfants")}</span>
+          <span>{t.hotelSearchChildren || (t.hotelSearchChildren || "Children")}</span>
           <input
             type="number"
             min="0"
