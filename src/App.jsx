@@ -7288,7 +7288,7 @@ function App() {
       const { data, error } = await supabase
         .from("profiles")
         .upsert(profileUpdate, { onConflict: "id" })
-        .select("id, full_name, phone, country, city, avatar_url, roles, verified_at, identity_verified_at")
+        .select("id, full_name, phone, country, city, avatar_url, about_me, roles, verified_at, identity_verified_at")
         .single();
 
       if (error) throw error;
