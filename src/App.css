@@ -24,16 +24,7 @@
   font-synthesis: none;
 }
 
-/* Dark mode support */
-@media (prefers-color-scheme: dark) {
-  :root {
-    --color-text: var(--brand-white);
-    --color-text-muted: #a1a9b0;
-    color: var(--brand-white);
-    background: #0f1419;
-  }
-}
-
+/* LocaHome intentionally keeps a consistent light marketplace canvas. */
 * {
   box-sizing: border-box;
   margin: 0;
@@ -13767,4 +13758,172 @@ body { color: var(--lh-ink); }
  .app .hero-search-fields{grid-template-columns:repeat(2,minmax(0,1fr))!important}.app .hero-search-fields>.hero-search-location,.app .hero-search-fields>.hero-search-button{grid-column:1/-1!important}
  .app .featured-section,.app .categories-section,.app .properties-section,.app .why-section,.app .support-section,.app .dashboard-section,.app .home-trust-strip{width:calc(100% - 48px)!important}
  .app .footer{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+}
+
+/* =========================================================
+   LOCAHOME RESPONSIVE QUALITY PASS
+   Final layout guardrails for desktop, tablet and mobile.
+   Keep content inside its own column; never clip controls.
+   ========================================================= */
+.app,
+.app * { box-sizing: border-box; }
+.app { width: 100%; max-width: 100%; min-width: 0; overflow-x: clip; }
+.app :where(main,section,article,header,footer,nav,form,aside,div) { min-width: 0; }
+.app img,.app video,.app canvas,.app iframe { max-width: 100%; }
+.app input,.app select,.app textarea,.app button { max-width: 100%; }
+.app :where(h1,h2,h3,h4,p,a,button,label,span) { overflow-wrap: anywhere; }
+.app :where(.property-grid,.featured-grid,.category-grid,.why-grid,.support-contact-grid,
+.dashboard-stats,.dashboard-reservations-stats,.home-trust-strip,.footer) {
+  min-width: 0;
+}
+.app :where(.property-card,.category-card,.home-trust-item,.dashboard-item,
+.conversation-item,.message-bubble,.footer-column,.footer-brand) {
+  min-width: 0;
+  max-width: 100%;
+}
+.app :where(.property-card img,.hotel-card img,.detail-gallery img) {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: cover;
+}
+.app :where(input,select,textarea) { min-width: 0; }
+.app :where(button,a) { touch-action: manipulation; }
+.app :focus-visible { scroll-margin-block: 100px; }
+
+@media (min-width: 1101px) {
+  .app :where(.property-grid,.featured-grid) {
+    grid-template-columns: repeat(3,minmax(0,1fr)) !important;
+  }
+  .app .category-grid { grid-template-columns: repeat(4,minmax(0,1fr)) !important; }
+  .app .dashboard-stats,.app .dashboard-reservations-stats {
+    grid-template-columns: repeat(3,minmax(0,1fr)) !important;
+  }
+  .app .footer { grid-template-columns: minmax(220px,1.5fr) repeat(4,minmax(0,1fr)) !important; }
+}
+@media (min-width: 761px) and (max-width: 1100px) {
+  .app .navbar { padding-inline: 20px !important; }
+  .app .navbar .nav-content {
+    display: flex !important; flex-wrap: wrap !important;
+    align-items: center !important; justify-content: flex-end !important;
+    gap: 8px 14px !important; min-width: 0 !important;
+  }
+  .app .navbar .nav-links {
+    order: 2 !important; flex: 1 0 100% !important;
+    justify-content: center !important; flex-wrap: wrap !important;
+    white-space: normal !important; gap: 6px 12px !important;
+  }
+  .app .navbar .nav-actions {
+    order: 1 !important; flex: 0 1 auto !important;
+    min-width: 0 !important; flex-wrap: wrap !important;
+  }
+  .app :where(.property-grid,.featured-grid) {
+    grid-template-columns: repeat(2,minmax(0,1fr)) !important;
+  }
+  .app .category-grid { grid-template-columns: repeat(3,minmax(0,1fr)) !important; }
+  .app .dashboard-stats,.app .dashboard-reservations-stats {
+    grid-template-columns: repeat(2,minmax(0,1fr)) !important;
+  }
+  .app .property-detail-layout {
+    grid-template-columns: minmax(0,1fr) !important;
+  }
+  .app .detail-sidebar { position: static !important; top: auto !important; }
+  .app .footer { grid-template-columns: repeat(3,minmax(0,1fr)) !important; }
+}
+@media (max-width: 760px) {
+  .app { overflow-x: clip !important; }
+  .app .navbar,.app .nav-content,.app .nav-links,.app .nav-actions {
+    min-width: 0 !important; max-width: 100% !important;
+  }
+  .app .nav-content.open {
+    width: min(100vw - 20px,420px) !important;
+    max-width: calc(100vw - 20px) !important;
+    max-height: calc(100dvh - 88px) !important;
+    overflow-x: hidden !important; overflow-y: auto !important;
+    overscroll-behavior: contain !important;
+  }
+  .app .nav-links,.app .nav-actions { flex-wrap: wrap !important; }
+  .app .hero-layout { min-width: 0 !important; }
+  .app .hero-content { min-width: 0 !important; max-width: 100% !important; }
+  .app .hero-search { width: min(100%,100%) !important; max-width: 100% !important; }
+  .app .hero-search-fields {
+    display: grid !important;
+    grid-template-columns: repeat(2,minmax(0,1fr)) !important;
+    gap: 10px !important; width: 100% !important; min-width: 0 !important;
+  }
+  .app .hero-search-fields > * { min-width: 0 !important; max-width: 100% !important; }
+  .app .hero-search-location,.app .hero-search-button { grid-column: 1 / -1 !important; }
+  .app .hero-search-fields input,.app .hero-search-fields select {
+    width: 100% !important; min-width: 0 !important; max-width: 100% !important;
+  }
+  .app :where(.property-grid,.featured-grid) {
+    grid-template-columns: repeat(2,minmax(0,1fr)) !important;
+    gap: 12px !important;
+  }
+  .app .category-grid { grid-template-columns: repeat(2,minmax(0,1fr)) !important; }
+  .app .home-trust-strip { grid-template-columns: repeat(2,minmax(0,1fr)) !important; }
+  .app .dashboard-stats,.app .dashboard-reservations-stats {
+    grid-template-columns: repeat(2,minmax(0,1fr)) !important;
+  }
+  .app .property-detail-layout { grid-template-columns: minmax(0,1fr) !important; }
+  .app .detail-sidebar { position: static !important; top: auto !important; }
+  .app .form-row { grid-template-columns: minmax(0,1fr) !important; }
+  .app .modal-backdrop { padding: 12px !important; }
+  .app .modal-card,.app .modal-card.listing-preview-modal {
+    width: 100% !important; max-width: 100% !important;
+    max-height: calc(100dvh - 24px) !important;
+    margin: auto !important; overflow-x: hidden !important; overflow-y: auto !important;
+  }
+  .app .footer { grid-template-columns: repeat(2,minmax(0,1fr)) !important; }
+}
+@media (max-width: 560px) {
+  .app .hero-search-fields { grid-template-columns: minmax(0,1fr) !important; }
+  .app .hero-search-fields > *,.app .hero-search-location,.app .hero-search-button {
+    grid-column: 1 / -1 !important;
+  }
+  .app :where(.property-grid,.featured-grid) {
+    grid-template-columns: minmax(0,1fr) !important;
+    gap: 14px !important;
+  }
+  .app .category-grid,.app .home-trust-strip {
+    grid-template-columns: repeat(2,minmax(0,1fr)) !important;
+  }
+  .app .dashboard-stats,.app .dashboard-reservations-stats {
+    grid-template-columns: minmax(0,1fr) !important;
+  }
+  .app .dashboard-welcome { align-items: flex-start !important; gap: 12px !important; }
+  .app .dashboard-nav { width: 100% !important; flex-wrap: wrap !important; }
+  .app .footer { grid-template-columns: minmax(0,1fr) !important; }
+  .app .modal-backdrop { padding: 8px !important; }
+  .app .modal-card,.app .modal-card.listing-preview-modal {
+    max-height: calc(100dvh - 16px) !important;
+  }
+  .app :where(.property-form,.support-ticket-form,.booking-request-form) {
+    width: 100% !important; max-width: 100% !important;
+  }
+  .app :where(.property-form input,.property-form select,.property-form textarea,
+  .support-ticket-form input,.support-ticket-form textarea) {
+    width: 100% !important; min-width: 0 !important;
+  }
+}
+@media (max-width: 380px) {
+  .app .navbar { padding-inline: 10px !important; }
+  .app .hero-search { padding-inline: 10px !important; }
+  .app .featured-section,.app .categories-section,.app .properties-section,
+  .app .why-section,.app .support-section,.app .dashboard-section {
+    width: calc(100% - 20px) !important;
+  }
+  .app .category-grid,.app .home-trust-strip { gap: 8px !important; }
+  .app .modal-backdrop { padding: 4px !important; }
+  .app .modal-card,.app .modal-card.listing-preview-modal {
+    max-height: calc(100dvh - 8px) !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .app *, .app *::before, .app *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
 }
