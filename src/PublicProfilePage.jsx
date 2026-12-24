@@ -9,16 +9,16 @@ export default function PublicProfilePage({ supabase, profileId, lang = "fr", on
   const [error, setError] = useState("");
 
   const copy = lang === "ar"
-    ? { back: "العودة", host: "مضيف", tenant: "مكتري", listings: "الإعلانات المنشورة", empty: "لا توجد إعلانات منشورة حالياً.", city: "المدينة غير محددة", unavailable: "هذا الملف الشخصي غير متاح.", loading: "جاري تحميل الصفحة..." }
+    ? { back: "العودة", host: "مضيف", tenant: "مكتري", listings: "الإعلانات المنشورة", empty: "لا توجد إعلانات منشورة حالياً.", city: "المدينة غير محددة", unavailable: "هذا الملف الشخصي غير متاح.", loading: "جاري تحميل الصفحة...", verifiedHotel: "فندق موثّق" }
     : lang === "de"
-      ? { back: "Zurück", host: "Gastgeber", tenant: "Mieter", listings: "Veröffentlichte Angebote", empty: "Noch keine Angebote veröffentlicht.", city: "Standort nicht angegeben", unavailable: "Dieses Profil ist nicht verfügbar.", loading: "Profil wird geladen..." }
+      ? { back: "Zurück", host: "Gastgeber", tenant: "Mieter", listings: "Veröffentlichte Angebote", empty: "Noch keine Angebote veröffentlicht.", city: "Standort nicht angegeben", unavailable: "Dieses Profil ist nicht verfügbar.", loading: "Profil wird geladen...", verifiedHotel: "Verifiziertes Hotel" }
       : lang === "es"
-        ? { back: "Volver", host: "Anfitrión", tenant: "Inquilino", listings: "Alojamientos publicados", empty: "Todavía no hay alojamientos publicados.", city: "Ubicación no especificada", unavailable: "Este perfil no está disponible.", loading: "Cargando perfil..." }
+        ? { back: "Volver", host: "Anfitrión", tenant: "Inquilino", listings: "Alojamientos publicados", empty: "Todavía no hay alojamientos publicados.", city: "Ubicación no especificada", unavailable: "Este perfil no está disponible.", loading: "Cargando perfil...", verifiedHotel: "Hotel verificado" }
         : lang === "it"
-          ? { back: "Indietro", host: "Host", tenant: "Inquilino", listings: "Alloggi pubblicati", empty: "Non ci sono ancora alloggi pubblicati.", city: "Località non specificata", unavailable: "Questo profilo non è disponibile.", loading: "Caricamento del profilo..." }
+          ? { back: "Indietro", host: "Host", tenant: "Inquilino", listings: "Alloggi pubblicati", empty: "Non ci sono ancora alloggi pubblicati.", city: "Località non specificata", unavailable: "Questo profilo non è disponibile.", loading: "Caricamento del profilo...", verifiedHotel: "Hotel verificato" }
           : lang === "en"
-            ? { back: "Back", host: "Host", tenant: "Renter", listings: "Published listings", empty: "No listings published yet.", city: "Location not specified", unavailable: "This profile is unavailable.", loading: "Loading profile..." }
-            : { back: "Retour", host: "Hôte", tenant: "Locataire", listings: "Annonces publiées", empty: "Aucune annonce publiée pour le moment.", city: "Ville non renseignée", unavailable: "Ce profil n’est pas disponible.", loading: "Chargement du profil..." };
+            ? { back: "Back", host: "Host", tenant: "Renter", listings: "Published listings", empty: "No listings published yet.", city: "Location not specified", unavailable: "This profile is unavailable.", loading: "Loading profile...", verifiedHotel: "Verified hotel" }
+            : { back: "Retour", host: "Hôte", tenant: "Locataire", listings: "Annonces publiées", empty: "Aucune annonce publiée pour le moment.", city: "Ville non renseignée", unavailable: "Ce profil n’est pas disponible.", loading: "Chargement du profil...", verifiedHotel: "Hôtel vérifié" };
 
   useEffect(() => {
     let active = true;
@@ -102,7 +102,7 @@ export default function PublicProfilePage({ supabase, profileId, lang = "fr", on
                         <div>
                           <h3>{hotel.name}</h3>
                           <p>{[hotel.city, hotel.country].filter(Boolean).join(", ")}</p>
-                          <strong>{lang === "ar" ? "فندق موثّق" : lang === "en" ? "Verified hotel" : "Hôtel vérifié"}</strong>
+                          <strong>{copy.verifiedHotel}</strong>
                         </div>
                       </article>
                     ))}
