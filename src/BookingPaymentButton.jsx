@@ -17,6 +17,30 @@ function copyFor(lang) {
     currency: "This payment provider currently supports Moroccan dirhams only.",
     generic: "Could not start checkout. Please try again or contact support."
   };
+  if (lang === "de") return {
+    pay: "Buchung bezahlen", busy: "Zahlung wird vorbereitet…",
+    unavailable: "Onlinezahlungen sind noch nicht aktiviert. Bitte versuchen Sie es später erneut.",
+    host: "Der Gastgeber hat die Einrichtung seines Zahlungskontos noch nicht abgeschlossen.",
+    setup: "Die Zahlungseinrichtung wartet auf die Bestätigung des Anbieters.",
+    currency: "Dieser Zahlungsanbieter unterstützt derzeit nur marokkanische Dirham.",
+    generic: "Der Zahlungsvorgang konnte nicht gestartet werden. Versuchen Sie es erneut oder kontaktieren Sie den Support."
+  };
+  if (lang === "es") return {
+    pay: "Pagar la reserva", busy: "Preparando el pago…",
+    unavailable: "Los pagos en línea todavía no están activos. Inténtalo de nuevo más tarde.",
+    host: "El anfitrión todavía no ha completado la configuración de su cuenta de pagos.",
+    setup: "La configuración del pago está pendiente de confirmación por parte del proveedor.",
+    currency: "Este proveedor de pagos solo admite actualmente dírhams marroquíes.",
+    generic: "No se pudo iniciar el pago. Inténtalo de nuevo o contacta con soporte."
+  };
+  if (lang === "it") return {
+    pay: "Paga la prenotazione", busy: "Preparazione del pagamento…",
+    unavailable: "I pagamenti online non sono ancora attivi. Riprova più tardi.",
+    host: "L’host non ha ancora completato la configurazione del proprio account di pagamento.",
+    setup: "La configurazione del pagamento è in attesa di conferma da parte del fornitore.",
+    currency: "Questo fornitore di pagamento supporta attualmente solo i dirham marocchini.",
+    generic: "Impossibile avviare il pagamento. Riprova o contatta l’assistenza."
+  };
   return {
     pay: "Payer la réservation", busy: "Préparation du paiement…",
     unavailable: "Le paiement en ligne n’est pas encore activé. Réessayez plus tard.",
