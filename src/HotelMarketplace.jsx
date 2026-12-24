@@ -772,7 +772,7 @@ export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = 
               <label>{t.hotelSearchAdults || "Adults"}
                 <input type="number" min="1" max="100" value={guests} onChange={(event) => setGuests(String(Math.max(1, Math.min(100, Number(event.target.value) || 1))))} />
               </label>
-              <label>{t.hotelSearchChildren || (lang === "ar" ? "الأطفال" : lang === "en" ? "Children" : "Enfants")}
+              <label>{t.hotelSearchChildren || "Children"}
                 <input type="number" min="0" max="100" value={children} onChange={(event) => setChildren(String(Math.max(0, Math.min(100, Number(event.target.value) || 0))))} />
               </label>
             </div>
