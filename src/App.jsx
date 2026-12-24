@@ -1811,6 +1811,44 @@ const appExtraTranslations = {
 };
 Object.entries(appExtraTranslations).forEach(([language, values]) => Object.assign(translations[language], values));
 
+Object.assign(translations.fr, {
+  strongPasswordRequirements:"Utilisez au moins 10 caractères avec une minuscule, une majuscule, un chiffre et un symbole.",
+  signOutFailed:"Déconnexion impossible. Vérifiez votre connexion puis réessayez.",
+  profileRoleHint:"Choisissez un seul type de compte. Le rôle super administrateur est attribué uniquement par LocaHome.",
+  photoPrevious:"Photo précédente", photoNext:"Photo suivante"
+});
+Object.assign(translations.en, {
+  strongPasswordRequirements:"Use at least 10 characters with a lowercase letter, uppercase letter, number and symbol.",
+  signOutFailed:"Could not sign out. Check your connection and try again.",
+  profileRoleHint:"Choose one account type. Super admin access is granted only by LocaHome administrators.",
+  photoPrevious:"Previous photo", photoNext:"Next photo"
+});
+Object.assign(translations.ar, {
+  strongPasswordRequirements:"كلمة السر خاصها تكون 10 أحرف على الأقل وتجمع بين حرف كبير وصغير ورقم ورمز.",
+  signOutFailed:"تعذر تسجيل الخروج. تحقق من الاتصال وحاول مجدداً.",
+  profileRoleHint:"اختر نوع حساب واحد. حساب المشرف العام يُمنح من إدارة LocaHome فقط.",
+  photoPrevious:"الصورة السابقة", photoNext:"الصورة التالية"
+});
+Object.assign(translations.de, {
+  strongPasswordRequirements:"Verwenden Sie mindestens 10 Zeichen mit Kleinbuchstaben, Großbuchstaben, einer Zahl und einem Symbol.",
+  signOutFailed:"Abmeldung fehlgeschlagen. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
+  profileRoleHint:"Wählen Sie einen Kontotyp. Superadministratorrechte werden ausschließlich von LocaHome-Administratoren vergeben.",
+  photoPrevious:"Vorheriges Foto", photoNext:"Nächstes Foto"
+});
+Object.assign(translations.es, {
+  strongPasswordRequirements:"Utiliza al menos 10 caracteres con una minúscula, una mayúscula, un número y un símbolo.",
+  signOutFailed:"No se pudo cerrar sesión. Comprueba tu conexión e inténtalo de nuevo.",
+  profileRoleHint:"Elige un tipo de cuenta. El acceso de superadministrador solo lo conceden los administradores de LocaHome.",
+  photoPrevious:"Foto anterior", photoNext:"Foto siguiente"
+});
+Object.assign(translations.it, {
+  strongPasswordRequirements:"Usa almeno 10 caratteri con una lettera minuscola, una maiuscola, un numero e un simbolo.",
+  signOutFailed:"Impossibile uscire. Controlla la connessione e riprova.",
+  profileRoleHint:"Scegli un solo tipo di account. L’accesso da super amministratore è concesso solo dagli amministratori di LocaHome.",
+  photoPrevious:"Foto precedente", photoNext:"Foto successiva"
+});
+
+
 function BrandLogo({ className = "" }) {
   const darkSurface = className.includes("footer") || className.includes("navbar") || className.includes("promo") || className.includes("hero");
   const logoSource = darkSurface
@@ -4118,7 +4156,7 @@ function PropertyCard({
             <button
               className="property-image-arrow property-image-prev"
               type="button"
-              aria-label={lang === "ar" ? "الصورة السابقة" : lang === "en" ? "Previous photo" : "Photo précédente"}
+              aria-label={t.photoPrevious}
               onClick={(event) => {
                 event.stopPropagation();
                 setActiveImageIndex((current) => (current - 1 + images.length) % images.length);
@@ -4127,7 +4165,7 @@ function PropertyCard({
             <button
               className="property-image-arrow property-image-next"
               type="button"
-              aria-label={lang === "ar" ? "الصورة التالية" : lang === "en" ? "Next photo" : "Photo suivante"}
+              aria-label={t.photoNext}
               onClick={(event) => {
                 event.stopPropagation();
                 setActiveImageIndex((current) => (current + 1) % images.length);
@@ -6510,11 +6548,7 @@ function App() {
           /\d/.test(authPassword) &&
           /[^A-Za-z0-9]/.test(authPassword);
         if (!strongPassword) {
-          setAuthMessage(lang === "ar"
-            ? "كلمة السر خاصها تكون 10 أحرف على الأقل وتجمع بين حرف كبير وصغير ورقم ورمز."
-            : lang === "fr"
-              ? "Utilisez au moins 10 caractères avec une minuscule, une majuscule, un chiffre et un symbole."
-              : "Use at least 10 characters with a lowercase letter, uppercase letter, number and symbol.");
+          setAuthMessage(t.strongPasswordRequirements);
           return;
         }
       } else if (authPassword.length < 6) {
@@ -6597,11 +6631,7 @@ function App() {
       window.scrollTo({ top: 0, behavior: "auto" });
     } catch (error) {
       setAuthMessage(
-        lang === "ar"
-          ? "تعذر تسجيل الخروج. تحقق من الاتصال وحاول مجدداً."
-          : lang === "en"
-            ? "Could not sign out. Check your connection and try again."
-            : "Déconnexion impossible. Vérifiez votre connexion puis réessayez."
+        t.signOutFailed
       );
       console.error("LocaHome sign-out failed:", error);
     }
@@ -6882,11 +6912,7 @@ function App() {
                     <fieldset className="profile-role-list">
                       <legend>{t.selectedRoles}</legend>
                       <p className="profile-role-hint">
-                        {lang === "ar"
-                          ? "اختر نوع حساب واحد. حساب المشرف العام يُمنح من إدارة LocaHome فقط."
-                          : lang === "en"
-                            ? "Choose one account type. Super admin access is granted only by LocaHome administrators."
-                            : "Choisissez un seul type de compte. Le rôle super administrateur est attribué uniquement par LocaHome."}
+                        {t.profileRoleHint}
                       </p>
                       <div className="profile-role-options">
                         {(profile?.identity_verified_at && profile?.verified_at && profile?.roles?.includes("owner") ? ["owner"] : profileRoles).map((role) => (
@@ -8902,8 +8928,8 @@ function App() {
                 <button
                   className="inbox-nav inbox-nav-messages"
                   type="button"
-                  title={lang === "ar" ? "الرسائل" : lang === "en" ? "Messages" : "Messages"}
-                  aria-label={lang === "ar" ? "الرسائل" : lang === "en" ? "Messages" : "Messages"}
+                  title={t.messages}
+                  aria-label={t.messages}
                   onClick={() => {
                     setMobileNavOpen(false);
                     setNotificationPanelOpen(false);
@@ -8911,14 +8937,14 @@ function App() {
                   }}
                 >
                   <span className="inbox-nav-icon" aria-hidden="true">✉</span>
-                  <span className="inbox-nav-label">{lang === "ar" ? "الرسائل" : lang === "en" ? "Messages" : "Messages"}</span>
+                  <span className="inbox-nav-label">{t.messages}</span>
                   {unreadMessageCount > 0 && <span className="nav-count">{unreadMessageCount > 99 ? "99+" : unreadMessageCount}</span>}
                 </button>
                 <button
                   className="inbox-nav inbox-nav-notifications"
                   type="button"
-                  title={lang === "ar" ? "الإشعارات" : lang === "en" ? "Notifications" : "Notifications"}
-                  aria-label={lang === "ar" ? "الإشعارات" : lang === "en" ? "Notifications" : "Notifications"}
+                  title={t.notifications}
+                  aria-label={t.notifications}
                   onClick={() => {
                     setMobileNavOpen(false);
                     setNotificationsError("");
@@ -8927,7 +8953,7 @@ function App() {
                   }}
                 >
                   <span className="inbox-nav-icon" aria-hidden="true">🔔</span>
-                  <span className="inbox-nav-label">{lang === "ar" ? "الإشعارات" : lang === "en" ? "Notifications" : "Notifications"}</span>
+                  <span className="inbox-nav-label">{t.notifications}</span>
                   {visibleNotificationUnreadCount > 0 && <span className="nav-count">{visibleNotificationUnreadCount > 99 ? "99+" : visibleNotificationUnreadCount}</span>}
                 </button>
                 {canManageListings && (
