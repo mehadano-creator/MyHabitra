@@ -20,26 +20,56 @@ export default function HotelGuestBookings({ supabase, user, lang = "fr", compac
   const [comments, setComments] = useState({});
 
   const loadBookings = useCallback(async () => {
-    if (!user || !supabase) {
+    if (!user?.id || !supabase) {
       setBookings([]);
       setReviewedIds([]);
+      setError("");
       setLoading(false);
       return;
     }
+
     setLoading(true);
-    const [bookingResult, reviewResult] = await Promise.all([
-      supabase.from("hotel_bookings").select("*, hotels(name, city, country)")
-        .eq("guest_id", user.id).order("created_at", { ascending: false }),
-      supabase.rpc("get_my_hotel_reviewed_booking_ids")
-    ]);
-    if (bookingResult.error) setError(bookingResult.error.message);
-    else {
+    setError("");
+    try {
+      // Load reservations first. The optional hotel relation and review lookup
+      // must never prevent the guest from seeing their actual bookings.
+      let bookingResult = await supabase
+        .from("hotel_bookings")
+        .select("*, hotels(name, city, country)")
+        .eq("guest_id", user.id)
+        .order("created_at", { ascending: false });
+
+      if (bookingResult.error) {
+        const joinedError = bookingResult.error;
+        // A missing/renamed PostgREST relationship should not hide bookings.
+        bookingResult = await supabase
+          .from("hotel_bookings")
+          .select("*")
+          .eq("guest_id", user.id)
+          .order("created_at", { ascending: false });
+        if (bookingResult.error) {
+          throw new Error(bookingResult.error.message || joinedError.message);
+        }
+      }
+
       setBookings(bookingResult.data || []);
-      setError("");
+
+      // Reviews are supplementary. If this RPC is unavailable, keep the
+      // reservations visible and simply disable the "already reviewed" hint.
+      try {
+        const reviewResult = await supabase.rpc("get_my_hotel_reviewed_booking_ids");
+        if (reviewResult.error) throw reviewResult.error;
+        setReviewedIds((reviewResult.data || []).map((review) => review.booking_id));
+      } catch (reviewError) {
+        console.warn("Hotel review status could not be loaded:", reviewError);
+        setReviewedIds([]);
+      }
+    } catch (loadError) {
+      setBookings([]);
+      setError(loadError?.message || "Could not load your hotel reservations.");
+    } finally {
+      setLoading(false);
     }
-    if (reviewResult.error) setError(reviewResult.error.message);
-    else setReviewedIds((reviewResult.data || []).map((review) => review.booking_id));
-    setLoading(false);
   }, [supabase, user?.id]);
 
   useEffect(() => {
