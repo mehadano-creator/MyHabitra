@@ -18,9 +18,19 @@ export default function MoroccoMapPicker({ value, onChange, lang = "fr", country
   const [ready, setReady] = useState(false);
   const [loadingAddress, setLoadingAddress] = useState(false);
   const [error, setError] = useState("");
+  const copy = ({
+    ar: { label:"حدد الموقع الدقيق للعقار على الخريطة", hint:"اختار المدينة ثم اضغط على موقع العقار بالضبط. تحديد الموقع إجباري للنشر.", chooseCity:"اختر مدينة", jumpCity:"انتقل إلى مدينة...", loading:"جاري تحميل الخريطة...", noPoint:"لم يتم تحديد نقطة بعد", finding:"تحديد المدينة...", manualCity:"حدد المدينة يدوياً إذا لم تظهر تلقائياً.", mapError:"تعذر تحميل الخريطة. تحقق من الاتصال بالإنترنت." },
+    en: { label:"Pin the exact property location on the map", hint:"Choose a city, then tap the exact property location. A pin is required to publish.", chooseCity:"Choose a city", jumpCity:"Jump to a city...", loading:"Loading map...", noPoint:"No point selected yet", finding:"Finding city...", manualCity:"Enter the city manually if it is not detected.", mapError:"Map could not load. Check your internet connection." },
+    fr: { label:"Placez le logement précisément sur la carte", hint:"Choisissez une ville puis placez le repère à l’emplacement exact. Le point est obligatoire pour publier.", chooseCity:"Choisir une ville", jumpCity:"Aller à une ville...", loading:"Chargement de la carte...", noPoint:"Aucun point sélectionné", finding:"Recherche de la ville...", manualCity:"Saisissez la ville manuellement si elle n’est pas détectée.", mapError:"La carte n’a pas pu être chargée. Vérifiez votre connexion." },
+    de: { label:"Markieren Sie den genauen Standort der Unterkunft auf der Karte", hint:"Wählen Sie eine Stadt und tippen Sie dann auf den genauen Standort. Zum Veröffentlichen ist eine Markierung erforderlich.", chooseCity:"Stadt auswählen", jumpCity:"Zu einer Stadt springen...", loading:"Karte wird geladen...", noPoint:"Noch kein Standort ausgewählt", finding:"Stadt wird gesucht...", manualCity:"Geben Sie die Stadt manuell ein, wenn sie nicht erkannt wird.", mapError:"Die Karte konnte nicht geladen werden. Prüfen Sie Ihre Internetverbindung." },
+    es: { label:"Marca la ubicación exacta del alojamiento en el mapa", hint:"Elige una ciudad y pulsa la ubicación exacta. Se necesita un marcador para publicar.", chooseCity:"Elegir ciudad", jumpCity:"Ir a una ciudad...", loading:"Cargando el mapa...", noPoint:"Todavía no se ha seleccionado ningún punto", finding:"Buscando la ciudad...", manualCity:"Introduce la ciudad manualmente si no se detecta.", mapError:"No se pudo cargar el mapa. Comprueba tu conexión a internet." },
+    it: { label:"Indica sulla mappa la posizione esatta dell’alloggio", hint:"Scegli una città e tocca la posizione esatta. Per pubblicare è necessario un segnaposto.", chooseCity:"Scegli una città", jumpCity:"Vai a una città...", loading:"Caricamento della mappa...", noPoint:"Nessun punto selezionato", finding:"Ricerca della città...", manualCity:"Inserisci manualmente la città se non viene rilevata.", mapError:"Impossibile caricare la mappa. Controlla la connessione." }
+  })[lang] || ({
+    label:"Placez le logement précisément sur la carte", hint:"Choisissez une ville puis placez le repère à l’emplacement exact. Le point est obligatoire pour publier.", chooseCity:"Choisir une ville", jumpCity:"Aller à une ville...", loading:"Chargement de la carte...", noPoint:"Aucun point sélectionné", finding:"Recherche de la ville...", manualCity:"Saisissez la ville manuellement si elle n’est pas détectée.", mapError:"La carte n’a pas pu être chargée. Vérifiez votre connexion."
+  });
+  const label = copy.label;
+  const hint = copy.hint;
   const ar = lang === "ar";
-  const label = ar ? "حدد الموقع الدقيق للعقار على الخريطة" : lang === "en" ? "Pin the exact property location on the map" : "Placez le logement précisément sur la carte";
-  const hint = ar ? "اختار المدينة ثم اضغط على موقع العقار بالضبط. تحديد الموقع إجباري للنشر." : lang === "en" ? "Choose a city, then tap the exact property location. A pin is required to publish." : "Choisissez une ville puis placez le repère à l’emplacement exact. Le point est obligatoire pour publier.";
 
   useEffect(() => {
     let cancelled = false;
@@ -79,7 +89,7 @@ export default function MoroccoMapPicker({ value, onChange, lang = "fr", country
             const city = address.city || address.town || address.village || address.municipality || address.county || "";
             if (city) onChange({ latitude: Number(lat.toFixed(6)), longitude: Number(lng.toFixed(6)), city });
           } catch {
-            setError(ar ? "حدد المدينة يدوياً إذا لم تظهر تلقائياً." : lang === "en" ? "Enter the city manually if it is not detected." : "Saisissez la ville manuellement si elle n’est pas détectée.");
+            setError(copy.manualCity);
           } finally {
             setLoadingAddress(false);
           }
@@ -136,16 +146,16 @@ export default function MoroccoMapPicker({ value, onChange, lang = "fr", country
         <div><strong>{label}</strong><p>{hint}</p></div>
         <span aria-hidden="true">⌖</span>
       </div>
-      {country === "Morocco" && <select aria-label={ar ? "اختر مدينة" : lang === "en" ? "Choose a city" : "Choisir une ville"} defaultValue="" onChange={chooseCity}>
-        <option value="">{ar ? "انتقل إلى مدينة..." : lang === "en" ? "Jump to a city..." : "Aller à une ville..."}</option>
+      {country === "Morocco" && <select aria-label={copy.chooseCity} defaultValue="" onChange={chooseCity}>
+        <option value="">{copy.jumpCity}</option>
         {CITIES.map(([city]) => <option key={city} value={city}>{city}</option>)}
       </select>}
       <div className="morocco-map-canvas" ref={mapNode} role="application" aria-label={label}>
-        {!ready && <div className="morocco-map-loading">{ar ? "جاري تحميل الخريطة..." : lang === "en" ? "Loading map..." : "Chargement de la carte..."}</div>}
+        {!ready && <div className="morocco-map-loading">{copy.loading}</div>}
       </div>
       <div className="morocco-map-footer">
-        <span>{value?.latitude !== null && value?.latitude !== undefined && value?.longitude !== null && value?.longitude !== undefined ? `${Number(value.latitude).toFixed(5)}, ${Number(value.longitude).toFixed(5)}` : (ar ? "لم يتم تحديد نقطة بعد" : lang === "en" ? "No point selected yet" : "Aucun point sélectionné")}</span>
-        {loadingAddress && <small>{ar ? "تحديد المدينة..." : lang === "en" ? "Finding city..." : "Recherche de la ville..."}</small>}
+        <span>{value?.latitude !== null && value?.latitude !== undefined && value?.longitude !== null && value?.longitude !== undefined ? `${Number(value.latitude).toFixed(5)}, ${Number(value.longitude).toFixed(5)}` : (copy.noPoint)}</span>
+        {loadingAddress && <small>{copy.finding}</small>}
       </div>
       {error && <p className="morocco-map-error" role="status">{error}</p>}
     </section>
