@@ -95,6 +95,6 @@ test("focused dashboard routes never hide the dashboard content wrapper", () => 
     css,
     /#dashboard\\.dashboard-section\\s*>\\s*:not\\([^\\n]*#reservations[^\\n]*#trust-center\\)/
   );
-  assert.ok(css.includes('.app[data-view="manage-reservations"] #dashboard .dashboard-main-content #reservations'));
-  assert.ok(css.includes('.app[data-view="manage-bookings"] #dashboard .dashboard-main-content #bookings'));
+  assert.ok(css.includes('.app[data-view="manage-reservations"] #dashboard .dashboard-main-content > #reservations'));
+  assert.ok(css.includes('.app[data-view="manage-bookings"] #dashboard .dashboard-main-content > #bookings'));
 });
