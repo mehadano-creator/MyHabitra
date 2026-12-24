@@ -7966,7 +7966,9 @@ function App() {
         ? 1000
         : 1;
     const parsedAmount = amountText
-      ? Number(amountText.replace(/[^\d]/g, "")) * amountMultiplier
+      ? (amountMultiplier > 1
+          ? Number(amountText.replace(/\s/g, "").replace(",", "."))
+          : Number(amountText.replace(/[^\d]/g, ""))) * amountMultiplier
       : 0;
     const mentionsCurrency = /\b(?:mad|dh|dhs|eur|euro)\b|€|درهم|دراهم|د\.م/i.test(prompt);
     let task = null;
