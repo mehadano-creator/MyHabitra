@@ -317,13 +317,12 @@ export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = 
 
   useEffect(() => {
     let active = true;
+    setAvailabilityIds(null);
     async function searchAvailability() {
       if (!supabase || !checkIn || !checkOut || checkOut <= checkIn) {
-        setAvailabilityIds(null);
         setAvailabilityError("");
         return;
       }
-      setAvailabilityIds(null);
       const { data, error } = await supabase.rpc("search_hotel_availability", {
         p_check_in: checkIn,
         p_check_out: checkOut,
@@ -340,8 +339,11 @@ export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = 
         setAvailabilityIds(new Set((data || []).filter((item) => item.has_availability).map((item) => String(item.hotel_id))));
       }
     }
-    searchAvailability();
-    return () => { active = false; };
+    const debounceId = window.setTimeout(searchAvailability, 350);
+    return () => {
+      active = false;
+      window.clearTimeout(debounceId);
+    };
   }, [supabase, checkIn, checkOut, guests, children, rooms]);
 
   const availableHotelCategories = useMemo(() =>
