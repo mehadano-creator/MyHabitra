@@ -128,21 +128,32 @@ export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = 
   useEffect(() => {
     if (!supabase) return undefined;
     let active = true;
-    const channel = supabase
-      .channel("locahome-public-hotel-reviews")
-      .on("postgres_changes", { event: "*", schema: "public", table: "hotel_reviews" }, async () => {
-        const { data, error } = await supabase
-          .from("hotels")
-          .select("id, owner_id, name, description, address, city, website, room_management_mode, verification_status, category, currency, created_at, updated_at, metadata, country, booking_mode, hotel_room_types(id, hotel_id, name, description, capacity, beds, price_per_night, currency, total_rooms, amenities, photos, created_at, updated_at), hotel_rooms(id, hotel_id, description, capacity, beds, price_per_night, currency, status, amenities, photos, created_at, updated_at), hotel_reviews(id, hotel_id, rating, comment, created_at)")
-          .eq("verification_status", "verified")
-          .order("created_at", { ascending: false });
-        if (!active || error || !data) return;
-        const refreshed = data.map(mapHotel);
-        setHotels(refreshed);
-        setSelectedHotel((current) => current ? refreshed.find((item) => item.id === current.id) || current : current);
-      })
-      .subscribe();
-    return () => { active = false; supabase.removeChannel(channel); };
+    // A unique topic per effect setup prevents React StrictMode/remount races
+    // from reusing a channel that has already joined.
+    const channel = supabase.channel(
+      `locahome-public-hotel-reviews-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`
+    );
+    channel.on("postgres_changes", {
+      event: "*",
+      schema: "public",
+      table: "hotel_reviews"
+    }, async () => {
+      const { data, error } = await supabase
+        .from("hotels")
+        .select("id, owner_id, name, description, address, city, website, room_management_mode, verification_status, category, currency, created_at, updated_at, metadata, country, booking_mode, hotel_room_types(id, hotel_id, name, description, capacity, beds, price_per_night, currency, total_rooms, amenities, photos, created_at, updated_at), hotel_rooms(id, hotel_id, description, capacity, beds, price_per_night, currency, status, amenities, photos, created_at, updated_at), hotel_reviews(id, hotel_id, rating, comment, created_at)")
+        .eq("verification_status", "verified")
+        .order("created_at", { ascending: false });
+      if (!active || error || !data) return;
+      const refreshed = data.map(mapHotel);
+      setHotels(refreshed);
+      setSelectedHotel((current) => current ? refreshed.find((item) => item.id === current.id) || current : current);
+    });
+    // All postgres_changes handlers are attached before subscribe() is called.
+    channel.subscribe();
+    return () => {
+      active = false;
+      void supabase.removeChannel(channel);
+    };
   }, [supabase]);
 
   useEffect(() => {
