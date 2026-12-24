@@ -5131,7 +5131,11 @@ function App() {
       || "fr";
     return ["fr", "en", "ar", "de", "es", "it"].includes(storedLanguage) ? storedLanguage : "fr";
   });
-  const t = translations[lang] || translations.fr;
+  // Keep newly added interface copy visible in every locale while translations
+  // are completed: missing keys fall back to French instead of rendering blank.
+  const t = lang === "fr"
+    ? translations.fr
+    : { ...translations.fr, ...(translations[lang] || {}) };
   const isArabic = lang === "ar";
   const authRedirectParams = new URLSearchParams(
     `${window.location.search.slice(1)}&${window.location.hash.slice(1)}`
