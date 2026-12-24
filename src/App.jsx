@@ -9049,15 +9049,31 @@ function App() {
     setAppView(view);
     window.history.pushState(null, "", `/#${targetId}`);
 
-    // Wait for React to mount the selected dashboard section before scrolling.
-    window.setTimeout(() => {
+    // React may need longer than a fixed timeout on slower mobile devices.
+    // Retry until the selected page has mounted, then scroll to its real section.
+    let scrollAttempts = 0;
+    const scrollToMountedSection = () => {
       const section = document.getElementById(targetId);
-      if (section) {
+      if (section?.isConnected) {
         section.scrollIntoView({ behavior: "smooth", block: "start" });
-      } else {
-        document.getElementById("dashboard")?.scrollIntoView({ behavior: "smooth", block: "start" });
+        return;
       }
-    }, 240);
+
+      scrollAttempts += 1;
+      if (scrollAttempts < 60) {
+        window.requestAnimationFrame(scrollToMountedSection);
+        return;
+      }
+
+      // Keep navigation useful even if a page failed to render its target.
+      document.getElementById("dashboard")?.scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+      });
+    };
+    window.requestAnimationFrame(() => {
+      window.requestAnimationFrame(scrollToMountedSection);
+    });
   }
 
   function openHotelManagement() {
