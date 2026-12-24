@@ -5220,19 +5220,20 @@ function App() {
   useEffect(() => {
     const isPropertyPage = propertyRouteId !== null;
     const isProfilePage = publicProfileId !== null;
-    const viewTitles = {
-      hotels: lang === "ar" ? "الفنادق والرياض | LocaHome" : lang === "en" ? "Hotels & Riads | LocaHome" : "Hôtels et riads | LocaHome",
-      explore: lang === "ar" ? "استكشف أماكن الإقامة | LocaHome" : lang === "en" ? "Explore rentals | LocaHome" : "Explorer les locations | LocaHome",
-      "manage-hotels": lang === "ar" ? "إدارة الفندق | LocaHome" : lang === "en" ? "Manage your hotel | LocaHome" : "Gérer votre hôtel | LocaHome",
-      "legal-terms": lang === "ar" ? "شروط الاستخدام | LocaHome" : lang === "en" ? "Terms of use | LocaHome" : "Conditions d’utilisation | LocaHome",
-      "legal-privacy": lang === "ar" ? "الخصوصية | LocaHome" : lang === "en" ? "Privacy | LocaHome" : "Confidentialité | LocaHome",
-      "legal-cancellation": lang === "ar" ? "سياسة الإلغاء | LocaHome" : lang === "en" ? "Cancellation policy | LocaHome" : "Politique d’annulation | LocaHome",
+    const pageTitles = {
+      fr: { hotels:"Hôtels et riads | LocaHome", explore:"Explorer les locations | LocaHome", "manage-hotels":"Gérer votre hôtel | LocaHome", "legal-terms":"Conditions d’utilisation | LocaHome", "legal-privacy":"Confidentialité | LocaHome", "legal-cancellation":"Politique d’annulation | LocaHome", profile:"Profil public | LocaHome", home:"LocaHome — Trouvez votre séjour, partout" },
+      en: { hotels:"Hotels & Riads | LocaHome", explore:"Explore rentals | LocaHome", "manage-hotels":"Manage your hotel | LocaHome", "legal-terms":"Terms of use | LocaHome", "legal-privacy":"Privacy | LocaHome", "legal-cancellation":"Cancellation policy | LocaHome", profile:"Public profile | LocaHome", home:"LocaHome — Find your place, anywhere" },
+      ar: { hotels:"الفنادق والرياض | LocaHome", explore:"استكشف أماكن الإقامة | LocaHome", "manage-hotels":"إدارة الفندق | LocaHome", "legal-terms":"شروط الاستخدام | LocaHome", "legal-privacy":"الخصوصية | LocaHome", "legal-cancellation":"سياسة الإلغاء | LocaHome", profile:"الملف العام | LocaHome", home:"LocaHome — اعثر على إقامتك في كل مكان" },
+      de: { hotels:"Hotels & Riads | LocaHome", explore:"Unterkünfte entdecken | LocaHome", "manage-hotels":"Hotel verwalten | LocaHome", "legal-terms":"Nutzungsbedingungen | LocaHome", "legal-privacy":"Datenschutz | LocaHome", "legal-cancellation":"Stornierungsbedingungen | LocaHome", profile:"Öffentliches Profil | LocaHome", home:"LocaHome — Finden Sie Ihre Unterkunft" },
+      es: { hotels:"Hoteles y riads | LocaHome", explore:"Explorar alquileres | LocaHome", "manage-hotels":"Gestionar hotel | LocaHome", "legal-terms":"Condiciones de uso | LocaHome", "legal-privacy":"Privacidad | LocaHome", "legal-cancellation":"Política de cancelación | LocaHome", profile:"Perfil público | LocaHome", home:"LocaHome — Encuentra tu alojamiento" },
+      it: { hotels:"Hotel e riad | LocaHome", explore:"Esplora gli alloggi | LocaHome", "manage-hotels":"Gestisci hotel | LocaHome", "legal-terms":"Condizioni d’uso | LocaHome", "legal-privacy":"Privacy | LocaHome", "legal-cancellation":"Politica di cancellazione | LocaHome", profile:"Profilo pubblico | LocaHome", home:"LocaHome — Trova il tuo alloggio" }
     };
+    const viewTitles = pageTitles[lang] || pageTitles.fr;
     const pageTitle = isPropertyPage && detailProperty?.title
       ? `${detailProperty.title} | LocaHome`
       : isProfilePage
-        ? (lang === "ar" ? "الملف العام | LocaHome" : lang === "en" ? "Public profile | LocaHome" : "Profil public | LocaHome")
-        : (viewTitles[appView] || (lang === "ar" ? "LocaHome — اعثر على إقامتك في كل مكان" : lang === "en" ? "LocaHome — Find your place, anywhere" : "LocaHome — Trouvez votre séjour, partout"));
+        ? (viewTitles.profile)
+        : (viewTitles[appView] || viewTitles.home);
     const propertyDescription = detailProperty?.description?.replace(/\s+/g, " ").trim().slice(0, 300);
     const description = isPropertyPage && propertyDescription ? propertyDescription : t.heroDesc;
     const canonicalUrl = `${window.location.origin}${window.location.pathname}`;
@@ -5240,7 +5241,7 @@ function App() {
     const imageUrl = propertyImage
       ? new URL(propertyImage, window.location.origin).toString()
       : `${window.location.origin}/brand/locahome-dark.svg`;
-    const locale = lang === "ar" ? "ar_MA" : lang === "en" ? "en_US" : "fr_FR";
+    const locale = ({ fr:"fr_FR", en:"en_US", ar:"ar_MA", de:"de_DE", es:"es_ES", it:"it_IT" })[lang] || "fr_FR";
 
     document.title = pageTitle;
     const setMeta = (selector, attribute, value) => {
@@ -7492,7 +7493,7 @@ function App() {
       : marketCurrency;
 
     return new Intl.NumberFormat(
-      lang === "fr" ? "fr-FR" : lang === "ar" ? "ar-MA" : "en-US",
+      ({ fr:"fr-FR", en:"en-US", ar:"ar-MA", de:"de-DE", es:"es-ES", it:"it-IT" })[lang] || "fr-FR",
       { style: "currency", currency: displayCurrency, maximumFractionDigits: 0 }
     ).format(Number(price) || 0);
   };
