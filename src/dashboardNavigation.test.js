@@ -71,6 +71,15 @@ test("notifications opens the messages page and expands its notification panel",
   assert.match(app, /openDashboardPage\("manage-messages", "messages"\);\s*setNotificationPanelOpen\(true\);/);
 });
 
+test("legacy direct-child dashboard isolation cannot hide the content wrapper", () => {
+  const css = readFileSync(new URL("./locahome-experience.css", import.meta.url), "utf8");
+  assert.doesNotMatch(
+    css,
+    /#dashboard\\.dashboard-section\\s*>\\s*:not\\(\\.dashboard-welcome\\):not\\(\\.dashboard-nav\\)\\s*\\{\\s*display\\s*:\\s*none\\s*!important/
+  );
+  assert.ok(css.includes('.app[data-view^="manage-"]:not([data-view="manage-hotels"]) #dashboard.dashboard-section > .dashboard-main-content'));
+});
+
 test("focused dashboard routes never hide the dashboard content wrapper", () => {
   const css = readFileSync(new URL("./locahome-experience.css", import.meta.url), "utf8");
   assert.ok(css.includes('.app[data-view^="manage-"]:not([data-view="manage-hotels"]) #dashboard.dashboard-section > .dashboard-main-content'));
