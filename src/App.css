@@ -13771,7 +13771,7 @@ body { color: var(--lh-ink); }
 .app :where(main,section,article,header,footer,nav,form,aside,div) { min-width: 0; }
 .app img,.app video,.app canvas,.app iframe { max-width: 100%; }
 .app input,.app select,.app textarea,.app button { max-width: 100%; }
-.app :where(h1,h2,h3,h4,p,a,button,label,span) { overflow-wrap: anywhere; }
+.app :where(h1,h2,h3,h4,p) { overflow-wrap: break-word; }
 .app :where(.property-grid,.featured-grid,.category-grid,.why-grid,.support-contact-grid,
 .dashboard-stats,.dashboard-reservations-stats,.home-trust-strip,.footer) {
   min-width: 0;
@@ -13791,7 +13791,7 @@ body { color: var(--lh-ink); }
 .app :where(button,a) { touch-action: manipulation; }
 .app :focus-visible { scroll-margin-block: 100px; }
 
-@media (min-width: 1101px) {
+@media (min-width: 1181px) {
   .app :where(.property-grid,.featured-grid) {
     grid-template-columns: repeat(3,minmax(0,1fr)) !important;
   }
@@ -13801,7 +13801,7 @@ body { color: var(--lh-ink); }
   }
   .app .footer { grid-template-columns: minmax(220px,1.5fr) repeat(4,minmax(0,1fr)) !important; }
 }
-@media (min-width: 761px) and (max-width: 1100px) {
+@media (min-width: 761px) and (max-width: 1180px) {
   .app .navbar { padding-inline: 20px !important; }
   .app .navbar .nav-content {
     display: flex !important; flex-wrap: wrap !important;
@@ -13817,6 +13817,8 @@ body { color: var(--lh-ink); }
     order: 1 !important; flex: 0 1 auto !important;
     min-width: 0 !important; flex-wrap: wrap !important;
   }
+  .app .hero-content { min-width: 0 !important; flex: 1 1 60% !important; }
+  .app .hero-layout { min-width: 0 !important; }
   .app :where(.property-grid,.featured-grid) {
     grid-template-columns: repeat(2,minmax(0,1fr)) !important;
   }
@@ -13836,8 +13838,9 @@ body { color: var(--lh-ink); }
     min-width: 0 !important; max-width: 100% !important;
   }
   .app .nav-content.open {
-    width: min(100vw - 20px,420px) !important;
+    width: min(calc(100vw - 20px),420px) !important;
     max-width: calc(100vw - 20px) !important;
+    max-height: calc(100vh - 88px) !important;
     max-height: calc(100dvh - 88px) !important;
     overflow-x: hidden !important; overflow-y: auto !important;
     overscroll-behavior: contain !important;
@@ -13845,7 +13848,7 @@ body { color: var(--lh-ink); }
   .app .nav-links,.app .nav-actions { flex-wrap: wrap !important; }
   .app .hero-layout { min-width: 0 !important; }
   .app .hero-content { min-width: 0 !important; max-width: 100% !important; }
-  .app .hero-search { width: min(100%,100%) !important; max-width: 100% !important; }
+  .app .hero-search { width: 100% !important; max-width: 100% !important; }
   .app .hero-search-fields {
     display: grid !important;
     grid-template-columns: repeat(2,minmax(0,1fr)) !important;
