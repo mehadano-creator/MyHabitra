@@ -14211,3 +14211,116 @@ button:disabled { cursor: not-allowed; }
     transition-duration: .01ms !important;
   }
 }
+
+
+/* =========================================================
+   HOTFIX: MOBILE NAV DRAWER MUST RENDER ABOVE ITS BACKDROP
+   Keep this block last: earlier legacy rules set display:none
+   and create conflicting stacking contexts on the sticky header.
+   ========================================================= */
+@media (max-width: 760px) {
+  .app .navbar {
+    position: sticky !important;
+    top: 0 !important;
+    z-index: 1000 !important;
+    isolation: auto !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    transform: none !important;
+    filter: none !important;
+    perspective: none !important;
+    contain: none !important;
+  }
+
+  .app .navbar > .mobile-nav-backdrop,
+  .app .navbar > .mobile-nav-backdrop.visible {
+    position: fixed !important;
+    inset: 0 !important;
+    z-index: 1001 !important;
+    display: block !important;
+    width: 100vw !important;
+    height: 100vh !important;
+    height: 100dvh !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: rgba(3, 7, 24, .68) !important;
+    opacity: 0 !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+  }
+
+  .app .navbar > .mobile-nav-backdrop.visible {
+    opacity: 1 !important;
+    visibility: visible !important;
+    pointer-events: auto !important;
+  }
+
+  .app .navbar > .nav-content {
+    position: fixed !important;
+    z-index: 1002 !important;
+    top: calc(76px + env(safe-area-inset-top)) !important;
+    right: 10px !important;
+    bottom: max(10px, env(safe-area-inset-bottom)) !important;
+    left: 10px !important;
+    display: none !important;
+    flex: none !important;
+    width: auto !important;
+    max-width: 560px !important;
+    max-height: none !important;
+    margin-inline: auto !important;
+    padding: 18px !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    overscroll-behavior: contain !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    justify-content: flex-start !important;
+    gap: 14px !important;
+    border: 1px solid rgba(177, 153, 255, .25) !important;
+    border-radius: 22px !important;
+    background: #0b1032 !important;
+    color: #fff !important;
+    box-shadow: 0 24px 70px rgba(0, 0, 0, .38) !important;
+    opacity: 0 !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+  }
+
+  .app .navbar > .nav-content.open {
+    display: flex !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    pointer-events: auto !important;
+  }
+
+  .app .navbar > .nav-content.open .nav-links {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 9px !important;
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+
+  .app .navbar > .nav-content.open .nav-actions {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 9px !important;
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+
+  .app .navbar > .mobile-nav-toggle {
+    position: relative !important;
+    z-index: 1003 !important;
+  }
+}
+
+@media (max-width: 380px) {
+  .app .navbar > .nav-content {
+    right: 7px !important;
+    left: 7px !important;
+    padding: 13px !important;
+  }
+}
