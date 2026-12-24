@@ -37,12 +37,15 @@ test("fresh users skip both legacy keys without failure", () => {
   assert.equal(report.summary.failed, 0);
 });
 
-test("migrates supported language values", () => {
-  localStorage.setItem("myhabitra_language", '"ar"');
-  const report = migrateStorage();
-  assert.equal(report.migrations.language.status, "success");
-  assert.equal(localStorage.getItem("locahome_language"), "ar");
-  assert.equal(report.success, true);
+test("migrates every language supported by the product", () => {
+  for (const language of ["fr", "en", "ar", "de", "es", "it"]) {
+    values.clear();
+    localStorage.setItem("myhabitra_language", JSON.stringify(language));
+    const report = migrateStorage();
+    assert.equal(report.migrations.language.status, "success", `failed to migrate ${language}`);
+    assert.equal(localStorage.getItem("locahome_language"), language);
+    assert.equal(report.success, true);
+  }
 });
 
 test("migrates property IDs and hotel UUID favorites while filtering invalid values", () => {
@@ -53,7 +56,7 @@ test("migrates property IDs and hotel UUID favorites while filtering invalid val
   assert.deepEqual(JSON.parse(localStorage.getItem("locahome_favorites")), ["1", "2", "3", hotelId]);
 });
 test("rejects languages that are not available in the product", () => {
-  localStorage.setItem("myhabitra_language", '"es"');
+  localStorage.setItem("myhabitra_language", '"xx"');
   const report = migrateStorage();
   assert.equal(report.migrations.language.status, "failed");
   assert.equal(report.success, false);
