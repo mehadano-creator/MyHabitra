@@ -13712,3 +13712,57 @@ body { color: var(--lh-ink); }
   .app .dashboard-stats, .app .dashboard-reservations-stats { grid-template-columns: 1fr !important; }
   .app .footer { grid-template-columns: 1fr 1fr !important; }
 }
+
+/* LOCAHOME DESKTOP REPAIR: prevent overlap, collisions and horizontal overflow */
+@media (min-width:761px) {
+ .app,.app *{box-sizing:border-box!important}.app{width:100%!important;min-width:0!important;overflow-x:clip!important}
+ .app main,.app section,.app article,.app header,.app footer,.app .dashboard-section,.app .dashboard-role-section{min-width:0!important}
+ .app .navbar{width:100%!important;min-width:0!important}
+ .app .navbar .nav-content{display:flex!important;align-items:center!important;justify-content:space-between!important;flex-wrap:nowrap!important;width:100%!important;max-width:1600px!important;margin:0 auto!important;min-width:0!important;gap:clamp(10px,1.4vw,24px)!important}
+ .app .navbar-brand-lockup,.app .logo{flex:0 0 auto!important;min-width:150px!important;max-width:250px!important}
+ .app .navbar .nav-links{display:flex!important;flex:1 1 auto!important;justify-content:center!important;align-items:center!important;flex-wrap:nowrap!important;min-width:0!important;white-space:nowrap!important;gap:clamp(2px,.5vw,8px)!important}
+ .app .navbar .nav-links>*{flex:0 1 auto!important;min-width:0!important;white-space:nowrap!important}
+ .app .navbar .nav-actions{display:flex!important;flex:0 0 auto!important;align-items:center!important;justify-content:flex-end!important;flex-wrap:nowrap!important;gap:7px!important;min-width:max-content!important}
+ .app .navbar .nav-actions>*{flex:0 0 auto!important;white-space:nowrap!important}.app .mobile-nav-toggle{display:none!important}
+ .app .hero-layout{display:flex!important;position:relative!important;align-items:center!important}.app .hero-visual{pointer-events:none!important}
+ .app .hero-content{flex:0 1 62%!important;max-width:820px!important;min-width:410px!important}
+ .app .hero-welcome{max-width:760px!important;overflow-wrap:normal!important}.app .hero-content .description{max-width:640px!important}
+ .app .hero-search{clear:both!important}
+ .app .hero-search-fields{display:grid!important;grid-template-columns:minmax(170px,1.4fr) repeat(3,minmax(105px,.8fr)) minmax(190px,1.2fr) minmax(130px,.9fr)!important;align-items:stretch!important;gap:8px!important;min-width:0!important}
+ .app .hero-search-fields>*{min-width:0!important;max-width:100%!important}.app .hero-search-fields input,.app .hero-search-fields select{min-width:0!important;max-width:100%!important}
+ .app .hero-search-button{align-self:stretch!important;min-width:120px!important;white-space:nowrap!important}
+ .app .featured-section,.app .categories-section,.app .properties-section,.app .why-section,.app .support-section,.app .dashboard-section,.app .home-trust-strip{width:min(1440px,calc(100% - 80px))!important;max-width:1440px!important;margin-left:auto!important;margin-right:auto!important}
+ .app .property-grid,.app .featured-grid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;align-items:stretch!important;gap:clamp(15px,1.5vw,24px)!important}
+ .app .property-card{display:flex!important;flex-direction:column!important;min-width:0!important;height:100%!important}.app .property-image{flex:0 0 auto!important;width:100%!important}
+ .app .property-info{display:flex!important;flex:1 1 auto!important;flex-direction:column!important;min-width:0!important}
+ .app .property-info h3,.app .property-info p,.app .property-features,.app .property-footer{min-width:0!important;overflow-wrap:anywhere!important}
+ .app .property-footer{margin-top:auto!important}.app .category-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+ .app .why-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}.app .support-contact-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ .app .home-trust-strip{grid-template-columns:repeat(4,minmax(0,1fr))!important}.app .home-trust-item{min-width:0!important}
+ .app .dashboard-welcome{display:flex!important;align-items:center!important;justify-content:space-between!important;flex-wrap:wrap!important}
+ .app .dashboard-nav{display:flex!important;align-items:center!important;flex-wrap:wrap!important;gap:8px!important}
+ .app .dashboard-nav>*{flex:0 0 auto!important;max-width:100%!important}
+ .app .dashboard-stats,.app .dashboard-reservations-stats{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;align-items:stretch!important;gap:14px!important}
+ .app .dashboard-role-section,.app .messaging-section{width:100%!important;max-width:100%!important;min-width:0!important}
+ .app .conversation-list,.app .message-thread,.app .message-history,.app .message-thread-heading,.app .conversation-item-heading{min-width:0!important}
+ .app .message-thread,.app .message-history{overflow-wrap:anywhere!important}
+ .app .profile-card,.app .profile-card-info,.app .profile-card-details,.app .detail-container,.app .property-detail-layout,.app .detail-primary-column,.app .detail-sidebar{min-width:0!important}
+ .app .property-detail-layout{display:grid!important;grid-template-columns:minmax(0,1.7fr) minmax(290px,.8fr)!important;gap:26px!important;align-items:start!important}
+ .app .detail-sidebar{position:sticky!important;top:105px!important}.app .detail-gallery{min-width:0!important}
+ .app .detail-gallery-main img{width:100%!important;max-width:100%!important;object-fit:cover!important}
+ .app .property-form,.app .support-ticket-form,.app .booking-request-form,.app .booking-review-form,.app .occupancy-period-form{min-width:0!important}
+ .app .form-row{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:16px!important}
+ .app .property-form input,.app .property-form select,.app .property-form textarea,.app .support-ticket-form input,.app .support-ticket-form textarea{width:100%!important;min-width:0!important}
+ .app .modal-backdrop{display:flex!important;align-items:center!important;justify-content:center!important;overflow-y:auto!important}
+ .app .modal-card{width:min(760px,calc(100vw - 64px))!important;max-width:calc(100vw - 64px)!important;max-height:calc(100vh - 64px)!important;overflow-y:auto!important}
+ .app .modal-card.listing-preview-modal{width:min(1080px,calc(100vw - 64px))!important;max-width:1080px!important}
+ .app .footer{grid-template-columns:minmax(210px,1.5fr) repeat(4,minmax(120px,1fr))!important}
+ .app .footer-column,.app .footer-brand{min-width:0!important;overflow-wrap:anywhere!important}
+}
+@media (min-width:761px) and (max-width:1180px){
+ .app .navbar{padding-inline:16px!important}.app .navbar-brand-lockup,.app .logo{min-width:130px!important}
+ .app .navbar .nav-links>a,.app .navbar .nav-links>button,.app .navbar .nav-actions>button{padding:7px 8px!important;font-size:11px!important}
+ .app .hero-search-fields{grid-template-columns:repeat(3,minmax(0,1fr))!important}.app .hero-search-button{grid-column:auto!important}
+ .app .featured-section,.app .categories-section,.app .properties-section,.app .why-section,.app .support-section,.app .dashboard-section,.app .home-trust-strip{width:calc(100% - 48px)!important}
+ .app .footer{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+}
