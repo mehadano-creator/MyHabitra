@@ -12223,3 +12223,246 @@ pre, code { max-width: 100%; overflow-wrap: anywhere; }
   .public-profile-hero { flex-direction:column; }
 }
 
+
+
+/* LocaHome final consistency pass — appended after legacy and feature styles. */
+:root {
+  --lh-ink: #18312d;
+  --lh-muted: #687a75;
+  --lh-green: #16866f;
+  --lh-green-soft: #eaf6f1;
+  --lh-paper: #ffffff;
+  --lh-canvas: #f7faf8;
+  --lh-line: #e3ece7;
+  --lh-card-shadow: 0 10px 30px rgba(24, 49, 45, .065);
+}
+.app {
+  width: 100%;
+  min-width: 320px;
+  overflow-x: clip;
+  background: var(--lh-canvas) !important;
+  color: var(--lh-ink) !important;
+  font-family: Inter, Manrope, system-ui, sans-serif !important;
+}
+.app[dir="rtl"] { font-family: Tajawal, system-ui, sans-serif !important; }
+.app :where(h1,h2,h3,h4) { color: var(--lh-ink); }
+.app :where(p,small,.muted,.description) { line-height: 1.65; }
+.app :where(button,a,input,select,textarea) { -webkit-tap-highlight-color: transparent; }
+.app :where(button,a):focus-visible,
+.app :where(input,select,textarea):focus-visible {
+  outline: 3px solid rgba(22, 134, 111, .28) !important;
+  outline-offset: 2px;
+}
+
+/* A stable, balanced navigation bar at every desktop width. */
+.app .navbar {
+  position: sticky !important;
+  top: 0;
+  z-index: 120;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 18px !important;
+  min-height: 76px !important;
+  padding: 10px clamp(16px, 4vw, 56px) !important;
+  border: 0 !important;
+  border-bottom: 1px solid var(--lh-line) !important;
+  background: rgba(255,255,255,.96) !important;
+  box-shadow: 0 3px 18px rgba(24,49,45,.035) !important;
+  backdrop-filter: blur(16px);
+}
+.app .navbar > .logo { flex: 0 0 auto; min-width: 0; }
+.app .navbar-brand-lockup { display: block; width: auto; max-width: 190px; height: 42px; }
+.app .nav-content {
+  display: flex !important;
+  flex: 1 1 auto !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 16px !important;
+  min-width: 0;
+}
+.app .nav-links,.app .nav-actions {
+  display: flex !important;
+  flex-wrap: wrap;
+  align-items: center !important;
+  gap: 6px !important;
+  min-width: 0;
+}
+.app .nav-links :where(a,button),
+.app .nav-actions :where(a,button) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 8px 11px !important;
+  border-radius: 10px !important;
+  color: #435a54;
+  font-size: 13px;
+  font-weight: 650;
+  text-decoration: none;
+  transition: color .18s ease, background .18s ease, transform .18s ease;
+}
+.app .nav-links :where(a,button):hover { color: var(--lh-green); background: var(--lh-green-soft); }
+.app .nav-actions .add-nav { background: var(--lh-ink) !important; color: #fff !important; }
+.app .nav-actions .profile-nav { background: var(--lh-green-soft) !important; color: var(--lh-green) !important; }
+.app .mobile-nav-toggle { border: 1px solid var(--lh-line) !important; border-radius: 12px !important; background: #fff !important; color: var(--lh-ink) !important; }
+
+/* Calm hospitality-led homepage with consistent content widths. */
+.app .hero {
+  padding: clamp(42px, 6vw, 82px) 0 44px !important;
+  background: linear-gradient(180deg, #f3f8f5 0%, #fff 88%) !important;
+  color: var(--lh-ink) !important;
+}
+.app .hero-layout,
+.app .detail-container,
+.app .featured-section,
+.app .properties-section,
+.app .categories-section,
+.app .home-pathways {
+  width: min(calc(100% - 2 * clamp(16px, 4vw, 56px)), 1380px);
+  margin-inline: auto;
+}
+.app .hero-layout { gap: clamp(24px, 4vw, 64px); }
+.app .hero-kicker,.app .eyebrow { color: var(--lh-green) !important; }
+.app .hero-welcome { color: var(--lh-ink) !important; }
+.app .hero-welcome span { color: var(--lh-green) !important; }
+.app .hero .description { max-width: 650px; color: var(--lh-muted) !important; font-size: clamp(14px, 1.2vw, 17px); }
+.app .hero-benefits { display: flex; flex-wrap: wrap; gap: 10px 18px; color: #526b63; }
+.app .hero-benefits span { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; }
+.app .hero-benefits i { color: var(--lh-green); font-style: normal; font-weight: 800; }
+.app .hero-visual { border-radius: 24px; box-shadow: var(--lh-card-shadow); }
+.app .hero-visual img { border-radius: inherit; }
+.app .hero-search {
+  border: 1px solid var(--lh-line) !important;
+  border-radius: 18px !important;
+  background: #fff !important;
+  box-shadow: 0 12px 34px rgba(24,49,45,.08) !important;
+}
+.app .hero-search h2 { padding: 8px 12px 12px; color: var(--lh-ink) !important; font-size: 17px; }
+.app .hero-search-fields > label { min-width: 0; }
+.app .hero-search-fields label > span { color: #60736c; font-size: 12px; font-weight: 700; }
+.app .hero-search-fields :where(input,select) {
+  width: 100%; min-width: 0; min-height: 44px;
+  border: 1px solid var(--lh-line) !important; border-radius: 10px !important;
+  background: #fbfdfc !important; color: var(--lh-ink) !important;
+}
+.app .hero-search-button,.app .primary {
+  border-radius: 11px !important;
+  background: var(--lh-green) !important;
+  color: #fff !important;
+  box-shadow: none !important;
+  font-weight: 750 !important;
+}
+
+/* Listing cards, hotels and category tiles share one visual language. */
+.app :where(.property-card,.hotel-card,.category-card,.home-pathway-card) {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--lh-line) !important;
+  border-radius: 17px !important;
+  background: #fff !important;
+  box-shadow: 0 5px 20px rgba(24,49,45,.035) !important;
+  transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+}
+.app :where(.property-card,.hotel-card,.category-card,.home-pathway-card):hover {
+  transform: translateY(-3px);
+  border-color: #c4ded2 !important;
+  box-shadow: 0 13px 30px rgba(24,49,45,.09) !important;
+}
+.app :where(.property-image,.hotel-card .property-image) { overflow: hidden; background: #edf4f0; }
+.app :where(.property-image img,.hotel-card img) { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .35s ease; }
+.app :where(.property-card,.hotel-card):hover .property-image img { transform: scale(1.035); }
+.app .property-info { gap: 7px; padding: 16px !important; }
+.app .property-info h3,.app .hotel-card h3 { color: var(--lh-ink) !important; font-size: 15px; line-height: 1.4; }
+.app .property-info p,.app .hotel-card p { color: var(--lh-muted) !important; }
+.app .property-footer { align-items: center; gap: 10px; padding-top: 8px; }
+.app .property-footer strong { color: var(--lh-green); }
+.app .section-heading { margin-bottom: 22px; }
+.app .section-heading h2 { color: var(--lh-ink) !important; letter-spacing: -.035em; }
+.app .category-card { padding: 18px !important; }
+
+/* Inputs and account panels: aligned widths, borders and spacing. */
+.app :where(.dashboard-section,.support-center-card,.profile-card,.auth-card,.ai-chat-panel) {
+  min-width: 0;
+  border-color: var(--lh-line);
+}
+.app .dashboard-section { color: var(--lh-ink); }
+.app .dashboard-section :where(input,select,textarea),
+.app .support-center-card :where(input,select,textarea),
+.app .ai-section :where(input,select,textarea) {
+  max-width: 100%;
+  min-height: 44px;
+  border: 1px solid #dce7e1;
+  border-radius: 10px;
+  background: #fff;
+  color: var(--lh-ink);
+}
+.app .dashboard-nav { gap: 8px; }
+.app .dashboard-nav :where(button,a) { min-height: 44px; border-radius: 10px; }
+.app .support-ticket-item { border-radius: 14px; }
+.app .empty-state { margin-inline: auto; }
+
+/* Footer and floating panels stay readable and aligned. */
+.app .footer {
+  margin-top: 48px;
+  padding: 48px clamp(16px, 4vw, 56px) 28px !important;
+  border-top: 1px solid var(--lh-line) !important;
+  background: #f0f5f2 !important;
+}
+.app :where(.notification-panel,.dropdown-menu,.nav-dropdown) {
+  border: 1px solid var(--lh-line) !important;
+  border-radius: 16px !important;
+  background: #fff !important;
+  box-shadow: 0 16px 44px rgba(24,49,45,.14) !important;
+}
+@media (max-width: 1000px) {
+  .app .navbar { min-height: 68px !important; }
+  .app .navbar > .mobile-nav-toggle { display: grid !important; }
+  .app .navbar > .nav-content { flex-basis: 100% !important; }
+}
+@media (max-width: 760px) {
+  .app .navbar { position: sticky !important; padding: 9px 14px !important; }
+  .app .navbar > .nav-content {
+    position: absolute !important;
+    top: calc(100% + 6px) !important;
+    inset-inline: 10px !important;
+    width: auto !important;
+    max-width: calc(100vw - 20px) !important;
+    max-height: calc(100dvh - 84px);
+    overflow: auto;
+    padding: 12px !important;
+    border: 1px solid var(--lh-line) !important;
+    border-radius: 16px !important;
+    background: #fff !important;
+    box-shadow: 0 16px 40px rgba(24,49,45,.14) !important;
+  }
+  .app .navbar > .nav-content.open { display: flex !important; }
+  .app .hero { padding: 32px 0 28px !important; }
+  .app .hero-layout,
+  .app .detail-container,
+  .app .featured-section,
+  .app .properties-section,
+  .app .categories-section,
+  .app .home-pathways { width: calc(100% - 28px) !important; }
+  .app .hero-layout { display: flex !important; flex-direction: column; align-items: stretch; gap: 22px; }
+  .app .hero-content,.app .hero-visual { width: 100%; max-width: none; }
+  .app .hero-search { margin-top: 22px !important; padding: 12px !important; }
+  .app .hero-search-fields { grid-template-columns: repeat(2,minmax(0,1fr)) !important; gap: 9px !important; }
+  .app .hero-search-fields > :first-child,.app .hero-search-button { grid-column: 1 / -1 !important; }
+  .app .property-grid,.app .featured-grid,.app .hotel-cards-grid,.app .hotels-grid { grid-template-columns: repeat(2,minmax(0,1fr)) !important; gap: 12px !important; }
+  .app .property-info { padding: 12px !important; }
+  .app .property-info h3,.app .hotel-card h3 { font-size: 13px; }
+  .app .dashboard-section { padding: 22px 12px !important; }
+}
+@media (max-width: 480px) {
+  .app .hero-search-fields { grid-template-columns: minmax(0,1fr) !important; }
+  .app .hero-search-fields > :first-child,.app .hero-search-button { grid-column: 1 !important; }
+  .app .property-grid,.app .featured-grid,.app .hotel-cards-grid,.app .hotels-grid { grid-template-columns: minmax(0,1fr) !important; }
+  .app .property-info { padding: 14px !important; }
+  .app .property-info h3,.app .hotel-card h3 { font-size: 15px; }
+  .app .navbar .nav-content.open .nav-links,
+  .app .navbar .nav-content.open .nav-actions { grid-template-columns: repeat(2,minmax(0,1fr)) !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .app *, .app *::before, .app *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
