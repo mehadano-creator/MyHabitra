@@ -7696,7 +7696,7 @@ function App() {
         setAssistantBudgetCurrency(marketCurrency);
       }
     } else if (task === "city") {
-      setAssistantCity("");
+      if (!promptText) setAssistantCity("");
     } else if (task === "compare") {
       setComparisonSelection([]);
     } else if (task === "estimate") {
@@ -7923,7 +7923,7 @@ function App() {
     } else if (/budget|under|below|within|moins|inférieur|أقل|ميزاني/.test(normalizedPrompt)) {
       task = "budget";
       setAssistantBudgetCurrency(marketCurrency);
-      const cityMatch = prompt.match(/(?:\bin\b|\bat\b|\bnear\b|\bà\b|\bdans\b|في|بمدينة)\s+([^,،;؛]+?)(?=\s+(?:under|below|less than|maximum|max|moins|inférieur|أقل|تحت|بحدود|بميزانية)|[,،;؛]|$)/i);
+      const cityMatch = prompt.match(/(?:\b(?:in|at|near|dans)\b|à|في|بمدينة)\s+([^,،;؛]+?)(?=\s+(?:under|below|less than|maximum|max|moins|inférieur|أقل|تحت|بحدود|بميزانية)|[,،;؛]|$)/i);
       setAssistantBudgetCity(cityMatch?.[1]?.trim() || "");
       const amount = prompt.match(/\d[\d\s,.]*/)?.[0];
       const parsedAmount = amount
@@ -7934,8 +7934,10 @@ function App() {
       if (/\bMAD\b|dirham|درهم|د\.م/i.test(prompt)) {
         setAssistantBudgetCurrency("MAD");
       }
-    } else if (/city|ville|recommend|recommand|في مدينة|مدينة|اقترح/.test(normalizedPrompt)) {
+    } else if (/city|ville|recommend|recommand|search|find|looking|rental|rentals|apartment|appartement|logement|location|chercher|trouver|ابحث|شقق|كراء|إيجار|سكن|في مدينة|مدينة|اقترح/.test(normalizedPrompt)) {
       task = "city";
+      const cityMatch = prompt.match(/(?:\b(?:in|at|near|dans)\b|à|في|بمدينة)\s+([^,،;؛]+)$/i);
+      setAssistantCity(cityMatch?.[1]?.trim() || "");
     }
 
     if (task) {
