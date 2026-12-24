@@ -669,3 +669,13 @@ Object.entries(hotelReservationFiltersCopy).forEach(([language, values]) => Obje
 Object.assign(hotelTranslations.fr, { hotelSearchAdults:"Adultes", hotelSearchChildren:"Enfants" });
 Object.assign(hotelTranslations.en, { hotelSearchAdults:"Adults", hotelSearchChildren:"Children" });
 Object.assign(hotelTranslations.ar, { hotelSearchAdults:"البالغون", hotelSearchChildren:"الأطفال" });
+
+const hotelRemainingLabels = {
+  fr:{ roomPhotos:"Photos de la chambre", addAnotherHotel:"Ajouter un autre hôtel", selectCurrency:"Choisir une devise", selectHotel:"Choisir un hôtel", save:"Enregistrer" },
+  en:{ roomPhotos:"Room photos", addAnotherHotel:"Add another hotel", selectCurrency:"Select currency", selectHotel:"Select a hotel", save:"Save" },
+  ar:{ roomPhotos:"صور الغرفة", addAnotherHotel:"إضافة فندق آخر", selectCurrency:"اختر العملة", selectHotel:"اختر الفندق", save:"حفظ" },
+  de:{ roomPhotos:"Zimmerfotos", addAnotherHotel:"Weiteres Hotel hinzufügen", selectCurrency:"Währung auswählen", selectHotel:"Hotel auswählen", save:"Speichern" },
+  es:{ roomPhotos:"Fotos de la habitación", addAnotherHotel:"Añadir otro hotel", selectCurrency:"Seleccionar moneda", selectHotel:"Seleccionar hotel", save:"Guardar" },
+  it:{ roomPhotos:"Foto della camera", addAnotherHotel:"Aggiungi un altro hotel", selectCurrency:"Seleziona valuta", selectHotel:"Seleziona un hotel", save:"Salva" }
+};
+Object.entries(hotelRemainingLabels).forEach(([language, values]) => Object.assign(hotelTranslations[language], values));
