@@ -455,6 +455,8 @@ const translations = {
     bankRib: "RIB marocain (24 chiffres)",
     bankIban: "IBAN",
     bankSwift: "SWIFT / BIC (facultatif)",
+    showBankDetails: "Afficher les coordonnées",
+    hideBankDetails: "Masquer les coordonnées",
     bankDetailsHint: "Ces coordonnées sont privées. Elles ne sont utilisées que pour préparer les versements après vérification.",
     bankDetailsIncomplete: "Pour enregistrer un compte bancaire, renseignez le titulaire, la banque, le pays et un RIB ou IBAN.",
     invalidMoroccanRib: "Le RIB marocain doit contenir exactement 24 chiffres.",
@@ -1020,6 +1022,8 @@ const translations = {
     bankRib: "Moroccan RIB (24 digits)",
     bankIban: "IBAN",
     bankSwift: "SWIFT / BIC (optional)",
+    showBankDetails: "Show bank details",
+    hideBankDetails: "Hide bank details",
     bankDetailsHint: "These details are private. They are only used to prepare payouts after verification.",
     bankDetailsIncomplete: "To save a bank account, enter the account holder, bank, country, and either a RIB or IBAN.",
     invalidMoroccanRib: "A Moroccan RIB must contain exactly 24 digits.",
@@ -1583,6 +1587,8 @@ const translations = {
     bankRib: "RIB المغربي (24 رقماً)",
     bankIban: "IBAN",
     bankSwift: "رمز SWIFT / BIC (اختياري)",
+    showBankDetails: "إظهار المعلومات البنكية",
+    hideBankDetails: "إخفاء المعلومات البنكية",
     bankDetailsHint: "هذه المعلومات خاصة، وتُستخدم فقط لإعداد التحويلات بعد التحقق.",
     bankDetailsIncomplete: "لحفظ الحساب البنكي، أدخل اسم صاحب الحساب والبنك والبلد ورقم RIB أو IBAN.",
     invalidMoroccanRib: "يجب أن يتكون RIB المغربي من 24 رقماً بالضبط.",
@@ -5258,6 +5264,7 @@ function App() {
   const [profile, setProfile] = useState(null);
   const [profileDraft, setProfileDraft] = useState(emptyProfile);
   const [privateProfileDraft, setPrivateProfileDraft] = useState({ birth_year: "", age: "", national_id_number: "", bank_account_holder: "", bank_name: "", bank_country: "", bank_rib: "", bank_iban: "", bank_swift: "" });
+  const [showBankAccountNumbers, setShowBankAccountNumbers] = useState(false);
   const [profileLoading, setProfileLoading] = useState(false);
   const [profileSaving, setProfileSaving] = useState(false);
   const [profileEditing, setProfileEditing] = useState(false);
@@ -7054,6 +7061,11 @@ function App() {
                     {profileDraft.roles.includes("owner") && (
                       <fieldset className="profile-role-list profile-bank-section">
                         <legend>{t.bankDetailsTitle}</legend>
+                        <button className="secondary profile-bank-visibility" type="button"
+                          aria-pressed={showBankAccountNumbers}
+                          onClick={() => setShowBankAccountNumbers((visible) => !visible)}>
+                          {showBankAccountNumbers ? t.hideBankDetails : t.showBankDetails}
+                        </button>
                         <p className="profile-role-hint">{t.bankDetailsHint}</p>
                         <div className="form-row">
                           <div>
@@ -7078,7 +7090,7 @@ function App() {
                           </div>
                           <div>
                             <label htmlFor="profile-bank-rib">{t.bankRib}</label>
-                            <input id="profile-bank-rib" type="text" inputMode="numeric" autoComplete="off" maxLength="32"
+                            <input id="profile-bank-rib" type={showBankAccountNumbers ? "text" : "password"} inputMode="numeric" autoComplete="off" maxLength="32"
                               value={privateProfileDraft.bank_rib}
                               onChange={(e) => setPrivateProfileDraft((current) => ({ ...current, bank_rib: e.target.value }))} />
                           </div>
@@ -7086,13 +7098,13 @@ function App() {
                         <div className="form-row">
                           <div>
                             <label htmlFor="profile-bank-iban">{t.bankIban}</label>
-                            <input id="profile-bank-iban" type="text" autoComplete="off" maxLength="34"
+                            <input id="profile-bank-iban" type={showBankAccountNumbers ? "text" : "password"} autoComplete="off" maxLength="34"
                               value={privateProfileDraft.bank_iban}
                               onChange={(e) => setPrivateProfileDraft((current) => ({ ...current, bank_iban: e.target.value }))} />
                           </div>
                           <div>
                             <label htmlFor="profile-bank-swift">{t.bankSwift}</label>
-                            <input id="profile-bank-swift" type="text" autoComplete="off" maxLength="11"
+                            <input id="profile-bank-swift" type={showBankAccountNumbers ? "text" : "password"} autoComplete="off" maxLength="11"
                               value={privateProfileDraft.bank_swift}
                               onChange={(e) => setPrivateProfileDraft((current) => ({ ...current, bank_swift: e.target.value.toUpperCase() }))} />
                           </div>
