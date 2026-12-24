@@ -2040,6 +2040,7 @@ const emptyProfile = {
   country: "",
   city: "",
   avatar_url: "",
+  about_me: "",
   roles: []
 };
 const PROPERTY_AMENITY_GROUPS = [
@@ -4126,6 +4127,7 @@ function normalizeProfile(profileData) {
     country: profileData?.country || "",
     city: profileData?.city || "",
     avatar_url: profileData?.avatar_url || "",
+    about_me: profileData?.about_me || "",
     roles
   };
 }
@@ -5686,7 +5688,7 @@ function App() {
       try {
         const { data, error } = await supabase
           .from("profiles")
-          .select("id, full_name, phone, country, city, avatar_url, roles, verified_at, identity_verified_at")
+          .select("id, full_name, phone, country, city, avatar_url, about_me, roles, verified_at, identity_verified_at")
           .eq("id", userId)
           .maybeSingle();
 
@@ -6935,6 +6937,7 @@ function App() {
                         {t.identityVerified}
                       </span>
                     )}
+                    {profile?.about_me && <p className="profile-card-bio">{profile.about_me}</p>}
                     <div className="profile-card-details">
                       <p><span>{t.phone}</span><strong>{profile?.phone || t.notSet}</strong></p>
                       <p>
@@ -7116,6 +7119,17 @@ function App() {
                     )}
                     <p className="profile-role-hint">{t.privateDetailsNote}</p>
 
+                    <label htmlFor="profile-about-me">{isArabic ? "نبذة عني" : lang === "fr" ? "À propos de moi" : lang === "es" ? "Sobre mí" : lang === "it" ? "Su di me" : lang === "de" ? "Über mich" : "About me"}</label>
+                    <textarea
+                      id="profile-about-me"
+                      rows={4}
+                      maxLength={500}
+                      value={profileDraft.about_me}
+                      placeholder={isArabic ? "عرّف بنفسك باختصار..." : lang === "fr" ? "Présentez-vous en quelques mots..." : lang === "es" ? "Preséntate en pocas palabras..." : lang === "it" ? "Presentati in poche parole..." : lang === "de" ? "Stellen Sie sich kurz vor..." : "Introduce yourself in a few words..."}
+                      onChange={(e) => setProfileDraft((current) => ({ ...current, about_me: e.target.value }))}
+                    />
+                    <small className="profile-role-hint">{profileDraft.about_me.length}/500 · {isArabic ? "ستظهر هذه النبذة في ملفك العام." : lang === "fr" ? "Cette présentation sera visible sur votre profil public." : lang === "es" ? "Esta presentación aparecerá en tu perfil público." : lang === "it" ? "Questa presentazione apparirà sul tuo profilo pubblico." : lang === "de" ? "Diese Beschreibung erscheint in Ihrem öffentlichen Profil." : "This introduction will appear on your public profile."}</small>
+
                     <label htmlFor="profile-city">{t.city}</label>
                     <input
                       id="profile-city"
@@ -7267,6 +7281,7 @@ function App() {
         country: profileDraft.country,
         city: profileDraft.city.trim() || null,
         avatar_url: savedAvatarUrl,
+        about_me: profileDraft.about_me.trim() || null,
         roles: approvedHost ? ["owner"] : [...new Set(selectedRoles.filter((role) => profileRoles.includes(role)))]
       };
 
