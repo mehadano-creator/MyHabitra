@@ -9008,6 +9008,7 @@ function App() {
 
   function openDashboardPage(view, targetId) {
     setMobileNavOpen(false);
+    setNotificationPanelOpen(false);
     setPublicProfileId(null);
     setMyProfileRoute(false);
     setPropertyRouteId(null);
@@ -10066,13 +10067,12 @@ function App() {
                   {(tenantBookings.length + ownerBookings.length) > 0 && <span className="dashboard-nav-count">{tenantBookings.length + ownerBookings.length > 99 ? "99+" : tenantBookings.length + ownerBookings.length}</span>}
                 </button>
                 <button type="button" onClick={() => openDashboardPage("manage-bookings", "bookings")}><span aria-hidden="true">▤</span>{t.myBookings}</button>
+                {canManageListings && <button type="button" onClick={() => openDashboardPage("manage-requests", "booking-requests")}><span aria-hidden="true">↗</span>{t.bookingRequests}</button>}
                 {canManageListings && <a href="#booking-requests" onClick={(event) => { event.preventDefault(); openDashboardPage("manage-requests", "booking-requests"); }}><span aria-hidden="true">↗</span>{t.bookingRequests}</a>}
                 {(canManageListings || canRequestRentalBookings) && <a href="#stays" onClick={(event) => { event.preventDefault(); openDashboardPage("manage-stays", "stays"); }}><span aria-hidden="true">◷</span>{t.upcomingAndActive}</a>}
-                {bookingHistoryEntries.length > 0 && (
-                  <a href="#booking-history" onClick={(event) => { event.preventDefault(); openDashboardPage("manage-history", "booking-history"); }}>
-                    <span aria-hidden="true">▤</span>{t.bookingHistory}
-                  </a>
-                )}
+                <button type="button" onClick={() => openDashboardPage("manage-history", "booking-history")}>
+                  <span aria-hidden="true">▤</span>{t.bookingHistory}
+                </button>
                 <button
                   type="button"
                   onClick={() => openDashboardPage("manage-messages", "messages")}
@@ -10085,12 +10085,11 @@ function App() {
                     </span>
                   )}
                 </button>
-                <a
-                  href="#notifications"
-                  onClick={(event) => {
-                    event.preventDefault();
-                    setNotificationPanelOpen(true);
+                <button
+                  type="button"
+                  onClick={() => {
                     openDashboardPage("manage-messages", "messages");
+                    setNotificationPanelOpen(true);
                   }}
                 >
                   <span aria-hidden="true">🔔</span>
@@ -10100,15 +10099,15 @@ function App() {
                       {visibleNotificationUnreadCount > 99 ? "99+" : visibleNotificationUnreadCount}
                     </span>
                   )}
-                </a>
+                </button>
                 {canManageListings && (
-                  <a href="#properties-dashboard" onClick={(event) => { event.preventDefault(); setAppView("manage-listings"); }}><span aria-hidden="true">⌂</span>{t.myListings}</a>
+                  <button type="button" onClick={() => openDashboardPage("manage-listings", "properties-dashboard")}><span aria-hidden="true">⌂</span>{t.myListings}</button>
                 )}
-                <a href="#my-hotel" onClick={(event) => { event.preventDefault(); openDashboardPage("manage-hotels", "my-hotel"); }}><span aria-hidden="true">▤</span>{t.myHotel}</a>
-                <a href="#favorites-dashboard" onClick={(event) => { event.preventDefault(); setAppView("manage-favorites"); }}><span aria-hidden="true">♡</span>{t.myFavorites}</a>
-                {canManageListings && <a href="#host-settings" onClick={(event) => { event.preventDefault(); setAppView("manage-settings"); }}><span aria-hidden="true">⚙</span>{t.hostSettings}</a>}
-                <a href="#trust-center" onClick={(event) => { event.preventDefault(); setAppView("manage-trust"); }}><span aria-hidden="true">✓</span>{t.trustCenter}</a>
-                <a href="#support-center" onClick={(event) => { event.preventDefault(); setAppView("manage-support"); }}><span aria-hidden="true">?</span>{t.supportCenterTitle}</a>
+                <button type="button" onClick={openHotelManagement}><span aria-hidden="true">▤</span>{t.myHotel}</button>
+                <button type="button" onClick={() => openDashboardPage("manage-favorites", "favorites-dashboard")}><span aria-hidden="true">♡</span>{t.myFavorites}</button>
+                {canManageListings && <button type="button" onClick={() => openDashboardPage("manage-settings", "host-settings")}><span aria-hidden="true">⚙</span>{t.hostSettings}</button>}
+                <button type="button" onClick={() => openDashboardPage("manage-trust", "trust-center")}><span aria-hidden="true">✓</span>{t.trustCenter}</button>
+                <button type="button" onClick={() => openDashboardPage("manage-support", "support-center")}><span aria-hidden="true">?</span>{t.supportCenterTitle}</button>
               </nav>
 
               {appView === "manage-support" && <SupportCenter userId={userId} t={t} />}
@@ -10476,7 +10475,7 @@ function App() {
                   </section>
               )}
 
-              {(canManageListings || canRequestRentalBookings) && appView === "manage-history" && bookingHistoryEntries.length > 0 && (
+              {(canManageListings || canRequestRentalBookings) && appView === "manage-history" && (
                     <section
                       className="dashboard-role-section dashboard-history-section"
                       id="booking-history"
@@ -10484,7 +10483,9 @@ function App() {
                       <div className="dashboard-heading">
                         <h3>{t.bookingHistory}</h3>
                       </div>
-                      {renderBookingCards(bookingHistoryEntries)}
+                      {bookingHistoryEntries.length > 0
+                    ? renderBookingCards(bookingHistoryEntries)
+                    : <p className="dashboard-empty">{t.noBookings}</p>}
                     </section>
               )}
 
