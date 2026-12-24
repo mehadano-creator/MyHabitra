@@ -54,9 +54,9 @@ Adyen for Platforms and Mangopay may be evaluated for a France/EU entity after c
 9. Test sandbox success, decline, expiry, duplicate webhook, replayed webhook, partial refund, full refund, cancellation and payout failure.
 10. Enable live mode only after legal, provider and operational sign-off.
 
-## Commercial settings still awaiting approval
+## Morocco commercial settings approved
 
-No commission rate is active in the database. This is deliberate: LocaHome should not charge an invented rate. Choose the rate for rentals and hotels, and decide whether provider fees are absorbed by LocaHome, deducted from the host settlement, or shown separately to the guest.
+The platform commission is set to 8% (800 basis points) for both rental and hotel bookings in Morocco (MA/MAD), with no fixed platform fee. The rules are active in the database. The checkout function also requires `ASLAN_DEFAULT_COMMISSION_BPS=800` to match the provider's configured marketplace commission. Provider processing fees and their allocation remain subject to written agreement with Aslan; do not assume they are included in the 8% platform commission.
 
 ## Important product rule
 
