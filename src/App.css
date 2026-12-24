@@ -12463,6 +12463,15 @@ pre, code { max-width: 100%; overflow-wrap: anywhere; }
    Keep this block last so legacy responsive rules cannot split the menu. */
 @media (max-width: 760px) {
   .app .navbar {
+    /* backdrop-filter creates a containing block for fixed descendants.
+       Disable it here so the drawer and backdrop are viewport-sized, not
+       clipped to the 68px-tall sticky header. */
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    transform: none !important;
+    filter: none !important;
+    perspective: none !important;
+    contain: none !important;
     position: sticky !important;
     top: 0 !important;
     z-index: 300 !important;
@@ -12531,7 +12540,7 @@ pre, code { max-width: 100%; overflow-wrap: anywhere; }
   .app .navbar > .nav-content.open {
     position: fixed !important;
     z-index: 302 !important;
-    top: calc(76px + env(safe-area-inset-top)) !important;
+    top: calc(68px + env(safe-area-inset-top)) !important;
     right: 12px !important;
     bottom: max(12px, env(safe-area-inset-bottom)) !important;
     left: 12px !important;
