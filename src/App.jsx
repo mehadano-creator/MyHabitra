@@ -7907,12 +7907,60 @@ function App() {
     }
   }
 
-  function submitAssistantMessage(event) {
+  async function submitAssistantMessage(event) {
     event.preventDefault();
     const prompt = assistantDraft.trim();
     if (!prompt || assistantBusy) return;
 
     setAssistantDraft("");
+
+    // Use the secure server-side language model when configured.
+    // If the provider key is missing or the network is unavailable, retain
+    // the existing deterministic assistant flow as a graceful fallback.
+    if (supabase) {
+      let aiData = null;
+      setAssistantBusy(true);
+      try {
+        const { data, error } = await supabase.functions.invoke("locahome-ai", {
+          body: { message: prompt, language: lang }
+        });
+        if (!error && data?.intent) aiData = data;
+      } catch (error) {
+        console.warn("LocaHome AI model unavailable; using fallback rules.", error);
+      } finally {
+        setAssistantBusy(false);
+      }
+
+      if (aiData) {
+        const task = ["budget", "city", "compare", "estimate", "procedures"].includes(aiData.intent)
+          ? aiData.intent
+          : "general";
+        if (task === "general" || task === "procedures") {
+          appendAssistantMessage("user", prompt);
+          appendAssistantMessage("assistant", aiData.reply || t.aiUnsupported);
+          return;
+        }
+        if (task === "budget") {
+          setAssistantBudget(aiData.budget > 0 ? String(aiData.budget) : "");
+          setAssistantBudgetCurrency(aiData.currency || marketCurrency);
+          setAssistantBudgetCity(aiData.city || "");
+        } else if (task === "city") {
+          setAssistantCity(aiData.city || "");
+        } else if (task === "estimate") {
+          setAssistantEstimate((current) => ({
+            ...current,
+            city: aiData.city || current.city,
+            area: aiData.area > 0 ? String(aiData.area) : current.area,
+            currency: aiData.currency || marketCurrency,
+            rentalPeriod: aiData.rentalPeriod || current.rentalPeriod,
+            propertyType: aiData.propertyType || "All"
+          }));
+        }
+        beginAssistantTask(task, prompt);
+        return;
+      }
+    }
+
     const normalizedPrompt = prompt.toLowerCase();
     const normalizeAssistantText = (value) => value
       .toLowerCase()
