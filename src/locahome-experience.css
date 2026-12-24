@@ -685,6 +685,7 @@
 .app[data-view="manage-messages"] #dashboard > #messages,
 .app[data-view="manage-settings"] #dashboard > #host-settings,
 .app[data-view="manage-trust"] #dashboard > #trust-center,
+.app[data-view="manage-support"] #dashboard > #support-center,
 .app[data-view="manage-stays"] #dashboard > #stays *,
 .app[data-view="manage-requests"] #dashboard > #booking-requests *,
 .app[data-view="manage-history"] #dashboard > #booking-history *,
@@ -692,7 +693,8 @@
 .app[data-view="manage-favorites"] #dashboard > #favorites-dashboard *,
 .app[data-view="manage-messages"] #dashboard > #messages *,
 .app[data-view="manage-settings"] #dashboard > #host-settings *,
-.app[data-view="manage-trust"] #dashboard > #trust-center * { display:revert; }
+.app[data-view="manage-trust"] #dashboard > #trust-center *,
+.app[data-view="manage-support"] #dashboard > #support-center * { display:revert; }
 .app[data-view^="manage-"] .dashboard-section { display:block !important; }
 .app[data-view^="manage-"] .dashboard-section > .dashboard-welcome,
 .app[data-view^="manage-"] .dashboard-section > .dashboard-nav { display:flex !important; }
@@ -703,7 +705,8 @@
 .app[data-view="manage-favorites"] #favorites-dashboard,
 .app[data-view="manage-messages"] #messages,
 .app[data-view="manage-settings"] #host-settings,
-.app[data-view="manage-trust"] #trust-center { display:block !important; }
+.app[data-view="manage-trust"] #trust-center,
+.app[data-view="manage-support"] #support-center { display:block !important; }
 
 /* Keep the selected dashboard panel visible after the generic sibling filter. */
 .app[data-view="manage-bookings"] .dashboard-section > #bookings,
