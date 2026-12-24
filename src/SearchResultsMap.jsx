@@ -34,11 +34,16 @@ export default function SearchResultsMap({ properties = [], onSelect, onBoundsCh
   const hasInitialFitRef = useRef(false);
   const [error, setError] = useState("");
   const [mapReady, setMapReady] = useState(false);
-  const copy = lang === "ar"
-    ? { loading: "جاري تحميل الخريطة...", empty: "لا توجد إعلانات بموقع محدد لعرضها على الخريطة.", error: "تعذر تحميل الخريطة. تحقق من الاتصال." }
-    : lang === "en"
-      ? { loading: "Loading map...", empty: "No listings with mapped locations are available.", error: "The map could not load. Check your connection." }
-      : { loading: "Chargement de la carte...", empty: "Aucune annonce avec emplacement défini à afficher.", error: "La carte n’a pas pu être chargée. Vérifiez votre connexion." };
+  const copy = ({
+    ar: { loading: "جاري تحميل الخريطة...", empty: "لا توجد إعلانات بموقع محدد لعرضها على الخريطة.", error: "تعذر تحميل الخريطة. تحقق من الاتصال.", stay: "إقامة", details: "عرض التفاصيل", map: "خريطة الإعلانات" },
+    en: { loading: "Loading map...", empty: "No listings with mapped locations are available.", error: "The map could not load. Check your connection.", stay: "Stay", details: "View details", map: "Listing map" },
+    fr: { loading: "Chargement de la carte...", empty: "Aucune annonce avec emplacement défini à afficher.", error: "La carte n’a pas pu être chargée. Vérifiez votre connexion.", stay: "Logement", details: "Voir le logement", map: "Carte des annonces" },
+    de: { loading: "Karte wird geladen...", empty: "Keine Angebote mit Kartenstandort verfügbar.", error: "Die Karte konnte nicht geladen werden. Prüfen Sie Ihre Verbindung.", stay: "Unterkunft", details: "Details anzeigen", map: "Angebotskarte" },
+    es: { loading: "Cargando el mapa...", empty: "No hay alojamientos con ubicación disponible en el mapa.", error: "No se pudo cargar el mapa. Comprueba tu conexión.", stay: "Alojamiento", details: "Ver detalles", map: "Mapa de alojamientos" },
+    it: { loading: "Caricamento della mappa...", empty: "Nessun alloggio con posizione disponibile sulla mappa.", error: "Impossibile caricare la mappa. Controlla la connessione.", stay: "Alloggio", details: "Visualizza dettagli", map: "Mappa degli alloggi" }
+  })[lang] || {
+    loading: "Chargement de la carte...", empty: "Aucune annonce avec emplacement défini à afficher.", error: "La carte n’a pas pu être chargée. Vérifiez votre connexion.", stay: "Logement", details: "Voir le logement", map: "Carte des annonces"
+  };
   const mapped = properties.filter((p) => Number.isFinite(Number(p.latitude)) && Number.isFinite(Number(p.longitude)) && p.latitude !== null && p.longitude !== null);
 
   useEffect(() => {
@@ -84,14 +89,14 @@ export default function SearchResultsMap({ properties = [], onSelect, onBoundsCh
       const popup = document.createElement("div");
       popup.className = "listing-map-popup";
       const title = document.createElement("strong");
-      title.textContent = property.title || (lang === "ar" ? "إقامة" : lang === "en" ? "Stay" : "Logement");
+      title.textContent = property.title || copy.stay;
       const location = document.createElement("span");
       location.textContent = property.city || "";
       const amount = document.createElement("b");
       amount.textContent = String(price ?? "");
       const action = document.createElement("button");
       action.type = "button";
-      action.textContent = lang === "ar" ? "عرض التفاصيل" : lang === "en" ? "View details" : "Voir le logement";
+      action.textContent = copy.details;
       action.addEventListener("click", () => onSelect?.(property));
       popup.append(title, location, amount, action);
       marker.bindPopup(popup);
@@ -108,7 +113,7 @@ export default function SearchResultsMap({ properties = [], onSelect, onBoundsCh
     <div className="search-results-map-wrap">
       {error && <p className="search-error" role="alert">{error}</p>}
       {mapped.length === 0 && <p className="map-empty-note">{copy.empty}</p>}
-      <div className="search-results-map" ref={nodeRef} aria-label={lang === "ar" ? "خريطة الإعلانات" : lang === "en" ? "Listing map" : "Carte des annonces"}>
+      <div className="search-results-map" ref={nodeRef} aria-label={copy.map}>
         {!error && <span className="map-loading-label">{copy.loading}</span>}
       </div>
       <p className="map-attribution-note">© OpenStreetMap</p>
