@@ -11816,57 +11816,6 @@ pre, code { max-width: 100%; overflow-wrap: anywhere; }
 }
 
 
-/* Independent dashboard destinations: each management tool opens on its own. */
-/* Scope dashboard isolation to the actual account dashboard only.
-   The standalone hotel registration page also uses .dashboard-section and
-   must never have its form children hidden. */
-.app[data-view^="manage-"] #dashboard.dashboard-section > .dashboard-welcome,
-.app[data-view^="manage-"] #dashboard.dashboard-section > .dashboard-nav { display:flex; }
-.app[data-view^="manage-"] #dashboard.dashboard-section > :not(.dashboard-welcome):not(.dashboard-nav) { display:none !important; }
-.app[data-view="manage-stays"] #dashboard > #stays,
-.app[data-view="manage-requests"] #dashboard > #booking-requests,
-.app[data-view="manage-history"] #dashboard > #booking-history,
-.app[data-view="manage-listings"] #dashboard > #properties-dashboard,
-.app[data-view="manage-favorites"] #dashboard > #favorites-dashboard,
-.app[data-view="manage-messages"] #dashboard > #messages,
-.app[data-view="manage-settings"] #dashboard > #host-settings,
-.app[data-view="manage-trust"] #dashboard > #trust-center,
-.app[data-view="manage-support"] #dashboard > #support-center,
-.app[data-view="manage-stays"] #dashboard > #stays *,
-.app[data-view="manage-requests"] #dashboard > #booking-requests *,
-.app[data-view="manage-history"] #dashboard > #booking-history *,
-.app[data-view="manage-listings"] #dashboard > #properties-dashboard *,
-.app[data-view="manage-favorites"] #dashboard > #favorites-dashboard *,
-.app[data-view="manage-messages"] #dashboard > #messages *,
-.app[data-view="manage-settings"] #dashboard > #host-settings *,
-.app[data-view="manage-trust"] #dashboard > #trust-center *,
-.app[data-view="manage-support"] #dashboard > #support-center * { display:revert; }
-.app[data-view^="manage-"] .dashboard-section { display:block !important; }
-.app[data-view^="manage-"] .dashboard-section > .dashboard-welcome,
-.app[data-view^="manage-"] .dashboard-section > .dashboard-nav { display:flex !important; }
-.app[data-view="manage-stays"] #stays,
-.app[data-view="manage-requests"] #booking-requests,
-.app[data-view="manage-history"] #booking-history,
-.app[data-view="manage-listings"] #properties-dashboard,
-.app[data-view="manage-favorites"] #favorites-dashboard,
-.app[data-view="manage-messages"] #messages,
-.app[data-view="manage-settings"] #host-settings,
-.app[data-view="manage-trust"] #trust-center,
-.app[data-view="manage-support"] #support-center { display:block !important; }
-
-/* Keep the selected dashboard panel visible after the generic sibling filter. */
-.app[data-view="manage-bookings"] .dashboard-section > #bookings,
-.app[data-view="manage-reservations"] .dashboard-section > #reservations,
-.app[data-view="manage-stays"] .dashboard-section > #stays,
-.app[data-view="manage-requests"] .dashboard-section > #booking-requests,
-.app[data-view="manage-history"] .dashboard-section > #booking-history,
-.app[data-view="manage-listings"] .dashboard-section > #properties-dashboard,
-.app[data-view="manage-favorites"] .dashboard-section > #favorites-dashboard,
-.app[data-view="manage-messages"] .dashboard-section > #messages,
-.app[data-view="manage-settings"] .dashboard-section > #host-settings,
-.app[data-view="manage-trust"] .dashboard-section > #trust-center { display:block !important; }
-
-
 /* My posts shortcut sits directly beside the profile action. */
 .my-posts-nav {
   display: inline-flex;
@@ -11899,59 +11848,6 @@ pre, code { max-width: 100%; overflow-wrap: anywhere; }
     white-space: nowrap;
   }
 }
-
-
-/* Treat only the account dashboard destinations as focused pages.
-   Standalone pages such as hotel registration also use .dashboard-section;
-   never hide their content. */
-.app[data-view^="manage-"] #dashboard.dashboard-section > .dashboard-welcome,
-.app[data-view^="manage-"] #dashboard.dashboard-section > .dashboard-nav {
-  display: none !important;
-}
-.app[data-view^="manage-"] #dashboard.dashboard-section > .dashboard-page-back {
-  display: inline-flex !important;
-  align-items: center;
-  gap: 9px;
-  margin: 0 0 18px;
-  min-height: 42px;
-  padding: 9px 16px;
-  border-radius: 999px;
-}
-.app[data-view^="manage-"] #dashboard.dashboard-section > :not(.dashboard-page-back):not(#reservations):not(#stays):not(#booking-requests):not(#booking-history):not(#bookings):not(#properties-dashboard):not(#favorites-dashboard):not(#messages):not(#host-settings):not(#trust-center) {
-  display: none !important;
-}
-.app[data-view="manage-stays"] .dashboard-section > #stays,
-.app[data-view="manage-requests"] .dashboard-section > #booking-requests,
-.app[data-view="manage-history"] .dashboard-section > #booking-history,
-.app[data-view="manage-listings"] .dashboard-section > #properties-dashboard,
-.app[data-view="manage-favorites"] .dashboard-section > #favorites-dashboard,
-.app[data-view="manage-messages"] .dashboard-section > #messages,
-.app[data-view="manage-settings"] .dashboard-section > #host-settings,
-.app[data-view="manage-trust"] .dashboard-section > #trust-center {
-  display: block !important;
-  width: 100%;
-  margin: 0;
-}
-.app[data-view^="manage-"] .dashboard-section {
-  min-height: 65vh;
-}
-
-
-/* Trust center lives inside the profile section; expose only that panel on its own route. */
-.app[data-view="manage-trust"] .dashboard-section > #profile-settings {
-  display: block !important;
-  width: 100%;
-  margin: 0;
-}
-.app[data-view="manage-trust"] #profile-settings > :not(#trust-center) {
-  display: none !important;
-}
-.app[data-view="manage-trust"] #profile-settings > #trust-center {
-  display: block !important;
-  width: 100%;
-  margin: 0;
-}
-
 
 
 :root {
@@ -15767,3 +15663,68 @@ button:disabled { cursor: not-allowed; }
 }
 [dir="rtl"] .profile-completion-eyebrow { letter-spacing: 0; }
 [dir="rtl"] .profile-completion-action > span { transform: scaleX(-1); }
+
+
+/* LocaHome dashboard page isolation — the panels are children of
+   .dashboard-main-content, never direct children of #dashboard. */
+.app[data-view^="manage-"]:not([data-view="manage-hotels"]) #dashboard.dashboard-section > .dashboard-sidebar {
+  display: none !important;
+}
+.app[data-view^="manage-"]:not([data-view="manage-hotels"]) #dashboard.dashboard-section > .dashboard-main-content {
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  width: 100% !important;
+  min-width: 0 !important;
+}
+.app[data-view^="manage-"]:not([data-view="manage-hotels"]) #dashboard .dashboard-main-content > :not(.dashboard-page-back) {
+  display: none !important;
+}
+.app[data-view^="manage-"]:not([data-view="manage-hotels"]) #dashboard .dashboard-main-content > .dashboard-page-back {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 9px;
+  margin: 0 0 18px;
+  min-height: 42px;
+  padding: 9px 16px;
+  border-radius: 999px;
+}
+.app[data-view="manage-reservations"] #dashboard .dashboard-main-content > #reservations,
+.app[data-view="manage-bookings"] #dashboard .dashboard-main-content > #bookings,
+.app[data-view="manage-stays"] #dashboard .dashboard-main-content > #stays,
+.app[data-view="manage-requests"] #dashboard .dashboard-main-content > #booking-requests,
+.app[data-view="manage-history"] #dashboard .dashboard-main-content > #booking-history,
+.app[data-view="manage-listings"] #dashboard .dashboard-main-content > #properties-dashboard,
+.app[data-view="manage-favorites"] #dashboard .dashboard-main-content > #favorites-dashboard,
+.app[data-view="manage-messages"] #dashboard .dashboard-main-content > #messages,
+.app[data-view="manage-settings"] #dashboard .dashboard-main-content > #host-settings,
+.app[data-view="manage-support"] #dashboard .dashboard-main-content > #support-center,
+.app[data-view="manage-trust"] #dashboard .dashboard-main-content > #profile-settings {
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  margin-inline: auto !important;
+}
+.app[data-view="manage-trust"] #dashboard .dashboard-main-content > #profile-settings > :not(#trust-center) {
+  display: none !important;
+}
+.app[data-view="manage-trust"] #dashboard .dashboard-main-content > #profile-settings > #trust-center {
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+.app[data-view^="manage-"] #dashboard.dashboard-section {
+  display: block !important;
+  min-height: 65vh !important;
+}
+@media (max-width: 760px) {
+  .app[data-view^="manage-"]:not([data-view="manage-hotels"]) #dashboard.dashboard-section {
+    width: 100% !important;
+    padding: 12px !important;
+  }
+  .app[data-view^="manage-"]:not([data-view="manage-hotels"]) #dashboard .dashboard-main-content {
+    padding: 0 !important;
+  }
+}
