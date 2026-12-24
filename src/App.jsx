@@ -14,18 +14,7 @@ import MoroccoMapPicker from "./MoroccoMapPicker.jsx";
 import SearchResultsMap from "./SearchResultsMap.jsx";
 import LegalCenter from "./LegalCenter.jsx";
 import "./App.css";
-import "./locahome-theme.css";
-import "./locahome-experience.css";
-import "./locahome-signature.css";
-import "./locahome-homepage-fix.css";
-import "./locahome-final-polish.css";
-import "./locahome-design-system.css";
-import "./locahome-interactive-refresh.css";
-import "./locahome-stay-detail.css";
-import "./locahome-new-visual-foundation.css";
-import "./locahome-experience-rebuild.css";
-import "./locahome-account-listing-support.css";
-import "./locahome-account-support-rebuild.css";
+import "./locahome-airbnb-inspired.css";
 
 const PROPERTY_SELECT_FIELDS = "id, title, city, type, price, area, bedrooms, bathrooms, image, description, created_at, owner_id, currency, country, property_type, images, rental_period, availability_start, availability_end, check_in_time, check_out_time, availability_status, moderation_status, is_verified, amenities, updated_at, owner_archived_at, location_verified";
 const SUPPORTED_CURRENCIES = [
