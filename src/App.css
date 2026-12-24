@@ -14449,3 +14449,39 @@ button:disabled { cursor: not-allowed; }
     padding: 13px !important;
   }
 }
+
+
+/* Stage 1 refinement: predictable stacking and safe-area behavior. */
+@media (max-width: 760px) {
+  .locahome-mobile-menu-root {
+    z-index: 11000 !important;
+  }
+
+  .app .navbar {
+    z-index: 1000 !important;
+  }
+
+  .locahome-mobile-menu-root > .nav-content {
+    top: calc(68px + env(safe-area-inset-top)) !important;
+    max-height: calc(100dvh - 78px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) !important;
+  }
+}
+
+@media (min-width: 761px) {
+  .locahome-mobile-menu-root {
+    display: none !important;
+  }
+
+  .app .navbar {
+    min-width: 0;
+  }
+
+  .app .navbar .nav-content {
+    min-width: 0;
+  }
+
+  .app .navbar .nav-links,
+  .app .navbar .nav-actions {
+    min-width: 0;
+  }
+}
