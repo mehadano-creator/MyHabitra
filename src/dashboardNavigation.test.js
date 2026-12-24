@@ -70,3 +70,15 @@ test("hotel management is rendered and styled as a standalone route", () => {
 test("notifications opens the messages page and expands its notification panel", () => {
   assert.match(app, /openDashboardPage\("manage-messages", "messages"\);\s*setNotificationPanelOpen\(true\);/);
 });
+
+test("focused dashboard routes never hide the dashboard content wrapper", () => {
+  const css = readFileSync(new URL("./locahome-experience.css", import.meta.url), "utf8");
+  assert.ok(css.includes('.app[data-view^="manage-"]:not([data-view="manage-hotels"]) #dashboard.dashboard-section > .dashboard-main-content'));
+  assert.ok(css.includes('display: block !important;'));
+  assert.doesNotMatch(
+    css,
+    /#dashboard\\.dashboard-section\\s*>\\s*:not\\([^\\n]*#reservations[^\\n]*#trust-center\\)/
+  );
+  assert.ok(css.includes('.app[data-view="manage-reservations"] #dashboard .dashboard-main-content #reservations'));
+  assert.ok(css.includes('.app[data-view="manage-bookings"] #dashboard .dashboard-main-content #bookings'));
+});
