@@ -29,7 +29,7 @@ export default function HotelGuestBookings({ supabase, user, lang = "fr", compac
     const [bookingResult, reviewResult] = await Promise.all([
       supabase.from("hotel_bookings").select("*, hotels(name, city, country)")
         .eq("guest_id", user.id).order("created_at", { ascending: false }),
-      supabase.from("hotel_reviews").select("booking_id").eq("guest_id", user.id)
+      supabase.rpc("get_my_hotel_reviewed_booking_ids")
     ]);
     if (bookingResult.error) setError(bookingResult.error.message);
     else {
