@@ -8897,6 +8897,22 @@ function App() {
         </a>
 
         <button
+          className="header-search-pill"
+          type="button"
+          aria-label={t.search}
+          onClick={() => {
+            setAppView("explore");
+            navigateToHome("#properties");
+            window.setTimeout(() => document.querySelector(".search-bar input")?.focus(), 100);
+          }}
+        >
+          <span className="header-search-destination">{heroLocation || t.search}</span>
+          <span className="header-search-dates">{heroCheckIn && heroCheckOut ? `${heroCheckIn} – ${heroCheckOut}` : t.search}</span>
+          <span className="header-search-guests">{heroGuests}</span>
+          <span className="header-search-submit" aria-hidden="true">⌕</span>
+        </button>
+
+        <button
           className="mobile-nav-toggle"
           type="button"
           aria-label={mobileNavOpen ? t.closeMenu : t.openMenu}
@@ -9088,6 +9104,37 @@ function App() {
           </div>
         </div>
       </nav>
+
+      {["home", "explore", "hotels"].includes(appView) && !myProfileRoute && publicProfileId === null && propertyRouteId === null && (
+        <nav className="marketplace-category-bar" aria-label={t.categoriesNav}>
+          {[
+            { value: "Apartment", icon: "⌂" },
+            { value: "House", icon: "⌂" },
+            { value: "Villa", icon: "◇" },
+            { value: "Studio", icon: "▣" },
+            { value: "Hotels", icon: "▤" },
+          ].map((category) => (
+            <button
+              key={category.value}
+              type="button"
+              className={`marketplace-category-link${heroPropertyType === category.value ? " is-active" : ""}`}
+              aria-pressed={heroPropertyType === category.value}
+              onClick={() => {
+                setMobileNavOpen(false);
+                if (category.value === "Hotels") {
+                  setAppView("hotels");
+                  navigateToHome("#hotels");
+                } else {
+                  selectPropertyCategory(category.value);
+                }
+              }}
+            >
+              <span aria-hidden="true">{category.icon}</span>
+              <span>{category.value === "Hotels" ? t.hotelsNav : t.propertyTypeNames[category.value]}</span>
+            </button>
+          ))}
+        </nav>
+      )}
 
       <main>
         {myProfileRoute ? (
@@ -11135,6 +11182,30 @@ function App() {
           </div>
         </div>
       </footer>
+
+      <nav className="mobile-bottom-navigation" aria-label={t.homepageShortcuts}>
+        <button type="button" className={appView === "home" && !showFavorites ? "is-active" : ""} onClick={() => {
+          setShowFavorites(false);
+          setAppView("home");
+          navigateToHome("#home");
+        }}>
+          <span aria-hidden="true">⌂</span><small>{t.home}</small>
+        </button>
+        <button type="button" className={appView === "explore" ? "is-active" : ""} onClick={() => {
+          setAppView("explore");
+          navigateToHome("#properties");
+        }}>
+          <span aria-hidden="true">⌕</span><small>{t.explore}</small>
+        </button>
+        <button type="button" className={showFavorites ? "is-active" : ""} onClick={openFavorites}>
+          <span aria-hidden="true">♡</span><small>{t.favorites}</small>
+        </button>
+        <button type="button" className={myProfileRoute ? "is-active" : ""} onClick={() => {
+          if (requireLogin()) openProfileEditor();
+        }}>
+          <span aria-hidden="true">◉</span><small>{t.myProfile}</small>
+        </button>
+      </nav>
 
       {showForm && user && (
         <div
