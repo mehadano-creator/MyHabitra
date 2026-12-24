@@ -10847,20 +10847,6 @@ function App() {
           <a href="#support">{t.supportNav} <span aria-hidden="true">→</span></a>
           <a href="tel:+212663861353" dir="ltr">0663861353</a>
           <a href="mailto:mehadano@gmail.com" dir="ltr">mehadano@gmail.com</a>
-          <div className="footer-social-links" aria-label="Réseaux sociaux LocaHome">
-            <a className="footer-social-link footer-social-instagram" href="https://www.instagram.com/locahome.app/" target="_blank" rel="noopener noreferrer" aria-label="Instagram LocaHome">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1"/></svg><span>Instagram</span><b aria-hidden="true">↗</b>
-            </a>
-            <a className="footer-social-link footer-social-facebook" href="https://www.facebook.com/profile.php?id=61598217500359" target="_blank" rel="noopener noreferrer" aria-label="Facebook LocaHome">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 8h3V4h-3.5C10.5 4 9 5.8 9 9v2H6v4h3v5h4v-5h3.2l.8-4h-4V9c0-.7.3-1 1-1Z"/></svg><span>Facebook</span><b aria-hidden="true">↗</b>
-            </a>
-            <a className="footer-social-link footer-social-tiktok" href="https://www.tiktok.com/@locahome.app" target="_blank" rel="noopener noreferrer" aria-label="TikTok LocaHome">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3h3c.2 2 1.3 3.4 3 4v3.1a9 9 0 0 1-6-2.2v7.2a5.7 5.7 0 1 1-5.7-5.7c.5 0 1 .1 1.4.2v3.2a2.6 2.6 0 1 0 1.3 2.3V3Z"/></svg><span>TikTok</span><b aria-hidden="true">↗</b>
-            </a>
-            <a className="footer-social-link footer-social-x" href="https://x.com/LocaHomeapp" target="_blank" rel="noopener noreferrer" aria-label="X LocaHome">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.9 3H22l-6.8 7.8L23 21h-6.2l-4.9-6.4L6.3 21H3.1l7.3-8.4L2.7 3h6.4l4.4 5.9L18.9 3Zm-1.1 16h1.7L8 4.9H6.2L17.8 19Z"/></svg><span>X</span><b aria-hidden="true">↗</b>
-            </a>
-          </div>
         </div>
         <div className="footer-column footer-legal">
           <h2>{lang === "ar" ? "معلومات قانونية" : lang === "en" ? "Legal" : "Informations légales"}</h2>
@@ -10903,6 +10889,26 @@ function App() {
               <option value="it">Italiano</option>
             </select>
             <span className="language-picker-chevron" aria-hidden="true">⌄</span>
+          </div>
+        </div>
+        <div className="footer-social-bottom">
+          <div className="footer-social-bottom-heading">
+            <strong>{lang === "ar" ? "تابع LocaHome" : lang === "en" ? "Follow LocaHome" : "Suivez LocaHome"}</strong>
+            <span>{lang === "ar" ? "ابقَ على اطلاع بآخر الأخبار والعروض" : lang === "en" ? "Stay connected for news and updates" : "Restez informé de nos actualités et nouveautés"}</span>
+          </div>
+          <div className="footer-social-links" aria-label="Réseaux sociaux LocaHome">
+            <a className="footer-social-link footer-social-instagram" href="https://www.instagram.com/locahome.app/" target="_blank" rel="noopener noreferrer" aria-label="Instagram LocaHome">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1"/></svg><span>Instagram</span><b aria-hidden="true">↗</b>
+            </a>
+            <a className="footer-social-link footer-social-facebook" href="https://www.facebook.com/profile.php?id=61598217500359" target="_blank" rel="noopener noreferrer" aria-label="Facebook LocaHome">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 8h3V4h-3.5C10.5 4 9 5.8 9 9v2H6v4h3v5h4v-5h3.2l.8-4h-4V9c0-.7.3-1 1-1Z"/></svg><span>Facebook</span><b aria-hidden="true">↗</b>
+            </a>
+            <a className="footer-social-link footer-social-tiktok" href="https://www.tiktok.com/@locahome.app" target="_blank" rel="noopener noreferrer" aria-label="TikTok LocaHome">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3h3c.2 2 1.3 3.4 3 4v3.1a9 9 0 0 1-6-2.2v7.2a5.7 5.7 0 1 1-5.7-5.7c.5 0 1 .1 1.4.2v3.2a2.6 2.6 0 1 0 1.3 2.3V3Z"/></svg><span>TikTok</span><b aria-hidden="true">↗</b>
+            </a>
+            <a className="footer-social-link footer-social-x" href="https://x.com/LocaHomeapp" target="_blank" rel="noopener noreferrer" aria-label="X LocaHome">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.9 3H22l-6.8 7.8L23 21h-6.2l-4.9-6.4L6.3 21H3.1l7.3-8.4L2.7 3h6.4l4.4 5.9L18.9 3Zm-1.1 16h1.7L8 4.9H6.2L17.8 19Z"/></svg><span>X</span><b aria-hidden="true">↗</b>
+            </a>
           </div>
         </div>
       </footer>
