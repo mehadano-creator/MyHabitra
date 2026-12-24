@@ -8012,7 +8012,7 @@ body { color: var(--loca-ink); background: #fbfcff; }
 }
 .hero h1 { letter-spacing: -2.8px; line-height: 1.08; }
 .hero-search {
-  border: 1px solid rgba(116,82,213,.14);
+  border: 1px solid rgba(49,198,160,.14);
   border-radius: 22px;
   box-shadow: 0 22px 60px rgba(42,45,91,.10);
 }
@@ -8022,7 +8022,7 @@ body { color: var(--loca-ink); background: #fbfcff; }
 .hero-search-button, .primary {
   border-radius: 13px;
   background: linear-gradient(135deg,#101d2c,#0b1724);
-  box-shadow: 0 8px 20px rgba(116,82,213,.18);
+  box-shadow: 0 8px 20px rgba(49,198,160,.18);
 }
 .primary:hover, .add-nav:hover { background: #0b1724; }
 .secondary { border-radius: 13px; }
@@ -8051,7 +8051,7 @@ body { color: var(--loca-ink); background: #fbfcff; }
 .dashboard-heading h2 { color: #16876b; }
 .modal-backdrop { padding: 16px; backdrop-filter: blur(7px); }
 .modal-card {
-  border: 1px solid rgba(116,82,213,.12);
+  border: 1px solid rgba(49,198,160,.12);
   border-radius: 24px; box-shadow: 0 28px 90px rgba(24,29,56,.22);
 }
 .form-card .modal-body { padding: clamp(20px, 4vw, 34px); }
@@ -8125,7 +8125,7 @@ body { color: var(--loca-ink); background: #fbfcff; }
   background: linear-gradient(135deg, #101d2c, #0b1724);
   color: #fff;
   border: 0;
-  box-shadow: 0 6px 16px rgba(116,82,213,.18);
+  box-shadow: 0 6px 16px rgba(49,198,160,.18);
 }
 .nav-actions .profile-nav:hover { background: #0b1724; }
 .nav-actions .add-nav {
@@ -8145,7 +8145,7 @@ body { color: var(--loca-ink); background: #fbfcff; }
   z-index: -1;
   inset: 0;
   pointer-events: none;
-  background: radial-gradient(ellipse at 95% 0%, rgba(116,82,213,.10), transparent 38%),
+  background: radial-gradient(ellipse at 95% 0%, rgba(49,198,160,.10), transparent 38%),
               radial-gradient(ellipse at 0% 90%, rgba(57,215,176,.13), transparent 34%);
   content: "";
 }
@@ -8158,17 +8158,17 @@ body { color: var(--loca-ink); background: #fbfcff; }
   color: transparent;
 }
 .hero-search {
-  border-color: rgba(116,82,213,.16);
+  border-color: rgba(49,198,160,.16);
   box-shadow: 0 22px 58px rgba(43,45,85,.11);
 }
 .hero-search-fields label { transition: border-color .18s ease, box-shadow .18s ease; }
 .hero-search-fields label:focus-within {
   border-color: #101d2c;
-  box-shadow: 0 0 0 3px rgba(116,82,213,.10);
+  box-shadow: 0 0 0 3px rgba(49,198,160,.10);
 }
 .hero-search-button, button.primary, .primary {
   background: linear-gradient(115deg, #101d2c, #0b1724);
-  box-shadow: 0 8px 20px rgba(116,82,213,.19);
+  box-shadow: 0 8px 20px rgba(49,198,160,.19);
 }
 .hero-search-button:hover, button.primary:hover:not(:disabled), .primary:hover {
   background: linear-gradient(115deg, #6545c4, #4e319f);
@@ -8310,7 +8310,7 @@ body { color: var(--loca-ink); background: #fbfcff; }
   border-radius: 30px;
 }
 .why-card {
-  border: 1px solid rgba(116,82,213,.10);
+  border: 1px solid rgba(49,198,160,.10);
   border-radius: 18px;
   background: rgba(255,255,255,.86);
   box-shadow: 0 8px 22px rgba(35,42,77,.04);
