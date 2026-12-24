@@ -21,13 +21,7 @@
   -moz-osx-font-smoothing: grayscale;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    color: #ffffff;
-    background: #0f1419;
-  }
-}
-
+/* Keep the app canvas consistent regardless of the device color preference. */
 * {
   box-sizing: border-box;
 }
