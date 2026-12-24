@@ -4,14 +4,14 @@
   --brand-turquoise: #31c6a0;
   --brand-white: #ffffff;
   --brand-purple: #101d2c;
-  --brand-purple-light: #baf2df;
+  --brand-purple-light: #31c6a0;
   --brand-purple-dark: #0b1724;
   
   /* Semantic tokens */
   --surface-soft: #f5f8f7;
   --text-muted: #64748b;
   
-  font-family: Inter, "Segoe UI", Arial, sans-serif;
+  font-family: Inter, Manrope, Tajawal, "Segoe UI", Arial, sans-serif;
   color: #101d2c;
   background: #ffffff;
   color-scheme: light;
