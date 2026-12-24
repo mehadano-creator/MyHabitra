@@ -9037,10 +9037,11 @@ function App() {
     });
   }
 
-  const renderNavigation = (navigationId) => (
+  const renderNavigation = (navigationId, isMobile = false) => (
         <div
-          className={`nav-content ${mobileNavOpen ? "open" : ""}`}
+          className={`nav-content ${isMobile && mobileNavOpen ? "open" : ""}`}
           id={navigationId}
+          onClick={isMobile ? () => setMobileNavOpen(false) : undefined}
         >
           <div className="nav-links">
             <a href="/#home" onClick={(event) => {
@@ -9260,7 +9261,7 @@ function App() {
           onClick={() => setMobileNavOpen(false)}
         />
 
-        {renderNavigation("mobile-primary-navigation")}
+        {renderNavigation("mobile-primary-navigation", true)}
 
         </div>,
         document.body
