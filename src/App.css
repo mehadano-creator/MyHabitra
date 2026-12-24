@@ -14792,3 +14792,39 @@ button:disabled { cursor: not-allowed; }
   .property-card, .property-image > img { transition: none !important; }
   .property-card:hover, .property-card:hover .property-image > img { transform: none !important; }
 }
+
+
+/* Mobile navigation interaction fix: keep the inline desktop navigation out
+   of the compact header. The interactive drawer is rendered in the body portal. */
+@media (max-width: 760px) {
+  .app .navbar > .nav-content {
+    display: none !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+  }
+
+  .app .navbar > .mobile-nav-toggle {
+    display: grid !important;
+    min-width: 44px !important;
+    min-height: 44px !important;
+    align-items: center !important;
+    justify-items: center !important;
+    touch-action: manipulation !important;
+  }
+
+  .locahome-mobile-menu-root > .nav-content.open {
+    display: flex !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    pointer-events: auto !important;
+  }
+
+  .locahome-mobile-menu-root .nav-links a,
+  .locahome-mobile-menu-root .nav-links button,
+  .locahome-mobile-menu-root .nav-actions button,
+  .locahome-mobile-menu-root .nav-actions select {
+    min-height: 44px !important;
+    cursor: pointer !important;
+    touch-action: manipulation !important;
+  }
+}
