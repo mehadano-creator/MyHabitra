@@ -14126,3 +14126,89 @@ button:disabled, input:disabled, select:disabled, textarea:disabled {
   .footer-social-links { width: 100%; }
   .footer-social-link { flex: 1 1 calc(50% - 8px); justify-content: center; }
 }
+
+
+/* LocaHome joy pass — repair tablet layout and bring photography back into focus. */
+@media (max-width: 900px) {
+  .app .navbar { position: sticky; top: 0; min-height: 66px; padding: 8px 16px; gap: 10px; }
+  .app .navbar .nav-content { display: none; }
+  .app .navbar .mobile-nav-toggle { display: grid; margin-inline-start: auto; }
+  .app .navbar .nav-content.open {
+    display: flex; position: absolute; top: calc(100% + 1px); inset-inline: 0;
+    z-index: 90; flex-direction: column; align-items: stretch; gap: 14px;
+    padding: 18px; border: 1px solid #E9DDFB; border-radius: 0 0 22px 22px;
+    background: #FFFFFF; box-shadow: 0 18px 36px rgba(56,25,91,.14);
+  }
+  .app .navbar .nav-content.open .nav-links,
+  .app .navbar .nav-content.open .nav-actions { display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 9px; }
+  .app .marketplace-category-bar {
+    justify-content: flex-start; gap: 24px; padding-inline: 18px;
+    overflow-x: auto; scrollbar-width: none;
+  }
+  .app .marketplace-category-bar::-webkit-scrollbar { display: none; }
+  .app .hero { padding: clamp(24px,4vw,42px) clamp(18px,4vw,42px); }
+  .app .hero-layout { grid-template-columns: minmax(0,1.08fr) minmax(220px,.92fr) !important; gap: 22px !important; align-items: center; }
+  .app .hero-content { min-width: 0; }
+  .app .hero-visual { display: block !important; min-height: 100%; max-height: 560px; overflow: hidden; border-radius: 26px; }
+  .app .hero-visual img { display: block; width: 100%; height: 100%; min-height: 430px; max-height: 560px; object-fit: cover; }
+  .app .hero-visual-caption { inset-inline: 12px; bottom: 12px; }
+  .app .category-grid { display: flex !important; gap: 14px !important; overflow-x: auto; padding: 4px 2px 16px; scroll-snap-type: x mandatory; }
+  .app .category-card { flex: 0 0 174px; min-width: 174px; min-height: 150px; scroll-snap-align: start; }
+  .app .category-card :where(h3,strong,p) { overflow-wrap: normal; word-break: normal; }
+}
+@media (max-width: 600px) {
+  .app .hero { padding: 22px 16px 28px; }
+  .app .hero-layout { grid-template-columns: minmax(0,1fr) !important; gap: 18px !important; }
+  .app .hero-visual { order: -1; height: 210px; min-height: 210px; max-height: 210px; border-radius: 22px; }
+  .app .hero-visual img { min-height: 210px; height: 210px; max-height: 210px; object-position: center 54%; }
+  .app .hero-brand-stage { margin-bottom: 8px; }
+  .app .hero-kicker { margin-top: 8px; font-size: 10px; letter-spacing: .12em; }
+  .app .hero-welcome { max-width: 14ch; font-size: clamp(34px,9vw,46px); line-height: 1.02; }
+  .app .hero .description { max-width: 42ch; font-size: 14px; line-height: 1.55; }
+  .app .hero-benefits { display: flex; flex-wrap: wrap; gap: 8px 12px; }
+  .app .hero-search { margin-top: 18px !important; padding: 14px !important; border-radius: 20px !important; }
+  .app .hero-search-fields { grid-template-columns: repeat(2,minmax(0,1fr)) !important; gap: 8px !important; }
+  .app .hero-search-fields > :first-child,
+  .app .hero-search-button { grid-column: 1 / -1 !important; }
+  .app .hero-search-fields > label { min-width: 0; padding: 9px !important; border: 1px solid #E9E4F2 !important; border-radius: 12px !important; }
+  .app .hero-search-fields :where(input,select) { min-width: 0; font-size: 12px !important; }
+  .app .category-grid { display: flex !important; }
+  .app .category-card { flex-basis: 164px; min-width: 164px; }
+}
+@media (max-width: 380px) {
+  .app .hero-search-fields { grid-template-columns: minmax(0,1fr) !important; }
+  .app .hero-search-fields > :first-child,
+  .app .hero-search-button { grid-column: 1 !important; }
+}
+
+/* A warmer, photo-led category rail; each tile keeps its original click target. */
+.app .category-card {
+  position: relative; isolation: isolate; overflow: hidden;
+  min-height: 176px; padding: 16px !important;
+  border: 1px solid #E9E1F5 !important; border-radius: 20px !important;
+  background: linear-gradient(145deg,#F6F0FF,#FFFFFF 72%) !important;
+  box-shadow: 0 8px 22px rgba(68,35,104,.07) !important;
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+.app .category-card::before {
+  content: ""; position: absolute; z-index: -1; inset: 0 0 auto;
+  height: 88px; opacity: .92; background-size: cover; background-position: center;
+  mask-image: linear-gradient(#000 45%,transparent 100%);
+}
+.app .category-card:nth-child(1)::before { background-image: url("https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?w=700&q=82"); }
+.app .category-card:nth-child(2)::before { background-image: url("https://images.unsplash.com/photo-1600047509807-ba8f99d2cdde?w=700&q=82"); }
+.app .category-card:nth-child(3)::before { background-image: url("https://images.unsplash.com/photo-1613490493576-7fde63acd811?w=700&q=82"); }
+.app .category-card:nth-child(4)::before { background-image: url("https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?w=700&q=82"); }
+.app .category-card:hover { transform: translateY(-4px); box-shadow: 0 14px 30px rgba(68,35,104,.13) !important; }
+.app .category-card .category-icon,
+.app .category-card > span:first-child { border-radius: 13px; background: rgba(255,255,255,.92); color: #7C3AED; box-shadow: 0 4px 14px rgba(42,20,65,.08); }
+.app .featured-empty {
+  min-height: 190px; display: grid; place-content: center; justify-items: center;
+  gap: 10px; padding: 28px; border: 1px dashed #CDB8F2 !important;
+  border-radius: 22px !important; background: linear-gradient(135deg,#FBF8FF,#FFF8F3) !important;
+  color: #685879; text-align: center;
+}
+.app .featured-empty > span { display: grid; width: 52px; height: 52px; place-items: center; border-radius: 17px; background: #EEE5FF; color: #7C3AED; font-size: 27px; }
+.app .section-heading h2 { letter-spacing: -.045em; }
+.app .home-trust-strip { background: linear-gradient(110deg,#F5EEFF,#FFF7F0) !important; border: 1px solid #EEE3FA; border-radius: 22px; }
+.app .home-trust-item > span { color: #7C3AED !important; }
