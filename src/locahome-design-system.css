@@ -1,0 +1,179 @@
+/* LocaHome Design System — single visual foundation */
+:root {
+  color-scheme: light;
+  --lh-brand-navy: #101d2c;
+  --lh-brand-navy-2: #1b3041;
+  --lh-brand-mint: #31c6a0;
+  --lh-brand-mint-strong: #168f73;
+  --lh-brand-mint-soft: #eaf8f2;
+  --lh-brand-white: #ffffff;
+  --lh-ink: #172b3b;
+  --lh-muted: #667887;
+  --lh-subtle: #8a9aa5;
+  --lh-line: #e3ebe7;
+  --lh-line-strong: #cbdad3;
+  --lh-canvas: #f6f9f7;
+  --lh-surface: #ffffff;
+  --lh-surface-soft: #f2f7f4;
+  --lh-danger: #c94d58;
+  --lh-warning: #a66a16;
+  --lh-success: #16845f;
+  --lh-radius-xs: 8px;
+  --lh-radius-sm: 12px;
+  --lh-radius-md: 16px;
+  --lh-radius-lg: 22px;
+  --lh-radius-xl: 28px;
+  --lh-shadow-xs: 0 2px 8px rgba(16,29,44,.045);
+  --lh-shadow-sm: 0 6px 18px rgba(16,29,44,.065);
+  --lh-shadow-md: 0 12px 32px rgba(16,29,44,.09);
+  --lh-shadow-lg: 0 22px 58px rgba(16,29,44,.14);
+  --lh-space-1: 4px;
+  --lh-space-2: 8px;
+  --lh-space-3: 12px;
+  --lh-space-4: 16px;
+  --lh-space-5: 20px;
+  --lh-space-6: 24px;
+  --lh-space-8: 32px;
+  --lh-space-10: 40px;
+  --lh-space-12: 48px;
+  --lh-content-width: 1280px;
+  --lh-font-sans: "Manrope", "Tajawal", system-ui, sans-serif;
+  --lh-violet: var(--lh-brand-mint-strong);
+  --lh-violet-2: #087c68;
+  --lh-mint: var(--lh-brand-mint);
+  --lh-text: var(--lh-ink);
+  --lh-muted: var(--lh-muted);
+  --lh-border: var(--lh-line);
+  --lh-paper: var(--lh-canvas);
+}
+html { scroll-behavior: smooth; }
+body, .app {
+  font-family: var(--lh-font-sans) !important;
+  color: var(--lh-ink);
+}
+body { background: var(--lh-canvas); }
+.app {
+  --brand-purple: var(--lh-brand-mint-strong);
+  --brand-purple-light: #72d9bd;
+  --brand-purple-dark: #087c68;
+  --brand-turquoise: var(--lh-brand-mint);
+  --color-primary: var(--lh-brand-mint-strong);
+  --color-primary-hover: #087c68;
+  --color-accent: var(--lh-brand-mint);
+  --color-text: var(--lh-ink);
+  --color-text-muted: var(--lh-muted);
+  background: var(--lh-canvas) !important;
+  color: var(--lh-ink) !important;
+  line-height: 1.55;
+}
+.app :where(h1,h2,h3,h4,h5,h6) {
+  color: var(--lh-brand-navy);
+  font-family: var(--lh-font-sans);
+  line-height: 1.2;
+  letter-spacing: -.025em;
+}
+.app :where(p,small,.muted,.description) { color: var(--lh-muted); }
+.app :where(section,.section-container,.page-container) {
+  scroll-margin-top: 100px;
+}
+.app :where(.section-heading) {
+  margin-block: 0 22px;
+  gap: 8px;
+}
+.app :where(.section-heading h2,.section-heading h3) {
+  font-size: clamp(21px,2.4vw,29px);
+  font-weight: 800;
+  letter-spacing: -.035em;
+}
+.app :where(.property-card,.hotel-card,.dashboard-card,.stat-card,.panel,.form-card,
+.support-center-card,.profile-card,.rental-booking-card,.modal-card,.dialog-card,
+.category-card,.why-card,.home-quick-link) {
+  border: 1px solid var(--lh-line) !important;
+  border-radius: var(--lh-radius-md) !important;
+  box-shadow: var(--lh-shadow-xs);
+}
+.app :where(.property-card,.hotel-card,.dashboard-card,.stat-card,.panel,.form-card,
+.support-center-card,.profile-card,.rental-booking-card,.category-card,.why-card,
+.home-quick-link) {
+  background: var(--lh-surface);
+}
+.app :where(.property-card,.hotel-card,.category-card,.home-quick-link) {
+  transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+}
+@media (hover:hover) {
+  .app :where(.property-card,.hotel-card,.category-card,.home-quick-link):hover {
+    transform: translateY(-3px);
+    border-color: rgba(49,198,160,.48) !important;
+    box-shadow: var(--lh-shadow-md);
+  }
+}
+.app :where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+select,textarea) {
+  min-height: 44px;
+  border: 1px solid var(--lh-line-strong);
+  border-radius: var(--lh-radius-sm);
+  background: #fff;
+  color: var(--lh-ink);
+  font: inherit;
+  box-shadow: none;
+  transition: border-color .16s ease, box-shadow .16s ease, background .16s ease;
+}
+.app textarea { min-height: 112px; }
+.app :where(input,select,textarea)::placeholder { color: #91a0a9; }
+.app :where(input,select,textarea):focus {
+  border-color: var(--lh-brand-mint-strong) !important;
+  outline: none !important;
+  box-shadow: 0 0 0 3px rgba(49,198,160,.15) !important;
+}
+.app :where(button,.btn,[role="button"]) {
+  font-family: var(--lh-font-sans);
+  transition: background .18s ease, color .18s ease, border-color .18s ease,
+    box-shadow .18s ease, transform .18s ease;
+}
+.app :where(button:focus-visible,a:focus-visible,[role="button"]:focus-visible) {
+  outline: 3px solid rgba(49,198,160,.5);
+  outline-offset: 3px;
+}
+.app :where(.btn-primary,.primary-button,.submit-button,.hero-search-button,
+button[type="submit"]) {
+  border-color: transparent;
+  background: linear-gradient(110deg,var(--lh-brand-mint-strong),#087c68);
+  color: #fff;
+  box-shadow: 0 6px 16px rgba(8,124,104,.18);
+}
+.app :where(.btn-primary,.primary-button,.submit-button,.hero-search-button,
+button[type="submit"]):hover {
+  filter: brightness(.96);
+  box-shadow: 0 9px 22px rgba(8,124,104,.24);
+}
+.app :where(.badge,.status-badge,.property-badges .badge,.hotel-badge) {
+  border-radius: 999px;
+}
+.app :where(.modal-card,.dialog-card) {
+  border-color: rgba(255,255,255,.8) !important;
+  border-radius: var(--lh-radius-lg) !important;
+  box-shadow: var(--lh-shadow-lg) !important;
+}
+.app :where(hr,.divider) { border-color: var(--lh-line); }
+.app :where(.empty-state,.empty-message,.placeholder-state) {
+  color: var(--lh-muted);
+}
+.app :where(.navbar) { font-family: var(--lh-font-sans); }
+.app :where(.footer) { background-color: var(--lh-brand-navy); }
+[dir="rtl"] .app { font-family: "Tajawal","Manrope",system-ui,sans-serif !important; }
+[dir="rtl"] .app :where(h1,h2,h3,h4,h5,h6) { letter-spacing: 0; }
+@media (max-width: 760px) {
+  .app :where(.section-heading) { margin-bottom: 16px; }
+  .app :where(.property-card,.hotel-card,.dashboard-card,.stat-card,.panel,
+  .form-card,.support-center-card,.profile-card,.rental-booking-card) {
+    border-radius: var(--lh-radius-sm) !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .app *, .app *::before, .app *::after {
+    scroll-behavior: auto !important;
+    transition-duration: .01ms !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
