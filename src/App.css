@@ -13137,3 +13137,7 @@ body { color: var(--lh-ink); }
   .app .hero-search-button { grid-column: 1 !important; }
   .app .hero-search-fields > label { min-height: 58px !important; }
 }
+
+/* Ensure the hero photo sits above the hero background and below its text. */
+.app .hero-visual { z-index: 0 !important; }
+.app .hero-content { position: relative !important; z-index: 1 !important; }
