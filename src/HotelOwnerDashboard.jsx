@@ -142,11 +142,7 @@ export default function HotelOwnerDashboard({ supabase, user, lang = "fr", baseT
       return;
     }
     setLoading(true);
-    const { data, error: loadError } = await supabase
-      .from("hotels")
-      .select("*, hotel_room_types(*), hotel_rooms(*)")
-      .eq("owner_id", user.id)
-      .order("created_at", { ascending: true });
+    const { data, error: loadError } = await supabase.rpc("get_my_hotel_dashboard");
     if (loadError) {
       setError(loadError.message);
       setHotel(null);
@@ -201,11 +197,7 @@ export default function HotelOwnerDashboard({ supabase, user, lang = "fr", baseT
       try {
         // Never leave the hotel workspace stuck on an empty loading panel if
         // the hotel tables are unavailable or the network request stalls.
-        const hotelRequest = supabase
-          .from("hotels")
-          .select("*, hotel_room_types(*), hotel_rooms(*)")
-          .eq("owner_id", user.id)
-          .order("created_at", { ascending: true });
+        const hotelRequest = supabase.rpc("get_my_hotel_dashboard");
         let timeoutId;
         const timeout = new Promise((resolve) => {
           timeoutId = window.setTimeout(() => resolve({
@@ -325,7 +317,7 @@ export default function HotelOwnerDashboard({ supabase, user, lang = "fr", baseT
     setError("");
     setNotice("");
     try {
-      const { data, error: updateError } = await supabase
+      const { error: updateError } = await supabase
         .from("hotels")
         .update({
           name: hotelEditDraft.name.trim(),
@@ -343,12 +335,9 @@ export default function HotelOwnerDashboard({ supabase, user, lang = "fr", baseT
           metadata: detailsToMetadata(hotelDetailsDraft, hotel.metadata || {})
         })
         .eq("id", hotel.id)
-        .eq("owner_id", user.id)
-        .select("*")
-        .single();
+        .eq("owner_id", user.id);
       if (updateError) throw updateError;
-      setHotel((current) => ({ ...current, ...data }));
-      setHotels((current) => current.map((item) => item.id === data.id ? { ...item, ...data } : item));
+      await refreshHotel(hotel.id);
       setEditingHotel(false);
       setNotice(lang === "ar" ? "تم تحديث المنشور بنجاح." : lang === "fr" ? "Annonce mise à jour." : "Listing updated.");
     } catch (err) {
@@ -385,15 +374,13 @@ export default function HotelOwnerDashboard({ supabase, user, lang = "fr", baseT
       const value = publicData.publicUrl;
       const metadata = hotel.metadata && typeof hotel.metadata === "object" ? hotel.metadata : {};
       const photos = Array.isArray(metadata.photos) ? metadata.photos : [];
-      const { data, error: updateError } = await supabase
+      const { error: updateError } = await supabase
         .from("hotels")
         .update({ metadata: { ...metadata, photos: [...photos, value], main_image_url: metadata.main_image_url || value } })
         .eq("id", hotel.id)
-        .eq("owner_id", user.id)
-        .select("*")
-        .single();
+        .eq("owner_id", user.id);
       if (updateError) throw updateError;
-      setHotel((current) => ({ ...current, ...data }));
+      await refreshHotel(hotel.id);
       setNotice(lang === "ar" ? "تمت إضافة الصورة." : lang === "fr" ? "Photo ajoutée." : "Photo added.");
     } catch (err) {
       setError(err?.message || "Could not add photo.");
@@ -410,15 +397,13 @@ export default function HotelOwnerDashboard({ supabase, user, lang = "fr", baseT
     setSaving(true);
     setError("");
     try {
-      const { data, error: updateError } = await supabase
+      const { error: updateError } = await supabase
         .from("hotels")
         .update({ metadata: { ...metadata, photos, main_image_url: nextMain } })
         .eq("id", hotel.id)
-        .eq("owner_id", user.id)
-        .select("*")
-        .single();
+        .eq("owner_id", user.id);
       if (updateError) throw updateError;
-      setHotel((current) => ({ ...current, ...data }));
+      await refreshHotel(hotel.id);
       setNotice(lang === "ar" ? "تم حذف الصورة من المنشور." : lang === "fr" ? "Photo retirée de l'annonce." : "Photo removed from listing.");
     } catch (err) {
       setError(err?.message || "Could not remove photo.");
