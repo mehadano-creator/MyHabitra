@@ -15115,3 +15115,86 @@ button:disabled { cursor: not-allowed; }
     margin-inline-start: auto !important;
   }
 }
+
+/* Final mobile navigation quality pass: predictable spacing, close control and keyboard focus. */
+@media (max-width: 760px) {
+  .locahome-mobile-menu-root > .nav-content.open {
+    z-index: 2 !important;
+    gap: 12px !important;
+    padding: 16px !important;
+  }
+
+  .locahome-mobile-menu-root .mobile-menu-close {
+    display: flex !important;
+    width: 100% !important;
+    min-height: 44px !important;
+    align-items: center !important;
+    justify-content: flex-end !important;
+    gap: 9px !important;
+    padding: 4px 2px 10px !important;
+    border: 0 !important;
+    border-bottom: 1px solid rgba(255,255,255,.16) !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    color: #fff !important;
+    font-size: 13px !important;
+    font-weight: 700 !important;
+    cursor: pointer !important;
+    touch-action: manipulation !important;
+  }
+
+  .locahome-mobile-menu-root .mobile-menu-close > span:first-child {
+    display: inline-grid !important;
+    width: 30px !important;
+    height: 30px !important;
+    place-items: center !important;
+    border: 1px solid rgba(49,198,160,.4) !important;
+    border-radius: 50% !important;
+    color: #70e2c1 !important;
+    font-size: 22px !important;
+    line-height: 1 !important;
+  }
+
+  .locahome-mobile-menu-root .nav-links,
+  .locahome-mobile-menu-root .nav-actions {
+    gap: 8px !important;
+  }
+
+  .locahome-mobile-menu-root .nav-actions .language-picker-nav {
+    width: min(100%, 260px) !important;
+    max-width: 100% !important;
+    min-height: 48px !important;
+    justify-self: center !important;
+    margin-inline: auto !important;
+  }
+
+  .locahome-mobile-menu-root .nav-actions .language-picker-nav .language-select {
+    text-overflow: ellipsis !important;
+  }
+
+  .locahome-mobile-menu-root .nav-actions button {
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 48px !important;
+  }
+
+  .locahome-mobile-menu-root :where(a, button, select):focus-visible {
+    outline: 3px solid #70e2c1 !important;
+    outline-offset: 2px !important;
+  }
+
+  .locahome-mobile-menu-root .nav-actions .inbox-nav-icon {
+    flex: 0 0 28px !important;
+    width: 28px !important;
+    text-align: center !important;
+  }
+
+  .locahome-mobile-menu-root .nav-actions .inbox-nav-label {
+    min-width: 0 !important;
+    overflow-wrap: anywhere !important;
+  }
+}
+
+@media (min-width: 761px) {
+  .mobile-menu-close { display: none !important; }
+}
