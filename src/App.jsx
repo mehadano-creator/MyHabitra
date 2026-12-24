@@ -4287,7 +4287,7 @@ function PropertyCard({
         </div>
         <div className="property-card-location">
           <span aria-hidden="true">⌖</span>
-          <span>{[property.city, countryName].filter(Boolean).join(", ") || t.locationNotSpecified}</span>
+          <span>{[property.city, countryName].filter(Boolean).join(", ") || ""}</span>
           {property.is_verified && (
             <span className="property-card-verified" title={t.propertyVerified} aria-label={t.propertyVerified}>✓</span>
           )}
