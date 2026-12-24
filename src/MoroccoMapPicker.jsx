@@ -98,7 +98,7 @@ export default function MoroccoMapPicker({ value, onChange, lang = "fr", country
         setTimeout(() => map.invalidateSize(), 100);
       }
     };
-    load().catch(() => setError(ar ? "تعذر تحميل الخريطة. تحقق من الاتصال بالإنترنت." : lang === "en" ? "Map could not load. Check your internet connection." : "La carte n’a pas pu être chargée. Vérifiez votre connexion."));
+    load().catch(() => setError(copy.mapError));
     return () => {
       cancelled = true;
       if (mapRef.current) {
