@@ -447,6 +447,18 @@ const translations = {
     calculatedAge: "Âge calculé",
     nationalId: "Numéro de la carte nationale",
     privateDetailsNote: "Ces informations restent privées et ne sont visibles que par vous.",
+    bankDetailsTitle: "Compte bancaire pour recevoir vos revenus",
+    bankAccountHolder: "Titulaire du compte",
+    bankName: "Nom de la banque",
+    bankCountry: "Pays de la banque",
+    bankRib: "RIB marocain (24 chiffres)",
+    bankIban: "IBAN",
+    bankSwift: "SWIFT / BIC (facultatif)",
+    bankDetailsHint: "Ces coordonnées sont privées. Elles ne sont utilisées que pour préparer les versements après vérification.",
+    bankDetailsIncomplete: "Pour enregistrer un compte bancaire, renseignez le titulaire, la banque, le pays et un RIB ou IBAN.",
+    invalidMoroccanRib: "Le RIB marocain doit contenir exactement 24 chiffres.",
+    invalidIban: "L’IBAN saisi est invalide. Vérifiez sa longueur et sa clé de contrôle.",
+    invalidSwift: "Le code SWIFT/BIC doit contenir 8 ou 11 lettres et chiffres.",
     phone: "Téléphone",
     country: "Pays",
     morocco: "Maroc",
@@ -1000,6 +1012,18 @@ const translations = {
     calculatedAge: "Calculated age",
     nationalId: "National ID number",
     privateDetailsNote: "These details are private and visible only to you.",
+    bankDetailsTitle: "Bank account for receiving payouts",
+    bankAccountHolder: "Account holder",
+    bankName: "Bank name",
+    bankCountry: "Bank country",
+    bankRib: "Moroccan RIB (24 digits)",
+    bankIban: "IBAN",
+    bankSwift: "SWIFT / BIC (optional)",
+    bankDetailsHint: "These details are private. They are only used to prepare payouts after verification.",
+    bankDetailsIncomplete: "To save a bank account, enter the account holder, bank, country, and either a RIB or IBAN.",
+    invalidMoroccanRib: "A Moroccan RIB must contain exactly 24 digits.",
+    invalidIban: "The IBAN is invalid. Check its length and checksum.",
+    invalidSwift: "The SWIFT/BIC code must contain 8 or 11 letters and digits.",
     phone: "Phone",
     country: "Country",
     morocco: "Morocco",
@@ -1551,6 +1575,18 @@ const translations = {
     calculatedAge: "العمر المحسوب",
     nationalId: "رقم البطاقة الوطنية",
     privateDetailsNote: "هذه المعلومات خاصة ولا تظهر إلا لك.",
+    bankDetailsTitle: "الحساب البنكي لاستلام الأرباح",
+    bankAccountHolder: "صاحب الحساب",
+    bankName: "اسم البنك",
+    bankCountry: "بلد البنك",
+    bankRib: "RIB المغربي (24 رقماً)",
+    bankIban: "IBAN",
+    bankSwift: "رمز SWIFT / BIC (اختياري)",
+    bankDetailsHint: "هذه المعلومات خاصة، وتُستخدم فقط لإعداد التحويلات بعد التحقق.",
+    bankDetailsIncomplete: "لحفظ الحساب البنكي، أدخل اسم صاحب الحساب والبنك والبلد ورقم RIB أو IBAN.",
+    invalidMoroccanRib: "يجب أن يتكون RIB المغربي من 24 رقماً بالضبط.",
+    invalidIban: "رقم IBAN غير صالح. تحقق من الطول ورمز التحقق.",
+    invalidSwift: "يجب أن يتكون رمز SWIFT/BIC من 8 أو 11 حرفاً ورقماً.",
     phone: "الهاتف",
     country: "البلد",
     morocco: "المغرب",
@@ -5220,7 +5256,7 @@ function App() {
   const [conversationProfilesError, setConversationProfilesError] = useState("");
   const [profile, setProfile] = useState(null);
   const [profileDraft, setProfileDraft] = useState(emptyProfile);
-  const [privateProfileDraft, setPrivateProfileDraft] = useState({ birth_year: "", age: "", national_id_number: "" });
+  const [privateProfileDraft, setPrivateProfileDraft] = useState({ birth_year: "", age: "", national_id_number: "", bank_account_holder: "", bank_name: "", bank_country: "", bank_rib: "", bank_iban: "", bank_swift: "" });
   const [profileLoading, setProfileLoading] = useState(false);
   const [profileSaving, setProfileSaving] = useState(false);
   const [profileEditing, setProfileEditing] = useState(false);
@@ -5655,13 +5691,13 @@ function App() {
         // Private identity details are optional and must never block the main profile.
         const { data: privateData, error: privateError } = await supabase
           .from("profile_private_details")
-          .select("age, national_id_number")
+          .select("age, birth_year, national_id_number, bank_account_holder, bank_name, bank_country, bank_rib, bank_iban, bank_swift")
           .eq("user_id", userId)
           .maybeSingle();
         if (active) {
           if (privateError) {
             console.warn("Private profile details could not be loaded:", privateError.message);
-            setPrivateProfileDraft({ age: "", national_id_number: "" });
+            setPrivateProfileDraft({ birth_year: "", age: "", national_id_number: "", bank_account_holder: "", bank_name: "", bank_country: "", bank_rib: "", bank_iban: "", bank_swift: "" });
           } else {
             const birthYear = privateData?.birth_year == null
               ? (privateData?.age == null ? "" : String(new Date().getFullYear() - Number(privateData.age)))
@@ -5669,7 +5705,13 @@ function App() {
             setPrivateProfileDraft({
               birth_year: birthYear,
               age: birthYear ? String(new Date().getFullYear() - Number(birthYear)) : "",
-              national_id_number: privateData?.national_id_number || ""
+              national_id_number: privateData?.national_id_number || "",
+              bank_account_holder: privateData?.bank_account_holder || "",
+              bank_name: privateData?.bank_name || "",
+              bank_country: privateData?.bank_country || "",
+              bank_rib: privateData?.bank_rib || "",
+              bank_iban: privateData?.bank_iban || "",
+              bank_swift: privateData?.bank_swift || ""
             });
           }
         }
@@ -7008,6 +7050,54 @@ function App() {
                         />
                       </div>
                     </div>
+                    {profileDraft.roles.includes("owner") && (
+                      <fieldset className="profile-role-list profile-bank-section">
+                        <legend>{t.bankDetailsTitle}</legend>
+                        <p className="profile-role-hint">{t.bankDetailsHint}</p>
+                        <div className="form-row">
+                          <div>
+                            <label htmlFor="profile-bank-holder">{t.bankAccountHolder}</label>
+                            <input id="profile-bank-holder" type="text" autoComplete="name" maxLength="120"
+                              value={privateProfileDraft.bank_account_holder}
+                              onChange={(e) => setPrivateProfileDraft((current) => ({ ...current, bank_account_holder: e.target.value }))} />
+                          </div>
+                          <div>
+                            <label htmlFor="profile-bank-name">{t.bankName}</label>
+                            <input id="profile-bank-name" type="text" autoComplete="off" maxLength="120"
+                              value={privateProfileDraft.bank_name}
+                              onChange={(e) => setPrivateProfileDraft((current) => ({ ...current, bank_name: e.target.value }))} />
+                          </div>
+                        </div>
+                        <div className="form-row">
+                          <div>
+                            <label htmlFor="profile-bank-country">{t.bankCountry}</label>
+                            <input id="profile-bank-country" type="text" autoComplete="country-name" maxLength="80"
+                              value={privateProfileDraft.bank_country}
+                              onChange={(e) => setPrivateProfileDraft((current) => ({ ...current, bank_country: e.target.value }))} />
+                          </div>
+                          <div>
+                            <label htmlFor="profile-bank-rib">{t.bankRib}</label>
+                            <input id="profile-bank-rib" type="text" inputMode="numeric" autoComplete="off" maxLength="32"
+                              value={privateProfileDraft.bank_rib}
+                              onChange={(e) => setPrivateProfileDraft((current) => ({ ...current, bank_rib: e.target.value }))} />
+                          </div>
+                        </div>
+                        <div className="form-row">
+                          <div>
+                            <label htmlFor="profile-bank-iban">{t.bankIban}</label>
+                            <input id="profile-bank-iban" type="text" autoComplete="off" maxLength="34"
+                              value={privateProfileDraft.bank_iban}
+                              onChange={(e) => setPrivateProfileDraft((current) => ({ ...current, bank_iban: e.target.value }))} />
+                          </div>
+                          <div>
+                            <label htmlFor="profile-bank-swift">{t.bankSwift}</label>
+                            <input id="profile-bank-swift" type="text" autoComplete="off" maxLength="11"
+                              value={privateProfileDraft.bank_swift}
+                              onChange={(e) => setPrivateProfileDraft((current) => ({ ...current, bank_swift: e.target.value.toUpperCase() }))} />
+                          </div>
+                        </div>
+                      </fieldset>
+                    )}
                     <p className="profile-role-hint">{t.privateDetailsNote}</p>
 
                     <label htmlFor="profile-city">{t.city}</label>
@@ -7174,12 +7264,60 @@ function App() {
 
       const birthYear = privateProfileDraft.birth_year === "" ? null : Number(privateProfileDraft.birth_year);
       const calculatedAge = birthYear === null ? null : new Date().getFullYear() - birthYear;
+      const normalizedRib = privateProfileDraft.bank_rib.replace(/\s+/g, "");
+      const normalizedIban = privateProfileDraft.bank_iban.replace(/\s+/g, "").toUpperCase();
+      const normalizedSwift = privateProfileDraft.bank_swift.replace(/\s+/g, "").toUpperCase();
+      const bankFieldsEntered = [
+        privateProfileDraft.bank_account_holder,
+        privateProfileDraft.bank_name,
+        privateProfileDraft.bank_country,
+        normalizedRib,
+        normalizedIban,
+        normalizedSwift
+      ].some((value) => String(value || "").trim());
+      if (bankFieldsEntered && (
+        !privateProfileDraft.bank_account_holder.trim()
+        || !privateProfileDraft.bank_name.trim()
+        || !privateProfileDraft.bank_country.trim()
+        || (!normalizedRib && !normalizedIban)
+      )) {
+        throw new Error(t.bankDetailsIncomplete);
+      }
+      if (normalizedRib && !/^\d{24}$/.test(normalizedRib)) {
+        throw new Error(t.invalidMoroccanRib);
+      }
+      const isValidIban = (value) => {
+        if (!/^[A-Z]{2}\d{2}[A-Z0-9]{11,30}$/.test(value)) return false;
+        const rearranged = value.slice(4) + value.slice(0, 4);
+        let remainder = 0;
+        for (const character of rearranged) {
+          const expanded = /[A-Z]/.test(character)
+            ? String(character.charCodeAt(0) - 55)
+            : character;
+          for (const digit of expanded) {
+            remainder = (remainder * 10 + Number(digit)) % 97;
+          }
+        }
+        return remainder === 1;
+      };
+      if (normalizedIban && !isValidIban(normalizedIban)) {
+        throw new Error(t.invalidIban);
+      }
+      if (normalizedSwift && !/^[A-Z0-9]{8}([A-Z0-9]{3})?$/.test(normalizedSwift)) {
+        throw new Error(t.invalidSwift);
+      }
       const privateDetails = {
         user_id: user.id,
         birth_year: birthYear,
         // Keep the legacy age value in sync for existing verification checks.
         age: calculatedAge,
         national_id_number: privateProfileDraft.national_id_number.trim() || null,
+        bank_account_holder: privateProfileDraft.bank_account_holder.trim() || null,
+        bank_name: privateProfileDraft.bank_name.trim() || null,
+        bank_country: privateProfileDraft.bank_country.trim() || null,
+        bank_rib: normalizedRib || null,
+        bank_iban: normalizedIban || null,
+        bank_swift: normalizedSwift || null,
         updated_at: new Date().toISOString()
       };
       if (birthYear !== null && (
