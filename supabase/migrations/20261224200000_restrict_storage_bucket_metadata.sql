@@ -1,6 +1,9 @@
--- The client uses known bucket IDs through the Storage API; it does not need
--- direct SQL privileges on bucket configuration. Keep bucket administration private.
+-- Bucket configuration is managed by Supabase/server-side administration.
+-- Client apps use known bucket IDs through the Storage API and need no direct
+-- SQL access to storage.buckets.
+SET ROLE supabase_storage_admin;
 REVOKE ALL ON TABLE storage.buckets FROM PUBLIC, anon, authenticated;
+RESET ROLE;
 
 DO $$
 BEGIN
