@@ -4127,6 +4127,19 @@ function getPropertyImageUrls(property) {
     }))];
 }
 
+async function attachPublicMapCoordinates(supabase, properties = []) {
+  const rows = Array.isArray(properties) ? properties : [];
+  const ids = rows.map((item) => Number(item.id)).filter((id) => Number.isSafeInteger(id) && id > 0);
+  if (!supabase || ids.length === 0) return rows.map((item) => ({ ...item, latitude: null, longitude: null }));
+  const { data, error } = await supabase.rpc("get_public_property_map_points", { p_property_ids: ids });
+  if (error) throw error;
+  const points = new Map((data || []).map((point) => [String(point.property_id), point]));
+  return rows.map((item) => {
+    const point = points.get(String(item.id));
+    return { ...item, latitude: point?.latitude ?? null, longitude: point?.longitude ?? null };
+  });
+}
+
 function getVerifiedCoordinates(property) {
   if (property?.location_verified !== true) return null;
   if (
@@ -5454,7 +5467,7 @@ function App() {
         console.debug("Properties loaded, count:", data?.length, "error:", error?.message);
         if (error) throw error;
 
-        const initialProperties = data || [];
+        const initialProperties = await attachPublicMapCoordinates(supabase, data || []);
         const activeProperties = initialProperties.filter((property) => !property.owner_archived_at);
         console.debug("Setting live properties, count:", activeProperties.length);
         setLiveProperties(activeProperties);
@@ -5629,7 +5642,7 @@ function App() {
         let query = supabase
           .from("properties")
           .select(
-            "id, title, city, country, latitude, longitude, property_type, type, rental_period, availability_status, availability_start, availability_end, check_in_time, check_out_time, price, area, bedrooms, bathrooms, currency, image, description, owner_id, created_at",
+            "id, title, city, country, location_verified, property_type, type, rental_period, availability_status, availability_start, availability_end, check_in_time, check_out_time, price, area, bedrooms, bathrooms, currency, image, description, owner_id, created_at",
             { count: "exact" }
           )
           .is("owner_archived_at", null);
@@ -5706,8 +5719,10 @@ function App() {
         const { data, count, error } = await query;
         if (error) throw error;
         if (!active) return;
+        const mappedResults = await attachPublicMapCoordinates(supabase, data || []);
+        if (!active) return;
 
-        setSearchResults(data || []);
+        setSearchResults(mappedResults);
         setSearchResultCount(count ?? data?.length ?? 0);
       } catch (error) {
         if (!active) return;
