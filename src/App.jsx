@@ -10068,7 +10068,6 @@ function App() {
                 </button>
                 <button type="button" onClick={() => openDashboardPage("manage-bookings", "bookings")}><span aria-hidden="true">▤</span>{t.myBookings}</button>
                 {canManageListings && <button type="button" onClick={() => openDashboardPage("manage-requests", "booking-requests")}><span aria-hidden="true">↗</span>{t.bookingRequests}</button>}
-                {canManageListings && <a href="#booking-requests" onClick={(event) => { event.preventDefault(); openDashboardPage("manage-requests", "booking-requests"); }}><span aria-hidden="true">↗</span>{t.bookingRequests}</a>}
                 {(canManageListings || canRequestRentalBookings) && <a href="#stays" onClick={(event) => { event.preventDefault(); openDashboardPage("manage-stays", "stays"); }}><span aria-hidden="true">◷</span>{t.upcomingAndActive}</a>}
                 <button type="button" onClick={() => openDashboardPage("manage-history", "booking-history")}>
                   <span aria-hidden="true">▤</span>{t.bookingHistory}
