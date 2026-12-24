@@ -6223,7 +6223,7 @@ function App() {
 
     async function loadBookings() {
       try {
-        const [tenantResult, ownerResult] = await Promise.all([
+        const [tenantSettled, ownerSettled] = await Promise.allSettled([
           supabase
             .from("rental_bookings")
             .select("id, property_id, tenant_id, conversation_id, check_in, check_out, rental_period, unit_price, total_price, currency, request_message, status, created_at, updated_at")
@@ -6232,7 +6232,14 @@ function App() {
           supabase.rpc("get_owner_rental_bookings")
         ]);
 
+        // The renter's list is the primary view. A rejected host-side RPC
+        // (including a network-level rejection) must not cancel its result.
+        if (tenantSettled.status === "rejected") throw tenantSettled.reason;
+        const tenantResult = tenantSettled.value;
         if (tenantResult.error) throw tenantResult.error;
+        const ownerResult = ownerSettled.status === "fulfilled"
+          ? ownerSettled.value
+          : { data: null, error: ownerSettled.reason || new Error("Owner reservations could not be loaded.") };
         if (!active) return;
 
         // Keep the renter's own reservations independent from host-side
