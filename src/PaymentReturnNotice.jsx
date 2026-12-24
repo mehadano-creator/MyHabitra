@@ -15,6 +15,27 @@ function copyFor(lang) {
     failed: "The payment was not completed. You can try again from your bookings.",
     error: "Payment status could not be verified yet. Refresh in a moment."
   };
+  if (lang === "de") return {
+    checking: "Zahlungsstatus wird beim Anbieter geprüft…",
+    paid: "Die Zahlung wurde erfolgreich bestätigt.",
+    pending: "Sie sind vom Zahlungsvorgang zurückgekehrt. Die endgültige Zahlungsbestätigung steht noch aus.",
+    failed: "Die Zahlung wurde nicht abgeschlossen. Sie können es unter Ihren Buchungen erneut versuchen.",
+    error: "Der Zahlungsstatus konnte noch nicht überprüft werden. Aktualisieren Sie die Seite in Kürze."
+  };
+  if (lang === "es") return {
+    checking: "Comprobando el estado del pago con el proveedor…",
+    paid: "El pago se ha confirmado correctamente.",
+    pending: "Has vuelto del proceso de pago. La confirmación definitiva todavía está pendiente.",
+    failed: "El pago no se ha completado. Puedes volver a intentarlo desde tus reservas.",
+    error: "Todavía no se pudo verificar el estado del pago. Actualiza la página dentro de un momento."
+  };
+  if (lang === "it") return {
+    checking: "Verifica dello stato del pagamento con il fornitore…",
+    paid: "Pagamento confermato correttamente.",
+    pending: "Sei tornato dalla procedura di pagamento. La conferma definitiva è ancora in attesa.",
+    failed: "Il pagamento non è stato completato. Puoi riprovare dalle tue prenotazioni.",
+    error: "Non è ancora stato possibile verificare lo stato del pagamento. Aggiorna tra poco."
+  };
   return {
     checking: "Vérification du paiement auprès du prestataire…",
     paid: "Le paiement a été confirmé.",
