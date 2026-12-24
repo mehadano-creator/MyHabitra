@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { hotelTranslations } from "./hotelTranslations.js";
+import BookingPaymentButton from "./BookingPaymentButton.jsx";
 
 function localDateString() {
   const now = new Date();
@@ -119,6 +120,16 @@ export default function HotelGuestBookings({ supabase, user, lang = "fr", compac
                     <p>{booking.check_in} → {booking.check_out} · {booking.num_rooms} {t.rooms || "rooms"} · {booking.num_adults} {t.guests || "guests"}</p>
                     <small>{booking.total_price} {booking.currency} · {(t.bookingStatusLabels?.[booking.status] || booking.status)}</small>
                   </div>
+                  {booking.status === "accepted" && (
+                    <BookingPaymentButton
+                      supabase={supabase}
+                      bookingType="hotel"
+                      bookingId={booking.id}
+                      status={booking.status}
+                      currency={booking.currency}
+                      lang={lang}
+                    />
+                  )}
                   {(booking.status === "pending" || booking.status === "accepted") && (
                     <button type="button" className="secondary" disabled={busyId === booking.id} onClick={() => cancelBooking(booking.id)}>
                       {busyId === booking.id ? (t.processing || "Processing...") : (t.cancel || "Cancel")}
