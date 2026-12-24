@@ -7290,6 +7290,65 @@ function App() {
       }
     }
 
+    // Validate private profile data before writing the public profile.
+    // This prevents a rejected birth year or bank detail from leaving a partial save.
+    const birthYearInput = privateProfileDraft.birth_year.trim();
+    const birthYearValue = birthYearInput === "" ? null : Number(birthYearInput);
+    const ageValue = birthYearValue === null ? null : new Date().getFullYear() - birthYearValue;
+    if (birthYearValue !== null && (
+      !Number.isInteger(birthYearValue)
+      || birthYearValue < Math.max(1900, new Date().getFullYear() - 120)
+      || ageValue < 18
+    )) {
+      setProfileMessage(t.profileSaveError + t.ageRangeValidation);
+      return;
+    }
+
+    const earlyRib = privateProfileDraft.bank_rib.replace(/\\s+/g, "");
+    const earlyIban = privateProfileDraft.bank_iban.replace(/\\s+/g, "").toUpperCase();
+    const earlySwift = privateProfileDraft.bank_swift.replace(/\\s+/g, "").toUpperCase();
+    const earlyBankFieldsEntered = [
+      privateProfileDraft.bank_account_holder,
+      privateProfileDraft.bank_name,
+      privateProfileDraft.bank_country,
+      earlyRib,
+      earlyIban,
+      earlySwift
+    ].some((value) => String(value || "").trim());
+    if (earlyBankFieldsEntered && (
+      !privateProfileDraft.bank_account_holder.trim()
+      || !privateProfileDraft.bank_name.trim()
+      || !privateProfileDraft.bank_country.trim()
+      || (!earlyRib && !earlyIban)
+    )) {
+      setProfileMessage(t.profileSaveError + t.bankDetailsIncomplete);
+      return;
+    }
+    if (earlyRib && !/^\\d{24}$/.test(earlyRib)) {
+      setProfileMessage(t.profileSaveError + t.invalidMoroccanRib);
+      return;
+    }
+    const earlyIbanValid = (value) => {
+      if (!/^[A-Z]{2}\\d{2}[A-Z0-9]{11,30}$/.test(value)) return false;
+      const rearranged = value.slice(4) + value.slice(0, 4);
+      let remainder = 0;
+      for (const character of rearranged) {
+        const expanded = /[A-Z]/.test(character)
+          ? String(character.charCodeAt(0) - 55)
+          : character;
+        for (const digit of expanded) remainder = (remainder * 10 + Number(digit)) % 97;
+      }
+      return remainder === 1;
+    };
+    if (earlyIban && !earlyIbanValid(earlyIban)) {
+      setProfileMessage(t.profileSaveError + t.invalidIban);
+      return;
+    }
+    if (earlySwift && !/^[A-Z0-9]{8}([A-Z0-9]{3})?$/.test(earlySwift)) {
+      setProfileMessage(t.profileSaveError + t.invalidSwift);
+      return;
+    }
+
     setProfileSaving(true);
     setProfileMessage("");
 
