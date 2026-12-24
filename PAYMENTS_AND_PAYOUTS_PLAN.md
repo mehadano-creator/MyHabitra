@@ -8,7 +8,7 @@ The Supabase production database now contains a server-managed payment ledger fo
 - `payment_webhook_events`: provider event inbox with a unique provider/event key for replay-safe processing.
 - `payment_refunds`: full/partial refund ledger with a database guard that prevents cumulative refunds exceeding the captured amount.
 - `host_payment_accounts`: host onboarding and payout-account status, private to server-side functions.
-- `platform_commission_rules`: per-country / booking-type / currency commission rules. No active rule is seeded.
+- `platform_commission_rules`: per-country / booking-type / currency commission rules. Morocco rental and hotel bookings currently have an active 8% (800 bps) rule in MAD; other markets must be configured and approved separately.
 - `host_payouts`: provider payout tracking.
 
 All six tables have RLS enabled. `anon` and `authenticated` have no direct table privileges. Only `service_role` has server-side CRUD privileges. Never store PAN, CVC, or card authentication secrets in LocaHome.
@@ -65,10 +65,13 @@ A redirect to a success page is not proof of payment. A booking must never be ma
 
 ## Implemented in LocaHome (2026-12-24)
 
-Two Supabase Edge Functions are now deployed:
+Three Supabase Edge Functions are now deployed:
 
 - `locahome-aslan-checkout` — JWT-protected. Reads the booking from Supabase, checks that the caller is the guest/tenant, requires an accepted booking, MAD currency, verified Aslan host payout account, an active country/type/currency commission rule, and a provider commission setting that matches the local rule. It creates a hosted Aslan checkout session with an idempotency key. It is disabled until required secrets and marketplace onboarding are configured.
 - `locahome-aslan-webhook` — public provider callback with JWT verification disabled only for the webhook route. It verifies the documented timestamped HMAC-SHA256 signature over the raw body, rejects timestamps outside the 5-minute window, stores events idempotently, and checks payment amount/currency before updating the payment ledger.
+- `locahome-payment-status` — JWT-protected status lookup used by the return notice; browser redirects are not treated as payment confirmation.
+
+The payment CTA is wired into accepted rental bookings and hotel guest bookings. The UI and functions remain fail-closed until Aslan credentials, marketplace approval, and seller onboarding are completed.
 
 Database protections added:
 - One active payment attempt per rental booking.
@@ -93,8 +96,8 @@ Supabase supplies `SUPABASE_URL`, `SUPABASE_ANON_KEY`, and `SUPABASE_SERVICE_ROL
 - Aslan sandbox account, API secret and webhook signing secret.
 - Written confirmation that LocaHome's rental and hotel marketplace is accepted and seller KYC/payouts are available for Moroccan hosts.
 - Seller onboarding and the Aslan vendor IDs saved to `host_payment_accounts` only after provider verification.
-- Approval of the commission rate. No commission rule is active by default.
+- Written confirmation that Aslan's provider-side marketplace commission is exactly 8% (800 bps), matching the active Morocco database rules; confirm provider processing fees and their allocation separately.
 - Confirmation of Aslan's exact event payload mapping using a real sandbox webhook.
-- Frontend payment CTA and payment-status UI wiring, after the provider sandbox flow passes.
+- Sandbox verification of the already-wired payment CTA and payment-status UI for accepted rental and hotel bookings, including success, decline, expiry and duplicate/replayed webhooks.
 
 The checkout function intentionally fails closed until these gates are satisfied. No real payment can be taken with the current configuration.
