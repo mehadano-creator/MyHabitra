@@ -450,7 +450,7 @@ button.secondary:hover:not(:disabled) {
 }
 
 .mobile-nav-toggle:hover {
-  border-color: #00c99a;
+  border-color: #31c6a0;
   background: #f0faf7;
 }
 
@@ -467,9 +467,9 @@ button.secondary:hover:not(:disabled) {
 }
 
 .profile-nav {
-  background: #00c99a;
+  background: #31c6a0;
   color: #102c28;
-  border: 1px solid #00c99a;
+  border: 1px solid #31c6a0;
   border-radius: 9px;
   padding: 11px 14px;
   font-size: 12px;
@@ -501,7 +501,7 @@ button.secondary:hover:not(:disabled) {
 
 .notification-toggle:hover,
 .notification-toggle:focus-visible {
-  border-color: #00c99a;
+  border-color: #31c6a0;
   background: #f0faf7;
 }
 
@@ -739,8 +739,8 @@ button.secondary:hover:not(:disabled) {
 
 .hero-search-fields input:focus,
 .hero-search-fields select:focus {
-  border-color: #00c99a;
-  box-shadow: 0 0 0 3px #00c99a1c;
+  border-color: #31c6a0;
+  box-shadow: 0 0 0 3px #31c6a01c;
 }
 
 .hero-budget-control {
@@ -871,7 +871,7 @@ button.secondary:hover:not(:disabled) {
 .hero-visual-mark {
   display: flex;
   align-items: center;
-  color: #00c99a;
+  color: #31c6a0;
   font-size: 24px;
 }
 
@@ -976,7 +976,7 @@ button.secondary:hover:not(:disabled) {
 .category-card:hover,
 .category-card:focus-visible {
   transform: translateY(-3px);
-  border-color: #00c99a;
+  border-color: #31c6a0;
   box-shadow: 0 12px 26px #101d2c0e;
 }
 
@@ -1059,8 +1059,8 @@ button.secondary:hover:not(:disabled) {
   place-items: center;
   margin-bottom: 19px;
   border-radius: 11px;
-  background: #00c99a1a;
-  color: #00c99a;
+  background: #31c6a01a;
+  color: #31c6a0;
   font-size: 22px;
 }
 
@@ -1110,7 +1110,7 @@ button.secondary:hover:not(:disabled) {
   height: 20px;
   place-items: center;
   border-radius: 50%;
-  background: #00c99a;
+  background: #31c6a0;
   color: #101d2c;
   font-size: 11px;
 }
@@ -1159,7 +1159,7 @@ button.secondary:hover:not(:disabled) {
 
 .search-filter-field input:focus,
 .search-filter-field select:focus {
-  border-color: #00c99a;
+  border-color: #31c6a0;
 }
 
 .search-currency-hint {
@@ -1213,7 +1213,7 @@ button.secondary:hover:not(:disabled) {
 .property-form input:focus,
 .property-form select:focus,
 .property-form textarea:focus {
-  border-color: #00c99a;
+  border-color: #31c6a0;
 }
 
 .property-grid {
@@ -1309,7 +1309,7 @@ button.secondary:hover:not(:disabled) {
 }
 
 .property-type {
-  background: #00c99a;
+  background: #31c6a0;
   color: #102c28;
 }
 
@@ -1737,7 +1737,7 @@ button.secondary:hover:not(:disabled) {
   place-items: center;
   padding: 0 6px;
   border-radius: 12px;
-  background: #00c99a;
+  background: #31c6a0;
   color: #101d2c;
   font-size: 11px;
   font-weight: 800;
@@ -1885,7 +1885,7 @@ button.secondary:hover:not(:disabled) {
 
 .ai-icon {
   font-size: 42px;
-  color: #00c99a;
+  color: #31c6a0;
   margin-bottom: 15px;
 }
 
@@ -2076,7 +2076,7 @@ button.secondary:hover:not(:disabled) {
 
 .ai-suggestion-list button:hover,
 .ai-suggestion-list button:focus-visible {
-  border-color: #00c99a;
+  border-color: #31c6a0;
   background: #e8f7f2;
 }
 
@@ -2592,7 +2592,7 @@ button.secondary:hover:not(:disabled) {
     align-items: center;
     justify-content: center;
     padding: 0 16px;
-    border: 1px solid #00c99a;
+    border: 1px solid #31c6a0;
     border-radius: 11px;
     background: #e9faf4;
     color: #086c56;
@@ -3032,7 +3032,7 @@ button.secondary:hover:not(:disabled) {
 }
 
 .booking-date-picker .availability-calendar-day:not(:disabled):hover {
-  border-color: #00c99a;
+  border-color: #31c6a0;
   transform: translateY(-1px);
 }
 
@@ -3149,8 +3149,8 @@ button.secondary:hover:not(:disabled) {
 }
 
 .rental-booking-item.focused {
-  border-color: #00c99a;
-  box-shadow: 0 0 0 3px #00c99a22;
+  border-color: #31c6a0;
+  box-shadow: 0 0 0 3px #31c6a022;
 }
 
 .rental-booking-item-heading {
@@ -3263,7 +3263,7 @@ button.secondary:hover:not(:disabled) {
 
 .booking-request-message {
   padding: 11px 12px;
-  border-inline-start: 3px solid #00c99a;
+  border-inline-start: 3px solid #31c6a0;
   border-radius: 5px;
   background: #f5fbf8;
   color: #435161;
@@ -3364,7 +3364,7 @@ button.secondary:hover:not(:disabled) {
 .text-link:focus-visible,
 .footer a:focus-visible,
 .nav-links a:focus-visible {
-  outline: 2px solid #00c99a;
+  outline: 2px solid #31c6a0;
   outline-offset: 3px;
 }
 
@@ -4266,7 +4266,7 @@ button.secondary:hover:not(:disabled) {
   width: 34px;
   height: 34px;
   border: 3px solid #dcece7;
-  border-top-color: #00c99a;
+  border-top-color: #31c6a0;
   border-radius: 50%;
   animation: detail-spin 0.8s linear infinite;
 }
@@ -4367,7 +4367,7 @@ button.secondary:hover:not(:disabled) {
 .detail-icon-action:hover,
 .detail-share-action:hover {
   transform: translateY(-1px);
-  border-color: #00c99a;
+  border-color: #31c6a0;
   color: #16876b;
 }
 
@@ -4503,7 +4503,7 @@ button.secondary:hover:not(:disabled) {
 }
 
 .detail-thumbnail.active {
-  border-color: #00c99a;
+  border-color: #31c6a0;
 }
 
 .detail-thumbnail img {
@@ -4770,7 +4770,7 @@ button.secondary:hover:not(:disabled) {
 .gallery-controls button:focus-visible,
 .detail-thumbnail:focus-visible,
 .gallery-lightbox button:focus-visible {
-  outline: 2px solid #00c99a;
+  outline: 2px solid #31c6a0;
   outline-offset: 3px;
 }
 
@@ -5065,7 +5065,7 @@ button.secondary:hover:not(:disabled) {
 }
 
 .availability-calendar-nav button:hover {
-  border-color: #00c99a;
+  border-color: #31c6a0;
   color: #137b60;
 }
 
@@ -5132,7 +5132,7 @@ button.secondary:hover:not(:disabled) {
   width: 9px;
   height: 9px;
   border-radius: 50%;
-  background: #00c99a;
+  background: #31c6a0;
 }
 
 .availability-calendar-legend i.occupied {
@@ -5566,7 +5566,7 @@ body,
 .hero-search-fields input:focus,
 .hero-search-fields select:focus {
   border-color: var(--brand-turquoise);
-  box-shadow: 0 0 0 4px #00c99a20;
+  box-shadow: 0 0 0 4px #31c6a020;
 }
 
 .hero-entrypoints {
@@ -5739,7 +5739,7 @@ body,
 .ai-task-form select:focus,
 .ai-chat-compose textarea:focus {
   border-color: var(--brand-turquoise);
-  box-shadow: 0 0 0 4px #00c99a1c;
+  box-shadow: 0 0 0 4px #31c6a01c;
   outline: none;
 }
 
@@ -5865,7 +5865,7 @@ body,
 .nav-links a:focus-visible,
 .hero-search-button:focus-visible,
 .mobile-nav-toggle:focus-visible {
-  outline: 3px solid #00c99a8c;
+  outline: 3px solid #31c6a08c;
   outline-offset: 3px;
 }
 
@@ -6429,7 +6429,7 @@ body,
 .dashboard-nav a:focus-visible,
 .dashboard-nav button:focus-visible,
 .dashboard-overview .stat-card:focus-visible {
-  outline: 3px solid #00c99a75;
+  outline: 3px solid #31c6a075;
   outline-offset: 3px;
 }
 
@@ -7987,8 +7987,8 @@ body { background: #fff; color: #222; }
 /* LocaHome experience refinement */
 :root {
   --brand-turquoise: #39d7b0;
-  --brand-purple: #7452d5;
-  --brand-purple-dark: #5b3db2;
+  --brand-purple: #101d2c;
+  --brand-purple-dark: #0b1724;
   --loca-ink: #17233a;
   --loca-muted: #718096;
   --loca-border: #e7eaf2;
@@ -8007,7 +8007,7 @@ body { color: var(--loca-ink); background: #fbfcff; }
   padding-block: clamp(38px, 5vw, 76px);
   background:
     radial-gradient(circle at 12% 12%, rgba(57,215,176,.14), transparent 30%),
-    radial-gradient(circle at 88% 12%, rgba(116,82,213,.11), transparent 32%),
+    radial-gradient(circle at 88% 12%, rgba(49,198,160,.11), transparent 32%),
     linear-gradient(135deg,#fbfcff 0%,#f4f5ff 52%,#f2fcf9 100%);
 }
 .hero h1 { letter-spacing: -2.8px; line-height: 1.08; }
@@ -8021,10 +8021,10 @@ body { color: var(--loca-ink); background: #fbfcff; }
 }
 .hero-search-button, .primary {
   border-radius: 13px;
-  background: linear-gradient(135deg,#7452d5,#5b3db2);
+  background: linear-gradient(135deg,#101d2c,#0b1724);
   box-shadow: 0 8px 20px rgba(116,82,213,.18);
 }
-.primary:hover, .add-nav:hover { background: #5b3db2; }
+.primary:hover, .add-nav:hover { background: #0b1724; }
 .secondary { border-radius: 13px; }
 .featured-section, .properties-section, .categories-section, .why-section {
   padding-inline: clamp(18px, 5vw, 76px);
@@ -8038,7 +8038,7 @@ body { color: var(--loca-ink); background: #fbfcff; }
 }
 .category-card > span:first-child {
   border-radius: 14px; background: linear-gradient(135deg,#e8e2ff,#e1fbf4);
-  color: #6547bd;
+  color: #16876b;
 }
 .property-card {
   border-radius: 18px; border-color: #e9eaf2;
@@ -8048,7 +8048,7 @@ body { color: var(--loca-ink); background: #fbfcff; }
 .dashboard-section, .dashboard-role-section {
   border-radius: 22px;
 }
-.dashboard-heading h2 { color: #6547bd; }
+.dashboard-heading h2 { color: #16876b; }
 .modal-backdrop { padding: 16px; backdrop-filter: blur(7px); }
 .modal-card {
   border: 1px solid rgba(116,82,213,.12);
@@ -8060,7 +8060,7 @@ body { color: var(--loca-ink); background: #fbfcff; }
   border: 1px solid #e3e7f0; border-radius: 12px; min-height: 46px;
 }
 .property-form input:focus, .property-form select:focus, .property-form textarea:focus {
-  border-color: #7452d5; box-shadow: 0 0 0 3px rgba(116,82,213,.11);
+  border-color: #101d2c; box-shadow: 0 0 0 3px rgba(49,198,160,.11);
 }
 .morocco-map-picker {
   display: grid; gap: 12px; margin: 14px 0 20px; padding: 16px;
@@ -8085,7 +8085,7 @@ body { color: var(--loca-ink); background: #fbfcff; }
   color:#617080; font-size:13px; background:#eef5f3;
 }
 .morocco-map-footer { display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; color:#58667a; font-size:11px; }
-.morocco-map-footer small { color:#6547bd; }
+.morocco-map-footer small { color:#16876b; }
 .morocco-map-error { color:#a33a4b; font-size:12px; }
 .leaflet-container { font: inherit; }
 @media (max-width: 760px) {
@@ -8113,8 +8113,8 @@ body { color: var(--loca-ink); background: #fbfcff; }
 
 /* LocaHome homepage — polished visual hierarchy */
 :root {
-  --brand-purple: #7452d5;
-  --brand-purple-dark: #5b3db2;
+  --brand-purple: #101d2c;
+  --brand-purple-dark: #0b1724;
   --brand-turquoise: #39d7b0;
   --loca-ink: #17233a;
   --loca-muted: #718096;
@@ -8122,12 +8122,12 @@ body { color: var(--loca-ink); background: #fbfcff; }
 }
 .navbar .logo { flex-shrink: 0; }
 .nav-actions .profile-nav {
-  background: linear-gradient(135deg, #7452d5, #5b3db2);
+  background: linear-gradient(135deg, #101d2c, #0b1724);
   color: #fff;
   border: 0;
   box-shadow: 0 6px 16px rgba(116,82,213,.18);
 }
-.nav-actions .profile-nav:hover { background: #5b3db2; }
+.nav-actions .profile-nav:hover { background: #0b1724; }
 .nav-actions .add-nav {
   color: #38276d;
   border-color: #ded6f6;
@@ -8152,7 +8152,7 @@ body { color: var(--loca-ink); background: #fbfcff; }
 .hero-brand-lockup { margin-bottom: 22px; }
 .hero .eyebrow { color: #6d55b4; }
 .hero h1 span {
-  background: linear-gradient(100deg, #7452d5 8%, #31b995 92%);
+  background: linear-gradient(100deg, #101d2c 8%, #31b995 92%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -8163,11 +8163,11 @@ body { color: var(--loca-ink); background: #fbfcff; }
 }
 .hero-search-fields label { transition: border-color .18s ease, box-shadow .18s ease; }
 .hero-search-fields label:focus-within {
-  border-color: #7452d5;
+  border-color: #101d2c;
   box-shadow: 0 0 0 3px rgba(116,82,213,.10);
 }
 .hero-search-button, button.primary, .primary {
-  background: linear-gradient(115deg, #7452d5, #5b3db2);
+  background: linear-gradient(115deg, #101d2c, #0b1724);
   box-shadow: 0 8px 20px rgba(116,82,213,.19);
 }
 .hero-search-button:hover, button.primary:hover:not(:disabled), .primary:hover {
@@ -8243,7 +8243,7 @@ body { color: var(--loca-ink); background: #fbfcff; }
   flex: 0 0 42px;
   place-items: center;
   border-radius: 13px;
-  color: #6547bd;
+  color: #16876b;
   background: linear-gradient(135deg,#e9e2ff,#dcf8ef);
   font-size: 21px;
 }
@@ -8252,7 +8252,7 @@ body { color: var(--loca-ink); background: #fbfcff; }
 .home-trust-item small { margin-top: 4px; color: #7b8495; font-size: 10px; line-height: 1.45; }
 .home-pathways { padding-top: 74px; padding-bottom: 74px; }
 .home-pathways-heading { max-width: 680px; margin: 0 auto 28px; text-align: center; }
-.home-pathways-heading .eyebrow { color: #7452d5; }
+.home-pathways-heading .eyebrow { color: #101d2c; }
 .home-pathways-grid { gap: 18px; }
 .home-pathway-card {
   position: relative;
@@ -8273,13 +8273,13 @@ body { color: var(--loca-ink); background: #fbfcff; }
   place-items: center;
   margin-bottom: 22px;
   border-radius: 15px;
-  color: #6547bd;
+  color: #16876b;
   background: linear-gradient(135deg,#e9e2ff,#dff8ef);
   font-size: 24px;
 }
 .home-pathway-card h3 { margin-bottom: 10px; color: #202b43; font-size: 19px; }
 .home-pathway-card p { max-width: 48ch; color: #718096; line-height: 1.7; font-size: 13px; }
-.home-pathway-action { margin-top: 20px; color: #6547bd; font-weight: 800; }
+.home-pathway-action { margin-top: 20px; color: #16876b; font-weight: 800; }
 .category-card {
   min-height: 156px;
   border: 1px solid #e8e7f1;
