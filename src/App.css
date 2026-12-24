@@ -14628,3 +14628,84 @@ button:disabled, input:disabled, select:disabled, textarea:disabled {
 @media (prefers-reduced-motion: reduce) {
   .app *, .app *::before, .app *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
 }
+
+
+/* Stage 11 — focused workspace pages: show one destination at a time */
+.app[data-view="manage-messages"] > :not(.navbar):not(.dashboard-section),
+.app[data-view="manage-reservations"] > :not(.navbar):not(.dashboard-section),
+.app[data-view="manage-bookings"] > :not(.navbar):not(.dashboard-section),
+.app[data-view="manage-requests"] > :not(.navbar):not(.dashboard-section),
+.app[data-view="manage-stays"] > :not(.navbar):not(.dashboard-section),
+.app[data-view="manage-history"] > :not(.navbar):not(.dashboard-section) {
+  display: none !important;
+}
+
+.app:is([data-view="manage-messages"],[data-view="manage-reservations"],[data-view="manage-bookings"],[data-view="manage-requests"],[data-view="manage-stays"],[data-view="manage-history"]) {
+  min-height: 100vh;
+  background: #FFFFFF !important;
+}
+
+.app:is([data-view="manage-messages"],[data-view="manage-reservations"],[data-view="manage-bookings"],[data-view="manage-requests"],[data-view="manage-stays"],[data-view="manage-history"]) .dashboard-section {
+  display: block !important;
+  width: min(100% - 40px, 1180px);
+  min-height: calc(100vh - 76px);
+  margin: 0 auto !important;
+  padding: 26px 0 56px !important;
+  background: #FFFFFF !important;
+}
+
+.app:is([data-view="manage-messages"],[data-view="manage-reservations"],[data-view="manage-bookings"],[data-view="manage-requests"],[data-view="manage-stays"],[data-view="manage-history"]) .dashboard-welcome,
+.app:is([data-view="manage-messages"],[data-view="manage-reservations"],[data-view="manage-bookings"],[data-view="manage-requests"],[data-view="manage-stays"],[data-view="manage-history"]) .dashboard-nav {
+  display: none !important;
+}
+
+.app:is([data-view="manage-messages"],[data-view="manage-reservations"],[data-view="manage-bookings"],[data-view="manage-requests"],[data-view="manage-stays"],[data-view="manage-history"]) .dashboard-page-back {
+  display: inline-flex !important;
+  margin: 0 0 18px !important;
+}
+
+.app[data-view="manage-messages"] .messaging-section,
+.app[data-view="manage-reservations"] .dashboard-reservations-page,
+.app[data-view="manage-bookings"] .dashboard-bookings-page,
+.app[data-view="manage-requests"] .dashboard-requests-section,
+.app[data-view="manage-stays"] .dashboard-stays-section,
+.app[data-view="manage-history"] .dashboard-history-section {
+  display: block !important;
+  width: 100%;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+.app[data-view="manage-messages"] .messaging-layout {
+  min-height: min(720px, calc(100vh - 230px));
+}
+
+.app[data-view="manage-messages"] .message-history {
+  min-height: 260px;
+}
+
+@media (max-width: 680px) {
+  .app:is([data-view="manage-messages"],[data-view="manage-reservations"],[data-view="manage-bookings"],[data-view="manage-requests"],[data-view="manage-stays"],[data-view="manage-history"]) .dashboard-section {
+    width: 100%;
+    min-height: calc(100vh - 62px - 74px);
+    margin: 0 !important;
+    padding: 16px 14px calc(24px + env(safe-area-inset-bottom)) !important;
+  }
+  .app[data-view="manage-messages"] .messaging-layout {
+    min-height: calc(100dvh - 205px);
+    grid-template-columns: minmax(0,1fr);
+  }
+  .app[data-view="manage-messages"] .messaging-layout.has-active-conversation .conversation-list {
+    display: none !important;
+  }
+  .app[data-view="manage-messages"] .messaging-layout:not(.has-active-conversation) .message-thread {
+    display: none !important;
+  }
+  .app[data-view="manage-messages"] .message-thread {
+    min-height: calc(100dvh - 210px);
+  }
+  .app[data-view="manage-reservations"] .dashboard-reservations-page,
+  .app[data-view="manage-bookings"] .dashboard-bookings-page {
+    min-width: 0;
+  }
+}
