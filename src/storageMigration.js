@@ -20,7 +20,7 @@ const NEW_KEYS = {
  * @returns {string|null} Valid language code or null
  */
 function validateLanguage(value) {
-  const validLanguages = ["fr", "en", "ar"];
+  const validLanguages = ["fr", "en", "ar", "de", "es", "it"];
   if (typeof value === "string" && validLanguages.includes(value)) {
     return value;
   }
