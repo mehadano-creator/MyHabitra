@@ -2814,6 +2814,9 @@ function RentalBookingCard({
     - Date.parse(`${booking.check_in}T00:00:00Z`)
   ) / 86400000);
   const statusLabel = t.bookingStatusLabels[booking.status] || booking.status;
+  const bookingProgressSteps = ["pending", "accepted", "completed"];
+  const bookingProgressIndex = bookingProgressSteps.indexOf(booking.status);
+  const bookingHasTerminalStatus = ["rejected", "cancelled", "expired"].includes(booking.status);
   const propertyTitle = booking.property_title || property?.title || t.unknownProperty;
   const canComplete = booking.status === "accepted"
     && booking.check_out <= getCurrentDateKey();
@@ -2885,6 +2888,39 @@ function RentalBookingCard({
         </strong>
       </div>
 
+      <section
+        className={`booking-progress-panel ${bookingHasTerminalStatus ? "is-terminal" : ""}`}
+        aria-label={lang === "ar" ? "مراحل الحجز" : lang === "en" ? "Booking progress" : "Progression de la réservation"}
+      >
+        {bookingHasTerminalStatus ? (
+          <div className="booking-progress-terminal">
+            <span className={`booking-status ${booking.status}`}>{statusLabel}</span>
+            <span>
+              {lang === "ar"
+                ? "هذا هو الوضع الحالي لهذا الطلب."
+                : lang === "en"
+                  ? "This is the current outcome of this request."
+                  : "C’est le statut final de cette demande."}
+            </span>
+          </div>
+        ) : (
+          <ol className="booking-progress-steps">
+            {bookingProgressSteps.map((step, index) => (
+              <li
+                key={step}
+                className={index < bookingProgressIndex ? "is-complete" : index === bookingProgressIndex ? "is-current" : ""}
+                aria-current={index === bookingProgressIndex ? "step" : undefined}
+              >
+                <span className="booking-progress-marker" aria-hidden="true">
+                  {index < bookingProgressIndex ? "✓" : index + 1}
+                </span>
+                <span className="booking-progress-label">{t.bookingStatusLabels[step]}</span>
+              </li>
+            ))}
+          </ol>
+        )}
+      </section>
+
       {statusHistory?.length > 0 && (
         <details className="booking-status-history">
           <summary>{t.statusHistory}</summary>
@@ -2938,6 +2974,12 @@ function RentalBookingCard({
         <p className="booking-request-message">{booking.request_message}</p>
       )}
 
+      {actionLoading && (
+        <p className="booking-action-pending" role="status" aria-live="polite">
+          <span className="booking-action-spinner" aria-hidden="true" />
+          {lang === "ar" ? "جارٍ تحديث حالة الحجز…" : lang === "en" ? "Updating booking status…" : "Mise à jour de la réservation…"}
+        </p>
+      )}
       {actionError && (
         <p className="availability-error" role="alert">{actionError}</p>
       )}
