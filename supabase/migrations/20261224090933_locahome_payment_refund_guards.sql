@@ -63,5 +63,6 @@ for each row execute function public.set_payment_updated_at();
 drop trigger if exists host_payment_accounts_set_updated_at on public.host_payment_accounts;
 create trigger host_payment_accounts_set_updated_at before update on public.host_payment_accounts
 for each row execute function public.set_payment_updated_at();
-drop trigger if exists host_payouts_set_updated_at on public.host_payouts
+drop trigger if exists host_payouts_set_updated_at on public.host_payouts;
+create trigger host_payouts_set_updated_at before update on public.host_payouts
 for each row execute function public.set_payment_updated_at();
