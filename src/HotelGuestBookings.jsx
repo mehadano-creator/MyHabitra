@@ -92,16 +92,26 @@ export default function HotelGuestBookings({ supabase, user, lang = "fr", compac
   }
 
   if (!user) return null;
-  const copy = (ar, en, fr) => isArabic ? ar : isEnglish ? en : fr;
+  const guestCopy = {
+    de: ["MEINE AUFENTHALTE", "Aktualisieren", "Bewerten Sie Ihren Aufenthalt", "Bewertung", "Ihr Kommentar (optional)", "Bewertung veröffentlichen", "Ihre Bewertung wurde veröffentlicht"],
+    es: ["MIS ESTANCIAS", "Actualizar", "Valora tu estancia", "Valoración", "Tu comentario (opcional)", "Publicar valoración", "Tu valoración se ha publicado"],
+    it: ["I MIEI SOGGIORNI", "Aggiorna", "Valuta il tuo soggiorno", "Valutazione", "Il tuo commento (facoltativo)", "Pubblica recensione", "La tua recensione è stata pubblicata"]
+  };
+  const copy = (ar, en, fr, index = -1) => {
+    if (isArabic) return ar;
+    if (isEnglish) return en;
+    if (lang === "de" || lang === "es" || lang === "it") return index >= 0 ? guestCopy[lang][index] : en;
+    return fr;
+  };
   return (
     <section className={compact ? "hotel-guest-bookings is-compact" : "hotel-guest-bookings"} aria-labelledby="hotel-guest-bookings-title">
       <div className="section-heading">
         <div>
-          <p className="eyebrow">{copy("حجوزاتي", "MY STAYS", "MES SÉJOURS")}</p>
+          <p className="eyebrow">{copy("حجوزاتي", "MY STAYS", "MES SÉJOURS", 0)}</p>
           <h3 id="hotel-guest-bookings-title">{t.myHotelBookings || "My hotel reservations"}</h3>
         </div>
         <button type="button" className="secondary" onClick={loadBookings} disabled={loading}>
-          {copy("تحديث", "Refresh", "Actualiser")}
+          {copy("تحديث", "Refresh", "Actualiser", 1)}
         </button>
       </div>
       {error && <p className="hotel-feedback error" role="alert">{error}</p>}
@@ -137,9 +147,9 @@ export default function HotelGuestBookings({ supabase, user, lang = "fr", compac
                   )}
                   {canReview && (
                     <form className="hotel-review-form" onSubmit={(event) => { event.preventDefault(); submitReview(booking.id); }}>
-                      <strong>{copy("قيّم إقامتك", "Review your stay", "Évaluez votre séjour")}</strong>
+                      <strong>{copy("قيّم إقامتك", "Review your stay", "Évaluez votre séjour", 2)}</strong>
                       <label>
-                        {copy("التقييم", "Rating", "Note")}
+                        {copy("التقييم", "Rating", "Note", 3)}
                         <select value={ratings[booking.id] || "5"} onChange={(event) => setRatings((current) => ({ ...current, [booking.id]: event.target.value }))}>
                           <option value="5">★★★★★ · 5</option>
                           <option value="4">★★★★☆ · 4</option>
@@ -149,15 +159,15 @@ export default function HotelGuestBookings({ supabase, user, lang = "fr", compac
                         </select>
                       </label>
                       <label>
-                        {copy("تعليقك (اختياري)", "Your comment (optional)", "Votre commentaire (facultatif)")}
+                        {copy("تعليقك (اختياري)", "Your comment (optional)", "Votre commentaire (facultatif)", 4)}
                         <textarea maxLength={2000} value={comments[booking.id] || ""} onChange={(event) => setComments((current) => ({ ...current, [booking.id]: event.target.value }))} />
                       </label>
                       <button type="submit" className="primary" disabled={busyId === booking.id}>
-                        {busyId === booking.id ? (t.processing || "Processing...") : copy("نشر التقييم", "Publish review", "Publier l’avis")}
+                        {busyId === booking.id ? (t.processing || "Processing...") : copy("نشر التقييم", "Publish review", "Publier l’avis", 5)}
                       </button>
                     </form>
                   )}
-                  {reviewedIds.includes(booking.id) && <small className="hotel-review-submitted">{copy("تم نشر تقييمك", "Your review is published", "Votre avis est publié")}</small>}
+                  {reviewedIds.includes(booking.id) && <small className="hotel-review-submitted">{copy("تم نشر تقييمك", "Your review is published", "Votre avis est publié", 6)}</small>}
                 </article>
               );
             })}
