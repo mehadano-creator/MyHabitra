@@ -1,6 +1,5 @@
-// German locale — reviewed core interface strings. Keep unlisted keys on the
-// French fallback until the remaining marketplace, hotel and admin strings
-// have been translated; do not expose this locale in the language selector yet.
+// German locale for the primary LocaHome interface.
+// Hotel, legal, support and auxiliary screens use their own matching locale dictionaries.
 const de = {
   home: "Startseite",
   explore: "Entdecken",
