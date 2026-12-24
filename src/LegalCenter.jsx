@@ -130,6 +130,135 @@ const LEGAL_COPY = {
         ["6. تحتاج إلى المساعدة؟", "احتفظ بالمراسلات وإثباتات الأداء المرتبطة بالحجز، ثم تواصل مع دعم LocaHome مع ذكر مرجع الحجز."]
       ]
     }
+  },
+  de: {
+    title:"Rechtszentrum", back:"Zurück zu LocaHome",
+    terms:{
+      title:"Nutzungsbedingungen",
+      intro:"Diese Bedingungen beschreiben die allgemeinen Regeln für die Nutzung von LocaHome. Sie dienen als Informationsgrundlage und müssen an die Gesetze jedes Landes angepasst und geprüft werden, in dem der Dienst angeboten wird.",
+      sections:[
+        ["1. Rolle von LocaHome","LocaHome ist eine Plattform, die Menschen für die Vermietung von Unterkünften sowie zur Entdeckung von Hotels und Riads zusammenbringt. Sofern eine Buchung nichts anderes ausdrücklich festlegt, ist LocaHome weder Eigentümer noch Verwalter der Unterkunft und auch keine Partei des direkt zwischen Gastgeber und Gast geschlossenen Mietvertrags."],
+        ["2. Konten und Sicherheit","Sie müssen korrekte Angaben machen, Ihre Zugangsdaten schützen und jede unbefugte Nutzung Ihres Kontos melden. Sie sind vorbehaltlich der gesetzlichen Rechte für Aktivitäten über Ihr Konto verantwortlich."],
+        ["3. Pflichten der Gastgeber","Gastgeber müssen über die erforderlichen Rechte und Genehmigungen verfügen, korrekte Angaben veröffentlichen, Verfügbarkeit und Preise aktuell halten, Sicherheitsvorschriften beachten und lokale Gesetze einhalten."],
+        ["4. Pflichten der Gäste","Gäste sollten vor der Bestätigung Unterkunftsdetails, Termine, Gesamtpreis, Hausregeln und Stornierungsbedingungen prüfen. Eine ausstehende Anfrage ist noch keine bestätigte Buchung."],
+        ["5. Zahlungen","Zum Zeitpunkt der Veröffentlichung dieser Bedingungen erhebt oder verarbeitet LocaHome keine Buchungszahlungen in der App. Direkt zwischen den Parteien vereinbarte Zahlungen sollten dokumentiert werden und dem geltenden Recht entsprechen. Geben Sie niemals Passwörter oder Sicherheitscodes weiter."],
+        ["6. Verbotenes Verhalten","Irreführende Inserate, gefälschte Bewertungen, Betrug, rechtswidrige Diskriminierung, Belästigung, rechtswidrige Inhalte und Versuche, Schutzmaßnahmen der Plattform zu umgehen, sind untersagt. LocaHome kann Inhalte nach geltendem Recht und seinen Verfahren prüfen, einschränken oder entfernen."],
+        ["7. Verfügbarkeit des Dienstes","Wir können Funktionen zu Wartungs-, Sicherheits- oder Verbesserungszwecken ändern oder vorübergehend aussetzen. Wir bemühen uns um die Verfügbarkeit der Plattform, können einen unterbrechungsfreien Betrieb jedoch nicht garantieren."],
+        ["8. Anwendbares Recht","Zwingende Verbraucherrechte und Vorschriften des jeweiligen Landes bleiben anwendbar. Diese Informationen ersetzen keine lokale Rechtsberatung."]
+      ]
+    },
+    privacy:{
+      title:"Datenschutzerklärung",
+      intro:"Diese Erklärung fasst die Datenkategorien zusammen, die für den Betrieb von LocaHome verwendet werden. Genaue gesetzliche Pflichten, Aufbewahrungsfristen und Kontaktdaten des Verantwortlichen müssen vor dem kommerziellen Start in jedem Land bestätigt werden.",
+      sections:[
+        ["1. Mögliche Daten","Je nach Nutzung kann LocaHome Konto- und Profilangaben, von Ihnen bereitgestellte Kontaktdaten, Inserate, Buchungsanfragen und Reservierungen, Nachrichten, Supportanfragen, Bewertungen sowie von Ihnen hochgeladene Fotos oder Dokumente verarbeiten."],
+        ["2. Verwendung der Daten","Die Daten dienen der Erstellung und Sicherung von Konten, der Anzeige von Inseraten, der Verwaltung von Anfragen und Buchungen, der Kommunikation zwischen Gästen und Gastgebern, dem Support, der Missbrauchsprävention sowie dem Betrieb und der Verbesserung des Dienstes."],
+        ["3. Erforderliche Weitergabe","Einige Informationen werden der anderen Partei mitgeteilt, wenn dies für eine Anfrage oder Buchung erforderlich ist. Technische Dienstleister können Daten entsprechend ihren Aufgaben und Verpflichtungen für Hosting, Authentifizierung und Plattformbetrieb verarbeiten."],
+        ["4. Öffentliche Informationen","Inserate und Profilinformationen, die Sie öffentlich machen, können für Besucher sichtbar sein. Veröffentlichen Sie keine privaten Angaben, Ausweisdokumente oder Kontaktdaten in einem öffentlichen Inserat, wenn diese nicht öffentlich sein sollen."],
+        ["5. Speicherung und internationale Übermittlung","Daten können so lange gespeichert werden, wie es für Konten, Buchungen, Sicherheit oder gesetzliche Pflichten erforderlich ist. Ein internationaler Dienst kann eine Verarbeitung in einem anderen Land beinhalten, wobei die gesetzlich vorgeschriebenen Schutzmaßnahmen gelten."],
+        ["6. Ihre Wahlmöglichkeiten","Sie können die in Ihrem Konto verfügbaren Profilangaben bearbeiten und beim Support Auskunft, Berichtigung oder Löschung beantragen, vorbehaltlich gesetzlicher Pflichten und aufzubewahrender Unterlagen."],
+        ["7. Sicherheit","LocaHome setzt technische Kontrollen und Zugriffsbeschränkungen zum Schutz der Daten ein. Kein mit dem Internet verbundenes System kann jedoch absolute Sicherheit garantieren."],
+        ["8. Vor der endgültigen Freigabe","Vor der endgültigen Verwendung muss diese Erklärung um die rechtliche Identität und Kontaktdaten des Betreibers, Aufbewahrungsfristen und die länderspezifischen Rechte ergänzt werden."]
+      ]
+    },
+    cancellation:{
+      title:"Stornierungsbedingungen",
+      intro:"Für Ihren Aufenthalt gelten die Bedingungen im Inserat oder in den Buchungsdetails. Prüfen Sie diese, bevor Sie eine Anfrage senden oder eine Buchung annehmen.",
+      sections:[
+        ["1. Ausstehende Anfragen","Eine Anfrage, auf die der Gastgeber noch nicht geantwortet hat, wurde noch nicht angenommen. Wenden Sie sich bei Fragen an den Gastgeber oder den Support. Betrachten Sie eine ausstehende Anfrage nicht als bestätigte Buchung."],
+        ["2. Angenommene Buchungen","Prüfen Sie nach der Annahme die Termine, den Betrag, die Hausregeln und die mit der Buchung verbundenen Stornierungsbedingungen. Unterkunftsspezifische Bedingungen gelten, soweit gesetzlich zulässig."],
+        ["3. Stornierung durch Gäste","Kontaktieren Sie den Gastgeber so bald wie möglich und nutzen Sie, sofern verfügbar, die Stornierungsfunktion in Ihrem Konto. Fristen und mögliche Gebühren richten sich nach den Buchungsbedingungen und zwingenden gesetzlichen Rechten."],
+        ["4. Stornierung durch Gastgeber","Gastgeber sollten Gäste unverzüglich informieren und die Situation erläutern. Eine Stornierung darf nicht dazu dienen, einen anderen Preis durchzusetzen oder eine bereits angenommene Buchung zu umgehen."],
+        ["5. Zahlungen und Rückerstattungen","LocaHome verarbeitet derzeit keine Zahlungen oder Rückerstattungen in der App. Wurde eine Zahlung direkt zwischen den Parteien vereinbart, sollten Rückerstattungen oder Streitigkeiten dokumentiert werden. Zwingende gesetzliche Rechte bleiben unberührt."],
+        ["6. Hilfe benötigt?","Bewahren Sie Nachrichten und Belege zur Buchung auf und wenden Sie sich mit Ihrer Buchungsreferenz an den LocaHome-Support."]
+      ]
+    }
+  },
+  es: {
+    title:"Centro legal", back:"Volver a LocaHome",
+    terms:{
+      title:"Condiciones de uso",
+      intro:"Estas condiciones describen las reglas generales de uso de LocaHome. Son una base informativa que debe revisarse y adaptarse a las leyes de cada país donde se ofrezca el servicio.",
+      sections:[
+        ["1. Función de LocaHome","LocaHome es una plataforma que conecta a personas para alquilar alojamientos y descubrir hoteles y riads. Salvo que una reserva indique expresamente lo contrario, LocaHome no es propietaria ni gestora del alojamiento ni parte del contrato de alquiler celebrado directamente entre anfitrión y huésped."],
+        ["2. Cuentas y seguridad","Debes proporcionar información exacta, proteger tus credenciales e informar de cualquier uso no autorizado de tu cuenta. Eres responsable de la actividad realizada desde tu cuenta, sin perjuicio de los derechos que establezca la ley."],
+        ["3. Responsabilidades de los anfitriones","Los anfitriones deben disponer de los derechos y permisos necesarios para ofrecer un alojamiento, publicar información precisa, mantener actualizados los precios y la disponibilidad, respetar las normas de seguridad y cumplir las leyes locales."],
+        ["4. Responsabilidades de los huéspedes","Antes de confirmar, los huéspedes deben comprobar los detalles del alojamiento, las fechas, el precio total, las normas de la casa y las condiciones de cancelación. Una solicitud pendiente todavía no es una reserva aceptada."],
+        ["5. Pagos","En la fecha de publicación de estas condiciones, LocaHome no cobra ni procesa pagos de reservas dentro de la aplicación. Los acuerdos de pago directos entre las partes deben documentarse y cumplir la legislación aplicable. Nunca compartas contraseñas ni códigos de seguridad."],
+        ["6. Conductas prohibidas","Se prohíben los anuncios engañosos, las reseñas falsas, el fraude, la discriminación ilegal, el acoso, los contenidos ilícitos y los intentos de eludir las protecciones de la plataforma. LocaHome puede revisar, limitar o retirar contenido conforme a la ley y sus procedimientos."],
+        ["7. Disponibilidad del servicio","Podemos modificar o suspender funciones por mantenimiento, seguridad o mejoras del servicio. Procuramos mantener la plataforma disponible, pero no garantizamos un funcionamiento ininterrumpido."],
+        ["8. Legislación aplicable","Siguen siendo aplicables los derechos imperativos de los consumidores y las normas del país correspondiente. Esta información no sustituye el asesoramiento jurídico local."]
+      ]
+    },
+    privacy:{
+      title:"Política de privacidad",
+      intro:"Esta política resume las categorías de datos utilizadas para operar LocaHome. Las obligaciones legales exactas, los plazos de conservación y los datos de contacto del responsable deben confirmarse antes del lanzamiento comercial en cada país.",
+      sections:[
+        ["1. Datos que podemos tratar","Según el uso que hagas de LocaHome, podemos tratar datos de cuenta y perfil, información de contacto que facilites, anuncios, solicitudes y reservas, mensajes, consultas de soporte, reseñas y fotos o documentos que decidas subir."],
+        ["2. Uso de los datos","Los datos se utilizan para crear y proteger cuentas, mostrar anuncios, gestionar solicitudes y reservas, permitir la comunicación entre huéspedes y anfitriones, prestar asistencia, prevenir abusos y operar y mejorar el servicio."],
+        ["3. Comunicación necesaria","Parte de la información se comparte con la otra parte cuando sea necesaria para una solicitud o reserva. Los proveedores técnicos pueden tratar datos para alojamiento, autenticación y funcionamiento de la plataforma de acuerdo con sus funciones y compromisos."],
+        ["4. Información pública","Los anuncios y datos del perfil que decidas hacer públicos pueden ser visibles para los visitantes. No incluyas información privada, documentos de identidad ni datos de contacto en un anuncio público si no deseas publicarlos."],
+        ["5. Conservación y transferencias internacionales","Los datos pueden conservarse durante el tiempo necesario para gestionar cuentas y reservas, mantener la seguridad o cumplir obligaciones legales. Un servicio internacional puede implicar el tratamiento de datos en otro país, con las garantías exigidas por la legislación aplicable."],
+        ["6. Tus opciones","Puedes editar la información del perfil disponible en tu cuenta y contactar con soporte para solicitar acceso, rectificación o supresión, sujeto a las obligaciones legales y a los registros que deban conservarse."],
+        ["7. Seguridad","LocaHome aplica controles técnicos y restricciones de acceso para proteger los datos. Sin embargo, ningún sistema conectado a Internet puede garantizar una seguridad absoluta."],
+        ["8. Antes de la aprobación definitiva","Esta política debe completarse con la identidad legal y los datos de contacto del operador, los plazos de conservación y los derechos específicos de cada país antes de considerarse un aviso legal definitivo."]
+      ]
+    },
+    cancellation:{
+      title:"Política de cancelación",
+      intro:"Las condiciones que aparecen en el anuncio o en los detalles de la reserva se aplican a tu estancia. Revísalas antes de enviar una solicitud o aceptar una reserva.",
+      sections:[
+        ["1. Solicitudes pendientes","Una solicitud que espera la respuesta del anfitrión todavía no ha sido aceptada. Contacta con el anfitrión o con soporte si necesitas información. No consideres una solicitud pendiente como una reserva confirmada."],
+        ["2. Reservas aceptadas","Tras la aceptación, revisa las fechas, el importe, las normas del alojamiento y las condiciones de cancelación asociadas a la reserva. Se aplican las condiciones específicas del alojamiento en la medida permitida por la ley."],
+        ["3. Cancelaciones del huésped","Contacta con el anfitrión lo antes posible y utiliza las funciones de cancelación de tu cuenta cuando estén disponibles. Los plazos y posibles cargos dependen de las condiciones de la reserva y de los derechos legales obligatorios del huésped."],
+        ["4. Cancelaciones del anfitrión","Los anfitriones deben avisar al huésped sin demora y explicar la situación. La cancelación no debe utilizarse para imponer otro precio ni para eludir una reserva ya aceptada."],
+        ["5. Pagos y reembolsos","Actualmente LocaHome no procesa pagos ni reembolsos dentro de la aplicación. Si las partes acordaron un pago directo, deben documentar cualquier devolución o disputa. Se mantienen los derechos obligatorios previstos por la ley."],
+        ["6. ¿Necesitas ayuda?","Conserva los mensajes y justificantes relacionados con la reserva y contacta con el soporte de LocaHome indicando la referencia de tu reserva."]
+      ]
+    }
+  },
+  it: {
+    title:"Centro legale", back:"Torna a LocaHome",
+    terms:{
+      title:"Condizioni d’uso",
+      intro:"Queste condizioni descrivono le regole generali per l’utilizzo di LocaHome. Costituiscono una base informativa e devono essere verificate e adattate alle leggi di ogni Paese in cui il servizio viene offerto.",
+      sections:[
+        ["1. Ruolo di LocaHome","LocaHome è una piattaforma che mette in contatto le persone per l’affitto di alloggi e la scoperta di hotel e riad. Salvo diversa indicazione esplicita nella prenotazione, LocaHome non è proprietaria né gestore dell’alloggio e non è parte del contratto di affitto stipulato direttamente tra host e ospite."],
+        ["2. Account e sicurezza","Devi fornire informazioni corrette, proteggere le credenziali di accesso e segnalare qualsiasi uso non autorizzato del tuo account. Sei responsabile delle attività svolte tramite il tuo account, fatti salvi i diritti previsti dalla legge."],
+        ["3. Responsabilità degli host","Gli host devono disporre dei diritti e delle autorizzazioni necessari per offrire un alloggio, pubblicare informazioni accurate, mantenere aggiornati disponibilità e prezzi, rispettare le norme di sicurezza e conformarsi alle leggi locali."],
+        ["4. Responsabilità degli ospiti","Prima di confermare, gli ospiti devono verificare i dettagli dell’alloggio, le date, il prezzo totale, le regole della casa e le condizioni di cancellazione. Una richiesta in attesa non è ancora una prenotazione accettata."],
+        ["5. Pagamenti","Alla data di pubblicazione di queste condizioni, LocaHome non incassa né elabora pagamenti per le prenotazioni nell’app. Gli accordi di pagamento diretti tra le parti devono essere documentati e rispettare la legge applicabile. Non condividere mai password o codici di sicurezza."],
+        ["6. Condotte vietate","Sono vietati annunci ingannevoli, recensioni false, frodi, discriminazioni illegali, molestie, contenuti illeciti e tentativi di aggirare le protezioni della piattaforma. LocaHome può esaminare, limitare o rimuovere contenuti in conformità alla legge e alle proprie procedure."],
+        ["7. Disponibilità del servizio","Possiamo modificare o sospendere alcune funzioni per manutenzione, sicurezza o miglioramento del servizio. Ci impegniamo a mantenere disponibile la piattaforma, senza garantire un funzionamento ininterrotto."],
+        ["8. Legge applicabile","Restano applicabili i diritti inderogabili dei consumatori e le norme del Paese interessato. Queste informazioni non sostituiscono una consulenza legale locale."]
+      ]
+    },
+    privacy:{
+      title:"Informativa sulla privacy",
+      intro:"Questa informativa riassume le categorie di dati utilizzate per gestire LocaHome. Gli obblighi legali precisi, i periodi di conservazione e i contatti del titolare devono essere confermati prima del lancio commerciale in ogni Paese.",
+      sections:[
+        ["1. Dati che possiamo trattare","A seconda dell’utilizzo di LocaHome, possiamo trattare dati dell’account e del profilo, recapiti forniti, annunci, richieste e prenotazioni, messaggi, richieste di assistenza, recensioni e foto o documenti che scegli di caricare."],
+        ["2. Utilizzo dei dati","I dati vengono utilizzati per creare e proteggere gli account, mostrare gli annunci, gestire richieste e prenotazioni, consentire la comunicazione tra ospiti e host, fornire assistenza, prevenire abusi e gestire e migliorare il servizio."],
+        ["3. Condivisione necessaria","Alcune informazioni vengono condivise con l’altra parte quando sono necessarie per una richiesta o una prenotazione. I fornitori tecnici possono trattare dati per hosting, autenticazione e funzionamento della piattaforma secondo i rispettivi ruoli e impegni."],
+        ["4. Informazioni pubbliche","Gli annunci e le informazioni del profilo che scegli di rendere pubblici possono essere visibili ai visitatori. Non inserire in un annuncio pubblico informazioni private, documenti d’identità o recapiti che non desideri rendere pubblici."],
+        ["5. Conservazione e trasferimenti internazionali","I dati possono essere conservati per il tempo necessario a gestire account e prenotazioni, mantenere la sicurezza o adempiere obblighi di legge. Un servizio internazionale può comportare il trattamento in un Paese diverso dal tuo, con le garanzie richieste dalla legge applicabile."],
+        ["6. Le tue scelte","Puoi modificare le informazioni del profilo disponibili nel tuo account e contattare l’assistenza per chiedere accesso, rettifica o cancellazione, fatti salvi gli obblighi legali e i documenti che devono essere conservati."],
+        ["7. Sicurezza","LocaHome utilizza controlli tecnici e limitazioni degli accessi per proteggere i dati. Tuttavia, nessun sistema connesso a Internet può garantire una sicurezza assoluta."],
+        ["8. Prima dell’approvazione definitiva","Questa informativa deve essere completata con l’identità legale e i recapiti dell’operatore, i periodi di conservazione e i diritti specifici di ciascun Paese prima di essere considerata un’informativa legale definitiva."]
+      ]
+    },
+    cancellation:{
+      title:"Politica di cancellazione",
+      intro:"Le condizioni indicate nell’annuncio o nei dettagli della prenotazione si applicano al soggiorno. Verificale prima di inviare una richiesta o accettare una prenotazione.",
+      sections:[
+        ["1. Richieste in attesa","Una richiesta in attesa della risposta dell’host non è ancora stata accettata. Contatta l’host o l’assistenza se desideri aggiornamenti. Non considerare una richiesta in attesa come una prenotazione confermata."],
+        ["2. Prenotazioni accettate","Dopo l’accettazione, verifica date, importo, regole dell’alloggio e condizioni di cancellazione associate alla prenotazione. Si applicano le condizioni specifiche dell’alloggio nei limiti consentiti dalla legge."],
+        ["3. Cancellazione da parte dell’ospite","Contatta l’host il prima possibile e utilizza le funzioni di cancellazione disponibili nel tuo account. Termini ed eventuali costi dipendono dalle condizioni della prenotazione e dai diritti inderogabili dell’ospite."],
+        ["4. Cancellazione da parte dell’host","Gli host devono avvisare tempestivamente l’ospite e spiegare la situazione. La cancellazione non deve essere usata per imporre un prezzo diverso o aggirare una prenotazione già accettata."],
+        ["5. Pagamenti e rimborsi","Attualmente LocaHome non gestisce pagamenti o rimborsi nell’app. Se le parti hanno concordato un pagamento diretto, devono documentare eventuali rimborsi o controversie. Restano validi i diritti inderogabili previsti dalla legge."],
+        ["6. Hai bisogno di aiuto?","Conserva messaggi e ricevute relativi alla prenotazione e contatta l’assistenza LocaHome indicando il riferimento della prenotazione."]
+      ]
+    }
   }
 };
 
