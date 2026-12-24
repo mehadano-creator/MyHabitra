@@ -7304,9 +7304,9 @@ function App() {
       return;
     }
 
-    const earlyRib = privateProfileDraft.bank_rib.replace(/\\s+/g, "");
-    const earlyIban = privateProfileDraft.bank_iban.replace(/\\s+/g, "").toUpperCase();
-    const earlySwift = privateProfileDraft.bank_swift.replace(/\\s+/g, "").toUpperCase();
+    const earlyRib = privateProfileDraft.bank_rib.replace(/\s+/g, "");
+    const earlyIban = privateProfileDraft.bank_iban.replace(/\s+/g, "").toUpperCase();
+    const earlySwift = privateProfileDraft.bank_swift.replace(/\s+/g, "").toUpperCase();
     const earlyBankFieldsEntered = [
       privateProfileDraft.bank_account_holder,
       privateProfileDraft.bank_name,
@@ -7324,12 +7324,12 @@ function App() {
       setProfileMessage(t.profileSaveError + t.bankDetailsIncomplete);
       return;
     }
-    if (earlyRib && !/^\\d{24}$/.test(earlyRib)) {
+    if (earlyRib && !/^\d{24}$/.test(earlyRib)) {
       setProfileMessage(t.profileSaveError + t.invalidMoroccanRib);
       return;
     }
     const earlyIbanValid = (value) => {
-      if (!/^[A-Z]{2}\\d{2}[A-Z0-9]{11,30}$/.test(value)) return false;
+      if (!/^[A-Z]{2}\d{2}[A-Z0-9]{11,30}$/.test(value)) return false;
       const rearranged = value.slice(4) + value.slice(0, 4);
       let remainder = 0;
       for (const character of rearranged) {
