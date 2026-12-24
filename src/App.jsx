@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { supabase } from "./supabase";
 import de from "./translations/de.js";
 import es from "./translations/es.js";
@@ -9062,6 +9063,9 @@ function App() {
           <span aria-hidden="true">{mobileNavOpen ? "×" : "☰"}</span>
         </button>
 
+      </nav>
+      {mobileNavOpen && createPortal(
+        <div className="locahome-mobile-menu-root">
         <button
           className={`mobile-nav-backdrop ${mobileNavOpen ? "visible" : ""}`}
           type="button"
@@ -9251,7 +9255,10 @@ function App() {
             )}
           </div>
         </div>
-      </nav>
+        </div>,
+        document.body
+      )}
+
 
       <main>
         {myProfileRoute ? (
