@@ -5148,6 +5148,20 @@ function App() {
 
   const [user, setUser] = useState(null);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
+
+  useEffect(() => {
+    if (!mobileNavOpen) return undefined;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const closeOnEscape = (event) => {
+      if (event.key === "Escape") setMobileNavOpen(false);
+    };
+    window.addEventListener("keydown", closeOnEscape);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", closeOnEscape);
+    };
+  }, [mobileNavOpen]);
   const [appView, setAppView] = useState(() => {
     const requestedView = window.location.hash.slice(1);
     return ["legal-terms", "legal-privacy", "legal-cancellation"].includes(requestedView)
@@ -9043,8 +9057,17 @@ function App() {
           <span aria-hidden="true">{mobileNavOpen ? "×" : "☰"}</span>
         </button>
 
+        <button
+          className={`mobile-nav-backdrop ${mobileNavOpen ? "visible" : ""}`}
+          type="button"
+          aria-label={t.closeMenu}
+          aria-hidden={!mobileNavOpen}
+          tabIndex={mobileNavOpen ? 0 : -1}
+          onClick={() => setMobileNavOpen(false)}
+        />
+
         <div
-          className={`nav-content ${mobileNavOpen ? "open" : ""}`}
+          className={`nav-content ${mobileNavOpen ? "open" : ""}`
           id="primary-navigation"
         >
           <div className="nav-links">
