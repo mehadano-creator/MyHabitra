@@ -6918,6 +6918,7 @@ function App() {
       { key: "country", done: Boolean(profile?.country?.trim()), label: isArabic ? "البلد" : lang === "fr" ? "Pays" : "Country" },
       { key: "city", done: Boolean(profile?.city?.trim()), label: isArabic ? "المدينة" : lang === "fr" ? "Ville" : "City" },
       { key: "avatar", done: Boolean(profile?.avatar_url?.trim()), label: isArabic ? "الصورة الشخصية" : lang === "fr" ? "Photo de profil" : "Profile photo" },
+      { key: "bio", done: Boolean(profile?.about_me?.trim()), label: isArabic ? "نبذة عني" : lang === "fr" ? "Présentation" : lang === "es" ? "Presentación" : lang === "it" ? "Presentazione" : lang === "de" ? "Kurzvorstellung" : "About me" },
       { key: "birth", done: Boolean(privateProfileDraft.birth_year), label: isArabic ? "سنة الازدياد" : lang === "fr" ? "Année de naissance" : "Birth year" }
     ];
     const completedProfileItems = profileCompletionItems.filter((item) => item.done).length;
