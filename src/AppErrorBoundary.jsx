@@ -18,6 +18,24 @@ const errorMessages = {
     description: "أوقف خطأ غير متوقع عرض الصفحة. أعد تحميلها للمحاولة مجدداً.",
     retry: "إعادة تحميل التطبيق",
     diagnostic: "التشخيص التقني"
+  },
+  de: {
+    title: "LocaHome hat ein Problem festgestellt",
+    description: "Ein unerwarteter Fehler hat die Seite unterbrochen. Laden Sie die Seite erneut.",
+    retry: "App neu laden",
+    diagnostic: "Technische Diagnose"
+  },
+  es: {
+    title: "LocaHome ha encontrado un problema",
+    description: "Un error inesperado ha interrumpido la página. Vuelve a cargarla para intentarlo de nuevo.",
+    retry: "Volver a cargar la aplicación",
+    diagnostic: "Diagnóstico técnico"
+  },
+  it: {
+    title: "LocaHome ha riscontrato un problema",
+    description: "Un errore imprevisto ha interrotto la pagina. Ricaricala per riprovare.",
+    retry: "Ricarica l’app",
+    diagnostic: "Diagnostica tecnica"
   }
 };
 
