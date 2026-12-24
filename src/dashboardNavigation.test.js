@@ -63,7 +63,7 @@ test("dashboard destination panels are scoped inside the actual content wrapper"
 test("hotel management is rendered and styled as a standalone route", () => {
   assert.match(app, /appView === "manage-hotels" \? \(\s*<section className="hotel-management-page dashboard-hotel-management-page" id="my-hotel"/);
   const css = readFileSync(new URL("./locahome-experience.css", import.meta.url), "utf8");
-  assert.match(css, /data-view="manage-hotels" main > \.hotel-management-page/);
+  assert.ok(css.includes('.app[data-view="manage-hotels"] main > .hotel-management-page'));
   assert.doesNotMatch(css, /data-view="manage-hotels" #dashboard/);
 });
 
