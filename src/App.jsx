@@ -9037,47 +9037,10 @@ function App() {
     });
   }
 
-  return (
-    <div className={`app ${user ? "is-authenticated" : ""} ${heroSearchSubmitted ? "has-searched" : ""}`} data-view={myProfileRoute ? "profile" : appView} dir={isArabic ? "rtl" : "ltr"} lang={lang}>
-      <PaymentReturnNotice supabase={supabase} lang={lang} />
-      <nav className="navbar">
-        <a
-          className="logo"
-          href="/#home"
-          onClick={(event) => {
-            event.preventDefault();
-            navigateToHome("#home");
-          }}
-        >
-          <BrandLogo className="navbar-brand-lockup" />
-        </a>
-
-        <button
-          className="mobile-nav-toggle"
-          type="button"
-          aria-label={mobileNavOpen ? t.closeMenu : t.openMenu}
-          aria-expanded={mobileNavOpen}
-          aria-controls="primary-navigation"
-          onClick={() => setMobileNavOpen((current) => !current)}
-        >
-          <span aria-hidden="true">{mobileNavOpen ? "×" : "☰"}</span>
-        </button>
-
-      </nav>
-      {mobileNavOpen && createPortal(
-        <div className="locahome-mobile-menu-root">
-        <button
-          className={`mobile-nav-backdrop ${mobileNavOpen ? "visible" : ""}`}
-          type="button"
-          aria-label={t.closeMenu}
-          aria-hidden={!mobileNavOpen}
-          tabIndex={mobileNavOpen ? 0 : -1}
-          onClick={() => setMobileNavOpen(false)}
-        />
-
+  const renderNavigation = (navigationId) => (
         <div
           className={`nav-content ${mobileNavOpen ? "open" : ""}`}
-          id="primary-navigation"
+          id={navigationId}
         >
           <div className="nav-links">
             <a href="/#home" onClick={(event) => {
@@ -9255,6 +9218,50 @@ function App() {
             )}
           </div>
         </div>
+  );
+
+  return (
+    <div className={`app ${user ? "is-authenticated" : ""} ${heroSearchSubmitted ? "has-searched" : ""}`} data-view={myProfileRoute ? "profile" : appView} dir={isArabic ? "rtl" : "ltr"} lang={lang}>
+      <PaymentReturnNotice supabase={supabase} lang={lang} />
+      <nav className="navbar">
+        <a
+          className="logo"
+          href="/#home"
+          onClick={(event) => {
+            event.preventDefault();
+            navigateToHome("#home");
+          }}
+        >
+          <BrandLogo className="navbar-brand-lockup" />
+        </a>
+
+        <button
+          className="mobile-nav-toggle"
+          type="button"
+          aria-label={mobileNavOpen ? t.closeMenu : t.openMenu}
+          aria-expanded={mobileNavOpen}
+          aria-controls="mobile-primary-navigation"
+          onClick={() => setMobileNavOpen((current) => !current)}
+        >
+          <span aria-hidden="true">{mobileNavOpen ? "×" : "☰"}</span>
+        </button>
+
+        {renderNavigation("desktop-primary-navigation")}
+
+      </nav>
+      {mobileNavOpen && createPortal(
+        <div className="locahome-mobile-menu-root">
+        <button
+          className={`mobile-nav-backdrop ${mobileNavOpen ? "visible" : ""}`}
+          type="button"
+          aria-label={t.closeMenu}
+          aria-hidden={!mobileNavOpen}
+          tabIndex={mobileNavOpen ? 0 : -1}
+          onClick={() => setMobileNavOpen(false)}
+        />
+
+        {renderNavigation("mobile-primary-navigation")}
+
         </div>,
         document.body
       )}
