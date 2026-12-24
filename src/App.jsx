@@ -6235,45 +6235,56 @@ function App() {
         if (tenantResult.error) throw tenantResult.error;
         if (!active) return;
 
+        // Keep the renter's own reservations independent from host-side
+        // loading. A failure in the optional owner RPC/fallback must never
+        // discard bookings that were already loaded successfully for the renter.
         let ownerRows = ownerResult.error ? [] : (ownerResult.data || []);
+        let ownerLoadError = ownerResult.error || null;
         if (ownerRows.length === 0) {
-          // Fallback: load the signed-in host's own bookings through the
-          // participant-scoped RLS policy if the owner RPC is unavailable
-          // or returns no rows. This keeps renter and host lists independent.
           const { data: ownedProperties, error: ownedPropertiesError } = await supabase
             .from("properties")
             .select("id")
             .eq("owner_id", userId);
 
-          if (ownedPropertiesError) throw ownedPropertiesError;
-          const ownedPropertyIds = (ownedProperties || []).map((property) => property.id);
+          if (ownedPropertiesError) {
+            ownerLoadError = ownedPropertiesError;
+          } else {
+            const ownedPropertyIds = (ownedProperties || []).map((property) => property.id);
 
-          if (ownedPropertyIds.length > 0) {
-            const { data: directOwnerBookings, error: directOwnerBookingsError } = await supabase
-              .from("rental_bookings")
-              .select("id, property_id, tenant_id, conversation_id, check_in, check_out, rental_period, unit_price, total_price, currency, request_message, status, created_at, updated_at")
-              .in("property_id", ownedPropertyIds)
-              .order("created_at", { ascending: false });
+            if (ownedPropertyIds.length > 0) {
+              const { data: directOwnerBookings, error: directOwnerBookingsError } = await supabase
+                .from("rental_bookings")
+                .select("id, property_id, tenant_id, conversation_id, check_in, check_out, rental_period, unit_price, total_price, currency, request_message, status, created_at, updated_at")
+                .in("property_id", ownedPropertyIds)
+                .order("created_at", { ascending: false });
 
-            if (directOwnerBookingsError) throw directOwnerBookingsError;
-            ownerRows = directOwnerBookings || [];
+              if (directOwnerBookingsError) {
+                ownerLoadError = directOwnerBookingsError;
+              } else {
+                ownerRows = directOwnerBookings || [];
+                ownerLoadError = null;
 
-            const tenantIds = [...new Set(ownerRows.map((booking) => booking.tenant_id).filter(Boolean))];
-            if (tenantIds.length > 0) {
-              const { data: tenantProfiles } = await supabase
-                .from("profiles")
-                .select("id, full_name, phone, country, city, avatar_url")
-                .in("id", tenantIds);
-              const profilesById = new Map((tenantProfiles || []).map((profile) => [profile.id, profile]));
-              ownerRows = ownerRows.map((booking) => ({
-                ...booking,
-                booking_id: booking.id,
-                tenant_full_name: profilesById.get(booking.tenant_id)?.full_name || "",
-                tenant_phone: profilesById.get(booking.tenant_id)?.phone || "",
-                tenant_country: profilesById.get(booking.tenant_id)?.country || "",
-                tenant_city: profilesById.get(booking.tenant_id)?.city || "",
-                tenant_avatar_url: profilesById.get(booking.tenant_id)?.avatar_url || ""
-              }));
+                const tenantIds = [...new Set(ownerRows.map((booking) => booking.tenant_id).filter(Boolean))];
+                if (tenantIds.length > 0) {
+                  const { data: tenantProfiles } = await supabase
+                    .from("profiles")
+                    .select("id, full_name, phone, country, city, avatar_url")
+                    .in("id", tenantIds);
+                  const profilesById = new Map((tenantProfiles || []).map((profile) => [profile.id, profile]));
+                  ownerRows = ownerRows.map((booking) => ({
+                    ...booking,
+                    booking_id: booking.id,
+                    tenant_full_name: profilesById.get(booking.tenant_id)?.full_name || "",
+                    tenant_phone: profilesById.get(booking.tenant_id)?.phone || "",
+                    tenant_country: profilesById.get(booking.tenant_id)?.country || "",
+                    tenant_city: profilesById.get(booking.tenant_id)?.city || "",
+                    tenant_avatar_url: profilesById.get(booking.tenant_id)?.avatar_url || ""
+                  }));
+                }
+              }
+            } else {
+              ownerRows = [];
+              ownerLoadError = null;
             }
           }
         }
@@ -6283,7 +6294,9 @@ function App() {
           ...booking,
           id: booking.booking_id || booking.id
         })));
-        setBookingsError("");
+        setBookingsError(ownerLoadError
+          ? t.bookingLoadError + ownerLoadError.message
+          : "");
       } catch (error) {
         if (active) setBookingsError(t.bookingLoadError + error.message);
       } finally {
