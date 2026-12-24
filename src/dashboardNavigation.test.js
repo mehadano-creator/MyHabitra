@@ -69,11 +69,9 @@ test("dashboard destination panels are isolated inside the loaded App.css conten
   );
 });
 
-test("hotel management is rendered and styled as a standalone route", () => {
-  assert.match(app, /appView === "manage-hotels" \? \(\s*<section className="hotel-management-page dashboard-hotel-management-page" id="my-hotel"/);
-  const css = readFileSync(new URL("./App.css", import.meta.url), "utf8");
-  assert.ok(css.includes('.app[data-view="manage-hotels"] main > .hotel-management-page'));
-  assert.doesNotMatch(css, /data-view="manage-hotels" #dashboard/);
+test("hotel management panel is rendered inside the dashboard content wrapper", () => {
+  assert.match(app, /<section className="dashboard-role-section dashboard-hotel-management-page"\\s+id="my-hotel"/);
+  assert.match(app, /appView === "manage-hotels"/);
 });
 
 test("notifications opens the messages page and expands its notification panel", () => {
