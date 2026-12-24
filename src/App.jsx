@@ -7739,13 +7739,8 @@ function App() {
         .limit(12);
 
       if (assistantBudgetCity.trim()) {
-        query = query.ilike(
-          "city",
-          `%${assistantBudgetCity.trim().replace(/[%_]/g, "\\        query = query.ilike(
-          "city",
-          assistantBudgetCity.trim().replace(/[%_]/g, "\\$&")
-        );")}%`
-        );
+        const cityPattern = assistantBudgetCity.trim().replace(/[%_]/g, "\\$&");
+        query = query.ilike("city", `%${cityPattern}%`);
       }
 
       const { data, error } = await query;
@@ -7780,7 +7775,7 @@ function App() {
 
     setAssistantBusy(true);
     try {
-      const safeCityPattern = `%${city.replace(/[%_]/g, "\\      const safeCityPattern = city.replace(/[%_]/g, "\\$&");")}%`;
+      const safeCityPattern = `%${city.replace(/[%_]/g, "\\$&")}%`;
       const { data, error } = await supabase
         .from("properties")
         .select(PROPERTY_SELECT_FIELDS)
