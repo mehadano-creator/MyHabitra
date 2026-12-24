@@ -176,3 +176,278 @@ button[type="submit"]):hover {
     animation-iteration-count: 1 !important;
   }
 }
+
+
+/* Phase 2 — premium rental and hotel listing cards */
+.app :where(.property-grid,.featured-grid,.hotel-cards-grid,.hotels-grid) {
+  align-items: stretch;
+  gap: clamp(14px, 1.8vw, 22px) !important;
+}
+.app :where(.property-card,.hotel-card) {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  height: 100%;
+  overflow: hidden;
+  border: 1px solid var(--lh-line) !important;
+  border-radius: var(--lh-radius-lg) !important;
+  background: var(--lh-surface) !important;
+  box-shadow: var(--lh-shadow-xs) !important;
+  isolation: isolate;
+}
+.app :where(.property-card,.hotel-card):hover {
+  transform: translateY(-4px);
+  border-color: #b8e7d8 !important;
+  box-shadow: var(--lh-shadow-md) !important;
+}
+.app :where(.property-card .property-image,.hotel-card .property-image) {
+  position: relative;
+  flex: 0 0 auto;
+  width: 100%;
+  aspect-ratio: 1.38 / 1 !important;
+  overflow: hidden;
+  background: #edf4f0;
+}
+.app :where(.property-card .property-image > img,.hotel-card .property-image > img) {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform .55s cubic-bezier(.2,.7,.2,1);
+}
+.app :where(.property-card,.hotel-card):hover .property-image > img {
+  transform: scale(1.045);
+}
+.app .property-card .property-image::after,
+.app .hotel-card .property-image::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 34%;
+  pointer-events: none;
+  background: linear-gradient(transparent, rgba(8,25,35,.24));
+}
+.app .property-card .property-badges,
+.app .hotel-card .property-actions {
+  position: absolute;
+  z-index: 2;
+}
+.app .property-card .property-badges {
+  top: 12px;
+  inset-inline-start: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-width: calc(100% - 68px);
+}
+.app .property-card .property-badges > span,
+.app .hotel-card .property-badge,
+.app .hotel-card .hotel-category-badge {
+  display: inline-flex;
+  align-items: center;
+  min-height: 27px;
+  padding: 5px 10px;
+  border: 1px solid rgba(255,255,255,.72);
+  border-radius: 999px;
+  background: rgba(255,255,255,.94);
+  color: #153b35;
+  box-shadow: 0 3px 10px rgba(9,28,38,.08);
+  font-size: 10px;
+  font-weight: 850;
+  line-height: 1.2;
+  backdrop-filter: blur(8px);
+}
+.app .property-card .heart-btn,
+.app .hotel-card .favorite-btn {
+  position: absolute;
+  z-index: 3;
+  top: 11px;
+  inset-inline-end: 11px;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border: 1px solid rgba(255,255,255,.78);
+  border-radius: 50%;
+  background: rgba(255,255,255,.94);
+  color: #183345;
+  box-shadow: 0 4px 14px rgba(8,25,35,.13);
+  font-size: 21px;
+  line-height: 1;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+}
+.app .property-card .heart-btn:hover,
+.app .hotel-card .favorite-btn:hover {
+  background: #fff;
+  color: #d84d68;
+  transform: scale(1.06);
+}
+.app .property-card .heart-btn.active,
+.app .hotel-card .favorite-btn[aria-pressed="true"] {
+  color: #d84d68;
+}
+.app .hotel-card .property-actions {
+  inset: 0;
+  pointer-events: none;
+}
+.app .hotel-card .property-actions .favorite-btn { pointer-events: auto; }
+.app .hotel-card .hotel-card-stars {
+  position: absolute;
+  z-index: 2;
+  inset-inline-end: 12px;
+  bottom: 11px;
+  color: #fff;
+  font-size: 13px;
+  letter-spacing: 2px;
+  text-shadow: 0 2px 8px rgba(0,0,0,.35);
+}
+.app :where(.property-card .property-info,.hotel-card .property-info) {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 9px;
+  min-width: 0;
+  padding: 15px 16px 14px !important;
+}
+.app .property-card .city,
+.app .hotel-card .property-location,
+.app .hotel-card .city {
+  margin: 0;
+  color: var(--lh-muted);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+.app :where(.property-card .property-info h3,.hotel-card .property-info h3,.hotel-card .property-title) {
+  display: -webkit-box;
+  min-height: 2.65em;
+  margin: 0;
+  overflow: hidden;
+  color: var(--lh-ink) !important;
+  font-size: 15px;
+  font-weight: 850;
+  line-height: 1.35;
+  letter-spacing: -.025em;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.app .property-card .property-card-trust,
+.app .property-card .property-features {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+}
+.app .property-card .property-features > span {
+  display: inline-flex;
+  align-items: center;
+  min-height: 25px;
+  padding: 4px 8px;
+  border: 1px solid #e8efeb;
+  border-radius: 8px;
+  background: #f7faf8;
+  color: #5c6f79;
+  font-size: 10px;
+  font-weight: 750;
+}
+.app .property-card .property-card-rating,
+.app .property-card .trust-status,
+.app .hotel-card .property-rating {
+  font-size: 11px;
+  font-weight: 800;
+}
+.app :where(.property-card .property-description,.hotel-card .property-description) {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--lh-muted);
+  font-size: 12px;
+  line-height: 1.55;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.app :where(.property-card .property-footer,.hotel-card .property-footer) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid #edf2ef;
+}
+.app .property-card .property-footer > strong,
+.app .hotel-card .property-footer .price,
+.app .hotel-card .price-section .price {
+  color: #087c68 !important;
+  font-size: 16px;
+  font-weight: 900;
+  line-height: 1.2;
+}
+.app .property-card .view-btn,
+.app .hotel-card .view-btn {
+  flex: 0 0 auto;
+  min-height: 36px;
+  padding: 8px 12px;
+  border: 1px solid #d7eee5;
+  border-radius: 10px;
+  background: #effaf5;
+  color: #08745e;
+  font-size: 11px;
+  font-weight: 850;
+}
+.app .property-card .view-btn:hover,
+.app .hotel-card .view-btn:hover {
+  border-color: #31c6a0;
+  background: #dff7ed;
+}
+.app .hotel-card .hotel-availability-status {
+  padding: 8px 10px;
+  border: 1px solid #f2d9b9;
+  border-radius: 10px;
+  background: #fff8ed;
+  color: #8b5a1b;
+  font-size: 11px;
+  line-height: 1.45;
+}
+.app .property-card:focus-visible,
+.app .hotel-card:focus-visible {
+  outline: 3px solid rgba(49,198,160,.55);
+  outline-offset: 3px;
+}
+[dir="rtl"] .app .property-card .property-footer,
+[dir="rtl"] .app .hotel-card .property-footer { direction: rtl; }
+@media (max-width: 700px) {
+  .app :where(.property-grid,.featured-grid,.hotel-cards-grid,.hotels-grid) {
+    gap: 11px !important;
+  }
+  .app :where(.property-card,.hotel-card) { border-radius: 15px !important; }
+  .app :where(.property-card .property-image,.hotel-card .property-image) {
+    aspect-ratio: 1.12 / 1 !important;
+  }
+  .app :where(.property-card .property-info,.hotel-card .property-info) {
+    gap: 7px;
+    padding: 11px 11px 12px !important;
+  }
+  .app :where(.property-card .property-info h3,.hotel-card .property-info h3,.hotel-card .property-title) {
+    font-size: 13px;
+    min-height: 2.7em;
+  }
+  .app .property-card .property-features { gap: 4px; }
+  .app .property-card .property-features > span {
+    padding: 4px 6px;
+    font-size: 9px;
+  }
+  .app .property-card .property-footer > strong,
+  .app .hotel-card .property-footer .price,
+  .app .hotel-card .price-section .price { font-size: 13px; }
+  .app .property-card .view-btn,
+  .app .hotel-card .view-btn { min-height: 33px; padding: 7px 9px; font-size: 10px; }
+}
+@media (max-width: 360px) {
+  .app .property-card .property-footer,
+  .app .hotel-card .property-footer { align-items: flex-start; flex-direction: column; }
+  .app .property-card .view-btn,
+  .app .hotel-card .view-btn { width: 100%; justify-content: center; }
+}
