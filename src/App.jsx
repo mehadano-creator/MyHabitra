@@ -4982,7 +4982,7 @@ function App() {
     const storedLanguage = localStorage.getItem("locahome_language")
       || localStorage.getItem("myhabitra_language")
       || "fr";
-    return ["fr", "en", "ar", "de", "es", "it"].includes(storedLanguage) ? storedLanguage : "fr";
+    return ["fr", "en", "ar"].includes(storedLanguage) ? storedLanguage : "fr";
   });
   const t = translations[lang] || translations.fr;
   const isArabic = lang === "ar";
@@ -8840,9 +8840,6 @@ function App() {
                 <option value="fr">Français</option>
                 <option value="en">English</option>
                 <option value="ar">العربية</option>
-              <option value="de">Deutsch</option>
-              <option value="es">Español</option>
-              <option value="it">Italiano</option>
               </select>
               <span className="language-picker-chevron" aria-hidden="true">⌄</span>
             </div>
@@ -10976,9 +10973,6 @@ function App() {
               <option value="fr">Français</option>
               <option value="en">English</option>
               <option value="ar">العربية</option>
-              <option value="de">Deutsch</option>
-              <option value="es">Español</option>
-              <option value="it">Italiano</option>
             </select>
             <span className="language-picker-chevron" aria-hidden="true">⌄</span>
           </div>
