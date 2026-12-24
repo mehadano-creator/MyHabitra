@@ -4245,9 +4245,19 @@ function PropertyCard({
                 setActiveImageIndex((current) => (current + 1) % images.length);
               }}
             >›</button>
-            <div className="property-image-dots" aria-label={`${activeImageIndex + 1} / ${images.length}`}>
+            <div className="property-image-dots" role="group" aria-label={`${activeImageIndex + 1} / ${images.length}`}>
               {images.slice(0, 5).map((_, index) => (
-                <span key={index} className={index === activeImageIndex % 5 ? "active" : ""} />
+                <button
+                  key={index}
+                  type="button"
+                  className={index === activeImageIndex % 5 ? "active" : ""}
+                  aria-label={`${t.photoNext} ${index + 1}`}
+                  aria-pressed={index === activeImageIndex % 5}
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    setActiveImageIndex(index);
+                  }}
+                />
               ))}
             </div>
           </>
@@ -4267,29 +4277,26 @@ function PropertyCard({
       </div>
 
       <div className="property-info">
-        <p className="city">
-          <span aria-hidden="true">⌖</span>{" "}
-          {[property.city, countryName].filter(Boolean).join(", ")}
-        </p>
-        <h3>{property.title}</h3>
-        {(property.is_verified || reviewSummary) && (
-          <div className="property-card-trust">
-            {property.is_verified && (
-              <span className="trust-status approved">{t.propertyVerified}</span>
-            )}
-            {reviewSummary && (
-              <span className="property-card-rating">
-                ★ {reviewSummary.average_rating}
-                <small>({reviewSummary.review_count} {t.reviewCount})</small>
-              </span>
-            )}
-          </div>
-        )}
+        <div className="property-card-heading">
+          <h3>{property.title}</h3>
+          {reviewSummary && (
+            <span className="property-card-rating" aria-label={`${reviewSummary.average_rating} / 5`}>
+              <span aria-hidden="true">★</span> {Number(reviewSummary.average_rating).toFixed(1)}
+            </span>
+          )}
+        </div>
+        <div className="property-card-location">
+          <span aria-hidden="true">⌖</span>
+          <span>{[property.city, countryName].filter(Boolean).join(", ") || t.locationNotSpecified}</span>
+          {property.is_verified && (
+            <span className="property-card-verified" title={t.propertyVerified} aria-label={t.propertyVerified}>✓</span>
+          )}
+        </div>
         <AvailabilitySummary availability={availabilityInfo} lang={lang} t={t} />
         <div className="property-features">
-          <span>▱ {property.area} m²</span>
-          <span>⌂ {property.bedrooms} {t.beds}</span>
-          <span>♧ {property.bathrooms} {t.baths}</span>
+          {Number(property.area) > 0 && <span>▱ {property.area} m²</span>}
+          {Number(property.bedrooms) > 0 && <span>⌂ {property.bedrooms} {t.beds}</span>}
+          {Number(property.bathrooms) > 0 && <span>♧ {property.bathrooms} {t.baths}</span>}
         </div>
         <div className="property-footer">
           <strong>{formatPropertyPrice(property, formatPrice, t)}</strong>
