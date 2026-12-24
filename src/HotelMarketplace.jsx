@@ -441,16 +441,16 @@ export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = 
     const adultCount = Math.max(1, Number.parseInt(guests, 10) || 1);
     const childCount = Math.max(0, Number.parseInt(children, 10) || 0);
     if (adultCount > 100 || childCount > 100) {
-      setBookingError(lang === "ar" ? "عدد الضيوف غير صالح." : lang === "fr" ? "Le nombre de voyageurs est invalide." : "Guest count is invalid.");
+      setBookingError(t.guestCountInvalid || "Guest count is invalid.");
       return;
     }
     if (selectedHotel.room_management_mode === "room_types" && selectedRoomType) {
       if (roomCount > Number(selectedRoomType.total_rooms || 0)) {
-        setBookingError(lang === "ar" ? "عدد الغرف المطلوبة أكبر من المتوفر." : lang === "fr" ? "Le nombre de chambres dépasse la capacité disponible." : "Requested rooms exceed this room type's inventory.");
+        setBookingError(t.roomCountExceeded || "Requested rooms exceed this room type inventory.");
         return;
       }
       if (adultCount + childCount > Number(selectedRoomType.capacity || 0) * roomCount) {
-        setBookingError(lang === "ar" ? "عدد الضيوف أكبر من سعة الغرف المختارة." : lang === "fr" ? "Le nombre de voyageurs dépasse la capacité des chambres." : "Guest count exceeds the selected rooms' capacity.");
+        setBookingError(t.guestCapacityExceeded || "Guest count exceeds the selected rooms capacity.");
         return;
       }
     }
@@ -499,7 +499,7 @@ export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = 
     }
 
     if (selectedHotel.room_management_mode === "individual_rooms" && selectedRooms.reduce((sum, room) => sum + Number(room.capacity || 0), 0) < adultCount + childCount) {
-      setBookingError(lang === "ar" ? "سعة الغرف المختارة غير كافية." : lang === "fr" ? "La capacité des chambres choisies est insuffisante." : "Selected rooms do not have enough capacity.");
+      setBookingError(t.selectedRoomCapacity || "Selected rooms do not have enough capacity.");
       return;
     }
 
@@ -601,7 +601,7 @@ export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = 
         </div>
         {onManageHotel && (
           <button type="button" className="secondary hotel-owner-entry" onClick={onManageHotel}>
-            {lang === "ar" ? "أضف فندقك أو رياضك" : lang === "en" ? "List your hotel or riad" : "Ajouter mon hôtel ou riad"}
+            {t.listHotel || "List your hotel or riad"}
           </button>
         )}
       </div>
@@ -625,11 +625,11 @@ export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = 
       />}
       {!selectedHotel && (
         <div className="hotel-results-toolbar">
-          <p>{filteredHotels.length} {lang === "ar" ? "فندق متاح" : lang === "en" ? "available stays" : "hébergements disponibles"}</p>
+          <p>{filteredHotels.length} {t.availableStays || "available stays"}</p>
           <label>
-            {lang === "ar" ? "نوع الفندق" : lang === "en" ? "Stay type" : "Type d’hébergement"}
+            {t.stayType || "Stay type"}
             <select value={hotelCategoryFilter} onChange={(event) => setHotelCategoryFilter(event.target.value)}>
-              <option value="all">{lang === "ar" ? "جميع الأنواع" : lang === "en" ? "All types" : "Tous les types"}</option>
+              <option value="all">{t.allTypes || "All types"}</option>
               {availableHotelCategories.map((category) => <option key={category} value={category}>{t[`hotelCategory_${category}`] || category}</option>)}
             </select>
           </label>
@@ -642,36 +642,36 @@ export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = 
                   <span>{amenity}</span>
                 </label>
               ))}
-              {!availableHotelAmenities.length && <small>{lang === "ar" ? "لا توجد تجهيزات محددة." : lang === "en" ? "No amenities listed." : "Aucun équipement renseigné."}</small>}
+              {!availableHotelAmenities.length && <small>{t.noAmenities || "No amenities listed."}</small>}
             </div>
           </details>
           <label>
-            {lang === "ar" ? "النجوم" : lang === "en" ? "Minimum stars" : "Étoiles minimum"}
+            {t.minimumStars || "Minimum stars"}
             <select value={minimumStars} onChange={(event) => setMinimumStars(event.target.value)}>
-              <option value="0">{lang === "ar" ? "الكل" : lang === "en" ? "Any" : "Toutes"}</option>
+              <option value="0">{t.any || "Any"}</option>
               {[1, 2, 3, 4, 5].map((stars) => <option key={stars} value={String(stars)}>{stars} ★+</option>)}
             </select>
           </label>
           <label>
-            {lang === "ar" ? "الثمن الأدنى / الليلة" : lang === "en" ? "Min price / night" : "Prix min. / nuit"}
+            {t.minPriceNight || "Min price / night"}
             <input type="number" min="0" value={minimumPrice} onChange={(event) => setMinimumPrice(event.target.value)} placeholder="0" />
           </label>
           <label>
-            {lang === "ar" ? "الثمن الأقصى / الليلة" : lang === "en" ? "Max price / night" : "Prix max. / nuit"}
+            {t.maxPriceNight || "Max price / night"}
             <input type="number" min="0" value={maximumPrice} onChange={(event) => setMaximumPrice(event.target.value)} placeholder="—" />
           </label>
           {(hotelCategoryFilter !== "all" || selectedAmenities.length > 0 || minimumStars !== "0" || minimumPrice || maximumPrice) && (
             <button type="button" className="secondary hotel-clear-filters" onClick={() => { setHotelCategoryFilter("all"); setSelectedAmenities([]); setMinimumStars("0"); setMinimumPrice(""); setMaximumPrice(""); }}>
-              {lang === "ar" ? "مسح الفلاتر" : lang === "en" ? "Clear filters" : "Effacer les filtres"}
+              {t.clearFilters || "Clear filters"}
             </button>
           )}
           <label>
-            {lang === "ar" ? "ترتيب حسب" : lang === "en" ? "Sort by" : "Trier par"}
+            {t.sortBy || "Sort by"}
             <select value={sortOrder} onChange={(event) => setSortOrder(event.target.value)}>
-              <option value="recommended">{lang === "ar" ? "الأحدث" : lang === "en" ? "Newest" : "Récents"}</option>
-              <option value="price_asc">{lang === "ar" ? "الثمن: الأقل" : lang === "en" ? "Price: low to high" : "Prix croissant"}</option>
-              <option value="price_desc">{lang === "ar" ? "الثمن: الأعلى" : lang === "en" ? "Price: high to low" : "Prix décroissant"}</option>
-              <option value="rating">{lang === "ar" ? "الأعلى تصنيفاً" : lang === "en" ? "Highest rated" : "Mieux classés"}</option>
+              <option value="recommended">{t.newest || "Newest"}</option>
+              <option value="price_asc">{t.priceLowHigh || "Price: low to high"}</option>
+              <option value="price_desc">{t.priceHighLow || "Price: high to low"}</option>
+              <option value="rating">{t.highestRated || "Highest rated"}</option>
             </select>
           </label>
         </div>
@@ -714,15 +714,15 @@ export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = 
               <p>{[selectedHotel.address, selectedHotel.city, selectedHotel.country].filter(Boolean).join(", ")}</p>
               <p>{selectedHotel.description}</p>
               {selectedHotel.star_rating > 0 && <p className="hotel-detail-stars">{"★".repeat(selectedHotel.star_rating)} <span>{selectedHotel.star_rating}/5</span></p>}
-              {selectedHotel.amenities?.length > 0 && <div className="hotel-detail-amenities"><strong>{lang === "ar" ? "التجهيزات والخدمات" : lang === "fr" ? "Équipements et services" : "Amenities & facilities"}</strong><p>{selectedHotel.amenities.join(" · ")}</p></div>}
-              {(selectedHotel.metadata?.check_in_time || selectedHotel.metadata?.check_out_time) && <p className="hotel-detail-times">{lang === "ar" ? "الدخول" : lang === "fr" ? "Arrivée" : "Check-in"}: {selectedHotel.metadata?.check_in_time || "15:00"} · {lang === "ar" ? "المغادرة" : lang === "fr" ? "Départ" : "Check-out"}: {selectedHotel.metadata?.check_out_time || "11:00"}</p>}
+              {selectedHotel.amenities?.length > 0 && <div className="hotel-detail-amenities"><strong>{t.amenitiesAndFacilities || "Amenities & facilities"}</strong><p>{selectedHotel.amenities.join(" · ")}</p></div>}
+              {(selectedHotel.metadata?.check_in_time || selectedHotel.metadata?.check_out_time) && <p className="hotel-detail-times">{t.checkInLabel || "Check-in"}: {selectedHotel.metadata?.check_in_time || "15:00"} · {t.checkOutLabel || "Check-out"}: {selectedHotel.metadata?.check_out_time || "11:00"}</p>}
               {selectedHotel.metadata?.house_rules && <p className="hotel-detail-rules">{selectedHotel.metadata.house_rules}</p>}
             </div>
           </div>
 
-          <section className="hotel-public-reviews" aria-label={lang === "ar" ? "تقييمات النزلاء" : lang === "en" ? "Guest reviews" : "Avis des voyageurs"}>
+          <section className="hotel-public-reviews" aria-label={t.guestReviews || "Guest reviews"}>
             <div className="section-heading">
-              <h3>{lang === "ar" ? "تقييمات النزلاء" : lang === "en" ? "Guest reviews" : "Avis des voyageurs"}</h3>
+              <h3>{t.guestReviews || "Guest reviews"}</h3>
               {selectedHotel.hotel_reviews?.length > 0 && (
                 <strong>★ {(selectedHotel.hotel_reviews.reduce((sum, review) => sum + Number(review.rating || 0), 0) / selectedHotel.hotel_reviews.length).toFixed(1)} · {selectedHotel.hotel_reviews.length}</strong>
               )}
@@ -737,16 +737,16 @@ export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = 
                   </article>
                 ))}
               </div>
-            ) : <p className="hotel-feedback">{lang === "ar" ? "لا توجد تقييمات بعد." : lang === "en" ? "No guest reviews yet." : "Aucun avis pour le moment."}</p>}
+            ) : <p className="hotel-feedback">{t.noGuestReviews || "No guest reviews yet."}</p>}
           </section>
 
           <div className="hotel-booking-form">
             <h3>{t.bookYourStay || "Book your stay"}</h3>
             <div className="hotel-booking-guest-counts">
-              <label>{lang === "ar" ? "تاريخ الوصول" : lang === "en" ? "Check-in" : "Arrivée"}
+              <label>{t.checkInDate || "Check-in date"}
                 <input type="date" min={localDateString()} value={checkIn} onChange={(event) => { setCheckIn(event.target.value); if (checkOut && event.target.value >= checkOut) setCheckOut(""); }} />
               </label>
-              <label>{lang === "ar" ? "تاريخ المغادرة" : lang === "en" ? "Check-out" : "Départ"}
+              <label>{t.checkOutDate || "Check-out date"}
                 <input type="date" min={checkIn || localDateString()} value={checkOut} onChange={(event) => setCheckOut(event.target.value)} />
               </label>
             </div>
@@ -785,7 +785,7 @@ export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = 
             )}
             <div className="hotel-booking-guest-counts">
               {selectedHotel.room_management_mode === "room_types" && (
-                <label>{lang === "ar" ? "عدد الغرف" : lang === "en" ? "Rooms" : "Chambres"}
+                <label>{t.roomsLabel || "Rooms"}
                   <input type="number" min="1" max="20" value={rooms} onChange={(event) => setRooms(String(Math.max(1, Math.min(20, Number(event.target.value) || 1))))} />
                 </label>
               )}
@@ -798,19 +798,19 @@ export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = 
             </div>
             <div className="hotel-price-summary" aria-live="polite">
               <div className="hotel-price-breakdown">
-                <span>{lang === "ar" ? "متوسط الثمن لليلة" : lang === "fr" ? "Prix moyen par nuit" : "Average price per night"}</span>
+                <span>{t.averagePriceNight || "Average price per night"}</span>
                 <strong>{pricePerNight.toLocaleString()} {selectedHotel.currency}</strong>
                 <small>
-                  {nights} {lang === "ar" ? "ليالي" : lang === "fr" ? "nuits" : "nights"}
+                  {nights} {t.nightsUnit || "nights"}
                   {" · "}
-                  {roomCount} {lang === "ar" ? "غرف" : lang === "fr" ? "chambres" : "rooms"}
+                  {roomCount} {t.roomsUnit || "rooms"}
                   {" · "}
-                  {Number(guests) || 1} {lang === "ar" ? "بالغين" : lang === "fr" ? "adultes" : "adults"}
-                  {Number(children) > 0 ? ` · ${children} ${lang === "ar" ? "أطفال" : lang === "fr" ? "enfants" : "children"}` : ""}
+                  {Number(guests) || 1} {t.adultsUnit || "adults"}
+                  {Number(children) > 0 ? ` · ${children} ${t.childrenUnit || "children"}` : ""}
                 </small>
               </div>
               <div className="hotel-price-total">
-                <span>{t.totalPrice || (lang === "ar" ? "المجموع التقديري" : lang === "fr" ? "Total estimé" : "Estimated total")}</span>
+                <span>{t.totalPrice || (t.estimatedTotal || "Estimated total")}</span>
                 <strong>{totalPrice.toLocaleString()} {selectedHotel.currency}</strong>
               </div>
               <small className="hotel-price-note">
@@ -876,12 +876,12 @@ export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = 
                     </strong>
                     {["accepted", "checked_out"].includes(booking.status) && booking.check_out <= localDateString() && (
                       reviewedBookingIds.includes(String(booking.id)) ? (
-                        <small className="hotel-review-submitted">{lang === "ar" ? "شكراً! قيّمتي هاد الإقامة" : lang === "en" ? "Thanks — review submitted" : "Merci — avis publié"}</small>
+                        <small className="hotel-review-submitted">{t.thanksReview || "Thanks — review submitted"}</small>
                       ) : (
                         <div className="hotel-review-editor">
                           {reviewBookingId === booking.id ? (
                             <>
-                              <label>{lang === "ar" ? "التقييم" : lang === "en" ? "Your rating" : "Votre note"}
+                              <label>{t.yourRating || "Your rating"}
                                 <select value={reviewRating} onChange={(event) => setReviewRating(Number(event.target.value))}>
                                   {[5,4,3,2,1].map((value) => <option key={value} value={value}>{"★".repeat(value)} ({value}/5)</option>)}
                                 </select>
@@ -894,11 +894,11 @@ export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = 
                                 placeholder={lang === "ar" ? "تعليق اختياري: شارك تجربتك..." : lang === "fr" ? "Commentaire facultatif : partagez votre expérience..." : lang === "de" ? "Optionaler Kommentar: Teilen Sie Ihre Erfahrung..." : lang === "es" ? "Comentario opcional: comparte tu experiencia..." : lang === "it" ? "Commento facoltativo: racconta la tua esperienza..." : "Optional comment: share your experience..."}
                               />
                               <div>
-                                <button type="button" className="primary" disabled={reviewBusy} onClick={() => submitHotelReview(booking.id)}>{reviewBusy ? (t.processing || "Processing...") : (lang === "ar" ? "نشر التقييم" : lang === "en" ? "Submit review" : "Publier l’avis")}</button>
+                                <button type="button" className="primary" disabled={reviewBusy} onClick={() => submitHotelReview(booking.id)}>{reviewBusy ? (t.processing || "Processing...") : (t.submitReview || "Submit review")}</button>
                                 <button type="button" className="secondary" disabled={reviewBusy} onClick={() => setReviewBookingId("")}>{t.cancel || "Cancel"}</button>
                               </div>
                             </>
-                          ) : <button type="button" className="secondary" onClick={() => { setReviewBookingId(booking.id); setReviewComment(""); setReviewRating(5); }}>{lang === "ar" ? "قيّم الإقامة" : lang === "fr" ? "Évaluer le séjour" : lang === "de" ? "Aufenthalt bewerten" : lang === "es" ? "Valorar la estancia" : lang === "it" ? "Valuta il soggiorno" : "Rate your stay"}</button>}
+                          ) : <button type="button" className="secondary" onClick={() => { setReviewBookingId(booking.id); setReviewComment(""); setReviewRating(5); }}>{t.rateStay || "Rate your stay"}</button>}
                         </div>
                       )
                     )}
@@ -916,7 +916,7 @@ export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = 
       )}
       {user && waitlistRequests.length > 0 && (
         <div className="hotel-guest-bookings">
-          <h3>{lang === "ar" ? "لائحة انتظار الفنادق" : lang === "fr" ? "Ma liste d’attente" : "My hotel waitlist"}</h3>
+          <h3>{t.waitlistTitle || "My hotel waitlist"}</h3>
           <div className="hotel-owner-bookings">
             {waitlistRequests.map((request) => (
               <article className="hotel-owner-booking" key={request.id}>
@@ -924,9 +924,9 @@ export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = 
                   <strong>{request.hotels?.name || t.hotelsNav || "Hotel"}</strong>
                   <p>{request.check_in} → {request.check_out} · {request.num_rooms} {t.rooms || "rooms"}</p>
                   <small>{request.status === "availability_open"
-                    ? (lang === "ar" ? "تفرغات غرفة — عاود جرّب الحجز" : lang === "fr" ? "Disponibilité détectée — réessayez la réservation" : "Availability detected — retry your booking")
+                    ? (t.availabilityOpen || "Availability detected — retry your booking")
                     : request.status === "waiting"
-                      ? (lang === "ar" ? "في لائحة الانتظار" : lang === "fr" ? "En attente" : "Waiting")
+                      ? (t.waiting || "Waiting")
                       : request.status}</small>
                 </div>
                 <button
@@ -946,8 +946,8 @@ export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = 
                   }}
                 >
                   {request.status === "availability_open"
-                    ? (lang === "ar" ? "عاود جرّب الحجز" : lang === "fr" ? "Réessayer" : "Try booking again")
-                    : (lang === "ar" ? "عرض الفندق" : lang === "fr" ? "Voir l’hôtel" : "View hotel")}
+                    ? (t.retryBooking || "Try booking again")
+                    : (t.viewHotel || "View hotel")}
                 </button>
               </article>
             ))}
