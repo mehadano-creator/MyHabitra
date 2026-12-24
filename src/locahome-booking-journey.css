@@ -1,0 +1,224 @@
+/* LocaHome reservation journey — visual states for the existing booking workflow */
+.app .rental-booking-list {
+  display: grid !important;
+  grid-template-columns: repeat(2,minmax(0,1fr)) !important;
+  align-items: start !important;
+  gap: 18px !important;
+}
+.app .rental-booking-item {
+  min-width: 0 !important;
+  overflow: hidden !important;
+  border: 1px solid #e4ebe7 !important;
+  border-radius: 18px !important;
+  background: #fff !important;
+  box-shadow: 0 8px 26px rgba(16,29,44,.055) !important;
+  transition: border-color .18s ease, box-shadow .18s ease, transform .18s ease !important;
+}
+.app .rental-booking-item:hover {
+  border-color: #cbded5 !important;
+  box-shadow: 0 13px 32px rgba(16,29,44,.085) !important;
+}
+.app .rental-booking-item.focused {
+  border-color: #31c6a0 !important;
+  box-shadow: 0 0 0 3px rgba(49,198,160,.14), 0 12px 30px rgba(16,29,44,.07) !important;
+}
+.app .rental-booking-item .lh-booking-cover {
+  position: relative !important;
+  height: 190px !important;
+  overflow: hidden !important;
+  background: #edf2ef !important;
+}
+.app .rental-booking-item .lh-booking-cover img {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  transition: transform .35s ease !important;
+}
+.app .rental-booking-item:hover .lh-booking-cover img { transform: scale(1.025) !important; }
+.app .rental-booking-item .booking-status {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: fit-content !important;
+  min-height: 27px !important;
+  padding: 5px 10px !important;
+  border: 1px solid #e3eae6 !important;
+  border-radius: 999px !important;
+  background: #f7faf8 !important;
+  color: #52636a !important;
+  font-size: 11px !important;
+  font-weight: 850 !important;
+}
+.app .rental-booking-item .booking-status.pending { background: #fff8e9 !important; color: #8a5a13 !important; border-color: #f1dfb8 !important; }
+.app .rental-booking-item .booking-status.accepted { background: #eaf8f1 !important; color: #176b4c !important; border-color: #c8ead9 !important; }
+.app .rental-booking-item .booking-status.completed { background: #eef4fb !important; color: #315c87 !important; border-color: #d8e5f3 !important; }
+.app .rental-booking-item .booking-status.rejected,
+.app .rental-booking-item .booking-status.cancelled,
+.app .rental-booking-item .booking-status.expired { background: #fff0ef !important; color: #9a4540 !important; border-color: #f1d6d3 !important; }
+.app .rental-booking-item .rental-booking-item-heading,
+.app .rental-booking-item .rental-booking-details,
+.app .rental-booking-item .booking-tenant-profile,
+.app .rental-booking-item .booking-request-message,
+.app .rental-booking-item .booking-cancellation-note,
+.app .rental-booking-item .rental-booking-actions,
+.app .rental-booking-item .booking-progress-panel,
+.app .rental-booking-item .booking-status-history,
+.app .rental-booking-item .booking-action-pending,
+.app .rental-booking-item > .availability-error,
+.app .rental-booking-item .booking-review-form {
+  margin-inline: 17px !important;
+}
+.app .rental-booking-item .rental-booking-item-heading { margin-top: 16px !important; }
+.app .rental-booking-item .rental-booking-item-heading strong {
+  color: #142735 !important;
+  font-size: 16px !important;
+  font-weight: 850 !important;
+  line-height: 1.4 !important;
+}
+.app .rental-booking-item .rental-booking-item-heading span { color: #748188 !important; font-size: 12px !important; }
+.app .rental-booking-item .rental-booking-details {
+  display: grid !important;
+  grid-template-columns: repeat(2,minmax(0,1fr)) !important;
+  gap: 9px !important;
+  margin-top: 14px !important;
+  padding: 13px !important;
+  border: 1px solid #edf1ef !important;
+  border-radius: 13px !important;
+  background: #fafcfb !important;
+}
+.app .rental-booking-item .rental-booking-details span { color: #68777d !important; font-size: 11px !important; line-height: 1.5 !important; }
+.app .rental-booking-item .rental-booking-details strong { grid-column: 1 / -1 !important; padding-top: 8px !important; border-top: 1px solid #e7eeea !important; color: #163d32 !important; font-size: 15px !important; }
+.app .booking-progress-panel {
+  margin-top: 15px !important;
+  padding: 15px 13px !important;
+  border: 1px solid #e8efeb !important;
+  border-radius: 14px !important;
+  background: linear-gradient(180deg,#fbfdfc,#f7faf8) !important;
+}
+.app .booking-progress-steps {
+  display: grid !important;
+  grid-template-columns: repeat(3,minmax(0,1fr)) !important;
+  gap: 4px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  list-style: none !important;
+}
+.app .booking-progress-steps li {
+  position: relative !important;
+  display: flex !important;
+  min-width: 0 !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  gap: 7px !important;
+  text-align: center !important;
+}
+.app .booking-progress-steps li:not(:last-child)::after {
+  position: absolute !important;
+  z-index: 0 !important;
+  inset-block-start: 14px !important;
+  inset-inline-start: 50% !important;
+  width: 100% !important;
+  height: 2px !important;
+  background: #dce5e0 !important;
+  content: "" !important;
+}
+.app .booking-progress-steps li.is-complete::after { background: #31c6a0 !important; }
+.app .booking-progress-marker {
+  position: relative !important;
+  z-index: 1 !important;
+  display: grid !important;
+  width: 29px !important;
+  height: 29px !important;
+  place-items: center !important;
+  border: 2px solid #dce5e0 !important;
+  border-radius: 50% !important;
+  background: #fff !important;
+  color: #7a8982 !important;
+  font-size: 11px !important;
+  font-weight: 900 !important;
+}
+.app .booking-progress-steps li.is-complete .booking-progress-marker,
+.app .booking-progress-steps li.is-current .booking-progress-marker {
+  border-color: #31c6a0 !important;
+  background: #e8f8f1 !important;
+  color: #176b4c !important;
+}
+.app .booking-progress-steps li.is-current .booking-progress-marker { box-shadow: 0 0 0 4px rgba(49,198,160,.13) !important; }
+.app .booking-progress-label { color: #85918d !important; font-size: 10px !important; font-weight: 750 !important; line-height: 1.35 !important; }
+.app .booking-progress-steps li.is-current .booking-progress-label,
+.app .booking-progress-steps li.is-complete .booking-progress-label { color: #24483d !important; }
+.app .booking-progress-terminal { display: flex !important; align-items: center !important; flex-wrap: wrap !important; gap: 10px !important; }
+.app .booking-progress-terminal > span:last-child { color: #6c797f !important; font-size: 11px !important; }
+.app .booking-action-pending {
+  display: flex !important;
+  align-items: center !important;
+  gap: 9px !important;
+  padding: 10px 12px !important;
+  border-radius: 10px !important;
+  background: #f1f8f5 !important;
+  color: #28604e !important;
+  font-size: 12px !important;
+  font-weight: 750 !important;
+}
+.app .booking-action-spinner {
+  width: 14px !important;
+  height: 14px !important;
+  flex: 0 0 14px !important;
+  border: 2px solid #b9d9cc !important;
+  border-top-color: #168b68 !important;
+  border-radius: 50% !important;
+  animation: locahome-booking-spin .75s linear infinite !important;
+}
+@keyframes locahome-booking-spin { to { transform: rotate(360deg); } }
+.app .rental-booking-item .rental-booking-actions {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 8px !important;
+  margin-top: 15px !important;
+  margin-bottom: 17px !important;
+}
+.app .rental-booking-item .rental-booking-actions button {
+  min-height: 39px !important;
+  border-radius: 10px !important;
+  padding: 8px 12px !important;
+  font-size: 11px !important;
+  font-weight: 800 !important;
+}
+.app .rental-booking-item .rental-booking-actions .primary { background: #101d2c !important; color: #fff !important; }
+.app .rental-booking-item .booking-status-history {
+  margin-top: 12px !important;
+  border: 1px solid #e9efec !important;
+  border-radius: 11px !important;
+  padding: 10px 12px !important;
+}
+.app .rental-booking-item .booking-status-history summary { color: #344d45 !important; font-size: 12px !important; font-weight: 800 !important; cursor: pointer !important; }
+.app .rental-booking-item .booking-status-history ol { display: grid !important; gap: 10px !important; padding-inline-start: 19px !important; }
+.app .rental-booking-item .booking-status-history li { color: #68777d !important; font-size: 11px !important; }
+.app .rental-booking-item .booking-status-history time { margin-inline-start: 8px !important; color: #8a9692 !important; }
+@media (max-width: 980px) {
+  .app .rental-booking-list { grid-template-columns: minmax(0,1fr) !important; }
+  .app .rental-booking-item .lh-booking-cover { height: 220px !important; }
+}
+@media (max-width: 600px) {
+  .app .rental-booking-item { border-radius: 15px !important; }
+  .app .rental-booking-item .lh-booking-cover { height: 185px !important; }
+  .app .rental-booking-item .rental-booking-item-heading,
+  .app .rental-booking-item .rental-booking-details,
+  .app .rental-booking-item .booking-tenant-profile,
+  .app .rental-booking-item .booking-request-message,
+  .app .rental-booking-item .booking-cancellation-note,
+  .app .rental-booking-item .rental-booking-actions,
+  .app .rental-booking-item .booking-progress-panel,
+  .app .rental-booking-item .booking-status-history,
+  .app .rental-booking-item .booking-action-pending,
+  .app .rental-booking-item > .availability-error,
+  .app .rental-booking-item .booking-review-form { margin-inline: 12px !important; }
+  .app .rental-booking-item .rental-booking-details { padding: 11px !important; }
+  .app .rental-booking-item .rental-booking-actions button { flex: 1 1 auto !important; }
+  .app .booking-progress-label { font-size: 9px !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .app .rental-booking-item *,
+  .app .rental-booking-item *::before,
+  .app .rental-booking-item *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
