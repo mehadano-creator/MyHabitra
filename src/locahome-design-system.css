@@ -42,7 +42,6 @@
   --lh-violet-2: #087c68;
   --lh-mint: var(--lh-brand-mint);
   --lh-text: var(--lh-ink);
-  --lh-muted: var(--lh-muted);
   --lh-border: var(--lh-line);
   --lh-paper: var(--lh-canvas);
 }
