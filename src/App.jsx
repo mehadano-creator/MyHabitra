@@ -14,6 +14,7 @@ import PublicProfilePage from "./PublicProfilePage.jsx";
 import MoroccoMapPicker from "./MoroccoMapPicker.jsx";
 import SearchResultsMap from "./SearchResultsMap.jsx";
 import LegalCenter from "./LegalCenter.jsx";
+import dashboardHero from "./assets/hero.png";
 import "./App.css";
 
 const PROPERTY_SELECT_FIELDS = "id, title, city, type, price, area, bedrooms, bathrooms, image, description, created_at, owner_id, currency, country, property_type, images, rental_period, availability_start, availability_end, check_in_time, check_out_time, availability_status, moderation_status, is_verified, amenities, updated_at, owner_archived_at, location_verified";
@@ -10231,14 +10232,59 @@ function App() {
         <section className="dashboard-section" id="dashboard">
           {user ? (
             <>
-              <header className="dashboard-welcome">
-                <div>
-                  <h2>{t.dashboard}</h2>
-                  <p>{t.dashboardSubtitle}</p>
+              <aside className="dashboard-sidebar">
+                <BrandLogo className="dashboard-sidebar-brand" />
+                <div className="dashboard-sidebar-profile">
+                  <UserAvatar
+                    url={profile?.avatar_url}
+                    name={profile?.full_name || user.email}
+                    className="dashboard-sidebar-avatar"
+                    unknownLabel={t.profile}
+                  />
+                  <strong>{profile?.full_name || user.email}</strong>
+                  {profile?.verified_at && <span className="dashboard-sidebar-verified">✓ {t.profileVerified}</span>}
                 </div>
                 <button
                   type="button"
-                  className="primary dashboard-hotel-entry"
+                  className={appView === "manage" ? "dashboard-sidebar-home is-active" : "dashboard-sidebar-home"}
+                  onClick={() => {
+                    setAppView("manage");
+                    window.scrollTo({ top: document.getElementById("dashboard")?.offsetTop || 0, behavior: "smooth" });
+                  }}
+                >
+                  <span aria-hidden="true">⌂</span>{t.dashboard}
+                </button>
+                <div className="dashboard-sidebar-caption">{t.dashboardNavigation}</div>
+                <div className="dashboard-sidebar-footer">
+                  <span aria-hidden="true">✦</span>
+                  <strong>LocaHome</strong>
+                  <small>{t.dashboardSubtitle}</small>
+                </div>
+              </aside>
+
+              <header
+                className="dashboard-welcome"
+                style={{ "--dashboard-hero-image": `url("${dashboardHero}")` }}
+              >
+                <div className="dashboard-welcome-copy">
+                  <span className="dashboard-welcome-kicker">LocaHome · {t.dashboard}</span>
+                  <h2>{t.dashboard}</h2>
+                  <p>{t.dashboardSubtitle}</p>
+                  <button
+                    type="button"
+                    className="dashboard-welcome-cta"
+                    onClick={() => openDashboardPage(
+                      canManageListings ? "manage-listings" : "manage-bookings",
+                      canManageListings ? "properties-dashboard" : "bookings"
+                    )}
+                  >
+                    {canManageListings ? t.myListings : t.myBookings}
+                    <span aria-hidden="true">→</span>
+                  </button>
+                </div>
+                <button
+                  type="button"
+                  className="dashboard-hotel-entry"
                   onClick={openHotelManagement}
                 >
                   <span aria-hidden="true">▤</span>
@@ -10295,6 +10341,7 @@ function App() {
                 <button type="button" onClick={() => openDashboardPage("manage-support", "support-center")}><span aria-hidden="true">?</span>{t.supportCenterTitle}</button>
               </nav>
 
+              <div className="dashboard-main-content">
               {appView === "manage-support" && <SupportCenter userId={userId} t={t} />}
               {appView === "manage-trust" && (
                 <DashboardTrustCenter
@@ -10320,6 +10367,38 @@ function App() {
                   <span aria-hidden="true">←</span>
                   {t.backDashboard}
                 </button>
+              )}
+
+              {appView === "manage" && (
+                <section className="dashboard-quick-actions" aria-label={t.dashboardNavigation}>
+                  <button type="button" onClick={() => openDashboardPage("manage-reservations", "reservations")}>
+                    <span className="dashboard-quick-icon is-blue" aria-hidden="true">▣</span>
+                    <span><strong>{t.reservations}</strong><small>{t.myBookings}</small></span><span className="dashboard-quick-arrow">›</span>
+                  </button>
+                  <button type="button" onClick={() => openDashboardPage("manage-bookings", "bookings")}>
+                    <span className="dashboard-quick-icon is-cyan" aria-hidden="true">▤</span>
+                    <span><strong>{t.myBookings}</strong><small>{t.sentRequestsDesc}</small></span><span className="dashboard-quick-arrow">›</span>
+                  </button>
+                  {canManageListings && <button type="button" onClick={() => openDashboardPage("manage-requests", "booking-requests")}>
+                    <span className="dashboard-quick-icon is-violet" aria-hidden="true">↗</span>
+                    <span><strong>{t.bookingRequests}</strong><small>{t.upcomingAndActive}</small></span><span className="dashboard-quick-arrow">›</span>
+                  </button>}
+                  {(canManageListings || canRequestRentalBookings) && <button type="button" onClick={() => openDashboardPage("manage-stays", "stays")}>
+                    <span className="dashboard-quick-icon is-green" aria-hidden="true">◷</span>
+                    <span><strong>{t.upcomingAndActive}</strong><small>{t.upcomingStays}</small></span><span className="dashboard-quick-arrow">›</span>
+                  </button>}
+                  <button type="button" onClick={() => openDashboardPage("manage-messages", "messages")}>
+                    <span className="dashboard-quick-icon is-teal" aria-hidden="true">✉</span>
+                    <span><strong>{t.messages}</strong><small>{unreadMessageCount} </small></span><span className="dashboard-quick-arrow">›</span>
+                  </button>
+                  <button type="button" onClick={() => {
+                    openDashboardPage("manage-messages", "messages");
+                    setNotificationPanelOpen(true);
+                  }}>
+                    <span className="dashboard-quick-icon is-orange" aria-hidden="true">♧</span>
+                    <span><strong>{t.notifications}</strong><small>{visibleNotificationUnreadCount}</small></span><span className="dashboard-quick-arrow">›</span>
+                  </button>
+                </section>
               )}
 
               {appView === "manage" && (canManageListings || canRequestRentalBookings) && (
@@ -11031,6 +11110,7 @@ function App() {
                 </div>
               </section>
               )}
+              </div>
             </>
           ) : (
             <div className="empty-state">
