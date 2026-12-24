@@ -9510,7 +9510,7 @@ function App() {
               onClick={() => setSearchMapOpen((current) => !current)}
             >
               <span aria-hidden="true">⌖</span>
-              {lang === "ar" ? "الخريطة" : lang === "en" ? "Map" : "Carte"}
+              {t.mapLabel}
             </button>
           </div>
 
@@ -9523,7 +9523,7 @@ function App() {
                     id="search-country"
                     type="text"
                     value={advancedFilters.country === "All" ? "" : advancedFilters.country}
-                    placeholder={lang === "ar" ? "جميع البلدان أو اكتب بلداً" : lang === "fr" ? "Tous les pays ou saisir un pays" : "All countries or enter a country"}
+                    placeholder={t.allCountriesPlaceholder}
                     onChange={(e) => setAdvancedFilters((current) => ({
                       ...current,
                       country: e.target.value.trim() || "All"
@@ -9727,9 +9727,9 @@ function App() {
           )}
           {searchMapOpen && mapSearchBounds && (
             <div className="map-area-search-status" aria-live="polite">
-              <span>{lang === "ar" ? "النتائج داخل المنطقة الظاهرة على الخريطة" : lang === "en" ? "Results in the visible map area" : "Résultats dans la zone visible de la carte"}</span>
+              <span>{t.visibleMapResults}</span>
               <button type="button" onClick={() => setMapSearchBounds(null)}>
-                {lang === "ar" ? "إظهار جميع النتائج" : lang === "en" ? "Show all results" : "Afficher tous les résultats"}
+                {t.showAllResults}
               </button>
             </div>
           )}
@@ -9815,7 +9815,7 @@ function App() {
             window.setTimeout(() => {
               document.getElementById("support-center")?.scrollIntoView({ behavior: "smooth", block: "start" });
             }, 160);
-          }}>{t.supportCenterTitle}</button> : <p className="support-login-note">{lang === "ar" ? "سجّل الدخول لفتح طلب دعم ومتابعته." : lang === "en" ? "Sign in to open and track a support request." : "Connectez-vous pour ouvrir et suivre une demande."}</p>}
+          }}>{t.supportCenterTitle}</button> : <p className="support-login-note">{t.supportLoginNote}</p>}
           <div className="support-contact-grid">
             <a className="support-contact-card support-phone-card" href="tel:+212663861353">
               <span className="support-contact-icon" aria-hidden="true">☎</span>
@@ -9844,7 +9844,7 @@ function App() {
                   onClick={openHotelManagement}
                 >
                   <span aria-hidden="true">▤</span>
-                  {lang === "ar" ? "أضف فندقك / رياضك" : lang === "en" ? "Add your hotel / riad" : "Ajouter mon hôtel / riad"}
+                  {t.addHotelRiad}
                 </button>
               </header>
 
@@ -9891,11 +9891,11 @@ function App() {
                   )}
                 </a>
                 {canManageListings && (
-                  <a href="#properties-dashboard" onClick={(event) => { event.preventDefault(); setAppView("manage-listings"); }}><span aria-hidden="true">⌂</span>{lang === "ar" ? "منشوراتي" : lang === "en" ? "My listings" : "Mes annonces"}</a>
+                  <a href="#properties-dashboard" onClick={(event) => { event.preventDefault(); setAppView("manage-listings"); }}><span aria-hidden="true">⌂</span>{t.myListings}</a>
                 )}
-                <a href="#my-hotel" onClick={(event) => { event.preventDefault(); openDashboardPage("manage-hotels", "my-hotel"); }}><span aria-hidden="true">▤</span>{lang === "ar" ? "فندقي" : lang === "en" ? "My hotel" : "Mon hôtel"}</a>
+                <a href="#my-hotel" onClick={(event) => { event.preventDefault(); openDashboardPage("manage-hotels", "my-hotel"); }}><span aria-hidden="true">▤</span>{t.myHotel}</a>
                 <a href="#favorites-dashboard" onClick={(event) => { event.preventDefault(); setAppView("manage-favorites"); }}><span aria-hidden="true">♡</span>{t.myFavorites}</a>
-                {canManageListings && <a href="#host-settings" onClick={(event) => { event.preventDefault(); setAppView("manage-settings"); }}><span aria-hidden="true">⚙</span>{lang === "ar" ? "إعدادات المضيف" : lang === "en" ? "Host settings" : "Paramètres hôte"}</a>}
+                {canManageListings && <a href="#host-settings" onClick={(event) => { event.preventDefault(); setAppView("manage-settings"); }}><span aria-hidden="true">⚙</span>{t.hostSettings}</a>}
                 <a href="#trust-center" onClick={(event) => { event.preventDefault(); setAppView("manage-trust"); }}><span aria-hidden="true">✓</span>{t.trustCenter}</a>
                 <a href="#support-center" onClick={(event) => { event.preventDefault(); setAppView("manage-support"); }}><span aria-hidden="true">?</span>{t.supportCenterTitle}</a>
               </nav>
@@ -9923,7 +9923,7 @@ function App() {
                   }}
                 >
                   <span aria-hidden="true">←</span>
-                  {lang === "ar" ? "العودة إلى لوحة التحكم" : lang === "en" ? "Back to dashboard" : "Retour au tableau de bord"}
+                  {t.backDashboard}
                 </button>
               )}
 
@@ -9989,8 +9989,8 @@ function App() {
                 >
                   <div className="dashboard-heading">
                     <div>
-                      <h3>{lang === "ar" ? "إدارة الفندق والرياض" : lang === "en" ? "Hotel & riad management" : "Gestion de mon hôtel / riad"}</h3>
-                      <p>{lang === "ar" ? "سجّل الفندق أو الرياض ديالك، ومن بعد زِد أنواع الغرف والأسعار والصور." : lang === "en" ? "Register your hotel or riad, then add room types, prices and photos." : "Enregistrez votre hôtel ou riad, puis ajoutez les types de chambres, tarifs et photos."}</p>
+                      <h3>{t.hotelManagementTitle}</h3>
+                      <p>{t.hotelManagementDesc}</p>
                     </div>
                   </div>
                   <div style={{ display: "block", visibility: "visible", opacity: 1, minHeight: 220 }}>
@@ -10116,27 +10116,27 @@ function App() {
                 <section className="dashboard-role-section dashboard-reservations-page" id="reservations">
                   <div className="dashboard-heading dashboard-reservations-heading">
                     <div>
-                      <p className="dashboard-reservations-eyebrow">{lang === "ar" ? "إدارة الإقامات" : lang === "en" ? "STAY MANAGEMENT" : "GESTION DES SÉJOURS"}</p>
+                      <p className="dashboard-reservations-eyebrow">{t.stayManagementEyebrow}</p>
                       <h3>{t.reservations}</h3>
-                      <p>{lang === "ar" ? "كل طلباتك والحجوزات الواردة في مساحة واحدة." : lang === "en" ? "All your booking requests and incoming reservations in one place." : "Toutes vos demandes et réservations reçues au même endroit."}</p>
+                      <p>{t.stayManagementIntro}</p>
                     </div>
                     <button className="secondary dashboard-refresh" type="button" disabled={bookingsLoading} onClick={() => setBookingRefreshTick((current) => current + 1)}>
-                      <span aria-hidden="true">↻</span> {lang === "ar" ? "تحديث" : lang === "en" ? "Refresh" : "Actualiser"}
+                      <span aria-hidden="true">↻</span> {t.refresh}
                     </button>
                   </div>
 
                   <div className="dashboard-reservations-stats">
                     <article className="dashboard-reservation-stat">
                       <span className="dashboard-reservation-stat-icon">▣</span>
-                      <div><strong>{allReservationEntries.length}</strong><span>{lang === "ar" ? "كل الحجوزات" : lang === "en" ? "Total reservations" : "Total réservations"}</span></div>
+                      <div><strong>{allReservationEntries.length}</strong><span>{t.totalReservations}</span></div>
                     </article>
                     <article className="dashboard-reservation-stat is-pending">
                       <span className="dashboard-reservation-stat-icon">◷</span>
-                      <div><strong>{pendingReservationCount}</strong><span>{lang === "ar" ? "في انتظار الرد" : lang === "en" ? "Awaiting response" : "En attente"}</span></div>
+                      <div><strong>{pendingReservationCount}</strong><span>{t.awaitingResponse}</span></div>
                     </article>
                     <article className="dashboard-reservation-stat is-upcoming">
                       <span className="dashboard-reservation-stat-icon">⌂</span>
-                      <div><strong>{upcomingReservationCount}</strong><span>{lang === "ar" ? "إقامات قادمة" : lang === "en" ? "Upcoming stays" : "Séjours à venir"}</span></div>
+                      <div><strong>{upcomingReservationCount}</strong><span>{t.upcomingStays}</span></div>
                     </article>
                   </div>
 
@@ -10147,10 +10147,10 @@ function App() {
                         type="search"
                         value={reservationSearch}
                         onChange={(event) => setReservationSearch(event.target.value)}
-                        placeholder={lang === "ar" ? "ابحث باسم العقار أو المدينة أو رقم الحجز" : lang === "en" ? "Search property, city or booking ID" : "Rechercher un logement, une ville ou un numéro"}
+                        placeholder={t.searchBookingsPlaceholder}
                       />
                     </label>
-                    <div className="dashboard-reservations-filters" role="group" aria-label={lang === "ar" ? "تصفية الحجوزات حسب الحالة" : lang === "en" ? "Filter reservations by status" : "Filtrer les réservations par statut"}>
+                    <div className="dashboard-reservations-filters" role="group" aria-label={t.filterReservationsByStatus}>
                       {reservationFilters.map((filterOption) => (
                         <button
                           key={filterOption.value}
@@ -10173,13 +10173,13 @@ function App() {
                   ) : filteredReservationEntries.length === 0 ? (
                     <div className="dashboard-reservations-empty">
                       <span aria-hidden="true">▣</span>
-                      <h4>{lang === "ar" ? "لا توجد حجوزات هنا حالياً" : lang === "en" ? "No reservations found" : "Aucune réservation trouvée"}</h4>
+                      <h4>{t.noReservationsFound}</h4>
                       <p>{reservationSearch || reservationStatusFilter !== "all"
-                        ? (lang === "ar" ? "جرّب تغيير البحث أو الفلتر." : lang === "en" ? "Try changing your search or filter." : "Essayez de modifier votre recherche ou votre filtre.")
-                        : (lang === "ar" ? "ستظهر طلبات الحجز الجديدة هنا." : lang === "en" ? "New booking requests will appear here." : "Vos nouvelles demandes apparaîtront ici.")}</p>
+                        ? (t.tryChangingSearch)
+                        : (t.newRequestsAppear)}</p>
                       {(reservationSearch || reservationStatusFilter !== "all") && (
                         <button type="button" className="secondary" onClick={() => { setReservationSearch(""); setReservationStatusFilter("all"); }}>
-                          {lang === "ar" ? "مسح الفلاتر" : lang === "en" ? "Clear filters" : "Effacer les filtres"}
+                          {t.clearFilters}
                         </button>
                       )}
                     </div>
@@ -10188,7 +10188,7 @@ function App() {
                       {filteredOwnerReservations.length > 0 && (
                         <div className="dashboard-reservations-group">
                           <div className="dashboard-reservations-group-title">
-                            <h4>{lang === "ar" ? "الطلبات الواردة" : lang === "en" ? "Requests received" : "Demandes reçues"}</h4>
+                            <h4>{t.incomingRequests}</h4>
                             <span>{filteredOwnerReservations.length}</span>
                           </div>
                           {renderBookingCards(filteredOwnerReservations)}
@@ -10197,7 +10197,7 @@ function App() {
                       {filteredTenantReservations.length > 0 && (
                         <div className="dashboard-reservations-group">
                           <div className="dashboard-reservations-group-title">
-                            <h4>{lang === "ar" ? "طلباتي وحجوزاتي" : lang === "en" ? "My booking requests" : "Mes demandes de réservation"}</h4>
+                            <h4>{t.myBookingRequests}</h4>
                             <span>{filteredTenantReservations.length}</span>
                           </div>
                           {renderBookingCards(filteredTenantReservations)}
@@ -10216,7 +10216,7 @@ function App() {
                   <div className="dashboard-heading">
                     <div>
                       <h3>{t.myBookings}</h3>
-                      <p>{lang === "ar" ? "جميع طلبات الحجوزات التي أرسلتها وحالة كل واحدة." : lang === "en" ? "All booking requests you have sent and their current status." : "Toutes les demandes que vous avez envoyées et leur statut."}</p>
+                      <p>{t.sentRequestsDesc}</p>
                     </div>
                     <button className="secondary dashboard-refresh" type="button" disabled={bookingsLoading} onClick={() => setBookingRefreshTick((current) => current + 1)}>{t.tryAgain}</button>
                   </div>
@@ -11072,28 +11072,28 @@ function App() {
           <a href="mailto:mehadano@gmail.com" dir="ltr">mehadano@gmail.com</a>
         </div>
         <div className="footer-column footer-legal">
-          <h2>{lang === "ar" ? "معلومات قانونية" : lang === "en" ? "Legal" : "Informations légales"}</h2>
+          <h2>{t.legalTitle}</h2>
           <button type="button" onClick={() => {
             setPropertyRouteId(null);
             setPublicProfileId(null);
             setMyProfileRoute(false);
             setAppView("legal-terms");
             window.history.pushState(null, "", "/#legal-terms");
-          }}>{lang === "ar" ? "شروط الاستخدام" : lang === "en" ? "Terms of use" : "Conditions d’utilisation"}</button>
+          }}>{t.termsOfUse}</button>
           <button type="button" onClick={() => {
             setPropertyRouteId(null);
             setPublicProfileId(null);
             setMyProfileRoute(false);
             setAppView("legal-privacy");
             window.history.pushState(null, "", "/#legal-privacy");
-          }}>{lang === "ar" ? "سياسة الخصوصية" : lang === "en" ? "Privacy policy" : "Politique de confidentialité"}</button>
+          }}>{t.privacyPolicy}</button>
           <button type="button" onClick={() => {
             setPropertyRouteId(null);
             setPublicProfileId(null);
             setMyProfileRoute(false);
             setAppView("legal-cancellation");
             window.history.pushState(null, "", "/#legal-cancellation");
-          }}>{lang === "ar" ? "سياسة الإلغاء" : lang === "en" ? "Cancellation policy" : "Politique d’annulation"}</button>
+          }}>{t.cancellationPolicy}</button>
         </div>
         <div className="footer-language">
           <label htmlFor="footer-language">{t.footerLanguage}</label>
@@ -11116,8 +11116,8 @@ function App() {
         </div>
         <div className="footer-social-bottom">
           <div className="footer-social-bottom-heading">
-            <strong>{lang === "ar" ? "تابع LocaHome" : lang === "en" ? "Follow LocaHome" : "Suivez LocaHome"}</strong>
-            <span>{lang === "ar" ? "ابقَ على اطلاع بآخر الأخبار والعروض" : lang === "en" ? "Stay connected for news and updates" : "Restez informé de nos actualités et nouveautés"}</span>
+            <strong>{t.followLocaHome}</strong>
+            <span>{t.followUpdates}</span>
           </div>
           <div className="footer-social-links" aria-label="Réseaux sociaux LocaHome">
             <a className="footer-social-link footer-social-instagram" href="https://www.instagram.com/locahome.app/" target="_blank" rel="noopener noreferrer" aria-label="Instagram LocaHome">
@@ -11173,7 +11173,7 @@ function App() {
                   required
                   autoComplete="country-name"
                   value={form.country}
-                  placeholder={lang === "ar" ? "اكتب البلد" : lang === "fr" ? "Saisissez le pays" : "Enter country"}
+                  placeholder={t.enterCountry}
                   onChange={(e) => { setForm({ ...form, country: e.target.value }); setMapLocation({ latitude: null, longitude: null }); }}
                 />
 
@@ -11317,8 +11317,8 @@ function App() {
                 </div>
 
                 <fieldset className="listing-amenities-fieldset">
-                  <legend>{lang === "ar" ? "التجهيزات والخدمات المتوفرة" : lang === "en" ? "Available amenities & services" : "Équipements et services disponibles"}</legend>
-                  <p className="property-role-hint">{lang === "ar" ? "علّم فقط على الخدمات والتجهيزات الموجودة فعلاً في العقار." : lang === "en" ? "Select only amenities and services actually available at this property." : "Cochez uniquement les équipements et services réellement disponibles."}</p>
+                  <legend>{t.availableAmenities}</legend>
+                  <p className="property-role-hint">{t.selectAvailableAmenitiesOnly}</p>
                   <div className="listing-amenities-options">
                     {PROPERTY_AMENITY_GROUPS.map((group) => (
                       <section className="listing-amenity-group" key={group.id}>
@@ -11450,7 +11450,7 @@ function App() {
                   onClick={() => setShowListingPreview(true)}
                 >
                   <span aria-hidden="true">◉</span>
-                  {lang === "ar" ? "معاينة الإعلان قبل النشر" : lang === "en" ? "Preview listing" : "Prévisualiser l’annonce"}
+                  {t.previewBeforePublish}
                 </button>
                 <button
                   className="primary full-btn"
@@ -11470,14 +11470,14 @@ function App() {
       {showListingPreview && showForm && (
         <div className="modal-backdrop listing-preview-backdrop" onClick={() => setShowListingPreview(false)}>
           <section className="modal-card listing-preview-modal" role="dialog" aria-modal="true" aria-labelledby="listing-preview-title" onClick={(event) => event.stopPropagation()}>
-            <button className="close-btn" type="button" aria-label={lang === "ar" ? "إغلاق المعاينة" : "Close preview"} onClick={() => setShowListingPreview(false)}>×</button>
+            <button className="close-btn" type="button" aria-label={t.closePreview} onClick={() => setShowListingPreview(false)}>×</button>
             <div className="listing-preview-content">
-              <p className="eyebrow">{lang === "ar" ? "كما سيظهر للمكتري" : lang === "en" ? "RENTER VIEW" : "APERÇU CÔTÉ LOCATAIRE"}</p>
-              <h2 id="listing-preview-title">{lang === "ar" ? "معاينة إعلانك" : lang === "en" ? "Your listing preview" : "Aperçu de votre annonce"}</h2>
+              <p className="eyebrow">{t.renterView}</p>
+              <h2 id="listing-preview-title">{t.yourListingPreview}</h2>
               <div className="listing-preview-gallery">
                 {propertyPhotos.length ? (
                   propertyPhotos.slice(0, 5).map((photo, index) => <img key={photo.id} src={photo.url} alt={form.title || "Property"} className={index === 0 ? "listing-preview-cover" : ""} />)
-                ) : <div className="listing-preview-no-photo">{lang === "ar" ? "أضف صوراً ليظهر العقار هنا" : lang === "en" ? "Add photos to show your property here" : "Ajoutez des photos pour présenter le logement"}</div>}
+                ) : <div className="listing-preview-no-photo">{t.addPhotosToShow}</div>}
               </div>
               {form.amenities.length > 0 && (
                 <div className="listing-amenities listing-preview-amenities">
@@ -11489,7 +11489,7 @@ function App() {
               )}
               <div className="listing-preview-heading">
                 <div>
-                  <h3>{form.title.trim() || (lang === "ar" ? "عنوان العقار" : lang === "en" ? "Property title" : "Titre du logement")}</h3>
+                  <h3>{form.title.trim() || (t.propertyTitlePlaceholder)}</h3>
                   <p>{[form.city, form.country].filter(Boolean).join(", ")}</p>
                 </div>
                 <strong>{form.price ? formatPrice(Number(form.price), form.currency || getCurrencyForCountry(form.country)) : "—"}<small> / {t.rentalPeriodSuffixes[form.rental_period] || ""}</small></strong>
@@ -11500,15 +11500,15 @@ function App() {
                 <span>{form.bedrooms || "0"} {t.bedrooms}</span>
                 <span>{form.bathrooms || "0"} {t.bathrooms}</span>
               </div>
-              <p className="listing-preview-description">{form.description.trim() || (lang === "ar" ? "الوصف ديال العقار غادي يبان هنا." : lang === "en" ? "Your property description will appear here." : "La description de votre logement apparaîtra ici.")}</p>
+              <p className="listing-preview-description">{form.description.trim() || (t.propertyDescriptionPlaceholder)}</p>
               <div className="listing-preview-location">
                 <span aria-hidden="true">⌖</span>
                 {mapLocation.latitude !== null && mapLocation.longitude !== null
                   ? `${Number(mapLocation.latitude).toFixed(5)}, ${Number(mapLocation.longitude).toFixed(5)}`
-                  : (lang === "ar" ? "لم يتم تحديد الموقع بعد" : lang === "en" ? "Location not pinned yet" : "Emplacement non défini")}
+                  : (t.locationNotPinned)}
               </div>
               <button className="primary full-btn" type="button" onClick={() => setShowListingPreview(false)}>
-                {lang === "ar" ? "العودة للتعديل" : lang === "en" ? "Back to editing" : "Retour à la modification"}
+                {t.backToEditing}
               </button>
             </div>
           </section>
