@@ -1906,6 +1906,17 @@ const appScreenTranslations = {
 };
 Object.entries(appScreenTranslations).forEach(([language, values]) => Object.assign(translations[language], values));
 
+const appVisualTranslations = {
+  fr:{ heroTitleFirst:"Contrôlez votre", heroTitleSecond:"séjour.", heroImageAlt:"Maison contemporaine entourée de verdure", bookingFilterLabels:{all:"Tout",pending:"En attente",accepted:"Acceptées",rejected:"Refusées",cancelled:"Annulées",completed:"Terminées"} },
+  en:{ heroTitleFirst:"Control your", heroTitleSecond:"stay.", heroImageAlt:"Modern home surrounded by greenery", bookingFilterLabels:{all:"All",pending:"Pending",accepted:"Accepted",rejected:"Rejected",cancelled:"Cancelled",completed:"Completed"} },
+  ar:{ heroTitleFirst:"تحكّم في", heroTitleSecond:"إقامتك.", heroImageAlt:"منزل عصري وسط مساحة خضراء", bookingFilterLabels:{all:"الكل",pending:"في الانتظار",accepted:"مقبولة",rejected:"مرفوضة",cancelled:"ملغاة",completed:"مكتملة"} },
+  de:{ heroTitleFirst:"Gestalten Sie Ihren", heroTitleSecond:"Aufenthalt.", heroImageAlt:"Modernes Haus inmitten von Grün", bookingFilterLabels:{all:"Alle",pending:"Ausstehend",accepted:"Angenommen",rejected:"Abgelehnt",cancelled:"Storniert",completed:"Abgeschlossen"} },
+  es:{ heroTitleFirst:"Controla tu", heroTitleSecond:"estancia.", heroImageAlt:"Casa moderna rodeada de vegetación", bookingFilterLabels:{all:"Todas",pending:"Pendientes",accepted:"Aceptadas",rejected:"Rechazadas",cancelled:"Canceladas",completed:"Completadas"} },
+  it:{ heroTitleFirst:"Gestisci il tuo", heroTitleSecond:"soggiorno.", heroImageAlt:"Casa moderna immersa nel verde", bookingFilterLabels:{all:"Tutte",pending:"In attesa",accepted:"Accettate",rejected:"Rifiutate",cancelled:"Annullate",completed:"Completate"} }
+};
+Object.entries(appVisualTranslations).forEach(([language, values]) => Object.assign(translations[language], values));
+
+
 
 
 function BrandLogo({ className = "" }) {
