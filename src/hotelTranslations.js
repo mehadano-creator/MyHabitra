@@ -635,3 +635,13 @@ const hotelOwnerActionCopy = {
   }
 };
 Object.entries(hotelOwnerActionCopy).forEach(([language, values]) => Object.assign(hotelTranslations[language], values));
+
+const hotelFeatureCopy = {
+  fr:{ breakfastIncluded:"Petit-déjeuner inclus", pool:"Piscine", parking:"Parking", restaurant:"Restaurant", airportTransfer:"Transfert aéroport", petsAllowed:"Animaux acceptés", smokingAllowed:"Fumeurs acceptés", reception24h:"Réception 24 h/24", flexible:"Flexible", moderate:"Modérée", strict:"Stricte", roomWord:"Chambre", activeLabel:"Actif", pausedLabel:"En pause" },
+  en:{ breakfastIncluded:"Breakfast included", pool:"Pool", parking:"Parking", restaurant:"Restaurant", airportTransfer:"Airport transfer", petsAllowed:"Pets allowed", smokingAllowed:"Smoking allowed", reception24h:"24-hour reception", flexible:"Flexible", moderate:"Moderate", strict:"Strict", roomWord:"Room", activeLabel:"Active", pausedLabel:"Paused" },
+  ar:{ breakfastIncluded:"الفطور مشمول", pool:"مسبح", parking:"موقف سيارات", restaurant:"مطعم", airportTransfer:"نقل من المطار", petsAllowed:"الحيوانات مسموحة", smokingAllowed:"التدخين مسموح", reception24h:"استقبال 24/24", flexible:"مرنة", moderate:"متوسطة", strict:"صارمة", roomWord:"غرفة", activeLabel:"نشط", pausedLabel:"متوقف" },
+  de:{ breakfastIncluded:"Frühstück inbegriffen", pool:"Pool", parking:"Parkplatz", restaurant:"Restaurant", airportTransfer:"Flughafentransfer", petsAllowed:"Haustiere erlaubt", smokingAllowed:"Rauchen erlaubt", reception24h:"24-Stunden-Rezeption", flexible:"Flexibel", moderate:"Moderat", strict:"Streng", roomWord:"Zimmer", activeLabel:"Aktiv", pausedLabel:"Pausiert" },
+  es:{ breakfastIncluded:"Desayuno incluido", pool:"Piscina", parking:"Aparcamiento", restaurant:"Restaurante", airportTransfer:"Traslado al aeropuerto", petsAllowed:"Se admiten mascotas", smokingAllowed:"Se permite fumar", reception24h:"Recepción 24 horas", flexible:"Flexible", moderate:"Moderada", strict:"Estricta", roomWord:"Habitación", activeLabel:"Activo", pausedLabel:"En pausa" },
+  it:{ breakfastIncluded:"Colazione inclusa", pool:"Piscina", parking:"Parcheggio", restaurant:"Ristorante", airportTransfer:"Trasferimento aeroportuale", petsAllowed:"Animali ammessi", smokingAllowed:"Fumare consentito", reception24h:"Reception 24 ore", flexible:"Flessibile", moderate:"Moderata", strict:"Rigida", roomWord:"Camera", activeLabel:"Attivo", pausedLabel:"In pausa" }
+};
+Object.entries(hotelFeatureCopy).forEach(([language, values]) => Object.assign(hotelTranslations[language], values));
