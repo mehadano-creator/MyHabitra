@@ -10314,7 +10314,7 @@ function App() {
                 {canManageListings && <button type="button" onClick={() => openDashboardPage("manage-settings", "host-settings")}><span aria-hidden="true">⚙</span>{t.hostSettings}</button>}
                 <button type="button" onClick={() => openDashboardPage("manage-trust", "trust-center")}><span aria-hidden="true">✓</span>{t.trustCenter}</button>
                 <button type="button" onClick={() => openDashboardPage("manage-support", "support-center")}><span aria-hidden="true">?</span>{t.supportCenterTitle}</button>
-      
+              </nav>
                 <div className="dashboard-sidebar-footer">
                   <span aria-hidden="true">✦</span>
                   <strong>LocaHome</strong>
@@ -10323,6 +10323,7 @@ function App() {
         
               </aside>
 
+              <div className="dashboard-main-content">
               <header
                 className="dashboard-welcome"
                 style={{ "--dashboard-hero-image": `url("${dashboardHero}")` }}
@@ -10351,9 +10352,7 @@ function App() {
                   <span aria-hidden="true">▤</span>
                   {t.addHotelRiad}
                 </button>
-                 </nav>
-
-              <div className="dashboard-main-content">
+              </header>
               {appView === "manage-support" && <SupportCenter userId={userId} t={t} />}
               {appView === "manage-trust" && (
                 <DashboardTrustCenter
