@@ -409,6 +409,12 @@ export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = 
     : basePricePerNight;
   const totalPrice = pricePerNight * nights;
   const bookingMode = selectedHotel?.booking_mode || "request_to_book";
+  const isOwnHotel = Boolean(user?.id && selectedHotel?.owner_id === user.id);
+  const ownHotelBookingMessage = lang === "ar"
+    ? "هذا الفندق ملكك، لا يمكنك حجزه من نفس الحساب."
+    : lang === "fr"
+      ? "Vous ne pouvez pas réserver votre propre établissement."
+      : "You cannot book your own hotel.";
   const bookingDatesValid = Boolean(checkIn && checkOut && nights > 0);
   const bookingRoomSelected = selectedHotel?.room_management_mode === "individual_rooms"
     ? selectedRoomIds.length === roomCount
@@ -422,6 +428,10 @@ export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = 
       return;
     }
     if (!selectedHotel) return;
+    if (selectedHotel.owner_id && selectedHotel.owner_id === user.id) {
+      setBookingError(ownHotelBookingMessage);
+      return;
+    }
     if (!checkIn || !checkOut || nights < 1) {
       setBookingError(t.selectDates || "Choose valid check-in and check-out dates.");
       return;
@@ -805,16 +815,17 @@ export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = 
                 {lang === "ar" ? "الثمن محسوب حسب الغرفة والتواريخ المختارة، دون رسوم إضافية غير محددة." : lang === "fr" ? "Calculé selon la chambre et les dates choisies, hors frais supplémentaires non indiqués." : "Calculated from the selected room and dates; excludes any additional fees not listed."}
               </small>
             </div>
+            {isOwnHotel && <p className="hotel-feedback" role="note">{ownHotelBookingMessage}</p>}
             {bookingError && <p className="hotel-feedback error" role="alert">{bookingError}</p>}
             {bookingMessage && <p className="hotel-feedback success" role="status">{bookingMessage}</p>}
             <div className="hotel-booking-actions">
               {(bookingMode === "instant" || bookingMode === "both") && (
-                <button type="button" className="primary" disabled={bookingBusy || !bookingDatesValid || !bookingRoomSelected} onClick={() => submitBooking("instant")}>
+                <button type="button" className="primary" disabled={bookingBusy || isOwnHotel || !bookingDatesValid || !bookingRoomSelected} onClick={() => submitBooking("instant")}>
                   {bookingBusy ? (t.processing || "Processing...") : (t.bookNow || "Book now")}
                 </button>
               )}
               {(bookingMode === "request_to_book" || bookingMode === "both") && (
-                <button type="button" className="secondary" disabled={bookingBusy || !bookingDatesValid || !bookingRoomSelected} onClick={() => submitBooking("request_to_book")}>
+                <button type="button" className="secondary" disabled={bookingBusy || isOwnHotel || !bookingDatesValid || !bookingRoomSelected} onClick={() => submitBooking("request_to_book")}>
                   {bookingBusy ? (t.processing || "Processing...") : (t.sendRequest || "Request to book")}
                 </button>
               )}
