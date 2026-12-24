@@ -9180,11 +9180,13 @@ function App() {
                   type="button"
                   title={t.notifications}
                   aria-label={t.notifications}
+                  aria-expanded={notificationPanelOpen}
+                  aria-controls="notification-panel"
                   onClick={() => {
                     setMobileNavOpen(false);
                     setNotificationsError("");
-                    setNotificationPanelOpen(true);
                     openDashboardPage("manage-messages", "messages");
+                    setNotificationPanelOpen(true);
                   }}
                 >
                   <span className="inbox-nav-icon" aria-hidden="true">🔔</span>
