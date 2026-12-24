@@ -14397,9 +14397,9 @@ button:disabled { cursor: not-allowed; }
     align-items: stretch !important;
     justify-content: flex-start !important;
     gap: 14px !important;
-    border: 1px solid rgba(177, 153, 255, .25) !important;
+    border: 1px solid rgba(49, 198, 160, .28) !important;
     border-radius: 22px !important;
-    background: #0b1032 !important;
+    background: #101d2c !important;
     color: #fff !important;
     box-shadow: 0 24px 70px rgba(0, 0, 0, .38) !important;
     opacity: 0 !important;
