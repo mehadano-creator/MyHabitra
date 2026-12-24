@@ -8014,8 +8014,8 @@ function App() {
         String(item.id) === String(data.id) ? restoredProperty : item
       ));
       setLiveProperties((current) => [
-        data,
-        ...current.filter((item) => String(item.id) !== String(data.id))
+        restoredProperty,
+        ...current.filter((item) => String(item.id) !== String(restoredProperty.id))
       ].sort((first, second) =>
         (Date.parse(second.created_at || "") || 0) - (Date.parse(first.created_at || "") || 0)
       ));
@@ -8536,7 +8536,7 @@ function App() {
         setProperties(updateProperty);
         setLiveProperties(updateProperty);
         setDetailProperty((current) => (
-          current && String(current.id) === String(data.id) ? data : current
+          current && String(current.id) === String(savedProperty.id) ? savedProperty : current
         ));
       } else {
         setProperties((current) => [savedProperty, ...current]);
