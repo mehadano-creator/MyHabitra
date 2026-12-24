@@ -15027,3 +15027,91 @@ button:disabled { cursor: not-allowed; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+/* Mobile drawer final polish: compact language control and reliable tap targets. */
+@media (max-width: 760px) {
+  .locahome-mobile-menu-root > .nav-content.open {
+    isolation: isolate !important;
+    z-index: 2 !important;
+    -webkit-overflow-scrolling: touch !important;
+  }
+
+  .locahome-mobile-menu-root .nav-links a,
+  .locahome-mobile-menu-root .nav-links button,
+  .locahome-mobile-menu-root .nav-actions button {
+    display: flex !important;
+    min-height: 48px !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 9px !important;
+    padding: 11px 13px !important;
+    border: 1px solid rgba(255,255,255,.14) !important;
+    border-radius: 13px !important;
+    background: rgba(255,255,255,.07) !important;
+    color: #fff !important;
+    font-size: 13px !important;
+    font-weight: 700 !important;
+    line-height: 1.35 !important;
+    text-align: start !important;
+    text-decoration: none !important;
+    cursor: pointer !important;
+    pointer-events: auto !important;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .locahome-mobile-menu-root .nav-links a:active,
+  .locahome-mobile-menu-root .nav-links button:active,
+  .locahome-mobile-menu-root .nav-actions button:active {
+    border-color: rgba(49,198,160,.7) !important;
+    background: rgba(49,198,160,.18) !important;
+  }
+
+  .locahome-mobile-menu-root .nav-actions .language-picker-nav {
+    grid-column: 1 / -1 !important;
+    display: flex !important;
+    width: min(100%, 230px) !important;
+    min-width: 0 !important;
+    min-height: 46px !important;
+    justify-self: center !important;
+    align-items: center !important;
+    margin: 0 auto 3px !important;
+    padding: 0 12px !important;
+    border: 1px solid rgba(49,198,160,.42) !important;
+    border-radius: 999px !important;
+    background: rgba(255,255,255,.09) !important;
+    box-shadow: none !important;
+  }
+
+  .locahome-mobile-menu-root .language-picker-nav .language-picker-icon,
+  .locahome-mobile-menu-root .language-picker-nav .language-picker-chevron {
+    color: #70e2c1 !important;
+  }
+
+  .locahome-mobile-menu-root .language-picker-nav .language-select {
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 44px !important;
+    padding: 0 8px !important;
+    border: 0 !important;
+    outline: 0 !important;
+    background: transparent !important;
+    color: #fff !important;
+    font-size: 13px !important;
+    font-weight: 700 !important;
+    cursor: pointer !important;
+  }
+
+  .locahome-mobile-menu-root .language-picker-nav .language-select option {
+    background: #fff !important;
+    color: #101d2c !important;
+  }
+
+  .locahome-mobile-menu-root .nav-actions .inbox-nav {
+    min-width: 0 !important;
+    justify-content: flex-start !important;
+  }
+
+  .locahome-mobile-menu-root .nav-actions .nav-count {
+    margin-inline-start: auto !important;
+  }
+}
