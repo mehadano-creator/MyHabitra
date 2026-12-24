@@ -13141,3 +13141,222 @@ body { color: var(--lh-ink); }
 /* Ensure the hero photo sits above the hero background and below its text. */
 .app .hero-visual { z-index: 0 !important; }
 .app .hero-content { position: relative !important; z-index: 1 !important; }
+
+
+/* FINAL MOBILE NAV FIX — intentionally last to override all theme layers. */
+@media (max-width: 760px) {
+  .app .navbar {
+    position: sticky !important;
+    top: 0 !important;
+    z-index: 1000 !important;
+    isolation: isolate !important;
+    min-height: 68px !important;
+    height: auto !important;
+    display: flex !important;
+    flex-flow: row nowrap !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 12px !important;
+    padding: 9px 14px !important;
+    background: #080d2b !important;
+  }
+
+  .app .navbar > .logo { flex: 1 1 auto !important; min-width: 0 !important; }
+  .app .navbar .navbar-brand-lockup,
+  .app .navbar .brand-logo-image {
+    max-width: min(190px, calc(100vw - 100px)) !important;
+    max-height: 44px !important;
+    object-fit: contain !important;
+  }
+
+  .app .navbar > .mobile-nav-toggle {
+    display: inline-grid !important;
+    flex: 0 0 46px !important;
+    width: 46px !important;
+    height: 46px !important;
+    place-items: center !important;
+    position: relative !important;
+    z-index: 1003 !important;
+    border: 1px solid rgba(255,255,255,.24) !important;
+    border-radius: 13px !important;
+    background: rgba(255,255,255,.1) !important;
+    color: #fff !important;
+    font-size: 25px !important;
+    line-height: 1 !important;
+  }
+
+  .app .navbar > .mobile-nav-backdrop { display: none !important; }
+  .app .navbar > .mobile-nav-backdrop.visible {
+    display: block !important;
+    position: fixed !important;
+    z-index: 1001 !important;
+    inset: 0 !important;
+    width: 100vw !important;
+    height: 100vh !important;
+    height: 100dvh !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: rgba(3, 7, 24, .68) !important;
+  }
+
+  .app .navbar > .nav-content,
+  .app .navbar > .nav-content.open {
+    position: fixed !important;
+    z-index: 1002 !important;
+    top: calc(76px + env(safe-area-inset-top)) !important;
+    right: 10px !important;
+    bottom: max(10px, env(safe-area-inset-bottom)) !important;
+    left: 10px !important;
+    display: none !important;
+    flex-direction: column !important;
+    flex-wrap: nowrap !important;
+    align-items: stretch !important;
+    justify-content: flex-start !important;
+    gap: 12px !important;
+    width: auto !important;
+    max-width: 560px !important;
+    max-height: none !important;
+    margin-inline: auto !important;
+    padding: 16px !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    overscroll-behavior: contain !important;
+    border: 1px solid rgba(177, 153, 255, .25) !important;
+    border-radius: 22px !important;
+    background: #0b1032 !important;
+    color: #fff !important;
+    box-shadow: 0 24px 70px rgba(0,0,0,.38) !important;
+  }
+  .app .navbar > .nav-content.open { display: flex !important; }
+
+  .app .navbar .nav-links,
+  .app .navbar .nav-actions {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    grid-auto-flow: row !important;
+    align-items: stretch !important;
+    justify-items: stretch !important;
+    gap: 8px !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+  }
+  .app .navbar .nav-links {
+    padding-bottom: 12px !important;
+    border-bottom: 1px solid rgba(255,255,255,.16) !important;
+  }
+
+  .app .navbar .nav-links > a,
+  .app .navbar .nav-links > button,
+  .app .navbar .nav-actions > button,
+  .app .navbar .nav-actions > .language-picker {
+    display: flex !important;
+    position: relative !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 12px !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 50px !important;
+    height: auto !important;
+    margin: 0 !important;
+    padding: 12px 14px !important;
+    border: 1px solid rgba(255,255,255,.13) !important;
+    border-radius: 13px !important;
+    background: rgba(255,255,255,.07) !important;
+    color: #fff !important;
+    text-align: start !important;
+    white-space: normal !important;
+    word-break: normal !important;
+    overflow-wrap: normal !important;
+    hyphens: none !important;
+    line-height: 1.35 !important;
+    font-size: 15px !important;
+    font-weight: 700 !important;
+    box-shadow: none !important;
+  }
+
+  .app .navbar .nav-actions > .language-picker {
+    order: -1 !important;
+    min-height: 54px !important;
+    border-color: rgba(57,223,193,.5) !important;
+    background: rgba(57,223,193,.1) !important;
+  }
+  .app .navbar .nav-actions .language-select {
+    flex: 1 1 auto !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 40px !important;
+    border: 0 !important;
+    outline: 0 !important;
+    background: transparent !important;
+    color: #fff !important;
+    font-size: 15px !important;
+    font-weight: 700 !important;
+  }
+  .app .navbar .nav-actions .language-select option { color: #11152f !important; }
+  .app .navbar .nav-actions .language-picker-icon,
+  .app .navbar .nav-actions .language-picker-chevron { flex: 0 0 auto !important; color: #39dfc1 !important; }
+
+  .app .navbar .nav-actions .inbox-nav {
+    min-height: 56px !important;
+    background: rgba(255,255,255,.07) !important;
+  }
+  .app .navbar .nav-actions .inbox-nav-icon {
+    display: inline-grid !important;
+    flex: 0 0 38px !important;
+    width: 38px !important;
+    height: 38px !important;
+    place-items: center !important;
+    border-radius: 11px !important;
+    background: rgba(57,223,193,.13) !important;
+    color: #39dfc1 !important;
+  }
+  .app .navbar .nav-actions .inbox-nav-label { flex: 1 1 auto !important; min-width: 0 !important; }
+  .app .navbar .nav-actions .nav-count { flex: 0 0 auto !important; margin-inline-start: auto !important; }
+
+  .app .navbar .nav-actions .profile-nav {
+    justify-content: center !important;
+    min-height: 54px !important;
+    background: rgba(57,223,193,.14) !important;
+    border-color: rgba(57,223,193,.35) !important;
+    color: #7ff2d9 !important;
+  }
+  .app .navbar .nav-actions .add-nav {
+    justify-content: center !important;
+    min-height: 54px !important;
+    background: linear-gradient(135deg,#9d2cff,#6717d5) !important;
+    border: 0 !important;
+    color: #fff !important;
+  }
+  .app .navbar .nav-actions .host-publish-nav,
+  .app .navbar .nav-actions .my-posts-nav {
+    width: 100% !important;
+    min-height: 50px !important;
+    justify-content: flex-start !important;
+  }
+}
+
+@media (max-width: 380px) {
+  .app .navbar > .nav-content,
+  .app .navbar > .nav-content.open {
+    right: 7px !important;
+    left: 7px !important;
+    padding: 13px !important;
+    border-radius: 18px !important;
+  }
+  .app .navbar .nav-links > a,
+  .app .navbar .nav-links > button,
+  .app .navbar .nav-actions > button,
+  .app .navbar .nav-actions > .language-picker {
+    padding-inline: 11px !important;
+    font-size: 14px !important;
+  }
+}
+
+@media (min-width: 761px) {
+  .app .navbar > .mobile-nav-backdrop { display: none !important; }
+}
