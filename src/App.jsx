@@ -7741,18 +7741,7 @@ function App() {
       if (assistantBudgetCity.trim()) {
         query = query.ilike(
           "city",
-          assistantBudgetCity.trim().replace(/[%_]/g, "\\    setAssistantBusy(true);
-    try {
-      const { data, error } = await supabase
-        .from("properties")
-        .select(PROPERTY_SELECT_FIELDS)
-        .is("owner_archived_at", null)
-        .eq("currency", assistantBudgetCurrency)
-        .lte("price", budget)
-        .order("price", { ascending: true })
-        .limit(12);
-
-      if (error) throw error;")
+          assistantBudgetCity.trim().replace(/[%_]/g, "\\$&")
         );
       }
 
@@ -7763,7 +7752,7 @@ function App() {
       appendAssistantMessage(
         "assistant",
         matches.length
-          ? `${t.aiBudgetResults}${matches.length}`
+          ? \`\${t.aiBudgetResults}\${matches.length}\`
           : t.aiNoBudgetMatches,
         { properties: matches }
       );
