@@ -39,8 +39,14 @@ test("returns a clear configuration error when the assets binding is missing", a
 test("scheduled email delivery stays paused when required secrets are missing", async () => {
   let scheduledTask;
   let fetchCalls = 0;
-  worker.scheduled({}, {}, { waitUntil: (task) => { scheduledTask = task; } });
-  await scheduledTask;
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async () => { fetchCalls += 1; return new Response("{}"); };
+  try {
+    worker.scheduled({}, {}, { waitUntil: (task) => { scheduledTask = task; } });
+    await scheduledTask;
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
   assert.equal(fetchCalls, 0);
 });
 
