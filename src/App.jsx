@@ -7732,6 +7732,7 @@ function App() {
         .from("properties")
         .select(PROPERTY_SELECT_FIELDS)
         .is("owner_archived_at", null)
+        .eq("moderation_status", "published")
         .eq("type", "Rent")
         .eq("currency", assistantBudgetCurrency)
         .lte("price", budget)
@@ -7780,6 +7781,7 @@ function App() {
         .from("properties")
         .select(PROPERTY_SELECT_FIELDS)
         .is("owner_archived_at", null)
+        .eq("moderation_status", "published")
         .eq("type", "Rent")
         .ilike("city", safeCityPattern)
         .order("created_at", { ascending: false })
@@ -7851,7 +7853,8 @@ function App() {
         .from("properties")
         .select("id, title, city, country, type, rental_period, property_type, price, area, currency")
         .is("owner_archived_at", null)
-        .ilike("city", safeCityPattern)
+        .eq("moderation_status", "published")
+        .ilike("city", `%${safeCityPattern}%`)
         .eq("type", "Rent")
         .eq("currency", assistantEstimate.currency)
         .order("created_at", { ascending: false })
@@ -7936,14 +7939,34 @@ function App() {
       ["El Jadida", ["el jadida", "الجديدة"]],
       ["Beni Mellal", ["beni mellal", "بني ملال"]],
       ["Nador", ["nador", "الناظور"]],
-      ["Safi", ["safi", "اسفي"]]
+      ["Safi", ["safi", "اسفي"]],
+      ["Larache", ["larache", "العرائش"]],
+      ["Chefchaouen", ["chefchaouen", "chaouen", "شفشاون"]],
+      ["Taza", ["taza", "تازة"]],
+      ["Settat", ["settat", "سطات"]],
+      ["Khouribga", ["khouribga", "خريبكة"]],
+      ["Berkane", ["berkane", "بركان"]],
+      ["Dakhla", ["dakhla", "الداخلة"]],
+      ["Laayoune", ["laayoune", "العيون"]]
     ];
     const detectedCity = cityAliases.find(([, aliases]) =>
       aliases.some((alias) => normalizedSearchText.includes(normalizeAssistantText(alias)))
     )?.[0] || "";
-    const amountMatch = prompt.match(/(?:\d[\d\s,.]*\d|\d+)/);
-    const parsedAmount = amountMatch
-      ? Number(amountMatch[0].replace(/[^\d]/g, ""))
+    const promptWithWesternDigits = prompt.replace(/[٠-٩۰-۹]/g, (digit) => {
+      const arabicDigits = "٠١٢٣٤٥٦٧٨٩";
+      const persianDigits = "۰۱۲۳۴۵۶۷۸۹";
+      const index = arabicDigits.indexOf(digit);
+      return String(index >= 0 ? index : persianDigits.indexOf(digit));
+    });
+    const amountMatch = promptWithWesternDigits.match(/(?:\d[\d\s,.]*\d|\d+)/);
+    const amountText = amountMatch?.[0] || "";
+    const amountMultiplier = /\b(?:million|millions|m)\b|مليون|ملايين/i.test(prompt)
+      ? 1000000
+      : /\b(?:thousand|k)\b|الف|آلاف/i.test(prompt)
+        ? 1000
+        : 1;
+    const parsedAmount = amountText
+      ? Number(amountText.replace(/[^\d]/g, "")) * amountMultiplier
       : 0;
     const mentionsCurrency = /\b(?:mad|dh|dhs|eur|euro)\b|€|درهم|دراهم|د\.م/i.test(prompt);
     let task = null;
@@ -7962,7 +7985,7 @@ function App() {
       if (/\bMAD\b|\bDH(?:S)?\b|dirham|درهم|دراهم|د\.م/i.test(prompt)) {
         setAssistantBudgetCurrency("MAD");
       }
-    } else if (/city|ville|recommend|recommand|search|find|looking|rental|rentals|apartment|appartement|logement|location|chercher|trouver|ابحث|شقق|شقه|كراء|ايجار|سكن|مدينه|اقترح/.test(normalizedSearchText)) {
+    } else if (/city|ville|recommend|recommand|search|find|looking|rental|rentals|apartment|appartement|logement|location|chercher|trouver|ابحث|شقق|شقه|كراء|ايجار|سكن|مدينه|اقترح|فين|عطيني|وريني|بغيت|قلب/.test(normalizedSearchText)) {
       task = "city";
       setAssistantCity(detectedCity);
     }
