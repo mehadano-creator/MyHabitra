@@ -14961,3 +14961,69 @@ button:disabled { cursor: not-allowed; }
   .dashboard-section { width: calc(100% - 14px); padding: 10px; }
   .dashboard-nav { grid-template-columns: minmax(0,1fr); }
 }
+
+
+/* Stage 6 — shared polish for forms, overlays, support and secondary experiences. */
+:root {
+  --lh-navy: #101d2c;
+  --lh-mint: #31c6a0;
+  --lh-line: #e4ece8;
+  --lh-soft: #f5faf7;
+}
+.app :is(input, select, textarea) {
+  min-width: 0;
+  max-width: 100%;
+  border-color: #dce7e1;
+  border-radius: 11px;
+}
+.app :is(input, select, textarea):focus-visible {
+  border-color: #31c6a0;
+  outline: 3px solid rgba(49,198,160,.2);
+  outline-offset: 1px;
+}
+.app :is(button, a) { -webkit-tap-highlight-color: transparent; }
+.app button:disabled { cursor: not-allowed; opacity: .58; }
+.modal-backdrop {
+  z-index: 12000;
+  padding: max(12px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom));
+}
+.modal-card {
+  width: min(100%, 720px);
+  max-height: min(92dvh, 900px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid #e5ece8;
+  border-radius: 22px;
+  background: #fff;
+  box-shadow: 0 26px 80px rgba(7,20,15,.25);
+}
+.modal-body { min-width: 0; }
+.support-ticket-item, .support-open-ticket, .support-admin-inbox {
+  min-width: 0;
+  border-color: #e5ece8;
+  border-radius: 16px;
+}
+.hotel-card, .hotel-room-card, .hotel-owner-card {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid #e5ece8;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 8px 24px rgba(16,29,44,.045);
+}
+.hotel-card img, .hotel-room-card img { display: block; width: 100%; object-fit: cover; }
+.footer {
+  gap: clamp(20px, 3vw, 42px);
+  padding: clamp(32px, 4vw, 54px) clamp(18px, 5vw, 76px) 26px;
+}
+.footer a { display: inline-flex; min-height: 34px; align-items: center; }
+@media (max-width: 600px) {
+  .modal-backdrop { align-items: flex-end; padding: 8px; }
+  .modal-card { width: 100%; max-height: calc(94dvh - env(safe-area-inset-bottom)); border-radius: 20px 20px 12px 12px; }
+  .modal-body { padding: 17px 14px; }
+  .footer { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 22px 14px; }
+  .footer > * { min-width: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
