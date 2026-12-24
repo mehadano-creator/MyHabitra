@@ -5663,7 +5663,7 @@ function App() {
     if (!userId || !supabase) {
       setProfile(null);
       setProfileDraft(emptyProfile);
-      setPrivateProfileDraft({ birth_year: "", age: "", national_id_number: "" });
+      setPrivateProfileDraft({ birth_year: "", age: "", national_id_number: "", bank_account_holder: "", bank_name: "", bank_country: "", bank_rib: "", bank_iban: "", bank_swift: "" });
       setProfileLoading(false);
       setProfileEditing(false);
       setProfileMessage("");
