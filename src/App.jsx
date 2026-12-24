@@ -7741,7 +7741,10 @@ function App() {
       if (assistantBudgetCity.trim()) {
         query = query.ilike(
           "city",
+          `%${assistantBudgetCity.trim().replace(/[%_]/g, "\\        query = query.ilike(
+          "city",
           assistantBudgetCity.trim().replace(/[%_]/g, "\\$&")
+        );")}%`
         );
       }
 
@@ -7777,7 +7780,7 @@ function App() {
 
     setAssistantBusy(true);
     try {
-      const safeCityPattern = city.replace(/[%_]/g, "\\$&");
+      const safeCityPattern = `%${city.replace(/[%_]/g, "\\      const safeCityPattern = city.replace(/[%_]/g, "\\$&");")}%`;
       const { data, error } = await supabase
         .from("properties")
         .select(PROPERTY_SELECT_FIELDS)
@@ -7913,31 +7916,60 @@ function App() {
 
     setAssistantDraft("");
     const normalizedPrompt = prompt.toLowerCase();
+    const normalizeAssistantText = (value) => value
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/[أإآ]/g, "ا")
+      .replace(/ة/g, "ه")
+      .replace(/[ىي]/g, "ي")
+      .replace(/ـ/g, "");
+    const normalizedSearchText = normalizeAssistantText(prompt);
+    const cityAliases = [
+      ["Casablanca", ["casablanca", "casa", "الدار البيضاء", "دار البيضاء", "كازا"]],
+      ["Rabat", ["rabat", "الرباط"]],
+      ["Marrakech", ["marrakech", "marrakesh", "مراكش"]],
+      ["Tangier", ["tanger", "tangier", "طنجة"]],
+      ["Agadir", ["agadir", "اكادير"]],
+      ["Fes", ["fes", "fez", "فاس"]],
+      ["Meknes", ["meknes", "مكناس"]],
+      ["Mohammedia", ["mohammedia", "المحمدية"]],
+      ["Kenitra", ["kenitra", "القنيطرة"]],
+      ["Oujda", ["oujda", "وجدة"]],
+      ["Tetouan", ["tetouan", "تطوان"]],
+      ["Essaouira", ["essaouira", "الصويرة"]],
+      ["El Jadida", ["el jadida", "الجديدة"]],
+      ["Beni Mellal", ["beni mellal", "بني ملال"]],
+      ["Nador", ["nador", "الناظور"]],
+      ["Safi", ["safi", "اسفي"]]
+    ];
+    const detectedCity = cityAliases.find(([, aliases]) =>
+      aliases.some((alias) => normalizedSearchText.includes(normalizeAssistantText(alias)))
+    )?.[0] || "";
+    const amountMatch = prompt.match(/(?:\d[\d\s,.]*\d|\d+)/);
+    const parsedAmount = amountMatch
+      ? Number(amountMatch[0].replace(/[^\d]/g, ""))
+      : 0;
+    const mentionsCurrency = /\b(?:mad|dh|dhs|eur|euro)\b|€|درهم|دراهم|د\.م/i.test(prompt);
     let task = null;
-    if (/compare|compar|مقارن|قارن/.test(normalizedPrompt)) {
+    if (/compare|compar|مقارن|قارن/.test(normalizedSearchText)) {
       task = "compare";
-    } else if (/estimate|estim|valuation|évalu|تقدير|تقييم/.test(normalizedPrompt)) {
+    } else if (/estimate|estim|valuation|evalu|تقدير|تقييم/.test(normalizedSearchText)) {
       task = "estimate";
-    } else if (/procedure|procedur|process|démarch|notary|notaire|إجراء|اجراء|مساطر/.test(normalizedPrompt)) {
+    } else if (/procedure|procedur|process|demarch|notary|notaire|اجراء|مساطر/.test(normalizedSearchText)) {
       task = "procedures";
-    } else if (/budget|under|below|within|moins|inférieur|أقل|ميزاني/.test(normalizedPrompt)) {
+    } else if (/budget|under|below|within|moins|inferieur|اقل|ميزاني|ثمن|سعر|بشحال|شحال|تحت/.test(normalizedSearchText) || (parsedAmount > 0 && mentionsCurrency)) {
       task = "budget";
       setAssistantBudgetCurrency(marketCurrency);
-      const cityMatch = prompt.match(/(?:\b(?:in|at|near|dans)\b|à|في|بمدينة)\s+([^,،;؛]+?)(?=\s+(?:under|below|less than|maximum|max|moins|inférieur|أقل|تحت|بحدود|بميزانية)|[,،;؛]|$)/i);
-      setAssistantBudgetCity(cityMatch?.[1]?.trim() || "");
-      const amount = prompt.match(/\d[\d\s,.]*/)?.[0];
-      const parsedAmount = amount
-        ? Number(amount.replace(/[^\d]/g, ""))
-        : 0;
-      if (parsedAmount > 0) setAssistantBudget(String(parsedAmount));
+      setAssistantBudgetCity(detectedCity);
+      setAssistantBudget(parsedAmount > 0 ? String(parsedAmount) : "");
       if (/\bEUR\b|€|euro/i.test(prompt)) setAssistantBudgetCurrency("EUR");
-      if (/\bMAD\b|dirham|درهم|د\.م/i.test(prompt)) {
+      if (/\bMAD\b|\bDH(?:S)?\b|dirham|درهم|دراهم|د\.م/i.test(prompt)) {
         setAssistantBudgetCurrency("MAD");
       }
-    } else if (/city|ville|recommend|recommand|search|find|looking|rental|rentals|apartment|appartement|logement|location|chercher|trouver|ابحث|شقق|كراء|إيجار|سكن|في مدينة|مدينة|اقترح/.test(normalizedPrompt)) {
+    } else if (/city|ville|recommend|recommand|search|find|looking|rental|rentals|apartment|appartement|logement|location|chercher|trouver|ابحث|شقق|شقه|كراء|ايجار|سكن|مدينه|اقترح/.test(normalizedSearchText)) {
       task = "city";
-      const cityMatch = prompt.match(/(?:\b(?:in|at|near|dans)\b|à|في|بمدينة)\s+([^,،;؛]+)$/i);
-      setAssistantCity(cityMatch?.[1]?.trim() || "");
+      setAssistantCity(detectedCity);
     }
 
     if (task) {
