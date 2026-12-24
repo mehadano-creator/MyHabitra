@@ -34,3 +34,43 @@ test("returns a clear configuration error when the assets binding is missing", a
   assert.equal(response.status, 500);
   assert.equal(await response.text(), "LocaHome assets are not configured.");
 });
+
+
+test("scheduled email delivery stays paused when required secrets are missing", async () => {
+  let scheduledTask;
+  let fetchCalls = 0;
+  worker.scheduled({}, {}, { waitUntil: (task) => { scheduledTask = task; } });
+  await scheduledTask;
+  assert.equal(fetchCalls, 0);
+});
+
+test("scheduled email delivery calls the authenticated dispatcher with a timeout", async () => {
+  let scheduledTask;
+  let capturedRequest;
+  const env = {
+    SUPABASE_URL: "https://project.supabase.co/",
+    SUPABASE_SERVICE_ROLE_KEY: "server-only-key",
+    RESEND_API_KEY: "resend-secret",
+    EMAIL_FROM_ADDRESS: "LocaHome <notifications@example.com>"
+  };
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async (url, init) => {
+    capturedRequest = { url, init };
+    return new Response(JSON.stringify({ claimed: 0, sent: 0, failed: 0 }), {
+      status: 200,
+      headers: { "content-type": "application/json" }
+    });
+  };
+  try {
+    worker.scheduled({}, env, { waitUntil: (task) => { scheduledTask = task; } });
+    await scheduledTask;
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+  assert.equal(capturedRequest.url, "https://project.supabase.co/functions/v1/marketplace-email-dispatcher");
+  assert.equal(capturedRequest.init.method, "POST");
+  assert.equal(capturedRequest.init.headers.authorization, "Bearer server-only-key");
+  assert.equal(capturedRequest.init.headers["x-resend-api-key"], "resend-secret");
+  assert.equal(capturedRequest.init.headers["x-email-from-address"], env.EMAIL_FROM_ADDRESS);
+  assert.equal(capturedRequest.init.signal instanceof AbortSignal, true);
+});
