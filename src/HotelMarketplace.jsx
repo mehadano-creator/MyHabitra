@@ -243,11 +243,7 @@ export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = 
   }
 
   async function cancelGuestBooking(bookingId) {
-    const confirmationMessage = lang === "ar"
-      ? "واش متأكد بغيتي تلغي هاد الحجز؟ هاد العملية ما يمكنش التراجع عليها."
-      : lang === "fr"
-        ? "Voulez-vous vraiment annuler cette réservation ? Cette action ne peut pas être annulée."
-        : "Are you sure you want to cancel this booking? This action cannot be undone.";
+    const confirmationMessage = t.cancelBookingConfirm || "Are you sure you want to cancel this booking?";
     if (!window.confirm(confirmationMessage)) return;
     setCancellingBookingId(bookingId);
     setGuestBookingsError("");
@@ -303,11 +299,7 @@ export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = 
       waitlistSnapshotRef.current = { userId: user.id, availableIds };
       setWaitlistRequests(requests);
       if (newlyAvailable.length) {
-        setBookingMessage(lang === "ar"
-          ? "تفرغات غرفة فالفندق ديالك. دخل للائحة الانتظار وعاود جرّب الحجز."
-          : lang === "fr"
-            ? "Une chambre s’est libérée pour votre demande. Réessayez votre réservation."
-            : "A room may now be available for your waitlist request. Please retry your booking.");
+        setBookingMessage(t.waitlistAvailable || "A room may now be available for your waitlist request.");
       }
     }
     loadWaitlist();
@@ -412,11 +404,7 @@ export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = 
   const totalPrice = pricePerNight * nights;
   const bookingMode = selectedHotel?.booking_mode || "request_to_book";
   const isOwnHotel = Boolean(user?.id && selectedHotel?.owner_id === user.id);
-  const ownHotelBookingMessage = lang === "ar"
-    ? "هذا الفندق ملكك، لا يمكنك حجزه من نفس الحساب."
-    : lang === "fr"
-      ? "Vous ne pouvez pas réserver votre propre établissement."
-      : "You cannot book your own hotel.";
+  const ownHotelBookingMessage = t.ownHotelBooking || "You cannot book your own hotel.";
   const bookingDatesValid = Boolean(checkIn && checkOut && nights > 0);
   const bookingRoomSelected = selectedHotel?.room_management_mode === "individual_rooms"
     ? selectedRoomIds.length === roomCount
@@ -485,11 +473,7 @@ export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = 
           hotels: { name: selectedHotel.name, city: selectedHotel.city, country: selectedHotel.country }
         }, ...current]);
         setBookingError("");
-        setBookingMessage(lang === "ar"
-          ? "الفندق عامر فهاد التواريخ. زدناك للائحة الانتظار وغادي نعلموك إلا توفرت غرفة."
-          : lang === "fr"
-            ? "L’hôtel est complet pour ces dates. Vous êtes sur la liste d’attente et serez averti si une chambre se libère."
-            : "This hotel is fully booked for these dates. You have joined the waitlist and will be notified if a room opens.");
+        setBookingMessage(t.waitlistJoined || "This hotel is fully booked for these dates.");
       } catch (waitlistError) {
         setBookingError(waitlistError?.message || "Could not join the hotel waitlist.");
       } finally {
@@ -573,11 +557,7 @@ export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = 
             hotels: { name: selectedHotel.name, city: selectedHotel.city, country: selectedHotel.country }
           }, ...current]);
           setBookingError("");
-          setBookingMessage(lang === "ar"
-            ? "الفندق عامر بالكامل. تسجل طلبك فـ لائحة الانتظار، وغادي يبان ليك ملي تفرغ شي غرفة."
-            : lang === "fr"
-              ? "L’hôtel est complet. Votre demande est ajoutée à la liste d’attente. Vous serez informé lorsqu’une chambre se libérera."
-              : "The hotel is fully booked. Your request is on the waitlist and will be marked when a room becomes available.");
+          setBookingMessage(t.soldOutWaitlist || "The hotel is fully booked. Your request is on the waitlist.");
         } catch (waitlistError) {
           setBookingError(waitlistError?.message || errorMessage);
         }
@@ -634,7 +614,7 @@ export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = 
             </select>
           </label>
           <details className="hotel-amenity-filter">
-            <summary>{lang === "ar" ? `التجهيزات ${selectedAmenities.length ? `(${selectedAmenities.length})` : ""}` : lang === "en" ? `Amenities ${selectedAmenities.length ? `(${selectedAmenities.length})` : ""}` : `Équipements ${selectedAmenities.length ? `(${selectedAmenities.length})` : ""}`}</summary>
+            <summary>{t.amenitiesLabel || "Amenities"} {selectedAmenities.length ? `(${selectedAmenities.length})` : ""}</summary>
             <div className="hotel-amenity-filter-options">
               {availableHotelAmenities.map((amenity) => (
                 <label key={amenity}>
@@ -733,7 +713,7 @@ export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = 
                   <article className="hotel-public-review" key={review.id}>
                     <strong>{"★".repeat(review.rating)}{"☆".repeat(5 - review.rating)}</strong>
                     {review.comment && <p>{review.comment}</p>}
-                    <small>{new Date(review.created_at).toLocaleDateString(lang === "ar" ? "ar-MA" : lang === "en" ? "en" : "fr-FR")}</small>
+                    <small>{new Date(review.created_at).toLocaleDateString(({ ar:"ar-MA", en:"en", fr:"fr-FR", de:"de-DE", es:"es-ES", it:"it-IT" })[lang] || "fr-FR")}</small>
                   </article>
                 ))}
               </div>
@@ -789,7 +769,7 @@ export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = 
                   <input type="number" min="1" max="20" value={rooms} onChange={(event) => setRooms(String(Math.max(1, Math.min(20, Number(event.target.value) || 1))))} />
                 </label>
               )}
-              <label>{t.hotelSearchGuests || (lang === "ar" ? "البالغون" : lang === "en" ? "Adults" : "Adultes")}
+              <label>{t.hotelSearchAdults || "Adults"}
                 <input type="number" min="1" max="100" value={guests} onChange={(event) => setGuests(String(Math.max(1, Math.min(100, Number(event.target.value) || 1))))} />
               </label>
               <label>{t.hotelSearchChildren || (lang === "ar" ? "الأطفال" : lang === "en" ? "Children" : "Enfants")}
