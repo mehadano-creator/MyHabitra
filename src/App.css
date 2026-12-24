@@ -13535,3 +13535,17 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline-colo
   .dashboard-stats { grid-template-columns: minmax(0,1fr); }
   .stat-card { min-height: 100px; }
 }
+
+.dashboard-welcome {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+.conversation-item.active {
+  border-inline-start: 3px solid #7C3AED;
+  box-shadow: none;
+}
+@media (max-width: 760px) {
+  .dashboard-welcome { display: flex; }
+}
