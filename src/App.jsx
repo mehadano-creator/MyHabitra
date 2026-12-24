@@ -7839,7 +7839,7 @@ function App() {
   }
 
   const formatMessageTimestamp = (timestamp) => new Intl.DateTimeFormat(
-    lang === "fr" ? "fr-FR" : lang === "ar" ? "ar-MA" : "en-US",
+    ({ fr:"fr-FR", en:"en-US", ar:"ar-MA", de:"de-DE", es:"es-ES", it:"it-IT" })[lang] || "fr-FR",
     { dateStyle: "medium", timeStyle: "short" }
   ).format(new Date(timestamp));
 
