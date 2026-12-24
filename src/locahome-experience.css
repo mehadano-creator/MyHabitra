@@ -2478,3 +2478,58 @@
   .app .message-compose { flex-direction: row; }
   .app .message-compose button { width: auto; }
 }
+
+/* LocaHome dashboard routing repair — the sidebar and page panels are
+   children of #dashboard, while the actual page content lives inside
+   .dashboard-main-content. Keep the selected panel visible in that wrapper. */
+@media (min-width: 0px) {
+  .app[data-view^="manage-"]:not([data-view="manage-hotels"]) #dashboard.dashboard-section > .dashboard-sidebar {
+    display: none !important;
+  }
+  .app[data-view^="manage-"]:not([data-view="manage-hotels"]) #dashboard.dashboard-section > .dashboard-main-content {
+    display: block !important;
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+  .app[data-view^="manage-"]:not([data-view="manage-hotels"]) #dashboard.dashboard-section > .dashboard-main-content > * {
+    display: none !important;
+  }
+  .app[data-view^="manage-"]:not([data-view="manage-hotels"]) #dashboard.dashboard-section > .dashboard-main-content > .dashboard-page-back {
+    display: inline-flex !important;
+  }
+  .app[data-view="manage-reservations"] #dashboard .dashboard-main-content #reservations,
+  .app[data-view="manage-bookings"] #dashboard .dashboard-main-content #bookings,
+  .app[data-view="manage-stays"] #dashboard .dashboard-main-content #stays,
+  .app[data-view="manage-requests"] #dashboard .dashboard-main-content #booking-requests,
+  .app[data-view="manage-history"] #dashboard .dashboard-main-content #booking-history,
+  .app[data-view="manage-listings"] #dashboard .dashboard-main-content #properties-dashboard,
+  .app[data-view="manage-favorites"] #dashboard .dashboard-main-content #favorites-dashboard,
+  .app[data-view="manage-messages"] #dashboard .dashboard-main-content #messages,
+  .app[data-view="manage-settings"] #dashboard .dashboard-main-content #host-settings,
+  .app[data-view="manage-support"] #dashboard .dashboard-main-content #support-center {
+    display: block !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    margin-inline: auto !important;
+  }
+  .app[data-view="manage-trust"] #dashboard .dashboard-main-content > #profile-settings,
+  .app[data-view="manage-trust"] #dashboard .dashboard-main-content #profile-settings > #trust-center {
+    display: block !important;
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+  .app[data-view="manage-trust"] #dashboard .dashboard-main-content #profile-settings > :not(#trust-center) {
+    display: none !important;
+  }
+}
+@media (max-width: 760px) {
+  .app[data-view^="manage-"]:not([data-view="manage-hotels"]) #dashboard.dashboard-section {
+    display: block !important;
+    width: 100% !important;
+    min-height: 65vh !important;
+    padding: 12px !important;
+  }
+  .app[data-view^="manage-"]:not([data-view="manage-hotels"]) #dashboard .dashboard-main-content {
+    padding: 0 !important;
+  }
+}
