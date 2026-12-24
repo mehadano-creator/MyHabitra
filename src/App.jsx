@@ -4245,9 +4245,19 @@ function PropertyCard({
                 setActiveImageIndex((current) => (current + 1) % images.length);
               }}
             >›</button>
-            <div className="property-image-dots" aria-label={`${activeImageIndex + 1} / ${images.length}`}>
+            <div className="property-image-dots" role="group" aria-label={`${activeImageIndex + 1} / ${images.length}`}>
               {images.slice(0, 5).map((_, index) => (
-                <span key={index} className={index === activeImageIndex % 5 ? "active" : ""} />
+                <button
+                  key={index}
+                  type="button"
+                  className={index === activeImageIndex % 5 ? "active" : ""}
+                  aria-label={`${t.photoNext} ${index + 1}`}
+                  aria-pressed={index === activeImageIndex % 5}
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    setActiveImageIndex(index);
+                  }}
+                />
               ))}
             </div>
           </>
@@ -4267,29 +4277,26 @@ function PropertyCard({
       </div>
 
       <div className="property-info">
-        <p className="city">
-          <span aria-hidden="true">⌖</span>{" "}
-          {[property.city, countryName].filter(Boolean).join(", ")}
-        </p>
-        <h3>{property.title}</h3>
-        {(property.is_verified || reviewSummary) && (
-          <div className="property-card-trust">
-            {property.is_verified && (
-              <span className="trust-status approved">{t.propertyVerified}</span>
-            )}
-            {reviewSummary && (
-              <span className="property-card-rating">
-                ★ {reviewSummary.average_rating}
-                <small>({reviewSummary.review_count} {t.reviewCount})</small>
-              </span>
-            )}
-          </div>
-        )}
+        <div className="property-card-heading">
+          <h3>{property.title}</h3>
+          {reviewSummary && (
+            <span className="property-card-rating" aria-label={`${reviewSummary.average_rating} / 5`}>
+              <span aria-hidden="true">★</span> {Number(reviewSummary.average_rating).toFixed(1)}
+            </span>
+          )}
+        </div>
+        <div className="property-card-location">
+          <span aria-hidden="true">⌖</span>
+          <span>{[property.city, countryName].filter(Boolean).join(", ") || ""}</span>
+          {property.is_verified && (
+            <span className="property-card-verified" title={t.propertyVerified} aria-label={t.propertyVerified}>✓</span>
+          )}
+        </div>
         <AvailabilitySummary availability={availabilityInfo} lang={lang} t={t} />
         <div className="property-features">
-          <span>▱ {property.area} m²</span>
-          <span>⌂ {property.bedrooms} {t.beds}</span>
-          <span>♧ {property.bathrooms} {t.baths}</span>
+          {Number(property.area) > 0 && <span>▱ {property.area} m²</span>}
+          {Number(property.bedrooms) > 0 && <span>⌂ {property.bedrooms} {t.beds}</span>}
+          {Number(property.bathrooms) > 0 && <span>♧ {property.bathrooms} {t.baths}</span>}
         </div>
         <div className="property-footer">
           <strong>{formatPropertyPrice(property, formatPrice, t)}</strong>
@@ -8960,6 +8967,22 @@ function App() {
         </a>
 
         <button
+          className="header-search-pill"
+          type="button"
+          aria-label={t.search}
+          onClick={() => {
+            setAppView("explore");
+            navigateToHome("#properties");
+            window.setTimeout(() => document.querySelector(".search-bar input")?.focus(), 100);
+          }}
+        >
+          <span className="header-search-destination">{heroLocation || t.search}</span>
+          <span className="header-search-dates">{heroCheckIn && heroCheckOut ? `${heroCheckIn} – ${heroCheckOut}` : t.search}</span>
+          <span className="header-search-guests">{heroGuests}</span>
+          <span className="header-search-submit" aria-hidden="true">⌕</span>
+        </button>
+
+        <button
           className="mobile-nav-toggle"
           type="button"
           aria-label={mobileNavOpen ? t.closeMenu : t.openMenu}
@@ -9151,6 +9174,37 @@ function App() {
           </div>
         </div>
       </nav>
+
+      {["home", "explore", "hotels"].includes(appView) && !myProfileRoute && publicProfileId === null && propertyRouteId === null && (
+        <nav className="marketplace-category-bar" aria-label={t.categoriesNav}>
+          {[
+            { value: "Apartment", icon: "⌂" },
+            { value: "House", icon: "⌂" },
+            { value: "Villa", icon: "◇" },
+            { value: "Studio", icon: "▣" },
+            { value: "Hotels", icon: "▤" },
+          ].map((category) => (
+            <button
+              key={category.value}
+              type="button"
+              className={`marketplace-category-link${heroPropertyType === category.value ? " is-active" : ""}`}
+              aria-pressed={heroPropertyType === category.value}
+              onClick={() => {
+                setMobileNavOpen(false);
+                if (category.value === "Hotels") {
+                  setAppView("hotels");
+                  navigateToHome("#hotels");
+                } else {
+                  selectPropertyCategory(category.value);
+                }
+              }}
+            >
+              <span aria-hidden="true">{category.icon}</span>
+              <span>{category.value === "Hotels" ? t.hotelsNav : t.propertyTypeNames[category.value]}</span>
+            </button>
+          ))}
+        </nav>
+      )}
 
       <main>
         {myProfileRoute ? (
@@ -11206,6 +11260,30 @@ function App() {
           </div>
         </div>
       </footer>
+
+      <nav className="mobile-bottom-navigation" aria-label={t.homepageShortcuts}>
+        <button type="button" className={appView === "home" && !showFavorites ? "is-active" : ""} onClick={() => {
+          setShowFavorites(false);
+          setAppView("home");
+          navigateToHome("#home");
+        }}>
+          <span aria-hidden="true">⌂</span><small>{t.home}</small>
+        </button>
+        <button type="button" className={appView === "explore" ? "is-active" : ""} onClick={() => {
+          setAppView("explore");
+          navigateToHome("#properties");
+        }}>
+          <span aria-hidden="true">⌕</span><small>{t.explore}</small>
+        </button>
+        <button type="button" className={showFavorites ? "is-active" : ""} onClick={openFavorites}>
+          <span aria-hidden="true">♡</span><small>{t.favorites}</small>
+        </button>
+        <button type="button" className={myProfileRoute ? "is-active" : ""} onClick={() => {
+          if (requireLogin()) openProfileEditor();
+        }}>
+          <span aria-hidden="true">◉</span><small>{t.myProfile}</small>
+        </button>
+      </nav>
 
       {showForm && user && (
         <div
