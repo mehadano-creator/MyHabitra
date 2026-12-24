@@ -1291,3 +1291,105 @@ button[type="submit"]):hover {
   .app .hotel-search-bar .search-fields { grid-template-columns: minmax(0,1fr); }
   .app .hotel-search-bar .search-button { grid-column: auto; }
 }
+
+
+/* Phase 6 — responsive QA, touch comfort and Arabic RTL polish */
+.app,
+.app main,
+.app section,
+.app article,
+.app aside,
+.app header,
+.app footer { min-width: 0; }
+.app :where(h1,h2,h3,h4,p,a,button,label,span,strong,small) {
+  overflow-wrap: anywhere;
+}
+.app img,
+.app video,
+.app iframe { max-width: 100%; }
+.app :where(input,select,textarea,button) { font-family: inherit; }
+.app :where(button,a,[role="button"],input,select,textarea):focus-visible {
+  outline: 3px solid rgba(49,198,160,.42);
+  outline-offset: 3px;
+}
+.app :where(input,select,textarea) { max-width: 100%; }
+.app .property-card,
+.app .hotel-card,
+.app .detail-information-card,
+.app .detail-contact-card,
+.app .dashboard-role-section,
+.app .hotel-booking-panel { min-width: 0; }
+.app .property-card :where(.property-content,.property-info,.property-details),
+.app .hotel-card :where(.hotel-content,.hotel-info,.hotel-details) { min-width: 0; }
+.app .property-card img,
+.app .hotel-card img { display: block; width: 100%; object-fit: cover; }
+.app .navbar,
+.app .navbar .nav-content,
+.app .navbar .nav-links,
+.app .navbar .nav-actions { min-width: 0; }
+.app .navbar .nav-content { max-width: 100%; }
+.app .navbar .nav-links a,
+.app .navbar .nav-actions > * { max-width: 100%; }
+.app .footer-social-bottom { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.app .modal-content,
+.app .property-modal,
+.app .property-form-modal {
+  max-width: min(100vw - 20px, 920px);
+  max-height: min(88dvh, 900px);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.app .hotel-search-bar,
+.app .hotel-search-bar .search-fields,
+.app .property-form,
+.app .profile-form { min-width: 0; }
+.app .property-form :where(input,select,textarea),
+.app .profile-form :where(input,select,textarea) { min-width: 0; }
+
+[dir="rtl"] .app { text-align: right; }
+[dir="rtl"] .app :where(input,textarea) { text-align: right; }
+[dir="rtl"] .app .profile-card,
+[dir="rtl"] .app .dashboard-welcome,
+[dir="rtl"] .app .dashboard-heading { direction: rtl; }
+[dir="rtl"] .app .property-form .listing-amenity-option,
+[dir="rtl"] .app .hotel-booking-panel .booking-actions { direction: rtl; }
+[dir="rtl"] .app .footer-social-bottom { direction: rtl; justify-content: flex-start; }
+
+@media (max-width: 1024px) {
+  .app .property-grid,
+  .app .properties-grid,
+  .app .hotel-grid,
+  .app .hotels-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .app .property-detail-layout { gap: 18px; }
+  .app .dashboard-stats { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media (max-width: 760px) {
+  .app .property-grid,
+  .app .properties-grid,
+  .app .hotel-grid,
+  .app .hotels-grid { grid-template-columns: minmax(0,1fr); }
+  .app .section-heading { align-items: flex-start; gap: 10px; }
+  .app .dashboard-heading { align-items: flex-start; flex-wrap: wrap; }
+  .app .detail-gallery { max-width: 100%; }
+  .app .hotel-search-bar .search-fields { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .app .footer-social-bottom a { min-height: 40px; display: inline-flex; align-items: center; justify-content: center; }
+  .app :where(button,a,[role="button"]) { touch-action: manipulation; }
+}
+@media (max-width: 420px) {
+  .app .dashboard-section { width: calc(100% - 16px); }
+  .app .my-profile-page { width: calc(100% - 20px); }
+  .app .property-form .form-row,
+  .app .profile-form .form-row,
+  .app .hotel-search-bar .search-fields { grid-template-columns: minmax(0,1fr); }
+  .app .dashboard-stats { grid-template-columns: minmax(0,1fr); }
+  .app .property-card,
+  .app .hotel-card { border-radius: 15px !important; }
+  .app .modal-content,
+  .app .property-modal,
+  .app .property-form-modal { max-width: calc(100vw - 12px); border-radius: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .app *,
+  .app *::before,
+  .app *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
