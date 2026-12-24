@@ -670,56 +670,8 @@
 }
 
 
-/* Independent dashboard destinations: each management tool opens on its own. */
-/* Scope dashboard isolation to the actual account dashboard only.
-   The standalone hotel registration page also uses .dashboard-section and
-   must never have its form children hidden. */
-.app[data-view^="manage-"] #dashboard.dashboard-section > .dashboard-welcome,
-.app[data-view^="manage-"] #dashboard.dashboard-section > .dashboard-nav { display:flex; }
-.app[data-view^="manage-"] #dashboard.dashboard-section > :not(.dashboard-welcome):not(.dashboard-nav) { display:none !important; }
-.app[data-view="manage-stays"] #dashboard > #stays,
-.app[data-view="manage-requests"] #dashboard > #booking-requests,
-.app[data-view="manage-history"] #dashboard > #booking-history,
-.app[data-view="manage-listings"] #dashboard > #properties-dashboard,
-.app[data-view="manage-favorites"] #dashboard > #favorites-dashboard,
-.app[data-view="manage-messages"] #dashboard > #messages,
-.app[data-view="manage-settings"] #dashboard > #host-settings,
-.app[data-view="manage-trust"] #dashboard > #trust-center,
-.app[data-view="manage-support"] #dashboard > #support-center,
-.app[data-view="manage-stays"] #dashboard > #stays *,
-.app[data-view="manage-requests"] #dashboard > #booking-requests *,
-.app[data-view="manage-history"] #dashboard > #booking-history *,
-.app[data-view="manage-listings"] #dashboard > #properties-dashboard *,
-.app[data-view="manage-favorites"] #dashboard > #favorites-dashboard *,
-.app[data-view="manage-messages"] #dashboard > #messages *,
-.app[data-view="manage-settings"] #dashboard > #host-settings *,
-.app[data-view="manage-trust"] #dashboard > #trust-center *,
-.app[data-view="manage-support"] #dashboard > #support-center * { display:revert; }
-.app[data-view^="manage-"] .dashboard-section { display:block !important; }
-.app[data-view^="manage-"] .dashboard-section > .dashboard-welcome,
-.app[data-view^="manage-"] .dashboard-section > .dashboard-nav { display:flex !important; }
-.app[data-view="manage-stays"] #stays,
-.app[data-view="manage-requests"] #booking-requests,
-.app[data-view="manage-history"] #booking-history,
-.app[data-view="manage-listings"] #properties-dashboard,
-.app[data-view="manage-favorites"] #favorites-dashboard,
-.app[data-view="manage-messages"] #messages,
-.app[data-view="manage-settings"] #host-settings,
-.app[data-view="manage-trust"] #trust-center,
-.app[data-view="manage-support"] #support-center { display:block !important; }
-
-/* Keep the selected dashboard panel visible after the generic sibling filter. */
-.app[data-view="manage-bookings"] .dashboard-section > #bookings,
-.app[data-view="manage-reservations"] .dashboard-section > #reservations,
-.app[data-view="manage-stays"] .dashboard-section > #stays,
-.app[data-view="manage-requests"] .dashboard-section > #booking-requests,
-.app[data-view="manage-history"] .dashboard-section > #booking-history,
-.app[data-view="manage-listings"] .dashboard-section > #properties-dashboard,
-.app[data-view="manage-favorites"] .dashboard-section > #favorites-dashboard,
-.app[data-view="manage-messages"] .dashboard-section > #messages,
-.app[data-view="manage-settings"] .dashboard-section > #host-settings,
-.app[data-view="manage-trust"] .dashboard-section > #trust-center { display:block !important; }
-
+/* Dashboard routes are controlled by the scoped rules at the end of this file.
+   Legacy direct-child selectors were hiding .dashboard-main-content itself. */
 
 /* My posts shortcut sits directly beside the profile action. */
 .my-posts-nav {
