@@ -24,14 +24,9 @@
   font-synthesis: none;
 }
 
-/* Dark mode support */
-@media (prefers-color-scheme: dark) {
-  :root {
-    --color-text: var(--brand-white);
-    --color-text-muted: #a1a9b0;
-    color: var(--brand-white);
-    background: #0f1419;
-  }
+/* Keep a consistent light marketplace surface until an in-app dark theme is available. */
+:root {
+  color-scheme: light;
 }
 
 * {
@@ -13548,4 +13543,140 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline-colo
 }
 @media (max-width: 760px) {
   .dashboard-welcome { display: flex; }
+}
+
+
+/* LocaHome design refinement — consistent surfaces, controls and responsive rhythm */
+:root {
+  --lh-primary: #7C3AED;
+  --lh-primary-hover: #6D28D9;
+  --lh-primary-soft: #F1EAFE;
+  --lh-ink: #111111;
+  --lh-muted: #717171;
+  --lh-border: #DDDDDD;
+  --lh-surface: #FFFFFF;
+  --lh-surface-soft: #F7F7F7;
+  --lh-shadow-card: 0 8px 26px rgba(17,17,17,.055);
+  --lh-shadow-float: 0 16px 42px rgba(17,17,17,.12);
+  color-scheme: light;
+}
+body, .app {
+  color: var(--lh-ink);
+  background: var(--lh-surface);
+}
+::selection { background: #DDD6FE; color: #3B0764; }
+button, a, input, select, textarea { -webkit-tap-highlight-color: transparent; }
+button:focus-visible, a:focus-visible, input:focus-visible,
+select:focus-visible, textarea:focus-visible {
+  outline: 3px solid rgba(124,58,237,.28);
+  outline-offset: 2px;
+}
+button:disabled, input:disabled, select:disabled, textarea:disabled {
+  cursor: not-allowed;
+  opacity: .58;
+}
+.app input:not([type="checkbox"]):not([type="radio"]),
+.app select, .app textarea {
+  min-height: 44px;
+  border: 1px solid var(--lh-border);
+  border-radius: 12px;
+  background: var(--lh-surface);
+  color: var(--lh-ink);
+  transition: border-color .18s ease, box-shadow .18s ease, background .18s ease;
+}
+.app input:not([type="checkbox"]):not([type="radio"]):focus,
+.app select:focus, .app textarea:focus {
+  border-color: var(--lh-primary);
+  outline: 0;
+  box-shadow: 0 0 0 4px rgba(124,58,237,.10);
+}
+.app button.primary, .app .primary-button, .app .hero-search-button {
+  border-color: var(--lh-primary);
+  border-radius: 999px;
+  background: var(--lh-primary);
+  color: #FFFFFF;
+  font-weight: 700;
+  transition: transform .18s ease, background .18s ease, box-shadow .18s ease;
+}
+.app button.primary:hover, .app .primary-button:hover, .app .hero-search-button:hover {
+  border-color: var(--lh-primary-hover);
+  background: var(--lh-primary-hover);
+  box-shadow: 0 7px 18px rgba(124,58,237,.2);
+  transform: translateY(-1px);
+}
+.app button.secondary, .app .secondary-button {
+  border: 1px solid var(--lh-border);
+  border-radius: 999px;
+  background: #FFFFFF;
+  color: var(--lh-ink);
+  transition: border-color .18s ease, background .18s ease, color .18s ease;
+}
+.app button.secondary:hover, .app .secondary-button:hover {
+  border-color: #C4B5FD;
+  background: #F8F5FF;
+  color: var(--lh-primary-hover);
+}
+.hero {
+  background:
+    radial-gradient(ellipse at 88% 10%, rgba(124,58,237,.10), transparent 35%),
+    linear-gradient(135deg, #FFFFFF 0%, #FAF9FF 54%, #F7F7F7 100%);
+}
+.hero h1, .section-heading h2, .dashboard-welcome h2 {
+  text-wrap: balance;
+}
+.hero-search, .detail-contact-card, .messaging-section,
+.dashboard-overview, .dashboard-role-section {
+  box-shadow: var(--lh-shadow-card);
+}
+.hero-search {
+  border: 1px solid rgba(221,221,221,.9);
+  background: rgba(255,255,255,.96);
+  backdrop-filter: blur(14px);
+}
+.section-heading p, .hero p { text-wrap: pretty; }
+.category-card, .stat-card, .detail-information-card, .detail-map-card {
+  transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease;
+}
+.category-card:hover, .stat-card:hover {
+  border-color: #DDD6FE;
+  box-shadow: var(--lh-shadow-card);
+  transform: translateY(-2px);
+}
+.property-card {
+  border: 1px solid rgba(221,221,221,.72);
+  background: #FFFFFF;
+}
+.property-card:hover { border-color: #DDD6FE; }
+.property-image { background: #F1EAFE; }
+.property-favorite, .favorite-button {
+  box-shadow: 0 2px 9px rgba(0,0,0,.12);
+}
+.detail-gallery, .detail-information-card, .detail-map-card, .detail-contact-card {
+  background: #FFFFFF;
+}
+.footer {
+  border-top: 1px solid #EEEEEE;
+  background: #FAFAFA;
+}
+.footer a { transition: color .16s ease; }
+.footer a:hover { color: var(--lh-primary-hover); }
+@media (min-width: 1200px) {
+  .property-grid { column-gap: 24px; row-gap: 34px; }
+}
+@media (max-width: 760px) {
+  .hero-search { box-shadow: 0 8px 24px rgba(17,17,17,.06); }
+  .messaging-section { box-shadow: none; }
+  .dashboard-nav { overflow-x: auto; scrollbar-width: none; }
+  .dashboard-nav::-webkit-scrollbar { display: none; }
+  .dashboard-nav > * { flex: 0 0 auto; }
+}
+@media (max-width: 600px) {
+  .hero { background: linear-gradient(155deg, #FFFFFF 0%, #FAF9FF 100%); }
+  .hero-search { border-radius: 18px; }
+  .property-card { border-color: transparent; box-shadow: none; }
+  .property-card:hover { transform: none; box-shadow: none; }
+  .detail-contact-card { box-shadow: 0 8px 24px rgba(17,17,17,.07); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .property-card, .category-card, .stat-card, .app button { transition: none !important; }
 }
