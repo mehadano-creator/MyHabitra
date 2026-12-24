@@ -2533,3 +2533,20 @@
     padding: 0 !important;
   }
 }
+
+/* The hotel workspace is a separate dashboard destination, not a marketing page. */
+.app[data-view="manage-hotels"] #dashboard.dashboard-section > .dashboard-sidebar {
+  display: none !important;
+}
+.app[data-view="manage-hotels"] #dashboard.dashboard-section > .dashboard-main-content {
+  display: block !important;
+  width: 100% !important;
+  min-width: 0 !important;
+}
+.app[data-view="manage-hotels"] #dashboard.dashboard-section > .dashboard-main-content > * {
+  display: none !important;
+}
+.app[data-view="manage-hotels"] #dashboard.dashboard-section > .dashboard-main-content > .dashboard-hotel-management-page {
+  display: block !important;
+  width: 100% !important;
+}
