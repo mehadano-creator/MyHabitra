@@ -2040,6 +2040,7 @@ const emptyProfile = {
   country: "",
   city: "",
   avatar_url: "",
+  about_me: "",
   roles: []
 };
 const PROPERTY_AMENITY_GROUPS = [
@@ -4126,6 +4127,7 @@ function normalizeProfile(profileData) {
     country: profileData?.country || "",
     city: profileData?.city || "",
     avatar_url: profileData?.avatar_url || "",
+    about_me: profileData?.about_me || "",
     roles
   };
 }
@@ -5686,7 +5688,7 @@ function App() {
       try {
         const { data, error } = await supabase
           .from("profiles")
-          .select("id, full_name, phone, country, city, avatar_url, roles, verified_at, identity_verified_at")
+          .select("id, full_name, phone, country, city, avatar_url, about_me, roles, verified_at, identity_verified_at")
           .eq("id", userId)
           .maybeSingle();
 
@@ -6910,6 +6912,17 @@ function App() {
   }
 
   function renderProfileSection() {
+    const profileCompletionItems = [
+      { key: "name", done: Boolean(profile?.full_name?.trim()), label: isArabic ? "الاسم الكامل" : lang === "fr" ? "Nom complet" : "Full name" },
+      { key: "phone", done: Boolean(profile?.phone?.trim()), label: isArabic ? "رقم الهاتف" : lang === "fr" ? "Téléphone" : "Phone number" },
+      { key: "country", done: Boolean(profile?.country?.trim()), label: isArabic ? "البلد" : lang === "fr" ? "Pays" : "Country" },
+      { key: "city", done: Boolean(profile?.city?.trim()), label: isArabic ? "المدينة" : lang === "fr" ? "Ville" : "City" },
+      { key: "avatar", done: Boolean(profile?.avatar_url?.trim()), label: isArabic ? "الصورة الشخصية" : lang === "fr" ? "Photo de profil" : "Profile photo" },
+      { key: "bio", done: Boolean(profile?.about_me?.trim()), label: isArabic ? "نبذة عني" : lang === "fr" ? "Présentation" : lang === "es" ? "Presentación" : lang === "it" ? "Presentazione" : lang === "de" ? "Kurzvorstellung" : "About me" },
+      { key: "birth", done: Boolean(privateProfileDraft.birth_year), label: isArabic ? "سنة الازدياد" : lang === "fr" ? "Année de naissance" : "Birth year" }
+    ];
+    const completedProfileItems = profileCompletionItems.filter((item) => item.done).length;
+    const profileCompletionPercent = Math.round((completedProfileItems / profileCompletionItems.length) * 100);
     return (
               <section className="dashboard-role-section dashboard-profile-section" id="profile-settings">
                 <div className="dashboard-heading">
@@ -6935,6 +6948,7 @@ function App() {
                         {t.identityVerified}
                       </span>
                     )}
+                    {profile?.about_me && <p className="profile-card-bio">{profile.about_me}</p>}
                     <div className="profile-card-details">
                       <p><span>{t.phone}</span><strong>{profile?.phone || t.notSet}</strong></p>
                       <p>
@@ -6963,6 +6977,33 @@ function App() {
                     {t.editProfile}
                   </button>
                 </div>
+
+                <section className="profile-completion-card" aria-labelledby="profile-completion-title">
+                  <div className="profile-completion-heading">
+                    <div>
+                      <span className="profile-completion-eyebrow">{isArabic ? "ملفك الشخصي" : lang === "fr" ? "VOTRE PROFIL" : "YOUR PROFILE"}</span>
+                      <h4 id="profile-completion-title">{isArabic ? "اكمل ملفك الشخصي" : lang === "fr" ? "Complétez votre profil" : "Complete your profile"}</h4>
+                      <p>{isArabic ? "الملف المكتمل كيساعد الملاك والمكترين يتواصلو بثقة." : lang === "fr" ? "Un profil complet aide les propriétaires et les locataires à échanger en confiance." : "A complete profile helps owners and renters connect with confidence."}</p>
+                    </div>
+                    <strong className="profile-completion-value">{profileCompletionPercent}%</strong>
+                  </div>
+                  <div className="profile-completion-track" role="progressbar" aria-label={isArabic ? "اكتمال الملف الشخصي" : lang === "fr" ? "Profil complété" : "Profile completion"} aria-valuemin="0" aria-valuemax="100" aria-valuenow={profileCompletionPercent}>
+                    <span style={{ width: `${profileCompletionPercent}%` }} />
+                  </div>
+                  <div className="profile-completion-list">
+                    {profileCompletionItems.map((item) => (
+                      <span className={item.done ? "is-complete" : ""} key={item.key}>
+                        <span aria-hidden="true">{item.done ? "✓" : "○"}</span>{item.label}
+                      </span>
+                    ))}
+                  </div>
+                  {profileCompletionPercent < 100 && (
+                    <button className="secondary profile-completion-action" type="button" onClick={editProfile}>
+                      {isArabic ? "اكمل معلوماتك" : lang === "fr" ? "Compléter mes informations" : "Complete my details"}
+                      <span aria-hidden="true">→</span>
+                    </button>
+                  )}
+                </section>
 
                 <DashboardTrustCenter
                   userId={userId}
@@ -7116,6 +7157,17 @@ function App() {
                     )}
                     <p className="profile-role-hint">{t.privateDetailsNote}</p>
 
+                    <label htmlFor="profile-about-me">{isArabic ? "نبذة عني" : lang === "fr" ? "À propos de moi" : lang === "es" ? "Sobre mí" : lang === "it" ? "Su di me" : lang === "de" ? "Über mich" : "About me"}</label>
+                    <textarea
+                      id="profile-about-me"
+                      rows={4}
+                      maxLength={500}
+                      value={profileDraft.about_me}
+                      placeholder={isArabic ? "عرّف بنفسك باختصار..." : lang === "fr" ? "Présentez-vous en quelques mots..." : lang === "es" ? "Preséntate en pocas palabras..." : lang === "it" ? "Presentati in poche parole..." : lang === "de" ? "Stellen Sie sich kurz vor..." : "Introduce yourself in a few words..."}
+                      onChange={(e) => setProfileDraft((current) => ({ ...current, about_me: e.target.value }))}
+                    />
+                    <small className="profile-role-hint">{profileDraft.about_me.length}/500 · {isArabic ? "ستظهر هذه النبذة في ملفك العام." : lang === "fr" ? "Cette présentation sera visible sur votre profil public." : lang === "es" ? "Esta presentación aparecerá en tu perfil público." : lang === "it" ? "Questa presentazione apparirà sul tuo profilo pubblico." : lang === "de" ? "Diese Beschreibung erscheint in Ihrem öffentlichen Profil." : "This introduction will appear on your public profile."}</small>
+
                     <label htmlFor="profile-city">{t.city}</label>
                     <input
                       id="profile-city"
@@ -7267,13 +7319,14 @@ function App() {
         country: profileDraft.country,
         city: profileDraft.city.trim() || null,
         avatar_url: savedAvatarUrl,
+        about_me: profileDraft.about_me.trim() || null,
         roles: approvedHost ? ["owner"] : [...new Set(selectedRoles.filter((role) => profileRoles.includes(role)))]
       };
 
       const { data, error } = await supabase
         .from("profiles")
         .upsert(profileUpdate, { onConflict: "id" })
-        .select("id, full_name, phone, country, city, avatar_url, roles, verified_at, identity_verified_at")
+        .select("id, full_name, phone, country, city, avatar_url, about_me, roles, verified_at, identity_verified_at")
         .single();
 
       if (error) throw error;

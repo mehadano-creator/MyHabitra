@@ -9,16 +9,16 @@ export default function PublicProfilePage({ supabase, profileId, lang = "fr", on
   const [error, setError] = useState("");
 
   const copy = lang === "ar"
-    ? { back: "العودة", host: "مضيف", tenant: "مكتري", listings: "الإعلانات المنشورة", empty: "لا توجد إعلانات منشورة حالياً.", city: "المدينة غير محددة", unavailable: "هذا الملف الشخصي غير متاح.", loading: "جاري تحميل الصفحة...", verifiedHotel: "فندق موثّق" }
+    ? { back: "العودة", host: "مضيف", tenant: "مكتري", listings: "الإعلانات المنشورة", empty: "لا توجد إعلانات منشورة حالياً.", city: "المدينة غير محددة", unavailable: "هذا الملف الشخصي غير متاح.", loading: "جاري تحميل الصفحة...", verifiedHotel: "فندق موثّق", about: "نبذة عني" }
     : lang === "de"
-      ? { back: "Zurück", host: "Gastgeber", tenant: "Mieter", listings: "Veröffentlichte Angebote", empty: "Noch keine Angebote veröffentlicht.", city: "Standort nicht angegeben", unavailable: "Dieses Profil ist nicht verfügbar.", loading: "Profil wird geladen...", verifiedHotel: "Verifiziertes Hotel" }
+      ? { back: "Zurück", host: "Gastgeber", tenant: "Mieter", listings: "Veröffentlichte Angebote", empty: "Noch keine Angebote veröffentlicht.", city: "Standort nicht angegeben", unavailable: "Dieses Profil ist nicht verfügbar.", loading: "Profil wird geladen...", verifiedHotel: "Verifiziertes Hotel", about: "Über mich" }
       : lang === "es"
-        ? { back: "Volver", host: "Anfitrión", tenant: "Inquilino", listings: "Alojamientos publicados", empty: "Todavía no hay alojamientos publicados.", city: "Ubicación no especificada", unavailable: "Este perfil no está disponible.", loading: "Cargando perfil...", verifiedHotel: "Hotel verificado" }
+        ? { back: "Volver", host: "Anfitrión", tenant: "Inquilino", listings: "Alojamientos publicados", empty: "Todavía no hay alojamientos publicados.", city: "Ubicación no especificada", unavailable: "Este perfil no está disponible.", loading: "Cargando perfil...", verifiedHotel: "Hotel verificado", about: "Sobre mí" }
         : lang === "it"
-          ? { back: "Indietro", host: "Host", tenant: "Inquilino", listings: "Alloggi pubblicati", empty: "Non ci sono ancora alloggi pubblicati.", city: "Località non specificata", unavailable: "Questo profilo non è disponibile.", loading: "Caricamento del profilo...", verifiedHotel: "Hotel verificato" }
+          ? { back: "Indietro", host: "Host", tenant: "Inquilino", listings: "Alloggi pubblicati", empty: "Non ci sono ancora alloggi pubblicati.", city: "Località non specificata", unavailable: "Questo profilo non è disponibile.", loading: "Caricamento del profilo...", verifiedHotel: "Hotel verificato", about: "Su di me" }
           : lang === "en"
-            ? { back: "Back", host: "Host", tenant: "Renter", listings: "Published listings", empty: "No listings published yet.", city: "Location not specified", unavailable: "This profile is unavailable.", loading: "Loading profile...", verifiedHotel: "Verified hotel" }
-            : { back: "Retour", host: "Hôte", tenant: "Locataire", listings: "Annonces publiées", empty: "Aucune annonce publiée pour le moment.", city: "Ville non renseignée", unavailable: "Ce profil n’est pas disponible.", loading: "Chargement du profil...", verifiedHotel: "Hôtel vérifié" };
+            ? { back: "Back", host: "Host", tenant: "Renter", listings: "Published listings", empty: "No listings published yet.", city: "Location not specified", unavailable: "This profile is unavailable.", loading: "Loading profile...", verifiedHotel: "Verified hotel", about: "About me" }
+            : { back: "Retour", host: "Hôte", tenant: "Locataire", listings: "Annonces publiées", empty: "Aucune annonce publiée pour le moment.", city: "Ville non renseignée", unavailable: "Ce profil n’est pas disponible.", loading: "Chargement du profil...", verifiedHotel: "Hôtel vérifié", about: "À propos de moi" };
 
   useEffect(() => {
     let active = true;
@@ -82,6 +82,7 @@ export default function PublicProfilePage({ supabase, profileId, lang = "fr", on
                 <span className="public-profile-role">{isHost ? copy.host : copy.tenant}</span>
                 <h1>{profile.full_name || (isHost ? copy.host : copy.tenant)}</h1>
                 <p>{[profile.city, profile.country].filter(Boolean).join(", ") || copy.city}</p>
+                {profile.about_me && <section className="public-profile-bio" aria-label={copy.about}><h2>{copy.about}</h2><p>{profile.about_me}</p></section>}
               </div>
             </section>
             {isHost && (

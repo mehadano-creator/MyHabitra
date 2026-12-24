@@ -15710,3 +15710,60 @@ button:disabled { cursor: not-allowed; }
 }
 [dir="rtl"] .dashboard-welcome { background-image: linear-gradient(270deg, rgba(5,25,54,.88) 0%, rgba(5,25,54,.58) 48%, rgba(5,25,54,.05) 100%), var(--dashboard-hero-image); }
 [dir="rtl"] .dashboard-quick-arrow { transform: scaleX(-1); }
+
+
+.profile-card-bio {
+  max-width: 680px;
+  margin: 12px 0;
+  padding: 12px 14px;
+  border-inline-start: 3px solid #31c6a0;
+  border-radius: 10px;
+  background: #f3faf8;
+  color: #526176;
+  font-size: 13px;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.profile-form textarea#profile-about-me {
+  width: 100%;
+  min-height: 108px;
+  resize: vertical;
+}
+
+
+/* Profile completion card — responsive LocaHome navy/mint identity. */
+.profile-completion-card {
+  display: grid;
+  gap: 16px;
+  margin: 18px 0;
+  padding: clamp(16px, 2.5vw, 24px);
+  border: 1px solid #dcebe8;
+  border-radius: 20px;
+  background: linear-gradient(135deg, #ffffff 0%, #f2fbf8 100%);
+  box-shadow: 0 10px 28px rgba(16, 29, 44, .055);
+}
+.profile-completion-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+.profile-completion-heading > div { min-width: 0; }
+.profile-completion-eyebrow { color: #078b78; font-size: 10px; font-weight: 850; letter-spacing: .12em; }
+.profile-completion-heading h4 { margin: 5px 0 6px; color: #101d2c; font-size: clamp(17px, 2vw, 21px); font-weight: 850; }
+.profile-completion-heading p { max-width: 620px; margin: 0; color: #65758a; font-size: 13px; line-height: 1.65; }
+.profile-completion-value { flex: 0 0 auto; color: #078b78; font-size: clamp(25px, 4vw, 34px); font-weight: 900; font-variant-numeric: tabular-nums; }
+.profile-completion-track { height: 10px; overflow: hidden; border-radius: 99px; background: #e4eeec; }
+.profile-completion-track > span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #078b78, #31c6a0); transition: width .25s ease; }
+.profile-completion-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.profile-completion-list > span { display: flex; align-items: center; gap: 8px; min-width: 0; color: #65758a; font-size: 12px; line-height: 1.4; }
+.profile-completion-list > span > span { display: inline-grid; flex: 0 0 20px; width: 20px; height: 20px; place-items: center; border: 1px solid #d5e1df; border-radius: 50%; color: #82918f; font-size: 11px; font-weight: 850; }
+.profile-completion-list > span.is-complete { color: #176e5d; font-weight: 750; }
+.profile-completion-list > span.is-complete > span { border-color: #b9eadc; background: #e2f8f0; color: #078b78; }
+.profile-completion-action { display: inline-flex; align-items: center; justify-content: center; gap: 12px; width: fit-content; min-height: 42px; padding-inline: 16px; border-color: #b9e5d9 !important; color: #087d6b !important; }
+@media (max-width: 640px) {
+  .profile-completion-card { gap: 13px; padding: 15px; border-radius: 16px; }
+  .profile-completion-heading { gap: 8px; }
+  .profile-completion-heading p { font-size: 12px; }
+  .profile-completion-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+  .profile-completion-list > span { font-size: 11px; }
+  .profile-completion-action { width: 100%; }
+}
+[dir="rtl"] .profile-completion-eyebrow { letter-spacing: 0; }
+[dir="rtl"] .profile-completion-action > span { transform: scaleX(-1); }
