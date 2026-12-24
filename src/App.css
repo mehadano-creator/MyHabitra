@@ -4,16 +4,16 @@
 :root {
   /* Brand Colors */
   --brand-purple: #101d2c;
-  --brand-purple-light: #baf2df;
+  --brand-purple-light: #31c6a0;
   --brand-purple-dark: #0b1724;
   --brand-navy: #101d2c;
   --brand-white: #ffffff;
   --brand-turquoise: #31c6a0;
   
   /* Semantic Colors */
-  --color-primary: var(--brand-purple);
-  --color-primary-hover: var(--brand-purple-dark);
-  --color-accent: var(--brand-turquoise);
+  --color-primary: #101d2c;
+  --color-primary-hover: #0b1724;
+  --color-accent: #31c6a0;
   --color-text: var(--brand-navy);
   --color-text-muted: #64748b;
   
@@ -7771,7 +7771,7 @@ body,
 /* LocaHome Airbnb-inspired marketplace refresh — additive overrides */
 :root {
   --brand-purple: #101d2c;
-  --brand-purple-light: #baf2df;
+  --brand-purple-light: #31c6a0;
   --brand-purple-dark: #0b1724;
   --brand-turquoise: #31c6a0;
   --color-primary: #101d2c;
@@ -8298,15 +8298,15 @@ body { color: var(--loca-ink); background: #fbfcff; }
 
 /* LocaHome — Moroccan contemporary identity */
 :root {
-  --brand-purple: #55406f;
-  --brand-purple-light: #8c78a5;
-  --brand-purple-dark: #403052;
-  --brand-navy: #1e302c;
-  --brand-white: #fffdf8;
-  --brand-turquoise: #4d8b70;
-  --color-primary: #55406f;
-  --color-primary-hover: #403052;
-  --color-accent: #4d8b70;
+  --brand-purple: #101d2c;
+  --brand-purple-light: #31c6a0;
+  --brand-purple-dark: #0b1724;
+  --brand-navy: #101d2c;
+  --brand-white: #ffffff;
+  --brand-turquoise: #31c6a0;
+  --color-primary: #101d2c;
+  --color-primary-hover: #0b1724;
+  --color-accent: #31c6a0;
   --color-text: #1e302c;
   --color-text-muted: #718078;
   font-family: 'Manrope', 'Tajawal', sans-serif;
@@ -8590,8 +8590,8 @@ body {
   --market-ink: #242b28;
   --market-muted: #717873;
   --market-line: #e7e9e6;
-  --market-green: #4d8b70;
-  --market-plum: #55406f;
+  --market-green: #31c6a0;
+  --market-plum: #101d2c;
 }
 
 body { background: #fff; color: var(--market-ink); }
@@ -9876,9 +9876,9 @@ body { background: #fff; color: var(--market-ink); }
 :root {
   --lh-ink: #17233b;
   --lh-muted: #68758a;
-  --lh-navy: #211a3d;
-  --lh-purple: #6f43c0;
-  --lh-mint: #35c6a0;
+  --lh-navy: #101d2c;
+  --lh-purple: #101d2c;
+  --lh-mint: #31c6a0;
   --lh-line: #e8eaf0;
   --lh-surface: #ffffff;
   --lh-soft: #f7f8fc;
@@ -12669,10 +12669,10 @@ pre, code { max-width: 100%; overflow-wrap: anywhere; }
    Functional React components and booking/search handlers remain unchanged. */
 :root {
   --lh-ink: #11152f;
-  --lh-navy: #050b28;
-  --lh-purple: #8124e8;
-  --lh-purple-2: #a12cff;
-  --lh-mint: #39dfc1;
+  --lh-navy: #101d2c;
+  --lh-purple: #101d2c;
+  --lh-purple-2: #31c6a0;
+  --lh-mint: #31c6a0;
   --lh-paper: #f8f7fc;
   --lh-line: #e7e3f0;
 }
@@ -13327,9 +13327,9 @@ body { color: var(--lh-ink); }
 .app {
   --lh-ink: #17152f;
   --lh-muted: #77758b;
-  --lh-purple: #7626d9;
+  --lh-purple: #101d2c;
   --lh-purple-dark: #4f16a8;
-  --lh-mint: #36d9bd;
+  --lh-mint: #31c6a0;
   --lh-line: #e9e5f1;
   --lh-surface: #ffffff;
   --lh-soft: #f7f5fc;
@@ -13909,7 +13909,7 @@ body { color: var(--lh-ink); }
   --brand-navy: #101d2c;
   --brand-turquoise: #31c6a0;
   --color-primary: #101d2c;
-  --color-primary-hover: #20364b;
+  --color-primary-hover: #0b1724;
   --color-accent: #31c6a0;
   --color-text: #172638;
   --color-text-muted: #667789;
