@@ -2064,7 +2064,7 @@ function isBookingRangeAvailable(checkIn, checkOut, periods) {
 }
 
 function getPriceUnitLabel(currency, purpose, t, lang = "fr") {
-  const currencyLabel = currency === "All" ? (lang === "ar" ? "جميع العملات" : lang === "fr" ? "Toutes les devises" : "All currencies") : currency;
+  const currencyLabel = currency === "All" ? (t.allCurrenciesLabel) : currency;
   const periodSuffix = rentalPeriodValues.includes(purpose)
     ? t.rentalPeriodSuffixes[purpose]
     : null;
@@ -2717,7 +2717,7 @@ function PropertyAvailabilityManager({
           <div className="occupancy-period-list">
             <div className="occupancy-list-heading">
               <h4>{t.occupied}</h4>
-              <p className="availability-state">{lang === "ar" ? "حدد من وإلى لإخفاء العقار عن الحجوزات خلال هذه المدة." : lang === "fr" ? "Définissez une période pendant laquelle ce logement ne peut pas être réservé." : "Choose a date range when this property cannot be booked."}</p>
+              <p className="availability-state">{t.dateRangeUnavailable}</p>
               <button
                 className="secondary"
                 type="button"
@@ -2916,7 +2916,7 @@ function RentalBookingCard({
 
       <section
         className={`booking-progress-panel ${bookingHasTerminalStatus ? "is-terminal" : ""}`}
-        aria-label={lang === "ar" ? "مراحل الحجز" : lang === "en" ? "Booking progress" : "Progression de la réservation"}
+        aria-label={t.bookingProgressLabel}
       >
         {bookingHasTerminalStatus ? (
           <div className="booking-progress-terminal">
@@ -3003,7 +3003,7 @@ function RentalBookingCard({
       {actionLoading && (
         <p className="booking-action-pending" role="status" aria-live="polite">
           <span className="booking-action-spinner" aria-hidden="true" />
-          {lang === "ar" ? "جارٍ تحديث حالة الحجز…" : lang === "en" ? "Updating booking status…" : "Mise à jour de la réservation…"}
+          {t.updatingBookingStatus}
         </p>
       )}
       {actionError && (
@@ -4604,7 +4604,7 @@ function PropertyDetailPage({
                   </div>
                   {Array.isArray(property.amenities) && property.amenities.length > 0 && (
                     <div className="listing-amenities">
-                      <h3>{lang === "ar" ? "التجهيزات والخدمات" : lang === "en" ? "Amenities & services" : "Équipements et services"}</h3>
+                      <h3>{t.amenitiesAndServices}</h3>
                       <div className="listing-amenities-grid">
                         {property.amenities.map((amenity) => (
                           <span className="listing-amenity-chip" key={amenity}>{amenityLabel(amenity, lang)}</span>
@@ -4784,20 +4784,20 @@ function PropertyDetailPage({
                           />
                         ) : (
                           <span className="contact-preview-host-avatar-fallback" aria-hidden="true">
-                            {(contactPreview.ownerProfile?.full_name || (lang === "ar" ? "المضيف" : lang === "en" ? "Host" : "Hôte")).trim().charAt(0).toUpperCase()}
+                            {(contactPreview.ownerProfile?.full_name || (t.hostLabel)).trim().charAt(0).toUpperCase()}
                           </span>
                         )}
                         <div>
-                          <strong>{contactPreview.ownerProfile?.full_name || (lang === "ar" ? "المضيف" : lang === "en" ? "Host" : "Hôte")}</strong>
-                          <span>{lang === "ar" ? "يمكنك الآن مراسلته مباشرة" : lang === "en" ? "You can now message the host" : "Vous pouvez maintenant lui écrire"}</span>
+                          <strong>{contactPreview.ownerProfile?.full_name || (t.hostLabel)}</strong>
+                          <span>{t.hostMessageAvailable}</span>
                         </div>
                       </div>
                       <div className="contact-preview-actions">
                         <button className="primary" type="button" onClick={onContinueContact}>
-                          {lang === "ar" ? "ابدأ المحادثة" : lang === "en" ? "Open conversation" : "Ouvrir la conversation"}
+                          {t.openConversation}
                         </button>
                         <button className="secondary" type="button" onClick={onCloseContactPreview}>
-                          {lang === "ar" ? "إغلاق" : lang === "en" ? "Close" : "Fermer"}
+                          {t.close}
                         </button>
                       </div>
                     </div>
@@ -4808,7 +4808,7 @@ function PropertyDetailPage({
                       type="button"
                       onClick={() => onViewHostProfile?.(property.owner_id)}
                     >
-                      {lang === "ar" ? "عرض صفحة المضيف" : lang === "en" ? "View host profile" : "Voir le profil de l’hôte"}
+                      {t.viewHostProfile}
                     </button>
                   )}
                   {!property.owner_id && (
@@ -6706,7 +6706,7 @@ function App() {
                     )}
                     {profile?.identity_verified_at && (
                       <span className="trust-status approved">
-                        {lang === "ar" ? "الهوية مؤكدة" : lang === "en" ? "Identity verified" : "Identité vérifiée"}
+                        {t.identityVerified}
                       </span>
                     )}
                     <div className="profile-card-details">
@@ -6731,7 +6731,7 @@ function App() {
                     </div>
                   </div>
                   <button className="secondary" type="button" onClick={() => navigateToPublicProfile(user.id)}>
-                    {lang === "ar" ? "عرض صفحتي الشخصية" : lang === "en" ? "View public profile" : "Voir mon profil public"}
+                    {t.viewPublicProfile}
                   </button>
                   <button className="secondary" type="button" onClick={editProfile}>
                     {t.editProfile}
@@ -6792,7 +6792,7 @@ function App() {
                           type="text"
                           autoComplete="country-name"
                           value={profileDraft.country}
-                          placeholder={lang === "ar" ? "البلد" : lang === "fr" ? "Pays" : "Country"}
+                          placeholder={t.countryPlaceholder}
                           onChange={(e) => setProfileDraft({
                             ...profileDraft,
                             country: e.target.value
@@ -7001,7 +7001,7 @@ function App() {
         updated_at: new Date().toISOString()
       };
       if (privateDetails.age !== null && (!Number.isInteger(privateDetails.age) || privateDetails.age < 18 || privateDetails.age > 120)) {
-        throw new Error(lang === "ar" ? "العمر يجب أن يكون بين 18 و120 سنة." : lang === "en" ? "Age must be between 18 and 120." : "L’âge doit être compris entre 18 et 120 ans.");
+        throw new Error(t.ageRangeValidation);
       }
       const { error: privateSaveError } = await supabase
         .from("profile_private_details")
@@ -8851,7 +8851,7 @@ function App() {
                 setMobileNavOpen(false);
                 openDashboardPage("manage-trust", "trust-center");
               }}>
-                {lang === "ar" ? "طلب صفة Hôte" : lang === "en" ? "Host verification" : "Demande Hôte"}
+                {t.hostVerification}
               </a>
             )}
 
@@ -8887,8 +8887,8 @@ function App() {
                 <button
                   className="inbox-nav inbox-nav-reservations"
                   type="button"
-                  title={lang === "ar" ? "الحجوزات" : lang === "en" ? "Reservations" : "Réservations"}
-                  aria-label={lang === "ar" ? "الحجوزات" : lang === "en" ? "Reservations" : "Réservations"}
+                  title={t.reservations}
+                  aria-label={t.reservations}
                   onClick={() => {
                     setMobileNavOpen(false);
                     setNotificationPanelOpen(false);
@@ -8896,7 +8896,7 @@ function App() {
                   }}
                 >
                   <span className="inbox-nav-icon" aria-hidden="true">▣</span>
-                  <span className="inbox-nav-label">{lang === "ar" ? "الحجوزات" : lang === "en" ? "Reservations" : "Réservations"}</span>
+                  <span className="inbox-nav-label">{t.reservations}</span>
                   {(tenantBookings.length + ownerBookings.length) > 0 && <span className="nav-count">{tenantBookings.length + ownerBookings.length > 99 ? "99+" : tenantBookings.length + ownerBookings.length}</span>}
                 </button>
                 <button
@@ -8940,7 +8940,7 @@ function App() {
                       openPropertyForm();
                     }}
                   >
-                    + {lang === "ar" ? "نشر عقار" : lang === "en" ? "Publish a listing" : "Publier un bien"}
+                    + {t.publishListing}
                   </button>
                 )}
               </>
@@ -8955,7 +8955,7 @@ function App() {
                   window.scrollTo({ top: 0, behavior: "smooth" });
                 }}
               >
-                {lang === "ar" ? "منشوراتي" : lang === "en" ? "My posts" : "Mes posts"}
+                {t.myPosts}
               </button>
             )}
             {user && (
@@ -8998,14 +8998,14 @@ function App() {
           user ? (
             <div className="my-profile-page" style={{ maxWidth: "1080px", margin: "0 auto", padding: "36px 20px 72px" }}>
               <button className="secondary" type="button" onClick={() => navigateToHome("#home")}>
-                {lang === "ar" ? "العودة للرئيسية" : lang === "en" ? "Back to home" : "Retour à l’accueil"}
+                {t.backHome}
               </button>
               {renderProfileSection()}
             </div>
           ) : (
             <section className="my-profile-page" style={{ maxWidth: "720px", margin: "0 auto", padding: "72px 20px", textAlign: "center" }}>
               <h1>{t.myProfile}</h1>
-              <p>{lang === "ar" ? "سجّل الدخول لعرض معلوماتك الشخصية." : lang === "en" ? "Sign in to view your personal information." : "Connectez-vous pour consulter vos informations personnelles."}</p>
+              <p>{t.signInToViewProfile}</p>
               <button className="primary" type="button" onClick={() => { setAuthMode("login"); setAuthMessage(""); setShowAuth(true); }}>
                 {t.login}
               </button>
@@ -9086,12 +9086,12 @@ function App() {
             <div className="hotel-management-content">
               <div className="dashboard-heading">
                 <div>
-                  <p className="eyebrow">{lang === "ar" ? "فضاء أصحاب الفنادق" : lang === "en" ? "HOTEL OWNER SPACE" : "ESPACE HÔTELIER"}</p>
-                  <h2>{lang === "ar" ? "إضافة وإدارة الفندق أو الرياض" : lang === "en" ? "Add and manage your hotel or riad" : "Ajouter et gérer votre hôtel ou riad"}</h2>
-                  <p>{lang === "ar" ? "عمّر الاستمارة لتسجيل مؤسستك وإضافة الغرف." : lang === "en" ? "Complete the form to register your property and add rooms." : "Remplissez le formulaire pour enregistrer votre établissement et ajouter les chambres."}</p>
+                  <p className="eyebrow">{t.hotelOwnerEyebrow}</p>
+                  <h2>{t.hotelOwnerTitle}</h2>
+                  <p>{t.hotelOwnerDescription}</p>
                 </div>
                 <button type="button" className="secondary" onClick={() => { setAppView("home"); window.history.pushState(null, "", "/#dashboard"); window.setTimeout(() => document.getElementById("dashboard")?.scrollIntoView({ behavior: "smooth", block: "start" }), 100); }}>
-                  {lang === "ar" ? "رجوع" : lang === "en" ? "Back" : "Retour"}
+                  {t.back}
                 </button>
               </div>
               <HotelOwnerDashboard key={`hotel-owner-standalone-${user?.id || "guest"}`} supabase={supabase} user={user} lang={lang} baseT={t} />
@@ -9108,19 +9108,19 @@ function App() {
                   <span aria-hidden="true">🌍</span>
                 </span>
               </div>
-              <p className="hero-kicker">{lang === "ar" ? "إقامتك القادمة تبدأ من هنا" : lang === "en" ? "A BETTER WAY TO FIND YOUR PLACE" : "LE PLAISIR DE TROUVER LE BON ENDROIT"}</p>
+              <p className="hero-kicker">{t.hotelHeroKicker}</p>
               <p className="hero-welcome">
                 {lang === "ar" ? <>تحكّم في <span>إقامتك.</span></> : lang === "en" ? <>Control your <span>stay.</span></> : <>Contrôlez votre <span>séjour.</span></>}
               </p>
-              <p className="description">{lang === "ar" ? "احجز الفنادق والشقق وبيوت العطلات في مختلف أنحاء العالم، بكل سهولة." : lang === "en" ? "Book hotels, apartments and holiday stays around the world, with ease." : "Réservez des hôtels, des appartements et des locations de vacances partout dans le monde, en toute simplicité."}</p>
-              <div className="hero-benefits" aria-label={lang === "ar" ? "مزايا LocaHome" : lang === "en" ? "LocaHome benefits" : "Avantages LocaHome"}>
-                <span><i aria-hidden="true">✓</i>{lang === "ar" ? "طلبات حجز آمنة" : lang === "en" ? "Secure booking requests" : "Demandes sécurisées"}</span>
-                <span><i aria-hidden="true">↗</i>{lang === "ar" ? "اكتشف إقامات حول العالم" : lang === "en" ? "Stays around the world" : "Séjours partout dans le monde"}</span>
-                <span><i aria-hidden="true">✆</i>{lang === "ar" ? "مساعدة عند الحاجة" : lang === "en" ? "Support when you need it" : "Assistance à votre écoute"}</span>
+              <p className="description">{t.hotelHeroDescription}</p>
+              <div className="hero-benefits" aria-label={t.hotelBenefitsLabel}>
+                <span><i aria-hidden="true">✓</i>{t.secureBookingRequests}</span>
+                <span><i aria-hidden="true">↗</i>{t.worldwideStays}</span>
+                <span><i aria-hidden="true">✆</i>{t.supportWhenNeeded}</span>
               </div>
 
               <form className="hero-search" onSubmit={submitHeroSearch}>
-                <h2>{lang === "ar" ? "إلى أين تحب أن تذهب؟" : lang === "en" ? "Where would you love to go?" : "Où aimeriez-vous séjourner ?"}</h2>
+                <h2>{t.whereToGo}</h2>
                 <div className="hero-search-fields">
                   <label className="hero-search-location" htmlFor="hero-location">
                     <span>{t.heroLocation}</span>
@@ -9133,15 +9133,15 @@ function App() {
                     />
                   </label>
                   <label htmlFor="hero-check-in">
-                    <span>{lang === "ar" ? "الوصول" : lang === "en" ? "Check-in" : "Arrivée"}</span>
+                    <span>{t.checkInLabel}</span>
                     <input id="hero-check-in" type="date" value={heroCheckIn} onChange={(event) => setHeroCheckIn(event.target.value)} />
                   </label>
                   <label htmlFor="hero-check-out">
-                    <span>{lang === "ar" ? "المغادرة" : lang === "en" ? "Check-out" : "Départ"}</span>
+                    <span>{t.checkOutLabel}</span>
                     <input id="hero-check-out" type="date" min={heroCheckIn || undefined} value={heroCheckOut} onChange={(event) => setHeroCheckOut(event.target.value)} />
                   </label>
                   <label htmlFor="hero-guests">
-                    <span>{lang === "ar" ? "البالغون" : lang === "en" ? "Adults" : "Adultes"}</span>
+                    <span>{t.adultsLabel}</span>
                     <select id="hero-guests" value={heroGuests} onChange={(event) => setHeroGuests(event.target.value)}>
                       {Array.from({ length: 12 }, (_, index) => index + 1).map((count) => (
                         <option key={count} value={String(count)}>{count} {lang === "ar" ? (count === 1 ? "بالغ" : "بالغون") : lang === "en" ? (count === 1 ? "adult" : "adults") : (count === 1 ? "adulte" : "adultes")}</option>
@@ -9149,10 +9149,10 @@ function App() {
                     </select>
                   </label>
                   <label htmlFor="hero-children">
-                    <span>{lang === "ar" ? "الأطفال" : lang === "en" ? "Children" : "Enfants"}</span>
+                    <span>{t.childrenLabel}</span>
                     <select id="hero-children" value={heroChildren} onChange={(event) => setHeroChildren(event.target.value)}>
                       {Array.from({ length: 11 }, (_, count) => count).map((count) => (
-                        <option key={count} value={String(count)}>{count === 0 ? (lang === "ar" ? "بدون أطفال" : lang === "en" ? "No children" : "Aucun enfant") : lang === "ar" ? (count + " أطفال") : lang === "en" ? (count + (count === 1 ? " child" : " children")) : (count === 1 ? "1 enfant" : count + " enfants")}</option>
+                        <option key={count} value={String(count)}>{count === 0 ? (t.noChildren) : lang === "ar" ? (count + " أطفال") : lang === "en" ? (count + (count === 1 ? " child" : " children")) : (count === 1 ? "1 enfant" : count + " enfants")}</option>
                       ))}
                     </select>
                   </label>
@@ -9163,8 +9163,8 @@ function App() {
                       value={heroPropertyType}
                       onChange={(event) => setHeroPropertyType(event.target.value)}
                     >
-                      <option value="All">{lang === "ar" ? "جميع الإقامات" : lang === "en" ? "All stays" : "Tous les séjours"}</option>
-                      <option value="Homes">{lang === "ar" ? "منازل وشقق" : lang === "en" ? "Homes & apartments" : "Logements"}</option>
+                      <option value="All">{t.allStays}</option>
+                      <option value="Homes">{t.homesApartments}</option>
                       <option value="Hotels">{t.hotelsNav}</option>
                       <option value="Apartment">Appartements</option>
                       {propertyTypeValues.filter((propertyType) => propertyType !== "Apartment").map((propertyType) => (
@@ -9214,31 +9214,31 @@ function App() {
                 <span className="hero-visual-mark" aria-hidden="true">✦</span>
                 <div>
                   <strong>{t.slogan}</strong>
-                  <p>{lang === "ar" ? "وجهات حول العالم" : lang === "en" ? "Destinations worldwide" : "Destinations dans le monde"}</p>
+                  <p>{t.destinationsWorldwide}</p>
                 </div>
               </div>
             </div>
           </div>
         </section>
 
-        <nav className="home-quick-links" aria-label={lang === "ar" ? "اختصارات الصفحة الرئيسية" : lang === "en" ? "Homepage shortcuts" : "Raccourcis de la page d’accueil"}>
+        <nav className="home-quick-links" aria-label={t.homepageShortcuts}>
           <a className="home-quick-link home-quick-link-primary" href="#properties" onClick={(event) => { event.preventDefault(); setAppView("explore"); navigateToHome("#properties"); }}>
             <span className="home-quick-icon" aria-hidden="true">⌕</span>
-            <span><strong>{lang === "ar" ? "اكتشف الإقامات" : lang === "en" ? "Explore stays" : "Explorer les séjours"}</strong><small>{lang === "ar" ? "قلب على سكنك" : lang === "en" ? "Find your place" : "Trouvez votre logement"}</small></span>
+            <span><strong>{t.exploreStays}</strong><small>{t.findYourPlace}</small></span>
           </a>
           <a className="home-quick-link" href="#categories" onClick={(event) => { event.preventDefault(); setAppView("explore"); navigateToHome("#categories"); }}>
             <span className="home-quick-icon" aria-hidden="true">▦</span>
-            <span><strong>{lang === "ar" ? "التصنيفات" : lang === "en" ? "Categories" : "Catégories"}</strong><small>{lang === "ar" ? "شقق، دور وفيلات" : lang === "en" ? "Apartments, homes, villas" : "Appartements, maisons, villas"}</small></span>
+            <span><strong>{t.homeCategories}</strong><small>{t.homeCategoriesDesc}</small></span>
           </a>
           <button className="home-quick-link" type="button" onClick={openFavorites}>
             <span className="home-quick-icon" aria-hidden="true">♡</span>
-            <span><strong>{lang === "ar" ? "المفضلة" : lang === "en" ? "Favorites" : "Favoris"}</strong><small>{lang === "ar" ? "إقامات حفظتيها" : lang === "en" ? "Your saved stays" : "Vos séjours enregistrés"}</small></span>
+            <span><strong>{t.favoritesLabel}</strong><small>{t.savedStays}</small></span>
           </button>
           <button className="home-quick-link" type="button" onClick={() => {
             if (requireLogin()) openPropertyForm();
           }}>
             <span className="home-quick-icon" aria-hidden="true">＋</span>
-            <span><strong>{lang === "ar" ? "انشر عقارك" : lang === "en" ? "List your property" : "Publier un logement"}</strong><small>{lang === "ar" ? "للمضيفين" : lang === "en" ? "For hosts" : "Pour les hôtes"}</small></span>
+            <span><strong>{t.listYourProperty}</strong><small>{t.forHosts}</small></span>
           </button>
         </nav>
 
@@ -9299,11 +9299,11 @@ function App() {
           )}
         </section>
 
-        <section className="home-trust-strip" aria-label={lang === "ar" ? "مميزات LocaHome" : lang === "en" ? "LocaHome benefits" : "Les avantages LocaHome"}>
-          <div className="home-trust-item"><span aria-hidden="true">◎</span><strong>{lang === "ar" ? "وجهات متنوعة" : lang === "en" ? "Many destinations" : "Plusieurs destinations"}</strong></div>
-          <div className="home-trust-item"><span aria-hidden="true">◇</span><strong>{lang === "ar" ? "طلبات آمنة" : lang === "en" ? "Secure requests" : "Demandes sécurisées"}</strong></div>
-          <div className="home-trust-item"><span aria-hidden="true">◉</span><strong>{lang === "ar" ? "مساعدة متواصلة" : lang === "en" ? "Dedicated support" : "Assistance dédiée"}</strong></div>
-          <div className="home-trust-item"><span aria-hidden="true">☆</span><strong>{lang === "ar" ? "مجتمع موثوق" : lang === "en" ? "Trusted community" : "Communauté de confiance"}</strong></div>
+        <section className="home-trust-strip" aria-label={t.homeBenefits}>
+          <div className="home-trust-item"><span aria-hidden="true">◎</span><strong>{t.multipleDestinations}</strong></div>
+          <div className="home-trust-item"><span aria-hidden="true">◇</span><strong>{t.secureRequests}</strong></div>
+          <div className="home-trust-item"><span aria-hidden="true">◉</span><strong>{t.dedicatedSupport}</strong></div>
+          <div className="home-trust-item"><span aria-hidden="true">☆</span><strong>{t.trustedCommunity}</strong></div>
         </section>
 
         <section className="categories-section" id="categories" style={{ display: heroPropertyType === "Hotels" ? "none" : undefined }}>
@@ -9755,7 +9755,7 @@ function App() {
               <nav className="dashboard-nav" aria-label={t.dashboardNavigation}>
                 <button type="button" className="dashboard-nav-reservations" onClick={() => openDashboardPage("manage-reservations", "reservations")}>
                   <span aria-hidden="true">▣</span>
-                  {lang === "ar" ? "الحجوزات" : lang === "en" ? "Reservations" : "Réservations"}
+                  {t.reservations}
                   {(tenantBookings.length + ownerBookings.length) > 0 && <span className="dashboard-nav-count">{tenantBookings.length + ownerBookings.length > 99 ? "99+" : tenantBookings.length + ownerBookings.length}</span>}
                 </button>
                 <button type="button" onClick={() => openDashboardPage("manage-bookings", "bookings")}><span aria-hidden="true">▤</span>{t.myBookings}</button>
@@ -10021,7 +10021,7 @@ function App() {
                   <div className="dashboard-heading dashboard-reservations-heading">
                     <div>
                       <p className="dashboard-reservations-eyebrow">{lang === "ar" ? "إدارة الإقامات" : lang === "en" ? "STAY MANAGEMENT" : "GESTION DES SÉJOURS"}</p>
-                      <h3>{lang === "ar" ? "الحجوزات" : lang === "en" ? "Reservations" : "Réservations"}</h3>
+                      <h3>{t.reservations}</h3>
                       <p>{lang === "ar" ? "كل طلباتك والحجوزات الواردة في مساحة واحدة." : lang === "en" ? "All your booking requests and incoming reservations in one place." : "Toutes vos demandes et réservations reçues au même endroit."}</p>
                     </div>
                     <button className="secondary dashboard-refresh" type="button" disabled={bookingsLoading} onClick={() => setBookingRefreshTick((current) => current + 1)}>
@@ -11385,7 +11385,7 @@ function App() {
               </div>
               {form.amenities.length > 0 && (
                 <div className="listing-amenities listing-preview-amenities">
-                  <h3>{lang === "ar" ? "التجهيزات والخدمات" : lang === "en" ? "Amenities & services" : "Équipements et services"}</h3>
+                  <h3>{t.amenitiesAndServices}</h3>
                   <div className="listing-amenities-grid">
                     {form.amenities.map((amenity) => <span className="listing-amenity-chip" key={amenity}>{amenityLabel(amenity, lang)}</span>)}
                   </div>
