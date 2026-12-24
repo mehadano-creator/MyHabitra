@@ -40,3 +40,30 @@ test("hotel and host settings navigation targets are mounted by their components
   assert.match(app, /id="my-hotel"/);
   assert.match(hostSettings, /id="host-settings"/);
 });
+
+test("dashboard destination panels are scoped inside the actual content wrapper", () => {
+  const css = readFileSync(new URL("./locahome-experience.css", import.meta.url), "utf8");
+  assert.match(app, /<div className="dashboard-main-content">/);
+  for (const [view, id] of [
+    ["manage-reservations", "reservations"],
+    ["manage-bookings", "bookings"],
+    ["manage-history", "booking-history"],
+    ["manage-messages", "messages"],
+    ["manage-favorites", "favorites-dashboard"],
+    ["manage-support", "support-center"],
+  ]) {
+    assert.match(css, new RegExp(String.raw`data-view=["']${view}["'][^\\n]*dashboard-main-content[^\\n]*#${id}`));
+  }
+  assert.match(css, /data-view="manage-trust"[\\s\\S]*#profile-settings > :not\\(#trust-center\\)/);
+});
+
+test("hotel management is rendered and styled as a standalone route", () => {
+  assert.match(app, /appView === "manage-hotels" \? \(\s*<section className="hotel-management-page dashboard-hotel-management-page" id="my-hotel"/);
+  const css = readFileSync(new URL("./locahome-experience.css", import.meta.url), "utf8");
+  assert.match(css, /data-view="manage-hotels" main > \.hotel-management-page/);
+  assert.doesNotMatch(css, /data-view="manage-hotels" #dashboard/);
+});
+
+test("notifications opens the messages page and expands its notification panel", () => {
+  assert.match(app, /openDashboardPage\("manage-messages", "messages"\);\s*setNotificationPanelOpen\(true\);/);
+});
