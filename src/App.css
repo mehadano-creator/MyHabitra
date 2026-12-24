@@ -3,12 +3,12 @@
 /* Official LocaHome Branding Colors */
 :root {
   /* Brand Colors */
-  --brand-purple: #6B46C1;
-  --brand-purple-light: #A78BFA;
-  --brand-purple-dark: #5A389F;
+  --brand-purple: #101d2c;
+  --brand-purple-light: #baf2df;
+  --brand-purple-dark: #0b1724;
   --brand-navy: #101d2c;
   --brand-white: #ffffff;
-  --brand-turquoise: #00c99a;
+  --brand-turquoise: #31c6a0;
   
   /* Semantic Colors */
   --color-primary: var(--brand-purple);
@@ -7917,7 +7917,7 @@ body { background: #fff; color: #222; }
   border: 1px solid rgba(107, 70, 193, .18);
   border-radius: 14px;
   background: #fff;
-  color: #5a389f;
+  color: #0b1724;
   padding: 0 13px;
   font: inherit;
   font-weight: 700;
@@ -7943,7 +7943,7 @@ body { background: #fff; color: #222; }
   place-items: center;
   padding: 0 4px;
   border-radius: 999px;
-  background: #6b46c1;
+  background: #101d2c;
   color: #fff;
   font-size: 11px;
   line-height: 1;
@@ -13055,7 +13055,7 @@ body { color: var(--lh-ink); }
   .app .navbar .brand-logo-image { filter: none !important; }
   .app .navbar > .nav-content,
   .app .navbar > .nav-content.open {
-    background: #0b1032 !important;
+    background: #101d2c !important;
     border: 1px solid rgba(180,155,255,.25) !important;
     color: #fff !important;
   }
@@ -13222,9 +13222,9 @@ body { color: var(--lh-ink); }
     overflow-x: hidden !important;
     overflow-y: auto !important;
     overscroll-behavior: contain !important;
-    border: 1px solid rgba(177, 153, 255, .25) !important;
+    border: 1px solid rgba(49, 198, 160, .28) !important;
     border-radius: 22px !important;
-    background: #0b1032 !important;
+    background: #101d2c !important;
     color: #fff !important;
     box-shadow: 0 24px 70px rgba(0,0,0,.38) !important;
   }
@@ -14278,9 +14278,9 @@ button:disabled { cursor: not-allowed; }
     align-items: stretch !important;
     justify-content: flex-start !important;
     gap: 14px !important;
-    border: 1px solid rgba(177, 153, 255, .25) !important;
+    border: 1px solid rgba(49, 198, 160, .28) !important;
     border-radius: 22px !important;
-    background: #0b1032 !important;
+    background: #101d2c !important;
     color: #fff !important;
     box-shadow: 0 24px 70px rgba(0, 0, 0, .38) !important;
     opacity: 0 !important;
