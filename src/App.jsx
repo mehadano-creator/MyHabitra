@@ -6912,6 +6912,16 @@ function App() {
   }
 
   function renderProfileSection() {
+    const profileCompletionItems = [
+      { key: "name", done: Boolean(profile?.full_name?.trim()), label: isArabic ? "الاسم الكامل" : lang === "fr" ? "Nom complet" : "Full name" },
+      { key: "phone", done: Boolean(profile?.phone?.trim()), label: isArabic ? "رقم الهاتف" : lang === "fr" ? "Téléphone" : "Phone number" },
+      { key: "country", done: Boolean(profile?.country?.trim()), label: isArabic ? "البلد" : lang === "fr" ? "Pays" : "Country" },
+      { key: "city", done: Boolean(profile?.city?.trim()), label: isArabic ? "المدينة" : lang === "fr" ? "Ville" : "City" },
+      { key: "avatar", done: Boolean(profile?.avatar_url?.trim()), label: isArabic ? "الصورة الشخصية" : lang === "fr" ? "Photo de profil" : "Profile photo" },
+      { key: "birth", done: Boolean(privateProfileDraft.birth_year), label: isArabic ? "سنة الازدياد" : lang === "fr" ? "Année de naissance" : "Birth year" }
+    ];
+    const completedProfileItems = profileCompletionItems.filter((item) => item.done).length;
+    const profileCompletionPercent = Math.round((completedProfileItems / profileCompletionItems.length) * 100);
     return (
               <section className="dashboard-role-section dashboard-profile-section" id="profile-settings">
                 <div className="dashboard-heading">
@@ -6966,6 +6976,33 @@ function App() {
                     {t.editProfile}
                   </button>
                 </div>
+
+                <section className="profile-completion-card" aria-labelledby="profile-completion-title">
+                  <div className="profile-completion-heading">
+                    <div>
+                      <span className="profile-completion-eyebrow">{isArabic ? "ملفك الشخصي" : lang === "fr" ? "VOTRE PROFIL" : "YOUR PROFILE"}</span>
+                      <h4 id="profile-completion-title">{isArabic ? "اكمل ملفك الشخصي" : lang === "fr" ? "Complétez votre profil" : "Complete your profile"}</h4>
+                      <p>{isArabic ? "الملف المكتمل كيساعد الملاك والمكترين يتواصلو بثقة." : lang === "fr" ? "Un profil complet aide les propriétaires et les locataires à échanger en confiance." : "A complete profile helps owners and renters connect with confidence."}</p>
+                    </div>
+                    <strong className="profile-completion-value">{profileCompletionPercent}%</strong>
+                  </div>
+                  <div className="profile-completion-track" role="progressbar" aria-label={isArabic ? "اكتمال الملف الشخصي" : lang === "fr" ? "Profil complété" : "Profile completion"} aria-valuemin="0" aria-valuemax="100" aria-valuenow={profileCompletionPercent}>
+                    <span style={{ width: `${profileCompletionPercent}%` }} />
+                  </div>
+                  <div className="profile-completion-list">
+                    {profileCompletionItems.map((item) => (
+                      <span className={item.done ? "is-complete" : ""} key={item.key}>
+                        <span aria-hidden="true">{item.done ? "✓" : "○"}</span>{item.label}
+                      </span>
+                    ))}
+                  </div>
+                  {profileCompletionPercent < 100 && (
+                    <button className="secondary profile-completion-action" type="button" onClick={editProfile}>
+                      {isArabic ? "اكمل معلوماتك" : lang === "fr" ? "Compléter mes informations" : "Complete my details"}
+                      <span aria-hidden="true">→</span>
+                    </button>
+                  )}
+                </section>
 
                 <DashboardTrustCenter
                   userId={userId}
