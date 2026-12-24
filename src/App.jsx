@@ -8827,12 +8827,12 @@ function App() {
     ({ booking }) => booking.status === "pending"
   ).length;
   const reservationFilters = [
-    { value: "all", label: lang === "ar" ? "الكل" : lang === "en" ? "All" : "Tout" },
-    { value: "pending", label: lang === "ar" ? "في الانتظار" : lang === "en" ? "Pending" : "En attente" },
-    { value: "accepted", label: lang === "ar" ? "مقبولة" : lang === "en" ? "Accepted" : "Acceptées" },
-    { value: "rejected", label: lang === "ar" ? "مرفوضة" : lang === "en" ? "Rejected" : "Refusées" },
-    { value: "cancelled", label: lang === "ar" ? "ملغاة" : lang === "en" ? "Cancelled" : "Annulées" },
-    { value: "completed", label: lang === "ar" ? "مكتملة" : lang === "en" ? "Completed" : "Terminées" }
+    { value: "all", label: t.bookingFilterLabels.all },
+    { value: "pending", label: t.bookingFilterLabels.pending },
+    { value: "accepted", label: t.bookingFilterLabels.accepted },
+    { value: "rejected", label: t.bookingFilterLabels.rejected },
+    { value: "cancelled", label: t.bookingFilterLabels.cancelled },
+    { value: "completed", label: t.bookingFilterLabels.completed }
   ];
 
   function openDashboardPage(view, targetId) {
@@ -9206,7 +9206,7 @@ function App() {
               </div>
               <p className="hero-kicker">{t.hotelHeroKicker}</p>
               <p className="hero-welcome">
-                {lang === "ar" ? <>تحكّم في <span>إقامتك.</span></> : lang === "en" ? <>Control your <span>stay.</span></> : <>Contrôlez votre <span>séjour.</span></>}
+                {t.heroTitleFirst} <span>{t.heroTitleSecond}</span>
               </p>
               <p className="description">{t.hotelHeroDescription}</p>
               <div className="hero-benefits" aria-label={t.hotelBenefitsLabel}>
@@ -9240,7 +9240,7 @@ function App() {
                     <span>{t.adultsLabel}</span>
                     <select id="hero-guests" value={heroGuests} onChange={(event) => setHeroGuests(event.target.value)}>
                       {Array.from({ length: 12 }, (_, index) => index + 1).map((count) => (
-                        <option key={count} value={String(count)}>{count} {lang === "ar" ? (count === 1 ? "بالغ" : "بالغون") : lang === "en" ? (count === 1 ? "adult" : "adults") : (count === 1 ? "adulte" : "adultes")}</option>
+                        <option key={count} value={String(count)}>{count} {count === 1 ? t.oneAdult : t.manyAdults}</option>
                       ))}
                     </select>
                   </label>
@@ -9248,7 +9248,7 @@ function App() {
                     <span>{t.childrenLabel}</span>
                     <select id="hero-children" value={heroChildren} onChange={(event) => setHeroChildren(event.target.value)}>
                       {Array.from({ length: 11 }, (_, count) => count).map((count) => (
-                        <option key={count} value={String(count)}>{count === 0 ? (t.noChildren) : lang === "ar" ? (count + " أطفال") : lang === "en" ? (count + (count === 1 ? " child" : " children")) : (count === 1 ? "1 enfant" : count + " enfants")}</option>
+                        <option key={count} value={String(count)}>{count === 0 ? t.noChildren : `${count} ${count === 1 ? t.oneChild : t.manyChildren}`}</option>
                       ))}
                     </select>
                   </label>
@@ -9303,7 +9303,7 @@ function App() {
             <div className="hero-visual">
               <img
                 src="https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=1800&q=90"
-                alt={lang === "ar" ? "منزل عصري وسط مساحة خضراء" : lang === "en" ? "Modern home surrounded by greenery" : "Maison contemporaine entourée de verdure"}
+                alt={t.heroImageAlt}
                 fetchPriority="high"
               />
               <div className="hero-visual-caption">
@@ -9427,7 +9427,7 @@ function App() {
                 >
                   <span aria-hidden="true">{category.icon}</span>
                   <strong>{t.propertyTypeNames[category.value]}</strong>
-                  <small className="category-count">{count} {lang === "ar" ? "إعلان" : lang === "en" ? "listings" : "annonces"}</small>
+                  <small className="category-count">{count} {t.listingCount}</small>
                   <span className="category-arrow" aria-hidden="true">↗</span>
                 </button>
               );
