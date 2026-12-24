@@ -561,3 +561,55 @@ const hotelExtendedCopy = {
   }
 };
 Object.entries(hotelExtendedCopy).forEach(([language, values]) => Object.assign(hotelTranslations[language], values));
+
+const hotelOwnerCopy = {
+  fr:{
+    checkingHotels:"Vérification des hôtels existants… Vous pouvez remplir le formulaire maintenant.", contactNameOptional:"Nom du contact (facultatif)", contactName:"Nom du contact", phoneOptional:"Téléphone (facultatif)", phone:"Téléphone", emailOptional:"E-mail (facultatif)", email:"E-mail",
+    stayDetails:"Détails du séjour et services", starRating:"Classement (étoiles)", checkInTime:"Heure d’arrivée", checkOutTime:"Heure de départ", amenitiesComma:"Équipements et services (séparés par des virgules)", houseRules:"Règles du séjour et notes",
+    performanceOverview:"Vue d’ensemble", pendingRequests:"Demandes en attente", confirmedStays:"Séjours confirmés", acceptedBookingValue:"Valeur des réservations acceptées", roomsListed:"Chambres enregistrées",
+    editListing:"Modifier l’annonce", close:"Fermer", saveChanges:"Enregistrer les modifications", listingPhotos:"Photos de l’annonce", addPhotoDevice:"Ajouter une photo depuis votre appareil", remove:"Supprimer",
+    editDetails:"Modifier les détails", editPrice:"Modifier le prix", roomTypeName:"Nom du type", basePrice:"Prix de base", roomQuantity:"Quantité de chambres", roomTypePhotos:"Photos de ce type de chambre", guestsLabel:"voyageurs", setMaintenance:"Maintenance", reactivate:"Réactiver", roomPhotosLabel:"Photos de cette chambre",
+    seasonalTitle:"Tarifs saisonniers et offres", seasonalDescription:"Définissez un tarif spécial sur une période. Il sera appliqué automatiquement aux nouvelles réservations.", roomOrType:"Chambre ou type", choose:"Choisir", seasonName:"Nom de la période / offre", startDate:"Date de début", endDateExclusive:"Date de fin (exclue)", addSeasonalPrice:"Ajouter le tarif", noSeasonalPrices:"Aucun tarif saisonnier pour le moment.", pause:"Désactiver", activate:"Activer", delete:"Supprimer", noBookingsFilter:"Aucune réservation dans ce filtre."
+  },
+  en:{
+    checkingHotels:"Checking existing hotels… You can complete the hotel form now.", contactNameOptional:"Contact name (optional)", contactName:"Contact name", phoneOptional:"Phone (optional)", phone:"Phone", emailOptional:"Email (optional)", email:"Email",
+    stayDetails:"Stay details & services", starRating:"Star rating", checkInTime:"Check-in time", checkOutTime:"Check-out time", amenitiesComma:"Amenities & facilities (comma separated)", houseRules:"House rules & additional notes",
+    performanceOverview:"Performance overview", pendingRequests:"Pending requests", confirmedStays:"Confirmed stays", acceptedBookingValue:"Accepted booking value", roomsListed:"Rooms listed",
+    editListing:"Edit listing", close:"Close", saveChanges:"Save changes", listingPhotos:"Listing photos", addPhotoDevice:"Add a photo from your device", remove:"Remove",
+    editDetails:"Edit details", editPrice:"Edit price", roomTypeName:"Room type", basePrice:"Base price", roomQuantity:"Room quantity", roomTypePhotos:"Photos for this room type", guestsLabel:"guests", setMaintenance:"Set maintenance", reactivate:"Reactivate", roomPhotosLabel:"Photos for this room",
+    seasonalTitle:"Seasonal prices & special offers", seasonalDescription:"Set a special nightly price for a date range. It is automatically used for new bookings.", roomOrType:"Room or room type", choose:"Choose", seasonName:"Season / offer name", startDate:"Start date", endDateExclusive:"End date (exclusive)", addSeasonalPrice:"Add seasonal price", noSeasonalPrices:"No seasonal prices yet.", pause:"Pause", activate:"Activate", delete:"Delete", noBookingsFilter:"No reservations match this filter."
+  },
+  ar:{
+    checkingHotels:"كنتحققو من الفنادق المسجلة… تقدر تعمر استمارة فندقك دابا.", contactNameOptional:"اسم جهة الاتصال (اختياري)", contactName:"اسم جهة الاتصال", phoneOptional:"الهاتف (اختياري)", phone:"الهاتف", emailOptional:"البريد الإلكتروني (اختياري)", email:"البريد الإلكتروني",
+    stayDetails:"تفاصيل الإقامة والخدمات", starRating:"تصنيف النجوم", checkInTime:"وقت الدخول", checkOutTime:"وقت المغادرة", amenitiesComma:"التجهيزات والخدمات (بفواصل)", houseRules:"قواعد الإقامة وملاحظات إضافية",
+    performanceOverview:"ملخص الأداء", pendingRequests:"طلبات معلقة", confirmedStays:"حجوزات مؤكدة", acceptedBookingValue:"مجموع الحجوزات المقبولة", roomsListed:"الغرف المسجلة",
+    editListing:"تعديل المنشور", close:"إغلاق", saveChanges:"حفظ التعديلات", listingPhotos:"صور المنشور", addPhotoDevice:"إضافة صورة من الهاتف أو الحاسوب", remove:"حذف",
+    editDetails:"تعديل التفاصيل", editPrice:"تعديل الثمن", roomTypeName:"اسم النوع", basePrice:"الثمن الأساسي", roomQuantity:"عدد الغرف", roomTypePhotos:"صور هذا النوع من الغرف", guestsLabel:"أشخاص", setMaintenance:"إيقاف مؤقت", reactivate:"إعادة التفعيل", roomPhotosLabel:"صور هذه الغرفة",
+    seasonalTitle:"الأسعار الموسمية والعروض", seasonalDescription:"حدد ثمن مختلف لفترة معينة؛ كيتحسب أوتوماتيكياً فالحجوزات الجديدة.", roomOrType:"الغرفة أو نوع الغرفة", choose:"اختر", seasonName:"اسم الموسم / العرض", startDate:"من تاريخ", endDateExclusive:"إلى تاريخ (غير شامل)", addSeasonalPrice:"إضافة السعر", noSeasonalPrices:"مازال ما ضفتي حتى سعر موسمي.", pause:"إيقاف", activate:"تفعيل", delete:"حذف", noBookingsFilter:"لا توجد حجوزات ضمن هذا الفلتر."
+  },
+  de:{
+    checkingHotels:"Vorhandene Hotels werden geprüft… Sie können das Formular bereits ausfüllen.", contactNameOptional:"Kontaktname (optional)", contactName:"Kontaktname", phoneOptional:"Telefon (optional)", phone:"Telefon", emailOptional:"E-Mail (optional)", email:"E-Mail",
+    stayDetails:"Aufenthaltsdetails und Services", starRating:"Sternebewertung", checkInTime:"Anreisezeit", checkOutTime:"Abreisezeit", amenitiesComma:"Ausstattung und Services (durch Kommas getrennt)", houseRules:"Hausregeln und zusätzliche Hinweise",
+    performanceOverview:"Leistungsübersicht", pendingRequests:"Ausstehende Anfragen", confirmedStays:"Bestätigte Aufenthalte", acceptedBookingValue:"Wert angenommener Buchungen", roomsListed:"Eingestellte Zimmer",
+    editListing:"Inserat bearbeiten", close:"Schließen", saveChanges:"Änderungen speichern", listingPhotos:"Inseratsfotos", addPhotoDevice:"Foto von Gerät hinzufügen", remove:"Entfernen",
+    editDetails:"Details bearbeiten", editPrice:"Preis bearbeiten", roomTypeName:"Zimmertyp", basePrice:"Grundpreis", roomQuantity:"Zimmeranzahl", roomTypePhotos:"Fotos für diesen Zimmertyp", guestsLabel:"Gäste", setMaintenance:"Wartung aktivieren", reactivate:"Reaktivieren", roomPhotosLabel:"Zimmerfotos",
+    seasonalTitle:"Saisonpreise und Sonderangebote", seasonalDescription:"Legen Sie einen Sonderpreis für einen Zeitraum fest. Er wird automatisch auf neue Buchungen angewendet.", roomOrType:"Zimmer oder Zimmertyp", choose:"Auswählen", seasonName:"Saison- oder Angebotsname", startDate:"Startdatum", endDateExclusive:"Enddatum (exklusiv)", addSeasonalPrice:"Saisonpreis hinzufügen", noSeasonalPrices:"Noch keine Saisonpreise vorhanden.", pause:"Pausieren", activate:"Aktivieren", delete:"Löschen", noBookingsFilter:"Keine Buchungen entsprechen diesem Filter."
+  },
+  es:{
+    checkingHotels:"Comprobando los hoteles existentes… Ya puedes completar el formulario.", contactNameOptional:"Nombre de contacto (opcional)", contactName:"Nombre de contacto", phoneOptional:"Teléfono (opcional)", phone:"Teléfono", emailOptional:"Correo electrónico (opcional)", email:"Correo electrónico",
+    stayDetails:"Detalles de la estancia y servicios", starRating:"Categoría por estrellas", checkInTime:"Hora de entrada", checkOutTime:"Hora de salida", amenitiesComma:"Servicios e instalaciones (separados por comas)", houseRules:"Normas del alojamiento y notas adicionales",
+    performanceOverview:"Resumen del rendimiento", pendingRequests:"Solicitudes pendientes", confirmedStays:"Estancias confirmadas", acceptedBookingValue:"Valor de reservas aceptadas", roomsListed:"Habitaciones publicadas",
+    editListing:"Editar anuncio", close:"Cerrar", saveChanges:"Guardar cambios", listingPhotos:"Fotos del anuncio", addPhotoDevice:"Añadir una foto desde tu dispositivo", remove:"Eliminar",
+    editDetails:"Editar detalles", editPrice:"Editar precio", roomTypeName:"Tipo de habitación", basePrice:"Precio base", roomQuantity:"Cantidad de habitaciones", roomTypePhotos:"Fotos de este tipo de habitación", guestsLabel:"huéspedes", setMaintenance:"Poner en mantenimiento", reactivate:"Reactivar", roomPhotosLabel:"Fotos de esta habitación",
+    seasonalTitle:"Precios de temporada y ofertas", seasonalDescription:"Establece un precio especial por noche para un periodo. Se aplicará automáticamente a las nuevas reservas.", roomOrType:"Habitación o tipo de habitación", choose:"Elegir", seasonName:"Nombre de temporada u oferta", startDate:"Fecha de inicio", endDateExclusive:"Fecha de fin (exclusiva)", addSeasonalPrice:"Añadir precio de temporada", noSeasonalPrices:"Todavía no hay precios de temporada.", pause:"Pausar", activate:"Activar", delete:"Eliminar", noBookingsFilter:"No hay reservas para este filtro."
+  },
+  it:{
+    checkingHotels:"Controllo degli hotel esistenti… Puoi già compilare il modulo.", contactNameOptional:"Nome del referente (facoltativo)", contactName:"Nome del referente", phoneOptional:"Telefono (facoltativo)", phone:"Telefono", emailOptional:"Email (facoltativa)", email:"Email",
+    stayDetails:"Dettagli del soggiorno e servizi", starRating:"Classificazione in stelle", checkInTime:"Orario di check-in", checkOutTime:"Orario di check-out", amenitiesComma:"Servizi e dotazioni (separati da virgole)", houseRules:"Regole della struttura e note aggiuntive",
+    performanceOverview:"Riepilogo delle prestazioni", pendingRequests:"Richieste in attesa", confirmedStays:"Soggiorni confermati", acceptedBookingValue:"Valore delle prenotazioni accettate", roomsListed:"Camere pubblicate",
+    editListing:"Modifica annuncio", close:"Chiudi", saveChanges:"Salva modifiche", listingPhotos:"Foto dell’annuncio", addPhotoDevice:"Aggiungi una foto dal dispositivo", remove:"Rimuovi",
+    editDetails:"Modifica dettagli", editPrice:"Modifica prezzo", roomTypeName:"Tipo di camera", basePrice:"Prezzo base", roomQuantity:"Quantità di camere", roomTypePhotos:"Foto di questo tipo di camera", guestsLabel:"ospiti", setMaintenance:"Imposta manutenzione", reactivate:"Riattiva", roomPhotosLabel:"Foto di questa camera",
+    seasonalTitle:"Prezzi stagionali e offerte speciali", seasonalDescription:"Imposta un prezzo speciale per notte per un intervallo di date. Verrà applicato automaticamente alle nuove prenotazioni.", roomOrType:"Camera o tipo di camera", choose:"Scegli", seasonName:"Nome della stagione o offerta", startDate:"Data di inizio", endDateExclusive:"Data di fine (esclusa)", addSeasonalPrice:"Aggiungi prezzo stagionale", noSeasonalPrices:"Nessun prezzo stagionale disponibile.", pause:"Sospendi", activate:"Attiva", delete:"Elimina", noBookingsFilter:"Nessuna prenotazione corrisponde a questo filtro."
+  }
+};
+Object.entries(hotelOwnerCopy).forEach(([language, values]) => Object.assign(hotelTranslations[language], values));
