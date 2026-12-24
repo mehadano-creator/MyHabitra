@@ -15728,3 +15728,50 @@ button:disabled { cursor: not-allowed; }
     padding: 0 !important;
   }
 }
+
+
+/* Desktop/tablet language control: keep it compact instead of stretching
+   across the full navigation action row on medium-width layouts. */
+@media (min-width: 601px) and (max-width: 1000px) {
+  .app .navbar .nav-actions .language-picker-nav {
+    display: inline-flex !important;
+    flex: 0 0 164px !important;
+    width: 164px !important;
+    min-width: 164px !important;
+    max-width: 164px !important;
+    min-height: 42px !important;
+    height: 42px !important;
+    margin-inline-start: auto !important;
+    padding: 0 12px !important;
+    border: 1px solid rgba(112, 226, 193, .42) !important;
+    border-radius: 12px !important;
+    background: rgba(255, 255, 255, .07) !important;
+    box-shadow: none !important;
+    box-sizing: border-box !important;
+  }
+
+  .app .navbar .nav-actions .language-picker-nav .language-select {
+    flex: 1 1 auto !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    min-height: 40px !important;
+    padding: 0 20px 0 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+    color: #fff !important;
+    font-size: 13px !important;
+    font-weight: 700 !important;
+  }
+
+  .app .navbar .nav-actions .language-picker-nav .language-picker-icon,
+  .app .navbar .nav-actions .language-picker-nav .language-picker-chevron {
+    flex: 0 0 auto !important;
+    color: #70e2c1 !important;
+  }
+
+  .app .navbar .nav-actions .language-picker-nav .language-select option {
+    color: #101d2c !important;
+    background: #fff !important;
+  }
+}
