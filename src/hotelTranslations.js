@@ -401,3 +401,32 @@ hotelTranslations.it = {
   hotelPathwayTitle:"Prenota un soggiorno", hotelPathwayDesc:"Scopri hotel e alloggi in tutto il mondo e prenota nella destinazione che preferisci.", hotelPathwayAction:"Esplora gli hotel", hotelOwnerPathwayTitle:"Gestisci il mio hotel", hotelOwnerPathwayDesc:"Pubblica il tuo hotel e gestisci camere e prenotazioni dalla tua dashboard.", hotelOwnerPathwayAction:"Vai alla dashboard",
   hotelSectionDescription:"Scopri hotel, riad e alloggi verificati.", hotelEmptyEyebrow:"NUOVI SOGGIORNI", hotelEmptyTitle:"Nessun hotel verificato trovato per questa ricerca", hotelEmptyDescription:"Hai un hotel o un riad? Pubblicalo su LocaHome e accogli i tuoi primi ospiti.", noHotelsFound:"Nessun hotel verificato trovato per questa destinazione.", myHotelBookings:"Le mie prenotazioni hotel", noHotelBookings:"Non hai ancora prenotazioni hotel.", hotelBookingConfirmed:"La prenotazione è confermata.", hotelBookingRequestSent:"La richiesta di prenotazione è stata inviata.", createHotelProfile:"Crea il profilo del tuo hotel", hotelCreatedPending:"Il tuo hotel è stato inviato per la verifica.", roomSaved:"Camera salvata.", bookingUpdated:"Prenotazione aggiornata.", hotelVerificationPending:"Il tuo hotel è in attesa della verifica di LocaHome. Sarà visibile dopo l’approvazione.", roomManagementMode:"Gestione delle camere", bookingMode:"Modalità di prenotazione", createHotel:"Invia hotel", hotelCategory:"Categoria", bothBookingModes:"Entrambe le modalità di prenotazione", address:"Indirizzo"
 };
+
+Object.assign(hotelTranslations.de, {
+  hotelSearchAdults:"Erwachsene", hotelSearchChildren:"Kinder", search:"Suchen", view:"Ansehen",
+  addFavoriteLabel:"Zu Favoriten hinzufügen", removeFavoriteLabel:"Aus Favoriten entfernen",
+  fullyBookedWaitlist:"Für diese Daten ausgebucht — Warteliste verfügbar", priceOnRequest:"Preis auf Anfrage"
+});
+Object.assign(hotelTranslations.es, {
+  hotelSearchAdults:"Adultos", hotelSearchChildren:"Niños", search:"Buscar", view:"Ver",
+  addFavoriteLabel:"Añadir a favoritos", removeFavoriteLabel:"Quitar de favoritos",
+  fullyBookedWaitlist:"Completo en estas fechas — lista de espera disponible", priceOnRequest:"Precio bajo consulta"
+});
+Object.assign(hotelTranslations.it, {
+  hotelSearchAdults:"Adulti", hotelSearchChildren:"Bambini", search:"Cerca", view:"Visualizza",
+  addFavoriteLabel:"Aggiungi ai preferiti", removeFavoriteLabel:"Rimuovi dai preferiti",
+  fullyBookedWaitlist:"Al completo in queste date — lista d’attesa disponibile", priceOnRequest:"Prezzo su richiesta"
+});
+Object.assign(hotelTranslations.fr, {
+  addFavoriteLabel:"Ajouter aux favoris", removeFavoriteLabel:"Retirer des favoris",
+  fullyBookedWaitlist:"Complet à ces dates — liste d’attente disponible", priceOnRequest:"Prix sur demande"
+});
+Object.assign(hotelTranslations.en, {
+  addFavoriteLabel:"Add to favorites", removeFavoriteLabel:"Remove from favorites",
+  fullyBookedWaitlist:"Fully booked for these dates — join the waitlist", priceOnRequest:"Price on request"
+});
+Object.assign(hotelTranslations.ar, {
+  addFavoriteLabel:"أضف إلى المفضلة", removeFavoriteLabel:"إزالة من المفضلة",
+  fullyBookedWaitlist:"عامر فهاد التواريخ — تقدر تسجل فالانتظار", priceOnRequest:"السعر عند الطلب",
+  hotelSearchAdults:"البالغون", hotelSearchChildren:"الأطفال"
+});
