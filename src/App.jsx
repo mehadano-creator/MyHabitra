@@ -7,6 +7,8 @@ import HotelMarketplace from "./HotelMarketplace.jsx";
 import HostSettings from "./HostSettings.jsx";
 import HotelOwnerDashboard from "./HotelOwnerDashboard.jsx";
 import HotelGuestBookings from "./HotelGuestBookings.jsx";
+import BookingPaymentButton from "./BookingPaymentButton.jsx";
+import PaymentReturnNotice from "./PaymentReturnNotice.jsx";
 import PublicProfilePage from "./PublicProfilePage.jsx";
 import MoroccoMapPicker from "./MoroccoMapPicker.jsx";
 import SearchResultsMap from "./SearchResultsMap.jsx";
@@ -2992,6 +2994,16 @@ function RentalBookingCard({
         >
           {t.bookingConversation}
         </button>
+        {!ownerView && booking.status === "accepted" && (
+          <BookingPaymentButton
+            supabase={supabase}
+            bookingType="rental"
+            bookingId={booking.id}
+            status={booking.status}
+            currency={booking.currency}
+            lang={lang}
+          />
+        )}
         {ownerView && booking.status === "pending" && (
           <>
             <button
@@ -8704,6 +8716,7 @@ function App() {
 
   return (
     <div className={`app ${user ? "is-authenticated" : ""} ${heroSearchSubmitted ? "has-searched" : ""}`} data-view={myProfileRoute ? "profile" : appView} dir={isArabic ? "rtl" : "ltr"} lang={lang}>
+      <PaymentReturnNotice supabase={supabase} lang={lang} />
       <nav className="navbar">
         <a
           className="logo"
