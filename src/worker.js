@@ -54,14 +54,20 @@ export default {
           "x-resend-api-key": env.RESEND_API_KEY,
           "x-email-from-address": env.EMAIL_FROM_ADDRESS
         },
-        body: "{}"
+        body: "{}",
+        signal: AbortSignal.timeout(20_000)
       });
 
+      const responseBody = await response.text();
       if (!response.ok) {
-        const detail = (await response.text()).slice(0, 500);
-        throw new Error("LocaHome email dispatcher failed (" + response.status + "): " + detail);
+        throw new Error("LocaHome email dispatcher failed (" + response.status + "): " + responseBody.slice(0, 500));
       }
-      const result = await response.json();
+      let result;
+      try {
+        result = responseBody ? JSON.parse(responseBody) : {};
+      } catch {
+        throw new Error("LocaHome email dispatcher returned an invalid JSON response.");
+      }
       console.log("LocaHome email batch:", JSON.stringify(result));
     })());
   }
