@@ -28,7 +28,7 @@ The Worker checks that all four secrets exist before calling the Edge Function. 
 
 ## Queue safety
 
-The current outbox contains 17 pending transactional events (booking lifecycle and host-verification outcomes). They have not been sent or discarded. Once a verified sender and Resend key are configured, the scheduled dispatcher processes up to 25 events per run, uses each outbox ID as the provider idempotency key, and retries failures with backoff.
+The outbox can contain pending transactional events (booking lifecycle and host-verification outcomes); its count changes as events are added and processed. Check `marketplace_email_outbox` in Supabase before enabling delivery. Pending events remain queued when delivery credentials are missing; they are not automatically discarded. Once a verified sender and Resend key are configured, the scheduled dispatcher processes up to 25 events per run, uses each outbox ID as the provider idempotency key, and retries failures with backoff.
 
 Review pending events in the dashboard before enabling delivery if any of their underlying bookings or verification requests are no longer current.
 
