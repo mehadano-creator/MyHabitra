@@ -291,13 +291,13 @@ button.secondary:hover:not(:disabled) {
 .property-card {
   border-radius: 12px;
   overflow: hidden;
-  box-shadow: 0 4px 12px rgba(107, 70, 193, 0.08);
+  box-shadow: 0 4px 12px rgba(49, 198, 160, 0.08);
   transition: all 0.3s ease;
   border: 1px solid #e2e8f0;
 }
 
 .property-card:hover {
-  box-shadow: 0 12px 32px rgba(107, 70, 193, 0.15);
+  box-shadow: 0 12px 32px rgba(49, 198, 160, 0.15);
   transform: translateY(-2px);
 }
 
@@ -352,7 +352,7 @@ button.secondary:hover:not(:disabled) {
   top: 0;
   z-index: 10;
   border-bottom: 1px solid #e8eeec;
-  box-shadow: 0 6px 24px rgba(107, 70, 193, 0.08);
+  box-shadow: 0 6px 24px rgba(49, 198, 160, 0.08);
 }
 
 .logo {
@@ -6954,7 +6954,7 @@ body,
 .hotel-search-bar .search-field select:focus {
   outline: none;
   border-color: var(--brand-purple);
-  box-shadow: 0 0 0 3px rgba(107, 70, 193, 0.1);
+  box-shadow: 0 0 0 3px rgba(49, 198, 160, 0.1);
 }
 
 .hotel-search-bar .search-button {
@@ -6986,7 +6986,7 @@ body,
 
 .hotel-card:hover {
   border-color: var(--brand-purple);
-  box-shadow: 0 8px 24px rgba(107, 70, 193, 0.12);
+  box-shadow: 0 8px 24px rgba(49, 198, 160, 0.12);
   transform: translateY(-4px);
 }
 
@@ -6996,7 +6996,7 @@ body,
   right: 12px;
   display: inline-block;
   padding: 6px 12px;
-  background: rgba(107, 70, 193, 0.9);
+  background: rgba(49, 198, 160, 0.9);
   color: #ffffff;
   font-size: 11px;
   font-weight: 600;
@@ -7156,7 +7156,7 @@ body,
 .hotel-booking-panel .booking-btn.primary:hover:not(:disabled) {
   background: var(--brand-purple-dark);
   transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(107, 70, 193, 0.3);
+  box-shadow: 0 4px 12px rgba(49, 198, 160, 0.3);
 }
 
 .hotel-booking-panel .booking-btn.secondary {
@@ -7219,14 +7219,14 @@ body,
 
 .room-type-card:hover:not(.unavailable) {
   border-color: var(--brand-purple);
-  box-shadow: 0 4px 16px rgba(107, 70, 193, 0.15);
+  box-shadow: 0 4px 16px rgba(49, 198, 160, 0.15);
   transform: translateY(-2px);
 }
 
 .room-type-card.selected {
   border-color: var(--brand-purple);
-  background: rgba(107, 70, 193, 0.05);
-  box-shadow: 0 4px 16px rgba(107, 70, 193, 0.15);
+  background: rgba(49, 198, 160, 0.05);
+  box-shadow: 0 4px 16px rgba(49, 198, 160, 0.15);
 }
 
 .room-type-card.unavailable {
@@ -7464,7 +7464,7 @@ body,
 .reservation-card:hover,
 .request-card:hover {
   border-color: var(--brand-purple);
-  box-shadow: 0 4px 12px rgba(107, 70, 193, 0.08);
+  box-shadow: 0 4px 12px rgba(49, 198, 160, 0.08);
 }
 
 .reservation-header,
@@ -7604,15 +7604,15 @@ body,
   padding: 24px 20px;
   text-align: center;
   border-radius: 12px;
-  background: linear-gradient(135deg, rgba(107, 70, 193, 0.08) 0%, rgba(0, 201, 154, 0.08) 100%);
-  border: 1px solid rgba(107, 70, 193, 0.2);
+  background: linear-gradient(135deg, rgba(49, 198, 160, 0.08) 0%, rgba(0, 201, 154, 0.08) 100%);
+  border: 1px solid rgba(49, 198, 160, 0.2);
   transition: all 0.3s ease;
   cursor: pointer;
 }
 
 .hotel-pathway-card:hover {
   border-color: var(--brand-purple);
-  box-shadow: 0 8px 24px rgba(107, 70, 193, 0.12);
+  box-shadow: 0 8px 24px rgba(49, 198, 160, 0.12);
   transform: translateY(-2px);
 }
 
@@ -7652,7 +7652,7 @@ body,
 
 /* Dark Mode Support */
 .dark-mode .hotel-search-bar {
-  background: rgba(107, 70, 193, 0.1);
+  background: rgba(49, 198, 160, 0.1);
   border-color: rgba(255, 255, 255, 0.1);
 }
 
@@ -7809,12 +7809,12 @@ body,
 
 /* LocaHome Airbnb-inspired marketplace refresh — additive overrides */
 :root {
-  --brand-purple: #ff385c;
-  --brand-purple-light: #ff7a8f;
-  --brand-purple-dark: #e31c5f;
+  --brand-purple: #101d2c;
+  --brand-purple-light: #baf2df;
+  --brand-purple-dark: #0b1724;
   --brand-turquoise: #31c6a0;
-  --color-primary: #ff385c;
-  --color-primary-hover: #e31c5f;
+  --color-primary: #101d2c;
+  --color-primary-hover: #0b1724;
 }
 body { background: #fff; color: #222; }
 .navbar {
@@ -7826,14 +7826,14 @@ body { background: #fff; color: #222; }
 }
 .nav-links { gap: clamp(14px, 2vw, 30px); font-size: 14px; }
 .nav-links a, .favorite-nav { color: #222; font-size: 14px; }
-.nav-links a:hover, .favorite-nav:hover { color: #ff385c; }
+.nav-links a:hover, .favorite-nav:hover { color: #101d2c; }
 .add-nav, .profile-nav, button.primary {
   border-radius: 999px;
 }
 .add-nav { background: #fff; color: #222; border: 1px solid #ddd; padding: 12px 18px; }
 .add-nav:hover { background: #f7f7f7; }
-.profile-nav, button.primary { background: #ff385c; color: #fff; border-color: #ff385c; }
-.profile-nav:hover, button.primary:hover:not(:disabled) { background: #e31c5f; }
+.profile-nav, button.primary { background: #101d2c; color: #fff; border-color: #101d2c; }
+.profile-nav:hover, button.primary:hover:not(:disabled) { background: #0b1724; }
 .hero {
   background: #fff;
   color: #222;
@@ -7914,7 +7914,7 @@ body { background: #fff; color: #222; }
 .nav-actions .host-publish-nav {
   position: relative;
   min-height: 42px;
-  border: 1px solid rgba(107, 70, 193, .18);
+  border: 1px solid rgba(49, 198, 160, .18);
   border-radius: 14px;
   background: #fff;
   color: #0b1724;
@@ -7929,7 +7929,7 @@ body { background: #fff; color: #222; }
   font-size: 19px;
 }
 .nav-actions .host-publish-nav {
-  background: linear-gradient(135deg, #b7f3d9, #d8c8ff);
+  background: linear-gradient(135deg, #b7f3d9, #e8f7f2);
   color: #30204f;
   border-color: transparent;
 }
@@ -7986,7 +7986,7 @@ body { background: #fff; color: #222; }
 
 /* LocaHome experience refinement */
 :root {
-  --brand-turquoise: #39d7b0;
+  --brand-turquoise: #31c6a0;
   --brand-purple: #101d2c;
   --brand-purple-dark: #0b1724;
   --loca-ink: #17233a;
@@ -7999,7 +7999,7 @@ body { color: var(--loca-ink); background: #fbfcff; }
   min-height: 76px;
   padding-inline: clamp(16px, 4vw, 64px);
   border-bottom-color: #eceef5;
-  box-shadow: 0 8px 28px rgba(30, 36, 70, .055);
+  box-shadow: 0 8px 28px rgba(16, 29, 44, .055);
 }
 .nav-links { gap: clamp(10px, 1.8vw, 24px); font-size: 13px; }
 .nav-links a { font-weight: 700; }
@@ -8008,7 +8008,7 @@ body { color: var(--loca-ink); background: #fbfcff; }
   background:
     radial-gradient(circle at 12% 12%, rgba(57,215,176,.14), transparent 30%),
     radial-gradient(circle at 88% 12%, rgba(49,198,160,.11), transparent 32%),
-    linear-gradient(135deg,#fbfcff 0%,#f4f5ff 52%,#f2fcf9 100%);
+    linear-gradient(135deg,#fbfcff 0%,#f4f8f7 52%,#f2fcf9 100%);
 }
 .hero h1 { letter-spacing: -2.8px; line-height: 1.08; }
 .hero-search {
@@ -8037,7 +8037,7 @@ body { color: var(--loca-ink); background: #fbfcff; }
   border-color: #e9eaf4; box-shadow: 0 5px 18px rgba(36,42,77,.035);
 }
 .category-card > span:first-child {
-  border-radius: 14px; background: linear-gradient(135deg,#e8e2ff,#e1fbf4);
+  border-radius: 14px; background: linear-gradient(135deg,#e8f7f2,#e1fbf4);
   color: #16876b;
 }
 .property-card {
@@ -8115,7 +8115,7 @@ body { color: var(--loca-ink); background: #fbfcff; }
 :root {
   --brand-purple: #101d2c;
   --brand-purple-dark: #0b1724;
-  --brand-turquoise: #39d7b0;
+  --brand-turquoise: #31c6a0;
   --loca-ink: #17233a;
   --loca-muted: #718096;
   --loca-line: #e8eaf2;
