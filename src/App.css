@@ -441,3 +441,149 @@
   .public-profile-hero { flex-direction:column; }
 }
 
+/* Final responsive pass: clearer search hierarchy, navigation and listing rhythm. */
+.app .hero .hero-search {
+  width:min(100%,1080px);
+  padding:clamp(16px,2vw,24px) !important;
+  border-radius:22px !important;
+}
+.app .hero .hero-search > h2 {
+  margin:0 0 14px;
+  color:var(--lh-ink);
+  font-size:clamp(17px,1.8vw,21px);
+  font-weight:750;
+  letter-spacing:-.02em;
+}
+.app .hero .hero-search-fields {
+  display:grid !important;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  align-items:stretch;
+  gap:10px !important;
+}
+.app .hero .hero-search-fields > label {
+  display:flex;
+  min-width:0;
+  min-height:74px;
+  flex-direction:column;
+  justify-content:center;
+  gap:6px;
+  padding:10px 13px !important;
+  border:1px solid #e7ece9;
+  border-radius:12px;
+  background:#fff;
+}
+.app .hero .hero-search-fields > label > span {
+  color:#64756f;
+  font-size:11px;
+  font-weight:750;
+  letter-spacing:.025em;
+}
+.app .hero .hero-search-fields input,
+.app .hero .hero-search-fields select {
+  width:100%;
+  min-width:0;
+  min-height:28px;
+  padding:0;
+  border:0 !important;
+  outline:0;
+  background:transparent;
+  color:var(--lh-ink);
+  font:inherit;
+  font-size:14px;
+  font-weight:650;
+  box-shadow:none !important;
+}
+.app .hero .hero-search-fields .hero-budget-control {
+  display:flex;
+  min-width:0;
+  gap:6px;
+}
+.app .hero .hero-search-fields .hero-budget-control select { max-width:76px; }
+.app .hero .hero-search-fields > label:focus-within {
+  border-color:#8bc9b7;
+  box-shadow:0 0 0 3px rgba(22,134,111,.08);
+}
+.app .hero .hero-search-fields > .hero-search-button {
+  align-self:stretch;
+  min-width:0;
+  min-height:74px;
+  padding-inline:16px;
+  border-radius:12px !important;
+  white-space:nowrap;
+}
+.app .hero-benefits {
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px 18px;
+  margin-top:20px;
+}
+.app .hero-benefits > span {
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  color:#5d706a;
+  font-size:13px;
+  font-weight:600;
+}
+.app .hero-benefits i {
+  display:grid;
+  width:20px;
+  height:20px;
+  place-items:center;
+  border-radius:50%;
+  background:#eaf5f0;
+  color:var(--lh-green);
+  font-style:normal;
+  font-weight:800;
+}
+.app .home-quick-links {
+  width:min(100% - 36px,1180px);
+  margin:0 auto 10px;
+  padding:12px;
+  border:1px solid var(--lh-line);
+  border-radius:16px;
+  background:#fff;
+}
+.app .featured-section,
+.app .properties-section,
+.app .hotel-marketplace-section { scroll-margin-top:92px; }
+.app .featured-grid { align-items:start; }
+.app .property-card .property-info { display:flex; flex-direction:column; gap:5px; }
+.app .property-card .property-footer { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; }
+.app .footer { margin-top:36px; }
+.app .footer-social-links { display:flex; flex-wrap:wrap; gap:10px; }
+.app .footer-social-link {
+  min-height:42px;
+  padding:8px 12px;
+  border:1px solid #e1e9e5;
+  border-radius:999px;
+  background:#fff;
+}
+.app :where(button,a) { touch-action:manipulation; }
+.app :where(input,select,textarea) { max-width:100%; }
+.app .dashboard-section :where(button,a) { overflow-wrap:anywhere; }
+
+@media(max-width:1050px) {
+  .app .hero .hero-search-fields { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .app .hero .hero-search-fields > .hero-search-button { min-height:62px; }
+}
+@media(max-width:760px) {
+  .app .hero .hero-search { width:100%; padding:13px !important; border-radius:17px !important; }
+  .app .hero .hero-search > h2 { margin-bottom:11px; font-size:17px; }
+  .app .hero .hero-search-fields { grid-template-columns:repeat(2,minmax(0,1fr)) !important; gap:8px !important; }
+  .app .hero .hero-search-fields > label { min-height:66px; padding:9px 10px !important; }
+  .app .hero .hero-search-fields > label:first-child,
+  .app .hero .hero-search-fields > .hero-search-button { grid-column:1/-1; }
+  .app .hero .hero-search-fields > .hero-search-button { min-height:50px; }
+  .app .hero-benefits { gap:8px 12px; }
+  .app .hero-benefits > span { font-size:12px; }
+  .app .home-quick-links { width:calc(100% - 28px); }
+  .app .footer-social-links { gap:7px; }
+}
+@media(max-width:420px) {
+  .app .hero .hero-search-fields { grid-template-columns:1fr !important; }
+  .app .hero .hero-search-fields > label:first-child,
+  .app .hero .hero-search-fields > .hero-search-button { grid-column:auto; }
+  .app .hero .hero-search-fields > label { min-height:60px; }
+  .app .hero-benefits { display:grid; grid-template-columns:1fr; }
+}
