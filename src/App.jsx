@@ -9052,7 +9052,21 @@ function App() {
         <div
           className={`nav-content ${isMobile && mobileNavOpen ? "open" : ""}`}
           id={navigationId}
+          role="navigation"
+          aria-label="Primary navigation"
+          aria-hidden={isMobile ? !mobileNavOpen : undefined}
         >
+          {isMobile && (
+            <button
+              className="mobile-menu-close"
+              type="button"
+              onClick={() => setMobileNavOpen(false)}
+              aria-label={t.closeMenu}
+            >
+              <span aria-hidden="true">×</span>
+              <span>{t.closeMenu}</span>
+            </button>
+          )}
           <div className="nav-links">
             <a href="/#home" onClick={(event) => {
               event.preventDefault();
@@ -9089,8 +9103,8 @@ function App() {
             {user && (
               <a href="/#trust-center" onClick={(event) => {
                 event.preventDefault();
-                if (!requireLogin()) return;
                 setMobileNavOpen(false);
+                if (!requireLogin()) return;
                 openDashboardPage("manage-trust", "trust-center");
               }}>
                 {t.hostVerification}
