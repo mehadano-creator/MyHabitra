@@ -9041,21 +9041,23 @@ function App() {
         <div
           className={`nav-content ${isMobile && mobileNavOpen ? "open" : ""}`}
           id={navigationId}
-          onClick={isMobile ? () => setMobileNavOpen(false) : undefined}
         >
           <div className="nav-links">
             <a href="/#home" onClick={(event) => {
               event.preventDefault();
+              setMobileNavOpen(false);
               setAppView("home");
               navigateToHome("#home");
             }}>{t.home}</a>
             <a href="/#properties" onClick={(event) => {
               event.preventDefault();
+              setMobileNavOpen(false);
               setAppView("explore");
               navigateToHome("#properties");
             }}>{t.explore}</a>
             <a href="/#hotels" onClick={(event) => {
               event.preventDefault();
+              setMobileNavOpen(false);
               setAppView("hotels");
               navigateToHome("#hotels");
             }}>{t.hotelsNav}</a>
@@ -9065,6 +9067,7 @@ function App() {
               navigateToHome("#support");
             }}>{t.supportNav}</a>
             <a href="#dashboard" onClick={(event) => {
+              setMobileNavOpen(false);
               if (!requireLogin()) {
                 event.preventDefault();
                 return;
@@ -9083,14 +9086,14 @@ function App() {
               </a>
             )}
 
-            <button className="favorite-nav" type="button" onClick={openFavorites} aria-pressed={showFavorites}>
+            <button className="favorite-nav" type="button" onClick={() => { setMobileNavOpen(false); openFavorites(); }} aria-pressed={showFavorites}>
               ♡ {t.favorites} ({favorites.length})
             </button>
           </div>
 
           <div className="nav-actions">
             <div className="language-picker language-picker-nav">
-              <span className="language-picker-icon" aria-hidden="true">A</span>
+              <span className="language-picker-icon" aria-hidden="true">文</span>
               <select
                 className="language-select"
                 value={lang}
