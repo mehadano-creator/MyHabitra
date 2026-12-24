@@ -1,11 +1,11 @@
 :root {
   /* LocaHome Official Brand Colors */
   --brand-navy: #101d2c;
-  --brand-turquoise: #00c99a;
+  --brand-turquoise: #31c6a0;
   --brand-white: #ffffff;
-  --brand-purple: #6B46C1;
-  --brand-purple-light: #A78BFA;
-  --brand-purple-dark: #5A389F;
+  --brand-purple: #101d2c;
+  --brand-purple-light: #baf2df;
+  --brand-purple-dark: #0b1724;
   
   /* Semantic tokens */
   --surface-soft: #f5f8f7;
