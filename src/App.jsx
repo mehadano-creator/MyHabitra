@@ -5168,6 +5168,11 @@ function App() {
       ? requestedView
       : "home";
   });
+  // Always close the mobile drawer after switching to a different app view.
+  // This prevents the backdrop from dimming the destination page after navigation.
+  useEffect(() => {
+    setMobileNavOpen(false);
+  }, [appView]);
   const [authReady, setAuthReady] = useState(false);
   const [authMode, setAuthMode] = useState(() =>
     hasPasswordRecoveryError
