@@ -14709,3 +14709,66 @@ button:disabled, input:disabled, select:disabled, textarea:disabled {
     min-width: 0;
   }
 }
+
+
+/* Stage 12 — mobile navigation is a true standalone overlay */
+@media (max-width: 680px) {
+  .app .navbar { position: sticky !important; z-index: 1200 !important; }
+  .app .navbar .nav-content.open {
+    position: fixed !important;
+    top: 62px !important;
+    inset-inline: 0 !important;
+    bottom: calc(74px + env(safe-area-inset-bottom)) !important;
+    width: 100% !important;
+    max-height: none !important;
+    overflow-y: auto !important;
+    display: grid !important;
+    align-content: start !important;
+    grid-template-columns: minmax(0,1fr) !important;
+    gap: 16px !important;
+    padding: 18px 16px 28px !important;
+    border: 0 !important;
+    border-top: 1px solid #E5E5E5 !important;
+    border-radius: 0 !important;
+    background: #FFFFFF !important;
+    box-shadow: none !important;
+    z-index: 1300 !important;
+  }
+  .app .navbar .nav-content.open .nav-links {
+    display: grid !important;
+    grid-template-columns: repeat(2,minmax(0,1fr)) !important;
+    gap: 10px !important;
+  }
+  .app .navbar .nav-content.open .nav-links > a,
+  .app .navbar .nav-content.open .nav-links > button,
+  .app .navbar .nav-content.open .nav-actions > a,
+  .app .navbar .nav-content.open .nav-actions > button {
+    min-height: 54px !important;
+    color: #111111 !important;
+    background: #FFFFFF !important;
+    border: 1px solid #E5E5E5 !important;
+    border-radius: 14px !important;
+    box-shadow: none !important;
+    font-size: 14px !important;
+  }
+  .app .navbar .nav-content.open .nav-actions {
+    display: grid !important;
+    grid-template-columns: repeat(2,minmax(0,1fr)) !important;
+    gap: 10px !important;
+  }
+  .app .navbar .nav-content.open .language-picker-nav {
+    grid-column: 1 / -1 !important;
+  }
+  .app .navbar .nav-content.open .language-picker-nav select {
+    min-height: 54px !important;
+    color: #111111 !important;
+    background: #FFFFFF !important;
+    border: 1px solid #E5E5E5 !important;
+  }
+  .app .navbar .navbar-brand-lockup { filter: grayscale(1) contrast(1.35); }
+}
+@media (max-width: 390px) {
+  .app .navbar .nav-content.open .nav-links {
+    grid-template-columns: minmax(0,1fr) !important;
+  }
+}
