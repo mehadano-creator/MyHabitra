@@ -14828,3 +14828,77 @@ button:disabled { cursor: not-allowed; }
     touch-action: manipulation !important;
   }
 }
+
+
+/* Stage 4 — property detail and booking journey layout. */
+.property-detail-page { padding: 26px clamp(16px, 4vw, 52px) 64px; background: #fbfdfc; }
+.property-detail-page .detail-container { width: min(100%, 1240px); margin-inline: auto; }
+.detail-back-row { margin-bottom: 18px; }
+.detail-back-button {
+  display: inline-flex; min-height: 42px; align-items: center; gap: 8px;
+  padding: 8px 14px; border: 1px solid #e1ebe6; border-radius: 999px;
+  background: #fff; color: #29483d; font-weight: 700;
+}
+.property-detail-heading {
+  display: flex; align-items: flex-end; justify-content: space-between;
+  gap: 20px; margin-bottom: 22px;
+}
+.detail-heading-copy { min-width: 0; }
+.detail-badges { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 12px; }
+.detail-badges > span {
+  padding: 6px 10px; border-radius: 999px; background: #eaf7f1;
+  color: #14694f; font-size: 11px; font-weight: 750;
+}
+.property-detail-heading h1 {
+  margin: 0 0 8px; color: #101d2c; font-size: clamp(25px, 3.2vw, 40px);
+  font-weight: 850; line-height: 1.14; letter-spacing: -.035em;
+}
+.detail-location { color: #66776f; font-size: 14px; }
+.detail-heading-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.detail-icon-action, .detail-share-action {
+  min-height: 42px; padding: 8px 13px; border: 1px solid #dfe9e4;
+  border-radius: 999px; background: #fff; color: #263c34; font-weight: 700;
+}
+.detail-icon-action.active { color: #d94b69; }
+.property-detail-layout {
+  display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(290px, .75fr);
+  align-items: start; gap: clamp(18px, 2.5vw, 30px);
+}
+.detail-primary-column { min-width: 0; }
+.detail-gallery, .detail-information-card, .detail-reviews-card,
+.detail-availability-card, .detail-stay-card {
+  min-width: 0; border: 1px solid #e6ece8; border-radius: 20px;
+  background: #fff; box-shadow: 0 8px 28px rgba(16,29,44,.045);
+}
+.detail-gallery { overflow: hidden; }
+.detail-gallery-main { position: relative; overflow: hidden; background: #eef5f2; }
+.detail-gallery-main img { display: block; width: 100%; max-height: 600px; aspect-ratio: 16 / 10; object-fit: cover; }
+.detail-thumbnails { display: flex; gap: 8px; overflow-x: auto; padding: 12px; }
+.detail-thumbnails button { flex: 0 0 76px; height: 62px; overflow: hidden; border: 2px solid transparent; border-radius: 9px; padding: 0; background: #f1f5f3; }
+.detail-thumbnails button[aria-pressed="true"] { border-color: #31c6a0; }
+.detail-thumbnails img { width: 100%; height: 100%; object-fit: cover; }
+.detail-information-card, .detail-reviews-card, .detail-availability-card, .detail-stay-card { margin-top: 18px; padding: clamp(17px, 2.4vw, 26px); }
+.detail-information-card h2, .detail-reviews-card h2, .detail-availability-card h2, .detail-stay-card h2 {
+  margin-bottom: 12px; color: #152c24; font-size: 20px;
+}
+.detail-description { color: #52655c; line-height: 1.75; overflow-wrap: anywhere; }
+.detail-specifications, .listing-amenities-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 135px),1fr)); gap: 10px; }
+.listing-amenity-chip { padding: 10px 12px; border: 1px solid #e7eee9; border-radius: 12px; background: #f8fbf9; }
+.detail-state-card {
+  display: grid; justify-items: center; gap: 12px; width: min(100%, 620px);
+  margin: 50px auto; padding: clamp(24px, 5vw, 48px); border: 1px solid #e5ece8;
+  border-radius: 22px; background: #fff; text-align: center;
+}
+@media (max-width: 900px) {
+  .property-detail-layout { grid-template-columns: minmax(0,1fr); }
+  .property-detail-heading { align-items: flex-start; flex-direction: column; }
+}
+@media (max-width: 600px) {
+  .property-detail-page { padding: 18px 12px 44px; }
+  .property-detail-heading { gap: 12px; }
+  .detail-heading-actions { width: 100%; }
+  .detail-heading-actions > button { flex: 1 1 auto; }
+  .detail-information-card, .detail-reviews-card, .detail-availability-card, .detail-stay-card { margin-top: 12px; border-radius: 16px; }
+  .detail-gallery { border-radius: 16px; }
+  .detail-thumbnails button { flex-basis: 64px; height: 54px; }
+}
