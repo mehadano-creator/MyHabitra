@@ -202,11 +202,7 @@ export default function HotelOwnerDashboard({ supabase, user, lang = "fr", baseT
         const timeout = new Promise((resolve) => {
           timeoutId = window.setTimeout(() => resolve({
             data: null,
-            error: new Error(lang === "ar"
-              ? "تحميل الفنادق تأخر. تحقق من الاتصال وقاعدة البيانات ثم أعد المحاولة."
-              : lang === "en"
-                ? "Hotel loading timed out. Check your connection and database, then try again."
-                : "Le chargement des hôtels a expiré. Vérifiez la connexion et la base de données, puis réessayez.")
+            error: new Error(t.loadTimeout || "Hotel loading timed out.")
           }), 12000);
         });
         const { data, error: loadError } = await Promise.race([hotelRequest, timeout]);
@@ -260,11 +256,11 @@ export default function HotelOwnerDashboard({ supabase, user, lang = "fr", baseT
       return;
     }
     if (!supabase) {
-      setError(lang === "ar" ? "الاتصال بقاعدة البيانات غير متاح. حدّث الصفحة وحاول مجدداً." : lang === "fr" ? "La connexion à la base de données est indisponible. Actualisez la page et réessayez." : "Database connection is unavailable. Refresh the page and try again.");
+      setError(t.databaseUnavailable || "Database connection is unavailable.");
       return;
     }
     if (!hotelDraft.name.trim() || !hotelDraft.address.trim() || !hotelDraft.city.trim() || !hotelDraft.country.trim() || !hotelDraft.currency) {
-      setError(lang === "ar" ? "عمر جميع المعلومات الإلزامية، بما فيها البلد والعملة." : lang === "fr" ? "Veuillez remplir tous les champs obligatoires, y compris le pays et la devise." : "Complete all required fields, including country and currency.");
+      setError(t.requiredHotelFields || "Complete all required fields.");
       return;
     }
     setSaving(true);
@@ -339,7 +335,7 @@ export default function HotelOwnerDashboard({ supabase, user, lang = "fr", baseT
       if (updateError) throw updateError;
       await refreshHotel(hotel.id);
       setEditingHotel(false);
-      setNotice(lang === "ar" ? "تم تحديث المنشور بنجاح." : lang === "fr" ? "Annonce mise à jour." : "Listing updated.");
+      setNotice(t.listingUpdated || "Listing updated.");
     } catch (err) {
       setError(err?.message || "Could not update hotel listing.");
     } finally {
@@ -354,11 +350,11 @@ export default function HotelOwnerDashboard({ supabase, user, lang = "fr", baseT
     const extensions = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
     const extension = extensions[file.type];
     if (!extension) {
-      setError(lang === "ar" ? "استعمل صورة JPG أو PNG أو WEBP." : "Use a JPG, PNG or WEBP image.");
+      setError(t.imageFormat || "Use a JPG, PNG or WEBP image.");
       return;
     }
     if (file.size > 10 * 1024 * 1024) {
-      setError(lang === "ar" ? "حجم الصورة يتجاوز 10 ميغابايت." : "Image must be 10 MB or smaller.");
+      setError(t.imageSize || "Image must be 10 MB or smaller.");
       return;
     }
     setSaving(true);
@@ -381,7 +377,7 @@ export default function HotelOwnerDashboard({ supabase, user, lang = "fr", baseT
         .eq("owner_id", user.id);
       if (updateError) throw updateError;
       await refreshHotel(hotel.id);
-      setNotice(lang === "ar" ? "تمت إضافة الصورة." : lang === "fr" ? "Photo ajoutée." : "Photo added.");
+      setNotice(t.photoAdded || "Photo added.");
     } catch (err) {
       setError(err?.message || "Could not add photo.");
     } finally {
@@ -404,7 +400,7 @@ export default function HotelOwnerDashboard({ supabase, user, lang = "fr", baseT
         .eq("owner_id", user.id);
       if (updateError) throw updateError;
       await refreshHotel(hotel.id);
-      setNotice(lang === "ar" ? "تم حذف الصورة من المنشور." : lang === "fr" ? "Photo retirée de l'annonce." : "Photo removed from listing.");
+      setNotice(t.photoRemovedListing || "Photo removed from listing.");
     } catch (err) {
       setError(err?.message || "Could not remove photo.");
     } finally {
@@ -418,7 +414,7 @@ export default function HotelOwnerDashboard({ supabase, user, lang = "fr", baseT
     if (!hotel || !files.length) return;
     const extensions = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
     if (files.some((file) => !extensions[file.type] || file.size > 10 * 1024 * 1024)) {
-      setError(lang === "ar" ? "استعمل صور JPG أو PNG أو WEBP، بحد أقصى 10 ميغابايت للصورة." : "Use JPG, PNG or WEBP images up to 10 MB each.");
+      setError(t.photosFormatLimit || "Use JPG, PNG or WEBP images up to 10 MB each.");
       return;
     }
     setSaving(true);
@@ -444,7 +440,7 @@ export default function HotelOwnerDashboard({ supabase, user, lang = "fr", baseT
         ...current,
         [table]: (current?.[table] || []).map((item) => item.id === room.id ? { ...item, photos } : item)
       }));
-      setNotice(lang === "ar" ? "تمت إضافة صور الغرفة." : lang === "fr" ? "Photos de la chambre ajoutées." : "Room photos added.");
+      setNotice(t.roomPhotosAdded || "Room photos added.");
     } catch (err) {
       setError(err?.message || "Could not upload room photos.");
     } finally {
@@ -467,7 +463,7 @@ export default function HotelOwnerDashboard({ supabase, user, lang = "fr", baseT
         ...current,
         [table]: (current?.[table] || []).map((item) => item.id === room.id ? { ...item, photos } : item)
       }));
-      setNotice(lang === "ar" ? "تم حذف الصورة من الغرفة." : lang === "fr" ? "Photo retirée de la chambre." : "Room photo removed.");
+      setNotice(t.roomPhotoRemoved || "Room photo removed.");
     } catch (err) {
       setError(err?.message || "Could not remove room photo.");
     } finally {
@@ -476,12 +472,12 @@ export default function HotelOwnerDashboard({ supabase, user, lang = "fr", baseT
   }
 
   async function updateRoomPrice(table, room) {
-    const label = lang === "ar" ? "الثمن الجديد" : lang === "fr" ? "Nouveau prix" : "New price";
+    const label = t.newPrice || "New price";
     const value = window.prompt(label, String(room.price_per_night ?? ""));
     if (value === null) return;
     const price = Number(value);
     if (!Number.isFinite(price) || price <= 0) {
-      setError(lang === "ar" ? "أدخل ثمناً صحيحاً." : "Enter a valid price.");
+      setError(t.validPrice || "Enter a valid price.");
       return;
     }
     setSaving(true);
@@ -492,7 +488,7 @@ export default function HotelOwnerDashboard({ supabase, user, lang = "fr", baseT
         .eq("id", room.id)
         .eq(table === "hotel_room_types" ? "hotel_id" : "hotel_id", hotel.id);
       if (updateError) throw updateError;
-      setNotice(lang === "ar" ? "تم تحديث الثمن." : lang === "fr" ? "Prix mis à jour." : "Price updated.");
+      setNotice(t.priceUpdated || "Price updated.");
       await refreshHotel();
     } catch (err) {
       setError(err?.message || "Could not update price.");
@@ -525,7 +521,7 @@ export default function HotelOwnerDashboard({ supabase, user, lang = "fr", baseT
     const quantity = Number(roomEditDraft.total_rooms);
     if (!Number.isInteger(capacity) || capacity < 1 || !Number.isInteger(beds) || beds < 1 || !Number.isFinite(price) || price <= 0
       || (table === "hotel_room_types" && (!Number.isInteger(quantity) || quantity < 1))) {
-      setError(lang === "ar" ? "راجع السعة والأسِرّة والثمن وعدد الغرف." : lang === "fr" ? "Vérifiez la capacité, les lits, le prix et la quantité." : "Check capacity, beds, price and room quantity.");
+      setError(t.roomDetailsRequired || "Check room details.");
       return;
     }
     const values = {
@@ -539,7 +535,7 @@ export default function HotelOwnerDashboard({ supabase, user, lang = "fr", baseT
       values.room_number = roomEditDraft.room_number.trim();
     }
     if ((table === "hotel_room_types" && !values.name) || (table === "hotel_rooms" && !values.room_number)) {
-      setError(lang === "ar" ? "الاسم أو رقم الغرفة إجباري." : "A room name or number is required.");
+      setError(t.roomNameRequired || "A room name or number is required.");
       return;
     }
     setSaving(true);
@@ -554,7 +550,7 @@ export default function HotelOwnerDashboard({ supabase, user, lang = "fr", baseT
           .in("status", ["pending", "accepted", "checked_in"]);
         if (bookingsError) throw bookingsError;
         const reserved = (bookingsForType || []).reduce((sum, item) => sum + Number(item.num_rooms || 0), 0);
-        if (quantity < reserved) throw new Error(lang === "ar" ? "مايمكنش تنقص عدد الغرف على الحجوزات الموجودة." : "Room quantity cannot be lower than existing active reservations.");
+        if (quantity < reserved) throw new Error(t.roomQuantityBelowBookings || "Room quantity cannot be lower than existing active reservations.");
       }
       const { error: updateError } = await supabase.from(table)
         .update(values)
@@ -562,7 +558,7 @@ export default function HotelOwnerDashboard({ supabase, user, lang = "fr", baseT
         .eq("hotel_id", hotel.id);
       if (updateError) throw updateError;
       setEditingRoomId("");
-      setNotice(lang === "ar" ? "تحدّثات معلومات الغرفة." : lang === "fr" ? "Les détails de la chambre ont été mis à jour." : "Room details updated.");
+      setNotice(t.roomDetailsUpdated || "Room details updated.");
       await refreshHotel();
     } catch (err) {
       setError(err?.message || "Could not update room details.");
@@ -583,8 +579,8 @@ export default function HotelOwnerDashboard({ supabase, user, lang = "fr", baseT
         .eq("hotel_id", hotel.id);
       if (updateError) throw updateError;
       setNotice(nextStatus === "available"
-        ? (lang === "ar" ? "الغرفة ولات متاحة للحجز." : lang === "fr" ? "Chambre remise en disponibilité." : "Room is available again.")
-        : (lang === "ar" ? "توقّف الحجز على هاد الغرفة مؤقتاً." : lang === "fr" ? "Chambre mise en maintenance." : "Room moved to maintenance."));
+        ? (t.roomAvailableAgain || "Room is available again.")
+        : (t.roomMaintenance || "Room moved to maintenance."));
       await refreshHotel();
     } catch (err) {
       setError(err?.message || "Could not update room status.");
@@ -604,7 +600,7 @@ export default function HotelOwnerDashboard({ supabase, user, lang = "fr", baseT
       || !seasonalRateDraft.start_date || !seasonalRateDraft.end_date
       || seasonalRateDraft.end_date <= seasonalRateDraft.start_date
       || !Number.isFinite(price) || price <= 0) {
-      setError(lang === "ar" ? "عمر معلومات الموسم والثمن والتواريخ بشكل صحيح." : lang === "fr" ? "Renseignez le nom, les dates et un prix valide." : "Enter a name, valid date range and nightly price.");
+      setError(t.seasonalRateInvalid || "Enter a name, valid date range and nightly price.");
       return;
     }
     setSaving(true);
@@ -624,7 +620,7 @@ export default function HotelOwnerDashboard({ supabase, user, lang = "fr", baseT
       setSeasonalRateDraft({ targetId: "", name: "", start_date: "", end_date: "", price_per_night: "" });
       const { data } = await supabase.from("hotel_seasonal_rates").select("*").eq("hotel_id", hotel.id).order("start_date", { ascending: true });
       setSeasonalRates(data || []);
-      setNotice(lang === "ar" ? "تسجّل الثمن الموسمي، وغادي يتحسب تلقائياً فالحجوزات الجديدة." : lang === "fr" ? "Tarif saisonnier enregistré et appliqué aux nouvelles réservations." : "Seasonal rate saved and applied automatically to new bookings.");
+      setNotice(t.seasonalRateSaved || "Seasonal rate saved.");
     } catch (err) {
       setError(err?.message || "Could not save seasonal rate. Check that its dates do not overlap another rate for the same room.");
     } finally {
@@ -644,7 +640,7 @@ export default function HotelOwnerDashboard({ supabase, user, lang = "fr", baseT
       if (updateError) throw updateError;
       const { data } = await supabase.from("hotel_seasonal_rates").select("*").eq("hotel_id", hotel.id).order("start_date", { ascending: true });
       setSeasonalRates(data || []);
-      setNotice(lang === "ar" ? "تحدّث الموسم." : lang === "fr" ? "Période tarifaire mise à jour." : "Seasonal rate updated.");
+      setNotice(t.seasonalRateUpdated || "Seasonal rate updated.");
     } catch (err) {
       setError(err?.message || "Could not update seasonal rate.");
     } finally {
@@ -663,7 +659,7 @@ export default function HotelOwnerDashboard({ supabase, user, lang = "fr", baseT
         .eq("hotel_id", hotel.id);
       if (deleteError) throw deleteError;
       setSeasonalRates((current) => current.filter((item) => item.id !== rate.id));
-      setNotice(lang === "ar" ? "تحذف الموسم." : lang === "fr" ? "Période tarifaire supprimée." : "Seasonal rate deleted.");
+      setNotice(t.seasonalRateDeleted || "Seasonal rate deleted.");
     } catch (err) {
       setError(err?.message || "Could not delete seasonal rate.");
     } finally {
@@ -791,12 +787,12 @@ export default function HotelOwnerDashboard({ supabase, user, lang = "fr", baseT
           : await supabase.rpc("respond_to_hotel_booking", { p_booking_id: bookingId, p_decision: action });
       if (actionError) throw actionError;
       if (action !== "cancel" && action !== "check_in" && action !== "check_out" && actionResult === false) {
-        setNotice(lang === "ar" ? "انتهت صلاحية الطلب ولم يعد بالإمكان قبوله." : lang === "en" ? "This request expired and can no longer be accepted." : "Cette demande a expiré et ne peut plus être acceptée.");
+        setNotice(t.requestExpired || "This request expired and can no longer be accepted.");
       } else {
         setNotice(action === "check_in"
-          ? (lang === "ar" ? "تم تسجيل دخول النزيل." : lang === "fr" ? "Arrivée du client enregistrée." : "Guest checked in.")
+          ? (t.guestCheckedIn || "Guest checked in.")
           : action === "check_out"
-            ? (lang === "ar" ? "تم تسجيل مغادرة النزيل." : lang === "fr" ? "Départ du client enregistré." : "Guest checked out.")
+            ? (t.guestCheckedOut || "Guest checked out.")
             : (t.bookingUpdated || "Booking updated."));
       }
       await refreshBookings(hotel.id);
@@ -811,8 +807,8 @@ export default function HotelOwnerDashboard({ supabase, user, lang = "fr", baseT
     return (
       <section className="hotel-owner-dashboard" id="hotel-owner-dashboard">
         <div className="hotel-owner-form" role="status">
-          <h3>{lang === "ar" ? "خاصك تدخل للحساب ديالك" : lang === "en" ? "Sign in to add your hotel" : "Connectez-vous pour ajouter votre hôtel"}</h3>
-          <p>{lang === "ar" ? "جلسة الدخول ما وصلاتش لصفحة إدارة الفنادق. خرج من الحساب ودخل من جديد، أو افتح الملف الشخصي." : lang === "en" ? "Your sign-in session is not available in the hotel workspace. Please sign in again from your profile." : "Votre session n’est pas disponible dans l’espace hôtelier. Reconnectez-vous depuis votre profil."}</p>
+          <h3>{t.signInAddHotelTitle || "Sign in to add your hotel"}</h3>
+          <p>{t.signInAddHotelDesc || "Please sign in again from your profile."}</p>
         </div>
       </section>
     );
