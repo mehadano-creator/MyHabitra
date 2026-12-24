@@ -1633,6 +1633,15 @@ button.secondary:hover:not(:disabled) {
   margin-top: 8px;
 }
 
+.profile-bank-visibility {
+  margin: 8px 0 10px;
+  min-height: 40px;
+}
+
+.profile-bank-section input[type="password"] {
+  letter-spacing: 0.08em;
+}
+
 .profile-role-list legend {
   padding: 0 6px;
   font-size: 12px;
