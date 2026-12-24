@@ -15710,3 +15710,23 @@ button:disabled { cursor: not-allowed; }
 }
 [dir="rtl"] .dashboard-welcome { background-image: linear-gradient(270deg, rgba(5,25,54,.88) 0%, rgba(5,25,54,.58) 48%, rgba(5,25,54,.05) 100%), var(--dashboard-hero-image); }
 [dir="rtl"] .dashboard-quick-arrow { transform: scaleX(-1); }
+
+
+.profile-card-bio {
+  max-width: 680px;
+  margin: 12px 0;
+  padding: 12px 14px;
+  border-inline-start: 3px solid #31c6a0;
+  border-radius: 10px;
+  background: #f3faf8;
+  color: #526176;
+  font-size: 13px;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.profile-form textarea#profile-about-me {
+  width: 100%;
+  min-height: 108px;
+  resize: vertical;
+}
