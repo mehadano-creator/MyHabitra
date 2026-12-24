@@ -815,8 +815,6 @@ export default function HotelOwnerDashboard({ supabase, user, lang = "fr", baseT
   }
 
   if (bookingsOnly) {
-    const isArabic = lang === "ar";
-    const isEnglish = lang === "en";
     return (
       <section className="hotel-owner-dashboard hotel-reservations-inbox" aria-labelledby="hotel-reservations-heading">
         <div className="section-heading">
@@ -838,7 +836,7 @@ export default function HotelOwnerDashboard({ supabase, user, lang = "fr", baseT
         {error && <p className="hotel-feedback error" role="alert">{error}</p>}
         {notice && <p className="hotel-feedback success" role="status">{notice}</p>}
         {!loading && !hotel && <p className="hotel-feedback">{t.noHotelProfile || "No hotel profile yet. Open My hotel to create your property and add rooms."}</p>}
-        {!loading && hotel && bookings.length === 0 && <p className="hotel-feedback">{t.noReservations || (isArabic ? "لا توجد حجوزات فندقية حالياً." : "No hotel reservations yet.")}</p>}
+        {!loading && hotel && bookings.length === 0 && <p className="hotel-feedback">{t.noHotelReservations || t.noReservations || "No hotel reservations yet."}</p>}
         {hotel && bookings.length > 0 && (
           <>
             {renderBookingFilters()}
@@ -1134,7 +1132,7 @@ export default function HotelOwnerDashboard({ supabase, user, lang = "fr", baseT
             <h3>{t.reservations || "Reservations"}</h3>
             {bookings.length === 0 ? <p>{t.noReservations || "No reservations yet."}</p> : (
               <>
-                {renderBookingFilters(lang === "ar", lang === "en")}
+                {renderBookingFilters()}
                 {filteredHotelBookings.length === 0 ? <p className="hotel-feedback">{t.noBookingsFilter || "No reservations in this filter."}</p> : (
               <div className="hotel-owner-bookings">
                 {filteredHotelBookings.map((booking) => (
