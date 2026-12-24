@@ -1916,6 +1916,14 @@ const appVisualTranslations = {
 };
 Object.entries(appVisualTranslations).forEach(([language, values]) => Object.assign(translations[language], values));
 
+Object.assign(translations.fr, { bookingFinalStatus:"C’est le statut final de cette demande.", exactLocationRequired:"Veuillez placer le repère exact du logement sur la carte avant de publier." });
+Object.assign(translations.en, { bookingFinalStatus:"This is the current outcome of this request.", exactLocationRequired:"Pin the exact property location on the map before publishing." });
+Object.assign(translations.ar, { bookingFinalStatus:"هذا هو الوضع الحالي لهذا الطلب.", exactLocationRequired:"خاصك تحدد الموقع الدقيق ديال العقار على الخريطة قبل النشر." });
+Object.assign(translations.de, { bookingFinalStatus:"Dies ist das endgültige Ergebnis dieser Anfrage.", exactLocationRequired:"Markieren Sie vor der Veröffentlichung den genauen Standort der Unterkunft auf der Karte." });
+Object.assign(translations.es, { bookingFinalStatus:"Este es el resultado actual de esta solicitud.", exactLocationRequired:"Marca la ubicación exacta del alojamiento en el mapa antes de publicarlo." });
+Object.assign(translations.it, { bookingFinalStatus:"Questo è l’esito attuale di questa richiesta.", exactLocationRequired:"Indica sulla mappa la posizione esatta dell’alloggio prima di pubblicarlo." });
+
+
 
 
 
@@ -3030,11 +3038,7 @@ function RentalBookingCard({
           <div className="booking-progress-terminal">
             <span className={`booking-status ${booking.status}`}>{statusLabel}</span>
             <span>
-              {lang === "ar"
-                ? "هذا هو الوضع الحالي لهذا الطلب."
-                : lang === "en"
-                  ? "This is the current outcome of this request."
-                  : "C’est le statut final de cette demande."}
+              {t.bookingFinalStatus}
             </span>
           </div>
         ) : (
@@ -8595,11 +8599,7 @@ function App() {
       || !Number.isFinite(Number(mapLocation.longitude))
     ) {
       setPropertyFormError(
-        lang === "ar"
-          ? "خاصك تحدد الموقع الدقيق ديال العقار على الخريطة قبل النشر."
-          : lang === "en"
-            ? "Pin the exact property location on the map before publishing."
-            : "Veuillez placer le repère exact du logement sur la carte avant de publier."
+        t.exactLocationRequired
       );
       return;
     }
@@ -9423,7 +9423,7 @@ function App() {
                   key={category.value}
                   type="button"
                   onClick={() => selectPropertyCategory(category.value)}
-                  aria-label={`${t.propertyTypeNames[category.value]} · ${count} ${lang === "ar" ? "إعلان" : lang === "en" ? "listings" : "annonces"}`}
+                  aria-label={`${t.propertyTypeNames[category.value]} · ${count} ${t.listingCount}`}
                 >
                   <span aria-hidden="true">{category.icon}</span>
                   <strong>{t.propertyTypeNames[category.value]}</strong>
