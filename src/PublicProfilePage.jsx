@@ -10,9 +10,15 @@ export default function PublicProfilePage({ supabase, profileId, lang = "fr", on
 
   const copy = lang === "ar"
     ? { back: "العودة", host: "مضيف", tenant: "مكتري", listings: "الإعلانات المنشورة", empty: "لا توجد إعلانات منشورة حالياً.", city: "المدينة غير محددة", unavailable: "هذا الملف الشخصي غير متاح.", loading: "جاري تحميل الصفحة..." }
-    : lang === "en"
-      ? { back: "Back", host: "Host", tenant: "Renter", listings: "Published listings", empty: "No listings published yet.", city: "Location not specified", unavailable: "This profile is unavailable.", loading: "Loading profile..." }
-      : { back: "Retour", host: "Hôte", tenant: "Locataire", listings: "Annonces publiées", empty: "Aucune annonce publiée pour le moment.", city: "Ville non renseignée", unavailable: "Ce profil n’est pas disponible.", loading: "Chargement du profil..." };
+    : lang === "de"
+      ? { back: "Zurück", host: "Gastgeber", tenant: "Mieter", listings: "Veröffentlichte Angebote", empty: "Noch keine Angebote veröffentlicht.", city: "Standort nicht angegeben", unavailable: "Dieses Profil ist nicht verfügbar.", loading: "Profil wird geladen..." }
+      : lang === "es"
+        ? { back: "Volver", host: "Anfitrión", tenant: "Inquilino", listings: "Alojamientos publicados", empty: "Todavía no hay alojamientos publicados.", city: "Ubicación no especificada", unavailable: "Este perfil no está disponible.", loading: "Cargando perfil..." }
+        : lang === "it"
+          ? { back: "Indietro", host: "Host", tenant: "Inquilino", listings: "Alloggi pubblicati", empty: "Non ci sono ancora alloggi pubblicati.", city: "Località non specificata", unavailable: "Questo profilo non è disponibile.", loading: "Caricamento del profilo..." }
+          : lang === "en"
+            ? { back: "Back", host: "Host", tenant: "Renter", listings: "Published listings", empty: "No listings published yet.", city: "Location not specified", unavailable: "This profile is unavailable.", loading: "Loading profile..." }
+            : { back: "Retour", host: "Hôte", tenant: "Locataire", listings: "Annonces publiées", empty: "Aucune annonce publiée pour le moment.", city: "Ville non renseignée", unavailable: "Ce profil n’est pas disponible.", loading: "Chargement du profil..." };
 
   useEffect(() => {
     let active = true;
@@ -65,7 +71,7 @@ export default function PublicProfilePage({ supabase, profileId, lang = "fr", on
 
   const isHost = (profile?.roles || []).includes("owner");
   return (
-    <main className="public-profile-page" lang={lang === "ar" ? "ar" : lang === "en" ? "en" : "fr"} dir={lang === "ar" ? "rtl" : "ltr"}>
+    <main className="public-profile-page" lang={({ ar: "ar", en: "en", fr: "fr", de: "de", es: "es", it: "it" })[lang] || "fr"} dir={lang === "ar" ? "rtl" : "ltr"}>
       <div className="public-profile-shell">
         <button className="public-profile-back" type="button" onClick={onBack}>← {copy.back}</button>
         {loading ? <p className="public-profile-state">{copy.loading}</p> : error ? <p className="public-profile-state" role="alert">{error}</p> : profile ? (
