@@ -15094,3 +15094,84 @@ button:disabled, input:disabled, select:disabled, textarea:disabled {
   .app .home-quick-links { grid-template-columns: minmax(0,1fr) !important; }
   .app .home-trust-strip { grid-template-columns: minmax(0,1fr) !important; }
 }
+
+
+/* Stage 14 — carry the reference brand system through every internal screen */
+.app {
+  color: #17152F !important;
+  background: #F8F7FC !important;
+}
+.app :is(.dashboard-section,.dashboard-page,.dashboard-content,.messaging-section,
+.messaging-layout,.conversation-list,.message-thread,.profile-page,.profile-section,
+.explore-page,.properties-section,.categories-section,.property-detail-page,
+.hotel-marketplace,.hotel-page,.support-page,.favorites-page,.manage-page) {
+  color: #17152F;
+  background-color: #F8F7FC;
+}
+.app :is(.dashboard-section,.dashboard-card,.dashboard-stat-card,.dashboard-panel,
+.dashboard-nav,.conversation-list,.message-thread,.conversation-item,.message-composer,
+.profile-card,.profile-panel,.settings-card,.support-card,.booking-card,.reservation-card,
+.detail-contact-card,.detail-information-card,.detail-reviews-card,.detail-availability-card,
+.detail-stay-card,.detail-map-card,.auth-card,.modal-content,.modal-card,.form-card) {
+  border-color: #E8E2F4 !important;
+  border-radius: 18px;
+  box-shadow: 0 6px 22px rgba(26,17,51,.055);
+}
+.app :is(.dashboard-heading h1,.dashboard-heading h2,.dashboard-welcome h1,
+.dashboard-welcome h2,.section-heading h2,.page-title,.profile-heading h1) {
+  color: #17152F !important;
+}
+.app :is(.dashboard-nav a,.dashboard-nav button,.dashboard-tab,.tab-button,
+.conversation-item,.notification-open,.text-link) {
+  color: #31264A;
+}
+.app :is(.dashboard-nav .active,.dashboard-tab.active,.tab-button.active,
+.conversation-item.active,[aria-current="page"]) {
+  color: #6F20D7 !important;
+  background: #F1E8FF !important;
+  border-color: #DCC5FF !important;
+}
+.app :is(input,select,textarea) {
+  border-color: #DDD6E8 !important;
+  border-radius: 11px;
+  background: #FFFFFF !important;
+  color: #211B35 !important;
+}
+.app :is(input,select,textarea):focus {
+  border-color: #8B32E8 !important;
+  box-shadow: 0 0 0 3px rgba(139,50,232,.12) !important;
+}
+.app :is(button.primary,.primary-button,.submit-button,.booking-submit,.send-button,
+.add-property-button,.dashboard-primary-action) {
+  color: #FFFFFF !important;
+  border-color: transparent !important;
+  background: linear-gradient(110deg,#7622DC,#A12DF2) !important;
+}
+.app :is(button.secondary,.secondary-button,.dashboard-secondary-action) {
+  color: #6F20D7 !important;
+  border-color: #D9C4F4 !important;
+  background: #FFFFFF !important;
+}
+.app :is(.message-bubble.sent,.chat-message.sent) {
+  color: #FFFFFF !important;
+  background: linear-gradient(125deg,#7622DC,#9634E8) !important;
+}
+.app :is(.message-bubble.received,.chat-message.received) {
+  color: #211B35 !important;
+  background: #F0ECF7 !important;
+}
+.app :is(.notification-panel,.notification-dropdown,.nav-content.open,
+.modal-content,.modal-card,.dropdown-menu) {
+  color: #17152F !important;
+  background: #FFFFFF !important;
+  border-color: #E8E2F4 !important;
+}
+.app .footer { background: #080D2B !important; color: #FFFFFF !important; }
+@media (max-width: 680px) {
+  .app :is(.dashboard-section,.dashboard-page,.dashboard-content,.messaging-section,
+  .profile-page,.profile-section,.explore-page,.support-page,.favorites-page,.manage-page) {
+    width: 100%;
+    max-width: 100%;
+    padding-inline: 14px;
+  }
+}
