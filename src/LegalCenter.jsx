@@ -282,11 +282,14 @@ export default function LegalCenter({ lang = "fr", documentType = "terms", onBac
           ))}
         </div>
         <p className="legal-review-note">
-          {lang === "ar"
-            ? "تنبيه: هذه صياغة تشغيلية أولية وليست استشارة قانونية. يجب مراجعتها من مختص قانوني وتخصيصها حسب قوانين كل سوق قبل اعتمادها نهائياً."
-            : lang === "en"
-              ? "Notice: This is an initial operational draft, not legal advice. It must be reviewed by qualified counsel and adapted to each market before final adoption."
-              : "Note : ce texte est un premier projet opérationnel, pas un avis juridique. Il doit être vérifié par un professionnel et adapté à chaque marché avant son adoption définitive."}
+          {{
+            ar: "تنبيه: هذه صياغة تشغيلية أولية وليست استشارة قانونية. يجب مراجعتها من مختص قانوني وتخصيصها حسب قوانين كل سوق قبل اعتمادها نهائياً.",
+            en: "Notice: This is an initial operational draft, not legal advice. It must be reviewed by qualified counsel and adapted to each market before final adoption.",
+            fr: "Note : ce texte est un premier projet opérationnel, pas un avis juridique. Il doit être vérifié par un professionnel et adapté à chaque marché avant son adoption définitive.",
+            de: "Hinweis: Dies ist ein erster operativer Entwurf und keine Rechtsberatung. Vor der endgültigen Verwendung muss er von qualifizierten Fachleuten geprüft und an jeden Markt angepasst werden.",
+            es: "Aviso: Este es un borrador operativo inicial, no asesoramiento jurídico. Un profesional cualificado debe revisarlo y adaptarlo a cada mercado antes de su aprobación definitiva.",
+            it: "Nota: questa è una prima bozza operativa e non costituisce consulenza legale. Prima dell’approvazione definitiva deve essere verificata da professionisti qualificati e adattata a ogni mercato."
+          }[lang] || LEGAL_COPY.fr.terms.intro}
         </p>
       </div>
     </main>
