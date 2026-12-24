@@ -14496,3 +14496,135 @@ button:disabled, input:disabled, select:disabled, textarea:disabled {
   .app .home-quick-links { grid-template-columns: minmax(0,1fr); }
   .app .category-grid, .app .categories-grid { grid-template-columns: minmax(0,1fr) !important; }
 }
+
+
+/* Stage 10 — unified monochrome design system (desktop + mobile) */
+.app {
+  --lh-ink: #111111;
+  --lh-paper: #FFFFFF;
+  --lh-muted: #666666;
+  --lh-line: #E5E5E5;
+  --lh-soft: #F7F7F7;
+  color: var(--lh-ink);
+  background: var(--lh-paper);
+  color-scheme: light;
+}
+.app, .app * { scrollbar-color: #BDBDBD #F5F5F5; }
+.app :is(h1,h2,h3,h4,h5,h6,strong,b,label,legend) { color: #111111; }
+.app :is(p,small,span,li,dd,dt) { text-decoration-color: #777777; }
+.app :is(a,.view-btn,.text-link) { color: #111111; }
+.app :is(button,input,select,textarea) { font-family: inherit; }
+.app :is(input,select,textarea) {
+  color: #111111 !important; background: #FFFFFF !important;
+  border: 1px solid #D8D8D8 !important; border-radius: 12px;
+  box-shadow: none;
+}
+.app :is(input,select,textarea):focus {
+  outline: 2px solid #111111 !important; outline-offset: 2px;
+  border-color: #111111 !important; box-shadow: none !important;
+}
+.app :is(button,.primary,.secondary,.full-btn,.hero-search-button) {
+  border-radius: 12px; box-shadow: none;
+  transition: background-color .18s ease, color .18s ease, border-color .18s ease, transform .18s ease;
+}
+.app :is(.primary,.full-btn,.hero-search-button,.detail-contact-card .primary,.contact-preview-actions .primary) {
+  color: #FFFFFF !important; background: #111111 !important;
+  border: 1px solid #111111 !important; box-shadow: none !important;
+}
+.app :is(.primary,.full-btn,.hero-search-button,.detail-contact-card .primary,.contact-preview-actions .primary):hover {
+  color: #FFFFFF !important; background: #333333 !important; border-color: #333333 !important;
+}
+.app :is(.secondary,.view-btn,.detail-secondary-actions .secondary,.detail-contact-card .secondary) {
+  color: #111111 !important; background: #FFFFFF !important;
+  border: 1px solid #CFCFCF !important; box-shadow: none !important;
+}
+.app :is(.secondary,.view-btn,.detail-secondary-actions .secondary,.detail-contact-card .secondary):hover {
+  background: #F2F2F2 !important; border-color: #111111 !important;
+}
+.app button:disabled, .app button[disabled] { opacity: .48; cursor: not-allowed; }
+.app :is(.navbar,.nav-content,.mobile-bottom-navigation,.notification-panel,.notification-dropdown) {
+  color: #111111; background: #FFFFFF !important; border-color: #E5E5E5 !important;
+  box-shadow: 0 5px 20px rgba(0,0,0,.055);
+}
+.app .navbar { border-bottom: 1px solid #E5E5E5 !important; }
+.app .navbar :is(a,button) { color: #111111; }
+.app .navbar :is(.nav-links > a,.nav-links > button) {
+  background: #FFFFFF !important; border-color: #E5E5E5 !important;
+}
+.app .navbar :is(.nav-links > a:hover,.nav-links > button:hover) { background: #F2F2F2 !important; }
+.app .navbar .mobile-nav-toggle {
+  color: #111111 !important; background: #FFFFFF !important; border: 1px solid #D5D5D5 !important;
+}
+.app :is(.home-hero,.hero-section,.hero-search,.home-quick-link,.category-card,.property-card,.hotel-card,
+.featured-section,.properties-section,.categories-section,.why-section,.home-trust-strip,.hotel-marketplace-section,
+.detail-gallery,.detail-contact-card,.detail-information-card,.detail-reviews-card,.detail-availability-card,
+.detail-stay-card,.detail-map-card,.detail-report-form,.contact-preview-card,.listing-amenity-chip,
+.detail-specifications > div,.detail-sidebar-specs span,.detail-stay-card dl > div) {
+  color: #111111; background: #FFFFFF !important;
+  border-color: #E5E5E5 !important; box-shadow: none !important;
+}
+.app :is(.home-hero,.hero-section) { border-radius: 0 0 24px 24px; }
+.app :is(.eyebrow,.muted,.detail-description,.property-review p,.detail-contact-card > p:first-child,
+.detail-specifications span,.detail-stay-card dt,.detail-sidebar-specs span) { color: #666666 !important; }
+.app :is(.detail-price,.property-card strong,.listing-preview-heading strong) { color: #111111 !important; }
+.app :is(.review-summary,.property-review > span) { color: #111111 !important; background: #F5F5F5 !important; border-color: #E5E5E5 !important; }
+.app :is(.category-card:hover,.property-card:hover,.hotel-card:hover,.home-quick-link:hover) {
+  border-color: #BDBDBD !important; box-shadow: 0 8px 24px rgba(0,0,0,.07) !important;
+}
+.app :is(.section-heading,.detail-section-heading) { color: #111111; }
+.app :is(.mobile-bottom-navigation button,.mobile-bottom-navigation button > span) { color: #111111 !important; }
+.app .mobile-bottom-navigation button.active,
+.app .mobile-bottom-navigation button[aria-current="page"] { color: #111111 !important; }
+.app :is(.modal-backdrop,.modal-card,.form-card,.listing-preview-modal) { color: #111111; }
+.app :is(.modal-card,.form-card,.listing-preview-modal) { background: #FFFFFF !important; border: 1px solid #E5E5E5 !important; box-shadow: 0 18px 55px rgba(0,0,0,.16) !important; }
+.app :is(.close-btn,.detail-heading-actions button) { color: #111111 !important; background: #FFFFFF !important; border: 1px solid #E5E5E5 !important; }
+.app :is(.active,.selected,[aria-current="page"]) { text-decoration-color: #111111; }
+.app :is(.detail-thumbnail.active,.detail-thumbnail[aria-pressed="true"]) { border: 2px solid #111111 !important; }
+.app :is(.property-card,.hotel-card,.category-card,.home-quick-link) { overflow: hidden; }
+.app img { max-width: 100%; }
+.app :focus-visible { outline: 2px solid #111111; outline-offset: 3px; }
+
+@media (min-width: 681px) {
+  .app .navbar {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: clamp(14px,2vw,30px); min-height: 76px; padding: 12px clamp(22px,4vw,64px);
+    background: #FFFFFF !important;
+  }
+  .app .navbar .nav-content { display: flex; align-items: center; justify-content: flex-end; gap: clamp(14px,2vw,28px); min-width: 0; }
+  .app .navbar .nav-links { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 18px; }
+  .app .navbar .nav-actions { display: flex; align-items: center; gap: 10px; }
+  .app .home-hero,.app .hero-section { background: #FFFFFF !important; }
+  .app .property-grid,.app .featured-grid,.app .hotel-cards-grid,.app .hotels-grid {
+    grid-template-columns: repeat(3,minmax(0,1fr)); gap: 22px;
+  }
+}
+@media (min-width: 1200px) {
+  .app .property-grid,.app .featured-grid,.app .hotel-cards-grid,.app .hotels-grid {
+    grid-template-columns: repeat(4,minmax(0,1fr));
+  }
+}
+@media (max-width: 680px) {
+  .app { padding-bottom: calc(74px + env(safe-area-inset-bottom)); background: #FFFFFF !important; }
+  .app .navbar { background: rgba(255,255,255,.98) !important; box-shadow: 0 3px 14px rgba(0,0,0,.05) !important; }
+  .app .navbar .nav-content.open { background: #FFFFFF !important; border: 1px solid #E5E5E5 !important; }
+  .app .home-hero,.app .hero-section { padding: 22px 16px 25px !important; background: #FFFFFF !important; }
+  .app .hero-search { border: 1px solid #E0E0E0 !important; box-shadow: 0 8px 24px rgba(0,0,0,.055) !important; }
+  .app .property-grid,.app .featured-grid,.app .hotel-cards-grid,.app .hotels-grid {
+    grid-template-columns: minmax(0,1fr) !important; gap: 18px !important;
+  }
+  .app .category-grid,.app .categories-grid { grid-template-columns: repeat(2,minmax(0,1fr)) !important; }
+  .app .mobile-bottom-navigation {
+    background: rgba(255,255,255,.98) !important; border-top: 1px solid #E5E5E5 !important;
+    box-shadow: 0 -5px 20px rgba(0,0,0,.055) !important;
+  }
+  .app .mobile-bottom-navigation button { color: #111111 !important; }
+  .app .mobile-bottom-navigation button.active { font-weight: 800; }
+}
+@media (max-width: 390px) {
+  .app .navbar { padding-inline: 10px !important; }
+  .app .hero-search { grid-template-columns: minmax(0,1fr) minmax(0,1fr) !important; }
+  .app .detail-contact-card { padding: 15px !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .app *, .app *::before, .app *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
+}
