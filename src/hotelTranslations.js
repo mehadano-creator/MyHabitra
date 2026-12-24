@@ -665,3 +665,7 @@ const hotelReservationFiltersCopy = {
   it:{ filterReservations:"Filtra prenotazioni", filterAll:"Tutte", filterPending:"In attesa", filterActive:"Attive", filterCompleted:"Completate", filterClosed:"Chiuse", hotelBookingsEyebrow:"PRENOTAZIONI HOTEL", hotelReservationRequests:"Richieste di prenotazione hotel", hotelLabel:"Hotel", refresh:"Aggiorna", noHotelProfile:"Non hai ancora un profilo hotel. Apri «Il mio hotel» per creare la struttura e aggiungere camere.", myHotelPage:"Il mio hotel", noHotelReservations:"Non ci sono ancora prenotazioni hotel.", noBookingsInFilter:"Nessuna prenotazione per questo filtro." }
 };
 Object.entries(hotelReservationFiltersCopy).forEach(([language, values]) => Object.assign(hotelTranslations[language], values));
+
+Object.assign(hotelTranslations.fr, { hotelSearchAdults:"Adultes", hotelSearchChildren:"Enfants" });
+Object.assign(hotelTranslations.en, { hotelSearchAdults:"Adults", hotelSearchChildren:"Children" });
+Object.assign(hotelTranslations.ar, { hotelSearchAdults:"البالغون", hotelSearchChildren:"الأطفال" });
