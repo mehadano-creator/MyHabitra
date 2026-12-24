@@ -1393,3 +1393,428 @@ button[type="submit"]):hover {
   .app *::before,
   .app *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+
+/* LocaHome — unified luxury experience and final responsive authority */
+:root {
+  --lh-content-width: 1320px;
+  --lh-luxury-gutter: clamp(16px, 3.2vw, 48px);
+  --lh-luxury-shadow: 0 18px 48px rgba(16,29,44,.085);
+}
+html { scroll-padding-top: 28px; }
+body { overflow-x: clip; }
+.app {
+  width: 100%;
+  min-width: 320px;
+  overflow-x: clip;
+  background:
+    radial-gradient(ellipse at 8% 0%, rgba(49,198,160,.075), transparent 34rem),
+    var(--lh-canvas) !important;
+}
+.app :where(img,svg,video,iframe) { max-width: 100%; }
+.app :where(button,a,input,select,textarea) { -webkit-tap-highlight-color: transparent; }
+.app :where(a) { text-underline-offset: 3px; }
+.app :where(button:disabled) { cursor: not-allowed; opacity: .58; }
+.app :where(.section-container,.featured-section,.properties-section,.categories-section,
+.why-section,.support-section,.home-pathways,.hotel-marketplace,.property-detail-page) {
+  width: min(calc(100% - 2 * var(--lh-luxury-gutter)), var(--lh-content-width));
+  margin-inline: auto;
+}
+.app :where(.section-heading,.why-heading,.support-intro) { max-width: 760px; }
+.app :where(.section-heading h2,.why-heading h2,.support-intro h2) {
+  text-wrap: balance;
+  line-height: 1.16;
+}
+.app :where(.hero) {
+  position: relative;
+  isolation: isolate;
+  padding-block: clamp(28px,5vw,68px) clamp(32px,5vw,64px);
+}
+.app .hero .hero-layout {
+  width: min(calc(100% - 2 * var(--lh-luxury-gutter)), 1240px);
+  margin-inline: auto;
+  align-items: center;
+  gap: clamp(24px,4vw,56px);
+}
+.app .hero .hero-content { min-width: 0; }
+.app .hero .hero-welcome {
+  max-width: 15ch;
+  font-size: clamp(38px,5.2vw,68px);
+  text-wrap: balance;
+}
+.app .hero .description {
+  max-width: 58ch;
+  font-size: clamp(14px,1.25vw,17px);
+}
+.app .hero .hero-search {
+  border: 1px solid rgba(203,218,211,.9) !important;
+  border-radius: 22px !important;
+  background: rgba(255,255,255,.96) !important;
+  box-shadow: 0 22px 60px rgba(16,29,44,.11) !important;
+  backdrop-filter: blur(14px);
+}
+.app :where(.property-grid,.featured-grid,.hotel-cards-grid,.hotels-grid,
+.public-profile-grid) {
+  align-items: stretch;
+  gap: clamp(14px,1.7vw,24px);
+}
+.app :where(.property-card,.hotel-card) {
+  border-radius: 22px !important;
+  box-shadow: 0 7px 24px rgba(16,29,44,.055) !important;
+}
+.app :where(.property-card,.hotel-card) :where(h3,h4) {
+  line-height: 1.35;
+  text-wrap: balance;
+}
+.app :where(.property-card .property-image,.hotel-card .property-image) {
+  background: #eaf2ee;
+}
+.app :where(.property-card .property-footer,.hotel-card .property-footer) {
+  margin-top: auto;
+}
+.app :where(.category-card,.why-card,.home-quick-link,.dashboard-card,.stat-card,
+.panel,.form-card,.profile-card,.support-center-card,.hotel-owner-dashboard) {
+  box-shadow: 0 8px 26px rgba(16,29,44,.045);
+}
+.app :where(.category-card,.why-card,.home-quick-link):focus-visible {
+  outline: 3px solid rgba(49,198,160,.55);
+  outline-offset: 3px;
+}
+.app :where(.dashboard-section,.hotel-owner-dashboard,.property-detail-page,
+.public-profile-page) { min-width: 0; }
+.app .dashboard-section {
+  width: min(calc(100% - 2 * var(--lh-luxury-gutter)), 1320px);
+  margin: clamp(20px,3vw,36px) auto 56px;
+  padding: clamp(18px,2.6vw,34px);
+  border: 1px solid var(--lh-line);
+  border-radius: 24px;
+  background: rgba(255,255,255,.94);
+  box-shadow: var(--lh-shadow-sm);
+}
+.app .dashboard-welcome { gap: 18px; }
+.app .dashboard-welcome h2 { font-size: clamp(24px,3vw,34px); }
+.app .dashboard-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid var(--lh-line);
+  border-radius: 16px;
+  background: #f8fbf9;
+}
+.app .dashboard-nav > :where(a,button) {
+  min-height: 42px;
+  padding: 9px 14px;
+  border: 1px solid transparent;
+  border-radius: 11px;
+  font-size: 13px;
+  font-weight: 700;
+}
+.app .dashboard-nav > :where(a,button):hover {
+  border-color: #ccece0;
+  background: #effaf5;
+}
+.app :where(.dashboard-stats,.dashboard-reservations-stats,.hotel-owner-stats) {
+  gap: 12px;
+}
+.app :where(.stat-card,.dashboard-card) {
+  min-width: 0;
+  border-radius: 17px !important;
+}
+.app :where(.property-detail-layout) { gap: clamp(18px,2.5vw,32px); }
+.app :where(.detail-information-card,.detail-contact-card,.detail-reviews-card,
+.detail-map-card,.detail-availability-card,.detail-stay-card) {
+  border-radius: 20px !important;
+  box-shadow: 0 8px 26px rgba(16,29,44,.05);
+}
+.app :where(.property-form,.hotel-owner-form) { gap: 14px; }
+.app :where(.property-form label,.hotel-owner-form label) {
+  line-height: 1.5;
+}
+.app :where(.property-form input,.property-form select,.property-form textarea,
+.hotel-owner-form input,.hotel-owner-form select,.hotel-owner-form textarea) {
+  width: 100%;
+  min-width: 0;
+}
+.app :where(.modal-backdrop) {
+  z-index: 1000;
+  backdrop-filter: blur(8px);
+  background: rgba(8,20,30,.58);
+}
+.app :where(.modal-card,.dialog-card) {
+  width: min(100%,760px);
+  max-height: min(90dvh,900px);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.app .footer {
+  padding-block: clamp(28px,4vw,48px) 22px;
+}
+.app .footer-social-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid rgba(255,255,255,.13);
+}
+.app .footer-social-bottom a {
+  display: inline-flex;
+  min-width: 42px;
+  min-height: 42px;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 12px;
+  border: 1px solid rgba(255,255,255,.18);
+  border-radius: 999px;
+  color: #fff;
+  background: rgba(255,255,255,.06);
+  transition: background .18s ease, border-color .18s ease, transform .18s ease;
+}
+.app .footer-social-bottom a:hover {
+  transform: translateY(-2px);
+  border-color: rgba(49,198,160,.7);
+  background: rgba(49,198,160,.14);
+}
+
+/* One predictable desktop header: brand, navigation, account controls. */
+@media (min-width: 761px) {
+  .app .navbar {
+    position: relative;
+    z-index: 60;
+    display: grid !important;
+    grid-template-columns: minmax(0,1fr) !important;
+    grid-template-rows: auto auto auto !important;
+    gap: 9px !important;
+    min-height: 0 !important;
+    padding: 13px var(--lh-luxury-gutter) 12px !important;
+    background: linear-gradient(112deg,#101d2c,#1b3041) !important;
+  }
+  .app .navbar > .logo {
+    grid-column: 1;
+    grid-row: 1;
+    justify-self: center;
+    width: min(100%,220px);
+    min-width: 0;
+  }
+  .app .navbar .navbar-brand-lockup { max-width: 210px !important; max-height: 46px !important; }
+  .app .navbar > .mobile-nav-toggle { display: none !important; }
+  .app .navbar > .nav-content { display: contents !important; }
+  .app .navbar .nav-links {
+    grid-column: 1;
+    grid-row: 2;
+    display: flex !important;
+    justify-content: center !important;
+    align-items: center !important;
+    flex-flow: row wrap !important;
+    gap: 7px 10px !important;
+    width: 100%;
+    min-width: 0;
+    padding: 9px 0;
+    border-block: 1px solid rgba(255,255,255,.13);
+  }
+  .app .navbar .nav-actions {
+    grid-column: 1;
+    grid-row: 3;
+    display: flex !important;
+    justify-content: center !important;
+    align-items: center !important;
+    flex-flow: row wrap !important;
+    gap: 8px !important;
+    width: 100%;
+    min-width: 0;
+  }
+  .app .navbar .nav-links > :where(a,button),
+  .app .navbar .nav-actions > :where(a,button,div) {
+    flex: 0 0 auto;
+    min-width: 0;
+    max-width: 100%;
+    min-height: 38px;
+    padding: 8px 12px;
+    border-radius: 10px;
+    white-space: nowrap;
+    font-size: 12px;
+  }
+  .app .navbar .nav-links > a { color: rgba(255,255,255,.9); }
+  .app .navbar .nav-links > a:hover,
+  .app .navbar .nav-links > button:hover {
+    background: rgba(255,255,255,.09);
+  }
+  .app .navbar .nav-actions .language-picker {
+    min-height: 40px;
+    border: 1px solid rgba(255,255,255,.2);
+    border-radius: 11px;
+    background: rgba(255,255,255,.08);
+  }
+}
+@media (min-width: 761px) and (max-width: 1100px) {
+  .app .navbar .nav-links { gap: 5px 7px !important; }
+  .app .navbar .nav-links > :where(a,button),
+  .app .navbar .nav-actions > :where(a,button,div) {
+    padding-inline: 9px;
+    font-size: 11px;
+  }
+}
+
+/* Mobile header opens as a roomy panel; no clipped or stacked controls. */
+@media (max-width: 760px) {
+  .app .navbar {
+    position: relative;
+    z-index: 80;
+    display: grid !important;
+    grid-template-columns: minmax(0,1fr) 46px !important;
+    grid-template-rows: auto auto !important;
+    align-items: center !important;
+    gap: 10px !important;
+    min-height: 68px !important;
+    padding: 10px 14px !important;
+    background: linear-gradient(112deg,#101d2c,#1b3041) !important;
+  }
+  .app .navbar > .logo {
+    grid-column: 1;
+    grid-row: 1;
+    justify-self: start;
+    width: min(100%,190px);
+    min-width: 0;
+  }
+  .app .navbar .navbar-brand-lockup { max-width: 180px !important; max-height: 42px !important; }
+  .app .navbar > .mobile-nav-toggle {
+    display: inline-flex !important;
+    grid-column: 2;
+    grid-row: 1;
+    width: 44px;
+    height: 44px;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid rgba(255,255,255,.28);
+    border-radius: 12px;
+    background: rgba(255,255,255,.1);
+    color: #fff;
+    font-size: 22px;
+  }
+  .app .navbar > .nav-content {
+    display: none !important;
+    grid-column: 1 / -1;
+    grid-row: 2;
+    width: 100%;
+    min-width: 0;
+    padding: 12px;
+    border: 1px solid rgba(255,255,255,.14);
+    border-radius: 16px;
+    background: #14283a;
+    box-shadow: 0 16px 34px rgba(0,0,0,.2);
+  }
+  .app .navbar > .nav-content.open {
+    display: grid !important;
+    gap: 12px;
+  }
+  .app .navbar .nav-links,
+  .app .navbar .nav-actions {
+    display: grid !important;
+    grid-template-columns: repeat(2,minmax(0,1fr)) !important;
+    align-items: stretch;
+    gap: 8px !important;
+    width: 100%;
+    min-width: 0;
+  }
+  .app .navbar .nav-links {
+    padding-bottom: 12px;
+    border-bottom: 1px solid rgba(255,255,255,.14);
+  }
+  .app .navbar .nav-links > :where(a,button),
+  .app .navbar .nav-actions > :where(a,button,div) {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+    min-height: 44px;
+    width: 100%;
+    padding: 9px 8px !important;
+    border: 1px solid rgba(255,255,255,.13);
+    border-radius: 11px;
+    background: rgba(255,255,255,.055);
+    color: #fff;
+    text-align: center;
+    white-space: normal;
+    line-height: 1.35;
+    font-size: 12px;
+  }
+  .app .navbar .nav-actions .language-picker {
+    grid-column: 1 / -1;
+    justify-content: flex-start;
+    padding-inline: 12px !important;
+  }
+  .app .navbar .nav-actions .language-select {
+    width: 100%;
+    min-width: 0;
+    color: #fff;
+    background: transparent;
+  }
+  .app .navbar .nav-actions .notification-menu {
+    min-width: 0;
+    width: 100%;
+  }
+  .app .navbar .nav-actions .notification-menu > button { width: 100%; }
+  .app .dashboard-nav {
+    display: grid !important;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 8px !important;
+    padding: 9px !important;
+  }
+  .app .dashboard-nav > :where(a,button) {
+    min-height: 44px;
+    padding: 9px 7px;
+    white-space: normal;
+    line-height: 1.3;
+    font-size: 12px;
+  }
+  .app .dashboard-section {
+    width: calc(100% - 24px) !important;
+    margin-block: 14px 36px;
+    padding: 16px !important;
+    border-radius: 18px;
+  }
+  .app :where(.property-grid,.featured-grid,.hotel-cards-grid,.hotels-grid) {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 10px;
+  }
+  .app :where(.property-card,.hotel-card) { border-radius: 15px !important; }
+  .app :where(.property-card .property-image,.hotel-card .property-image) {
+    aspect-ratio: 1.12 / 1 !important;
+  }
+  .app :where(.property-detail-layout) { grid-template-columns: minmax(0,1fr); }
+  .app :where(.detail-sidebar) { position: static; }
+  .app :where(.modal-card,.dialog-card) {
+    width: calc(100vw - 20px);
+    max-height: calc(100dvh - 20px);
+    margin: 10px auto;
+    border-radius: 16px !important;
+  }
+  .app .footer-social-bottom { gap: 8px; }
+}
+@media (max-width: 420px) {
+  .app .navbar .nav-links,
+  .app .navbar .nav-actions { grid-template-columns: minmax(0,1fr) !important; }
+  .app .navbar .nav-actions .language-picker { grid-column: 1; }
+  .app :where(.property-grid,.featured-grid,.hotel-cards-grid,.hotels-grid) {
+    grid-template-columns: minmax(0,1fr);
+  }
+  .app .dashboard-nav { grid-template-columns: minmax(0,1fr); }
+  .app .dashboard-stats,
+  .app .dashboard-reservations-stats,
+  .app .hotel-owner-stats { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .app .hero .hero-welcome { font-size: clamp(34px,10vw,44px); }
+}
+[dir="rtl"] .app .navbar .nav-links,
+[dir="rtl"] .app .navbar .nav-actions { direction: rtl; }
+[dir="rtl"] .app :where(.dashboard-nav,.property-form,.hotel-owner-form) { direction: rtl; }
+@media (prefers-reduced-motion: reduce) {
+  .app :where(*, *::before, *::after) {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
+  }
+}
