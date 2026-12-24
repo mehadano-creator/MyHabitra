@@ -19,6 +19,7 @@ import "./locahome-homepage-fix.css";
 import "./locahome-final-polish.css";
 import "./locahome-design-system.css";
 
+const PROPERTY_SELECT_FIELDS = "id, title, city, type, price, area, bedrooms, bathrooms, image, description, created_at, owner_id, currency, country, property_type, images, rental_period, availability_start, availability_end, check_in_time, check_out_time, availability_status, moderation_status, is_verified, amenities, updated_at, owner_archived_at, location_verified";
 const SUPPORTED_CURRENCIES = [
   "AED", "AFN", "AMD", "ARS", "AUD", "AZN", "BDT", "BGN", "BHD", "BIF",
   "BOB", "BRL", "BWP", "BYN", "CAD", "CDF", "CHF", "CLP", "CNY", "COP",
@@ -5267,7 +5268,7 @@ function App() {
         console.debug("Loading property detail for ID:", propertyRouteId);
         const { data, error } = await supabase
           .from("properties")
-          .select("*")
+          .select(PROPERTY_SELECT_FIELDS)
           .eq("id", propertyRouteId)
           .maybeSingle();
 
@@ -5283,7 +5284,9 @@ function App() {
         }
 
         console.debug("Setting detail property:", data.id);
-        setDetailProperty(data);
+        const [mappedDetail] = await attachPublicMapCoordinates(supabase, [data]);
+        if (!active) return;
+        setDetailProperty(mappedDetail);
         setDetailNotFound(false);
         setDetailError("");
       } catch (error) {
@@ -5461,7 +5464,7 @@ function App() {
         console.debug("Loading properties from Supabase");
         const { data, error } = await supabase
           .from("properties")
-          .select("*")
+          .select(PROPERTY_SELECT_FIELDS)
           .order("created_at", { ascending: false });
 
         console.debug("Properties loaded, count:", data?.length, "error:", error?.message);
@@ -7522,7 +7525,7 @@ function App() {
     try {
       const { data, error } = await supabase
         .from("properties")
-        .select("*")
+        .select(PROPERTY_SELECT_FIELDS)
         .is("owner_archived_at", null)
         .eq("currency", assistantBudgetCurrency)
         .lte("price", budget)
@@ -7563,7 +7566,7 @@ function App() {
       const safeCityPattern = city.replace(/[%_]/g, "\\$&");
       const { data, error } = await supabase
         .from("properties")
-        .select("*")
+        .select(PROPERTY_SELECT_FIELDS)
         .is("owner_archived_at", null)
         .ilike("city", safeCityPattern)
         .order("created_at", { ascending: false })
@@ -8003,11 +8006,12 @@ function App() {
         .update({ owner_archived_at: null })
         .eq("id", property.id)
         .eq("owner_id", user.id)
-        .select("*")
+        .select(PROPERTY_SELECT_FIELDS)
         .single();
       if (error) throw error;
+      const [restoredProperty] = await attachPublicMapCoordinates(supabase, [data]);
       setProperties((current) => current.map((item) =>
-        String(item.id) === String(data.id) ? data : item
+        String(item.id) === String(data.id) ? restoredProperty : item
       ));
       setLiveProperties((current) => [
         data,
@@ -8201,8 +8205,17 @@ function App() {
     setShowForm(false);
   }
 
-  function openPropertyEditor(property) {
+  async function openPropertyEditor(property) {
     clearPropertyPhotoPreviews();
+    const { data: privateCoordinates, error: coordinateError } = await supabase.rpc(
+      "get_my_property_private_coordinates",
+      { p_property_id: property.id }
+    );
+    if (coordinateError) {
+      setPropertyFormError(coordinateError.message || "Could not load your exact property location.");
+      return;
+    }
+    const exactLocation = privateCoordinates?.[0];
     setEditingPropertyId(property.id);
     setForm({
       ...emptyPropertyForm,
@@ -8224,7 +8237,10 @@ function App() {
       amenities: Array.isArray(property.amenities) ? property.amenities : [],
       description: property.description || ""
     });
-    setMapLocation({ latitude: property.latitude ?? null, longitude: property.longitude ?? null });
+    setMapLocation({
+      latitude: exactLocation?.latitude ?? null,
+      longitude: exactLocation?.longitude ?? null
+    });
     setPropertyPhotos(getPropertyImageUrls(property).map((url, index) => ({
       id: `existing-${index}-${url}`,
       url,
@@ -8509,12 +8525,13 @@ function App() {
         : supabase
           .from("properties")
           .insert([{ ...property, owner_id: user.id }]);
-      const { data, error } = await query.select().single();
+      const { data, error } = await query.select(PROPERTY_SELECT_FIELDS).single();
       if (error) throw error;
+      const savedProperty = { ...data, latitude: property.latitude, longitude: property.longitude };
 
       if (editingPropertyId !== null) {
         const updateProperty = (current) => current.map((item) =>
-          String(item.id) === String(data.id) ? data : item
+          String(item.id) === String(savedProperty.id) ? savedProperty : item
         );
         setProperties(updateProperty);
         setLiveProperties(updateProperty);
@@ -8522,8 +8539,8 @@ function App() {
           current && String(current.id) === String(data.id) ? data : current
         ));
       } else {
-        setProperties((current) => [data, ...current]);
-        setLiveProperties((current) => [data, ...current]);
+        setProperties((current) => [savedProperty, ...current]);
+        setLiveProperties((current) => [savedProperty, ...current]);
       }
 
       closePropertyForm();
