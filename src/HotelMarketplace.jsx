@@ -676,13 +676,13 @@ export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = 
           </label>
         </div>
       )}
-      {availabilityError && <p className="hotel-feedback" role="status">{lang === "ar" ? "تعذر التحقق من التوفر المباشر؛ الحجوزات النهائية كتعاود تتحقق من قاعدة البيانات." : lang === "fr" ? "Disponibilité en direct indisponible ; le stock sera revérifié au moment de la réservation." : "Live availability could not be checked; inventory is still validated when booking."}</p>}
+      {availabilityError && <p className="hotel-feedback" role="status">{t.availabilityCheckFailed || "Live availability could not be checked."}</p>}
 
       {loading && <p className="hotel-feedback">{t.loading || "Loading hotels..."}</p>}
       {!loading && loadError && <p className="hotel-feedback error" role="alert">{loadError}</p>}
       {!loading && !loadError && filteredHotels.length === 0 && (
         favoritesOnly ? (
-          <p className="hotel-feedback">{lang === "ar" ? "مازال ما عندك حتى فندق فالمفضلة." : lang === "en" ? "You have no favorite hotels yet." : "Vous n'avez pas encore d'hôtel favori."}</p>
+          <p className="hotel-feedback">{t.noFavoriteHotels || "You have no favorite hotels yet."}</p>
         ) : (
           <div className="hotel-empty-state">
             <div className="hotel-empty-icon" aria-hidden="true">⌂</div>
@@ -814,7 +814,7 @@ export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = 
                 <strong>{totalPrice.toLocaleString()} {selectedHotel.currency}</strong>
               </div>
               <small className="hotel-price-note">
-                {lang === "ar" ? "الثمن محسوب حسب الغرفة والتواريخ المختارة، دون رسوم إضافية غير محددة." : lang === "fr" ? "Calculé selon la chambre et les dates choisies, hors frais supplémentaires non indiqués." : "Calculated from the selected room and dates; excludes any additional fees not listed."}
+                {t.priceNote || "Calculated from the selected room and dates."}
               </small>
             </div>
             {isOwnHotel && <p className="hotel-feedback" role="note">{ownHotelBookingMessage}</p>}
@@ -845,7 +845,7 @@ export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = 
               onToggleFavorite={() => onToggleFavorite?.(hotel.id, "hotel")}
               lang={lang}
               t={t}
-              formatPrice={(price) => `${new Intl.NumberFormat(lang === "ar" ? "ar-MA" : lang === "fr" ? "fr-FR" : "en-US", { maximumFractionDigits: 2 }).format(Number(price) || 0)} ${hotel.currency || "MAD"}`}
+              formatPrice={(price) => `${new Intl.NumberFormat(({ ar:"ar-MA", fr:"fr-FR", en:"en-US", de:"de-DE", es:"es-ES", it:"it-IT" })[lang] || "en-US", { maximumFractionDigits: 2 }).format(Number(price) || 0)} ${hotel.currency || "MAD"}`}
             />
           ))}
         </div>
