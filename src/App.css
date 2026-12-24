@@ -15198,3 +15198,31 @@ button:disabled { cursor: not-allowed; }
 @media (min-width: 761px) {
   .mobile-menu-close { display: none !important; }
 }
+
+/* Dashboard navigation: ensure every account action remains a real tap target on touch screens. */
+@media (max-width: 760px) {
+  .app .dashboard-section .dashboard-nav {
+    position: relative !important;
+    z-index: 2 !important;
+    isolation: isolate !important;
+    pointer-events: auto !important;
+    touch-action: pan-y !important;
+  }
+
+  .app .dashboard-section .dashboard-nav > button,
+  .app .dashboard-section .dashboard-nav > a {
+    position: relative !important;
+    z-index: 1 !important;
+    min-height: 48px !important;
+    pointer-events: auto !important;
+    touch-action: manipulation !important;
+    -webkit-tap-highlight-color: rgba(49,198,160,.18);
+    cursor: pointer !important;
+  }
+
+  .app .dashboard-section .dashboard-nav > button:focus-visible,
+  .app .dashboard-section .dashboard-nav > a:focus-visible {
+    outline: 3px solid #31c6a0 !important;
+    outline-offset: 2px !important;
+  }
+}
