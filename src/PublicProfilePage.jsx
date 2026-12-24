@@ -65,7 +65,7 @@ export default function PublicProfilePage({ supabase, profileId, lang = "fr", on
 
   const isHost = (profile?.roles || []).includes("owner");
   return (
-    <main className="public-profile-page">
+    <main className="public-profile-page" lang={lang === "ar" ? "ar" : lang === "en" ? "en" : "fr"} dir={lang === "ar" ? "rtl" : "ltr"}>
       <div className="public-profile-shell">
         <button className="public-profile-back" type="button" onClick={onBack}>← {copy.back}</button>
         {loading ? <p className="public-profile-state">{copy.loading}</p> : error ? <p className="public-profile-state" role="alert">{error}</p> : profile ? (
