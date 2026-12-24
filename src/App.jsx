@@ -6831,6 +6831,7 @@ function App() {
   }
 
   function editProfile() {
+    setShowBankAccountNumbers(false);
     clearAvatarPreview();
     setAvatarFile(null);
     const normalizedProfile = normalizeProfile(profile);
@@ -6841,6 +6842,7 @@ function App() {
   }
 
   function cancelProfileEdit() {
+    setShowBankAccountNumbers(false);
     clearAvatarPreview();
     setAvatarFile(null);
     setProfileEditing(false);
@@ -6884,6 +6886,7 @@ function App() {
   }
 
   function openProfileEditor() {
+    setShowBankAccountNumbers(false);
     setProfileEditing(false);
     setMyProfileRoute(true);
     setPublicProfileId(null);
@@ -7349,6 +7352,7 @@ function App() {
       setProfile(savedProfile);
       setProfileDraft(savedProfile);
       setProfileEditing(false);
+      setShowBankAccountNumbers(false);
       clearAvatarPreview();
       setAvatarFile(null);
 
