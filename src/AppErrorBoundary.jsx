@@ -42,13 +42,14 @@ export default class AppErrorBoundary extends Component {
   render() {
     if (!this.state.hasError) return this.props.children;
 
-    const lang = document.documentElement.lang;
+    const documentLanguage = document.documentElement.lang || "fr";
+    const lang = documentLanguage.split("-")[0].toLowerCase();
     const messages = errorMessages[lang] || errorMessages.fr;
 
     return (
       <main
         className="app-error-boundary"
-        lang={lang}
+        lang={documentLanguage}
         dir={lang === "ar" ? "rtl" : "ltr"}
       >
         <section className="app-error-boundary__card" role="alert">
