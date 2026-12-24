@@ -61,3 +61,40 @@ No commission rate is active in the database. This is deliberate: LocaHome shoul
 ## Important product rule
 
 A redirect to a success page is not proof of payment. A booking must never be marked paid based only on browser navigation. The server must verify the provider's signed webhook (and reconcile provider amount, currency, booking reference and transaction state).
+
+
+## Implemented in LocaHome (2026-12-24)
+
+Two Supabase Edge Functions are now deployed:
+
+- `locahome-aslan-checkout` — JWT-protected. Reads the booking from Supabase, checks that the caller is the guest/tenant, requires an accepted booking, MAD currency, verified Aslan host payout account, an active country/type/currency commission rule, and a provider commission setting that matches the local rule. It creates a hosted Aslan checkout session with an idempotency key. It is disabled until required secrets and marketplace onboarding are configured.
+- `locahome-aslan-webhook` — public provider callback with JWT verification disabled only for the webhook route. It verifies the documented timestamped HMAC-SHA256 signature over the raw body, rejects timestamps outside the 5-minute window, stores events idempotently, and checks payment amount/currency before updating the payment ledger.
+
+Database protections added:
+- One active payment attempt per rental booking.
+- One active payment attempt per hotel booking.
+- Refund amount cannot exceed the original captured amount.
+- Payment ledger tables are RLS-enabled and inaccessible to anon/authenticated; service_role only.
+
+### Supabase Edge Function secrets to configure (never commit or paste into chat)
+
+- `ASLAN_API_SECRET`: sandbox secret key first (`sk_test_...`).
+- `ASLAN_WEBHOOK_SECRET`: signing secret from Aslan webhook configuration.
+- `ASLAN_MODE`: `test` initially; do not set `live` until formal go-live approval.
+- `ASLAN_MARKETPLACE_ENABLED`: keep `false` until Aslan confirms the rental/hotel marketplace use case and seller split onboarding in writing.
+- `ASLAN_DEFAULT_COMMISSION_BPS`: must exactly match the Aslan vendor/platform commission configured by Aslan.
+- `LOCAHOME_APP_URL`: `https://applocahome.mehadano.workers.dev`.
+- `LOCAHOME_ALLOWED_ORIGIN`: the exact production app origin.
+
+Supabase supplies `SUPABASE_URL`, `SUPABASE_ANON_KEY`, and `SUPABASE_SERVICE_ROLE_KEY` to Edge Functions. Do not expose the service role key in the browser.
+
+### Still blocked on external onboarding / business decisions
+
+- Aslan sandbox account, API secret and webhook signing secret.
+- Written confirmation that LocaHome's rental and hotel marketplace is accepted and seller KYC/payouts are available for Moroccan hosts.
+- Seller onboarding and the Aslan vendor IDs saved to `host_payment_accounts` only after provider verification.
+- Approval of the commission rate. No commission rule is active by default.
+- Confirmation of Aslan's exact event payload mapping using a real sandbox webhook.
+- Frontend payment CTA and payment-status UI wiring, after the provider sandbox flow passes.
+
+The checkout function intentionally fails closed until these gates are satisfied. No real payment can be taken with the current configuration.
