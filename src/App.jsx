@@ -10255,43 +10255,6 @@ function App() {
                   <span aria-hidden="true">⌂</span>{t.dashboard}
                 </button>
                 <div className="dashboard-sidebar-caption">{t.dashboardNavigation}</div>
-                <div className="dashboard-sidebar-footer">
-                  <span aria-hidden="true">✦</span>
-                  <strong>LocaHome</strong>
-                  <small>{t.dashboardSubtitle}</small>
-                </div>
-              </aside>
-
-              <header
-                className="dashboard-welcome"
-                style={{ "--dashboard-hero-image": `url("${dashboardHero}")` }}
-              >
-                <div className="dashboard-welcome-copy">
-                  <span className="dashboard-welcome-kicker">LocaHome · {t.dashboard}</span>
-                  <h2>{t.dashboard}</h2>
-                  <p>{t.dashboardSubtitle}</p>
-                  <button
-                    type="button"
-                    className="dashboard-welcome-cta"
-                    onClick={() => openDashboardPage(
-                      canManageListings ? "manage-listings" : "manage-bookings",
-                      canManageListings ? "properties-dashboard" : "bookings"
-                    )}
-                  >
-                    {canManageListings ? t.myListings : t.myBookings}
-                    <span aria-hidden="true">→</span>
-                  </button>
-                </div>
-                <button
-                  type="button"
-                  className="dashboard-hotel-entry"
-                  onClick={openHotelManagement}
-                >
-                  <span aria-hidden="true">▤</span>
-                  {t.addHotelRiad}
-                </button>
-              </header>
-
               <nav className="dashboard-nav" aria-label={t.dashboardNavigation}>
                 <button type="button" className="dashboard-nav-reservations" onClick={() => openDashboardPage("manage-reservations", "reservations")}>
                   <span aria-hidden="true">▣</span>
@@ -10339,7 +10302,44 @@ function App() {
                 {canManageListings && <button type="button" onClick={() => openDashboardPage("manage-settings", "host-settings")}><span aria-hidden="true">⚙</span>{t.hostSettings}</button>}
                 <button type="button" onClick={() => openDashboardPage("manage-trust", "trust-center")}><span aria-hidden="true">✓</span>{t.trustCenter}</button>
                 <button type="button" onClick={() => openDashboardPage("manage-support", "support-center")}><span aria-hidden="true">?</span>{t.supportCenterTitle}</button>
-              </nav>
+      
+                <div className="dashboard-sidebar-footer">
+                  <span aria-hidden="true">✦</span>
+                  <strong>LocaHome</strong>
+                  <small>{t.dashboardSubtitle}</small>
+                </div>
+        
+              </aside>
+
+              <header
+                className="dashboard-welcome"
+                style={{ "--dashboard-hero-image": `url("${dashboardHero}")` }}
+              >
+                <div className="dashboard-welcome-copy">
+                  <span className="dashboard-welcome-kicker">LocaHome · {t.dashboard}</span>
+                  <h2>{t.dashboard}</h2>
+                  <p>{t.dashboardSubtitle}</p>
+                  <button
+                    type="button"
+                    className="dashboard-welcome-cta"
+                    onClick={() => openDashboardPage(
+                      canManageListings ? "manage-listings" : "manage-bookings",
+                      canManageListings ? "properties-dashboard" : "bookings"
+                    )}
+                  >
+                    {canManageListings ? t.myListings : t.myBookings}
+                    <span aria-hidden="true">→</span>
+                  </button>
+                </div>
+                <button
+                  type="button"
+                  className="dashboard-hotel-entry"
+                  onClick={openHotelManagement}
+                >
+                  <span aria-hidden="true">▤</span>
+                  {t.addHotelRiad}
+                </button>
+                 </nav>
 
               <div className="dashboard-main-content">
               {appView === "manage-support" && <SupportCenter userId={userId} t={t} />}
