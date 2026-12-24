@@ -14902,3 +14902,62 @@ button:disabled { cursor: not-allowed; }
   .detail-gallery { border-radius: 16px; }
   .detail-thumbnails button { flex-basis: 64px; height: 54px; }
 }
+
+
+/* Stage 5 — account dashboards: clear navigation, readable cards and compact mobile flow. */
+.dashboard-section {
+  width: min(100% - 32px, 1440px);
+  margin: 28px auto 56px;
+  padding: clamp(16px, 2.5vw, 30px);
+  border: 1px solid #e5ece8;
+  border-radius: 24px;
+  background: #fff;
+  box-shadow: 0 12px 38px rgba(16,29,44,.055);
+}
+.dashboard-welcome {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 18px; margin-bottom: 22px;
+}
+.dashboard-welcome h2 { color: #101d2c; font-size: clamp(24px, 3vw, 34px); font-weight: 850; letter-spacing: -.035em; }
+.dashboard-welcome p { max-width: 65ch; margin-top: 7px; color: #64766e; line-height: 1.6; }
+.dashboard-nav {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 9px;
+  margin-bottom: 24px; padding: 12px;
+  border: 1px solid #e8efeb; border-radius: 17px; background: #f7faf8;
+}
+.dashboard-nav > a, .dashboard-nav > button {
+  display: inline-flex; min-height: 42px; align-items: center; justify-content: center;
+  gap: 8px; padding: 9px 13px; border: 1px solid #e2ebe6;
+  border-radius: 11px; background: #fff; color: #31483e;
+  font-size: 12px; font-weight: 700; text-align: start;
+}
+.dashboard-nav > a:hover, .dashboard-nav > button:hover {
+  border-color: #9edec8; background: #effaf5; color: #126b51;
+}
+.dashboard-nav-count {
+  display: inline-grid; min-width: 20px; height: 20px; place-items: center;
+  padding: 0 5px; border-radius: 999px; background: #dff6ed; color: #116b51;
+  font-size: 10px; font-weight: 800;
+}
+.dashboard-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.dashboard-heading h3 { color: #142b23; font-size: clamp(19px, 2vw, 24px); font-weight: 800; }
+.dashboard-stats { grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); gap: 13px; }
+.dashboard-stats > *, .dashboard-overview > *, .dashboard-list > * { min-width: 0; }
+.dashboard-item, .dashboard-property-group, .dashboard-reservations-group {
+  border: 1px solid #e7eeea; border-radius: 16px; background: #fff;
+  box-shadow: 0 5px 18px rgba(16,29,44,.035);
+}
+.dashboard-page-back { margin: 0 0 18px; min-height: 42px; }
+@media (max-width: 760px) {
+  .dashboard-section { width: calc(100% - 20px); margin: 14px auto 36px; padding: 14px; border-radius: 18px; }
+  .dashboard-welcome { align-items: stretch; flex-direction: column; }
+  .dashboard-hotel-entry { width: 100%; min-height: 46px; }
+  .dashboard-nav { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px; padding: 9px; }
+  .dashboard-nav > a, .dashboard-nav > button { width: 100%; min-width: 0; min-height: 46px; justify-content: flex-start; padding: 9px; overflow-wrap: anywhere; }
+  .dashboard-heading { align-items: flex-start; flex-direction: column; }
+  .dashboard-heading > button { width: 100%; }
+}
+@media (max-width: 380px) {
+  .dashboard-section { width: calc(100% - 14px); padding: 10px; }
+  .dashboard-nav { grid-template-columns: minmax(0,1fr); }
+}
