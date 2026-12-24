@@ -7752,7 +7752,7 @@ function App() {
       appendAssistantMessage(
         "assistant",
         matches.length
-          ? \`\${t.aiBudgetResults}\${matches.length}\`
+          ? t.aiBudgetResults + matches.length
           : t.aiNoBudgetMatches,
         { properties: matches }
       );
@@ -7923,7 +7923,7 @@ function App() {
     } else if (/budget|under|below|within|moins|inférieur|أقل|ميزاني/.test(normalizedPrompt)) {
       task = "budget";
       setAssistantBudgetCurrency(marketCurrency);
-      const cityMatch = prompt.match(/(?:\\bin\\b|\\bat\\b|\\bnear\\b|\\bà\\b|\\bdans\\b|في|بمدينة)\\s+([^,،;؛]+?)(?=\\s+(?:under|below|less than|maximum|max|moins|inférieur|أقل|تحت|بحدود|بميزانية)|[,،;؛]|$)/i);
+      const cityMatch = prompt.match(/(?:\bin\b|\bat\b|\bnear\b|\bà\b|\bdans\b|في|بمدينة)\s+([^,،;؛]+?)(?=\s+(?:under|below|less than|maximum|max|moins|inférieur|أقل|تحت|بحدود|بميزانية)|[,،;؛]|$)/i);
       setAssistantBudgetCity(cityMatch?.[1]?.trim() || "");
       const amount = prompt.match(/\d[\d\s,.]*/)?.[0];
       const parsedAmount = amount
