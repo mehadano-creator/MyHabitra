@@ -5323,37 +5323,47 @@ function App() {
       return;
     }
 
+    let mounted = true;
+    let authEventReceived = false;
+
+    // Subscribe before reading the persisted session so an auth event cannot
+    // be overwritten by a slower, stale getSession() response.
+    const { data } = supabase.auth.onAuthStateChange((event, session) => {
+      authEventReceived = true;
+      if (!mounted) return;
+      setUser(session?.user ?? null);
+      setAuthReady(true);
+      if (event === "PASSWORD_RECOVERY") {
+        setAuthMode("update-password");
+        setAuthMessage("");
+        setShowAuth(true);
+      }
+    });
+
     supabase.auth.getSession()
-      .then(({ data, error }) => {
+      .then(({ data: sessionData, error }) => {
+        if (!mounted) return;
         if (error) {
           console.error("Auth session error:", error.message);
+          if (!authEventReceived) setUser(null);
           setAuthReady(true);
           return;
         }
-        setUser(data.session?.user ?? null);
+        if (!authEventReceived) {
+          setUser(sessionData.session?.user ?? null);
+        }
         setAuthReady(true);
       })
       .catch((err) => {
+        if (!mounted) return;
         console.error("Auth session failed:", err.message ?? String(err));
+        if (!authEventReceived) setUser(null);
         setAuthReady(true);
       });
 
-    const { data } = supabase.auth.onAuthStateChange(
-      (event, session) => {
-        setUser(session?.user ?? null);
-        setAuthReady(true);
-        if (event === "PASSWORD_RECOVERY") {
-          setAuthMode("update-password");
-          setAuthMessage("");
-          setShowAuth(true);
-        }
-      }
-    );
-
     return () => {
-      if (data?.subscription) {
-        data.subscription.unsubscribe();
-      }
+      mounted = false;
+      data?.subscription?.unsubscribe();
     };
   }, []);
 
