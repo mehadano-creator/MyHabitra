@@ -216,3 +216,7 @@
 .map-empty-note { position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%); max-width: calc(100% - 30px); padding: 10px 14px; border-radius: 10px; background: rgba(255,255,255,.94); color: #52616e; font-size: 12px; text-align: center; box-shadow: 0 4px 14px rgba(0,0,0,.1); }
 .map-error { color: #9a443b; font-size: 12px; }
 @media (max-width: 600px) { .property-map-section { padding: 52px 5%; } .property-map { height: 390px; } .map-count { white-space: normal; } }
+
+.category-row { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 8px; scrollbar-width: none; }
+.category-row::-webkit-scrollbar { display: none; }
+.category-chip { flex: 0 0 auto; }
