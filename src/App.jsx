@@ -178,7 +178,7 @@ export default function App() {
       </section>
 
       <PropertyMap language={language} properties={visibleProperties} onSelect={setSelectedProperty} />
-      <HotelMarketplace user={user} onLogin={() => setAuthOpen(true)} />
+      <HotelMarketplace language={language} user={user} onLogin={() => setAuthOpen(true)} />
       <TripsMarketplace user={user} onLogin={() => setAuthOpen(true)} />
 
       <section className="host-banner" id="host"><div><span className="eyebrow">VOUS AVEZ UN ESPACE À LOUER ?</span><h2>{t.hostTitle}</h2><p>{t.hostText}</p><button onClick={()=>user?setAccountOpen(true):setAuthOpen(true)}>{t.hostButton} <span>↗</span></button></div><div className="host-art">L<span>H</span><i>+</i></div></section>
