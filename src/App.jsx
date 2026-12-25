@@ -7199,13 +7199,18 @@ function App() {
         supabase.from("profile_private_details").select("*").eq("user_id", user.id).maybeSingle(),
         supabase.from("properties").select("*").eq("owner_id", user.id),
         supabase.from("rental_bookings").select("*").eq("tenant_id", user.id),
+        supabase.from("rental_bookings").select("*, property:properties!inner(id, title, owner_id)").eq("property.owner_id", user.id),
+        supabase.from("hotel_bookings").select("*").eq("guest_id", user.id),
+        supabase.from("hotel_bookings").select("*, hotel:hotels!inner(id, name, owner_id)").eq("hotel.owner_id", user.id),
+        supabase.from("hotel_waitlist_requests").select("*, hotel:hotels!inner(id, name, owner_id)").eq("hotel.owner_id", user.id),
+        supabase.from("hotel_reviews").select("*").eq("guest_id", user.id),
         supabase.from("notifications").select("*").eq("recipient_id", user.id),
         supabase.from("user_notification_preferences").select("*").eq("user_id", user.id).maybeSingle(),
         supabase.from("messages").select("*").eq("sender_id", user.id).order("created_at", { ascending: true })
       ]);
       const failed = requests.find((result) => result.error);
       if (failed?.error) throw failed.error;
-      const [profileResult, privateResult, propertiesResult, bookingsResult, notificationsResult, preferencesResult, messagesResult] = requests;
+      const [profileResult, privateResult, propertiesResult, tenantBookingsResult, ownerBookingsResult, hotelGuestBookingsResult, hotelOwnerBookingsResult, hotelWaitlistResult, hotelReviewsResult, notificationsResult, preferencesResult, messagesResult] = requests;
       const exportPayload = {
         product: "LocaHome",
         export_type: "personal_data",
@@ -7220,7 +7225,12 @@ function App() {
         profile: profileResult.data || null,
         private_profile_details: privateResult.data || null,
         rental_listings_owned: propertiesResult.data || [],
-        rental_bookings_as_tenant: bookingsResult.data || [],
+        rental_bookings_as_tenant: tenantBookingsResult.data || [],
+        rental_bookings_as_owner: ownerBookingsResult.data || [],
+        hotel_bookings_as_guest: hotelGuestBookingsResult.data || [],
+        hotel_bookings_as_owner: hotelOwnerBookingsResult.data || [],
+        hotel_waitlist_requests_as_owner: hotelWaitlistResult.data || [],
+        hotel_reviews_authored: hotelReviewsResult.data || [],
         notifications_received: notificationsResult.data || [],
         notification_preferences: preferencesResult.data || null,
         messages_sent: messagesResult.data || []
@@ -7544,10 +7554,10 @@ function App() {
                     <span className="profile-completion-eyebrow">{isArabic ? "بياناتك وخصوصيتك" : lang === "fr" ? "VOS DONNÉES" : "YOUR DATA"}</span>
                     <h4 id="profile-data-export-title">{isArabic ? "تنزيل نسخة من بياناتك" : lang === "fr" ? "Télécharger vos données" : "Download your data"}</h4>
                     <p>{isArabic
-                      ? "حمّل نسخة JSON من معلومات حسابك وملفك الشخصي وتفاصيلك الخاصة وإعلاناتك وحجوزاتك وإشعاراتك والرسائل التي أرسلتها."
+                      ? "حمّل نسخة JSON من معلومات حسابك وملفك الشخصي وتفاصيلك الخاصة وإعلاناتك وحجوزاتك كمكتري وكمضيف، وبيانات الفنادق والتقييمات والإشعارات والرسائل التي أرسلتها."
                       : lang === "fr"
-                        ? "Téléchargez une copie JSON de votre compte, profil, informations privées, annonces, réservations, notifications et messages envoyés."
-                        : "Download a JSON copy of your account, profile, private details, listings, bookings, notifications and messages you sent."}</p>
+                        ? "Téléchargez une copie JSON de votre compte, profil, informations privées, annonces, réservations comme locataire et hôte, données hôtelières, avis, notifications et messages envoyés."
+                        : "Download a JSON copy of your account, profile, private details, listings, tenant and host bookings, hotel data, reviews, notifications and messages you sent."}</p>
                   </div>
                   <button className="secondary profile-security-action" type="button" onClick={exportMyData} disabled={dataExportLoading}>
                     {dataExportLoading
