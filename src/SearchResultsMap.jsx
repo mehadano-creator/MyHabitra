@@ -84,14 +84,29 @@ export default function SearchResultsMap({ properties = [], onSelect, onBoundsCh
     if (!map || !L) return;
     markersRef.current.forEach((marker) => marker.remove());
     markersRef.current = mapped.map((property) => {
-      const marker = L.marker([Number(property.latitude), Number(property.longitude)]).addTo(map);
       const price = formatPrice ? formatPrice(property) : property.price;
+      const markerLabel = document.createElement("span");
+      markerLabel.className = "locahome-map-price-marker";
+      markerLabel.textContent = price === null || price === undefined || price === ""
+        ? copy.stay
+        : String(price);
+      const marker = L.marker([Number(property.latitude), Number(property.longitude)], {
+        icon: L.divIcon({
+          className: "locahome-map-marker-shell",
+          html: markerLabel,
+          iconSize: [1, 1],
+          iconAnchor: [0, 0]
+        }),
+        keyboard: true,
+        title: property.title || copy.stay,
+        alt: property.title || copy.stay
+      }).addTo(map);
       const popup = document.createElement("div");
       popup.className = "listing-map-popup";
       const title = document.createElement("strong");
       title.textContent = property.title || copy.stay;
       const location = document.createElement("span");
-      location.textContent = property.city || "";
+      location.textContent = [property.city, property.country].filter(Boolean).join(", ");
       const amount = document.createElement("b");
       amount.textContent = String(price ?? "");
       const action = document.createElement("button");
