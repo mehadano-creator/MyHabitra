@@ -38,7 +38,7 @@ const COPY = {
     error: "تعذر تحميل الخريطة. تحقق من الاتصال بالإنترنت.", stay: "سكن",
     details: "عرض السكن", title: "خطط لإقامتك القادمة", subtitle: "اكتشف أماكن الإقامة المتاحة حولك",
     close: "إغلاق الخريطة", count: "إعلان بموقع محدد", explore: "استكشف الإعلانات",
-    location: "المغرب وشبه الجزيرة الإيبيرية", locate: "موقعي", legend: "أنواع الإقامات"
+    location: "المغرب وشبه الجزيرة الإيبيرية", locate: "موقعي", legend: "أنواع الإقامات", cities: "المدن المتاحة", citySelected: "إقامات متاحة في", availableListings: "إعلانات متاحة", backToMap: "العودة إلى الخريطة"
   },
   fr: {
     loading: "Chargement de la carte...", empty: "Aucune annonce avec coordonnées réelles à afficher.",
@@ -46,7 +46,7 @@ const COPY = {
     details: "Voir le logement", title: "Planifiez votre prochain séjour",
     subtitle: "Explorez les locations disponibles sur la carte", close: "Fermer la carte",
     count: "annonce(s) géolocalisée(s)", explore: "Explorer les logements",
-    location: "Maroc et péninsule Ibérique", locate: "Ma position", legend: "Types de logements"
+    location: "Maroc et péninsule Ibérique", locate: "Ma position", legend: "Types de logements", cities: "Villes disponibles", citySelected: "Locations disponibles à", availableListings: "logement(s) disponible(s)", backToMap: "Retour à la carte"
   },
   en: {
     loading: "Loading map...", empty: "No listings with real coordinates are available.",
@@ -54,7 +54,7 @@ const COPY = {
     details: "View listing", title: "Plan your next stay",
     subtitle: "Explore available rentals on the map", close: "Close map",
     count: "mapped listing(s)", explore: "Explore rentals",
-    location: "Morocco and the Iberian Peninsula", locate: "My location", legend: "Rental types"
+    location: "Morocco and the Iberian Peninsula", locate: "My location", legend: "Rental types", cities: "Available cities", citySelected: "Available rentals in", availableListings: "available listing(s)", backToMap: "Back to map"
   }
 };
 
@@ -104,6 +104,8 @@ export default function SearchResultsMap({
   const [sheetExpanded, setSheetExpanded] = useState(true);
   const [locating, setLocating] = useState(false);
   const [locationMessage, setLocationMessage] = useState("");
+  const [selectedCity, setSelectedCity] = useState("");
+  const [selectedProperty, setSelectedProperty] = useState(null);
   const copy = COPY[lang] || COPY.fr;
 
   function locateMe() {
@@ -176,6 +178,35 @@ export default function SearchResultsMap({
     };
   }, []);
 
+  const cityGroups = mapped.reduce((groups, property) => {
+    const city = String(property.city || property.location || "").trim();
+    if (!city) return groups;
+    if (!groups[city]) groups[city] = [];
+    groups[city].push(property);
+    return groups;
+  }, {});
+  const cities = Object.entries(cityGroups).sort((a, b) => b[1].length - a[1].length);
+  const cityProperties = selectedCity ? (cityGroups[selectedCity] || []) : [];
+  const selectedPhoto = selectedProperty
+    ? [selectedProperty.image, ...(Array.isArray(selectedProperty.images) ? selectedProperty.images : [])]
+        .find((candidate) => typeof candidate === "string" && /^https?:\/\//i.test(candidate))
+    : null;
+
+  function selectCity(city) {
+    setSelectedCity(city);
+    setSelectedProperty(null);
+    setSheetExpanded(true);
+    const cityItems = cityGroups[city] || [];
+    const map = mapRef.current;
+    const L = window.L;
+    if (map && L && cityItems.length) {
+      const bounds = L.latLngBounds(cityItems.map((property) => [
+        Number(property.latitude), Number(property.longitude)
+      ]));
+      map.flyToBounds(bounds.pad(0.28), { duration: 0.8, maxZoom: 13 });
+    }
+  }
+
   useEffect(() => {
     const map = mapRef.current;
     const L = window.L;
@@ -230,6 +261,9 @@ export default function SearchResultsMap({
       popup.appendChild(content);
       marker.bindPopup(popup, { closeButton: true, maxWidth: 260 });
       marker.on("click", () => {
+        setSelectedProperty(property);
+        if (property.city) setSelectedCity(String(property.city));
+        setSheetExpanded(true);
         markersRef.current.forEach((other) => {
           other.getElement()?.querySelector(".locahome-map-pin")?.classList.remove("is-selected");
         });
@@ -263,6 +297,17 @@ export default function SearchResultsMap({
         <strong>{mapped.length}</strong><span>{copy.count}</span>
       </div>
       {mapped.length === 0 && !error && <p className="locahome-map-empty">{copy.empty}</p>}
+      {cities.length > 0 && (
+        <div className="locahome-map-city-strip" aria-label={copy.cities}>
+          {cities.slice(0, 8).map(([city, items]) => (
+            <button type="button" key={city} className={`locahome-map-city-chip ${selectedCity === city ? "is-active" : ""}`} onClick={() => selectCity(city)}>
+              <span className="locahome-map-city-chip-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12Z"/><circle cx="12" cy="9" r="2.3"/></svg></span>
+              <span>{city}</span><small>{items.length}</small>
+            </button>
+          ))}
+        </div>
+      )}
+
       <div className="search-results-map locahome-map-canvas" ref={nodeRef} aria-label={copy.location}>
         {!mapReady && !error && <span className="map-loading-label">{copy.loading}</span>}
       </div>
@@ -276,12 +321,43 @@ export default function SearchResultsMap({
           aria-label={sheetExpanded ? "Réduire le panneau" : "Développer le panneau"}
         ><span /></button>
         <div className="locahome-map-sheet-content">
-          <p className="locahome-map-sheet-eyebrow">LOCAHOME · LOCATION</p>
-          <h2>{copy.title}</h2>
-          <p>{copy.subtitle}</p>
-          <button type="button" className="locahome-map-sheet-action" onClick={onClose}>
-            {copy.explore}<span aria-hidden="true"> →</span>
-          </button>
+          {selectedProperty ? (
+            <div className="locahome-map-selected-listing">
+              {selectedPhoto && <img src={selectedPhoto} alt={selectedProperty.title || copy.stay} />}
+              <div className="locahome-map-selected-copy">
+                <span className="locahome-map-sheet-eyebrow">{selectedProperty.city || copy.stay}</span>
+                <h2>{selectedProperty.title || copy.stay}</h2>
+                <p>{[selectedProperty.city, selectedProperty.country].filter(Boolean).join(", ")}</p>
+                <strong>{formatPrice ? formatPrice(selectedProperty) : selectedProperty.price || ""}</strong>
+              </div>
+              <button type="button" className="locahome-map-selected-open" onClick={() => onSelect?.(selectedProperty)} aria-label={copy.details}><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>
+            </div>
+          ) : selectedCity ? (
+            <>
+              <p className="locahome-map-sheet-eyebrow">{copy.citySelected}</p>
+              <h2>{selectedCity}</h2>
+              <p>{cityProperties.length} {copy.availableListings}</p>
+              <div className="locahome-map-city-listings">
+                {cityProperties.slice(0, 6).map((property) => {
+                  const photo = [property.image, ...(Array.isArray(property.images) ? property.images : [])].find((candidate) => typeof candidate === "string" && /^https?:\/\//i.test(candidate));
+                  return (
+                    <button type="button" className="locahome-map-listing-card" key={property.id || property.title} onClick={() => setSelectedProperty(property)}>
+                      {photo ? <img src={photo} alt="" loading="lazy" /> : <span className="locahome-map-listing-placeholder"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10h-6v-6H9v6H3V10Z"/></svg></span>}
+                      <span className="locahome-map-listing-info"><strong>{property.title || copy.stay}</strong><small>{property.city || ""}</small><b>{formatPrice ? formatPrice(property) : property.price || ""}</b></span>
+                    </button>
+                  );
+                })}
+              </div>
+              <button type="button" className="locahome-map-sheet-action" onClick={() => { setSelectedCity(""); setSelectedProperty(null); }}>{copy.backToMap}</button>
+            </>
+          ) : (
+            <>
+              <p className="locahome-map-sheet-eyebrow">LOCAHOME · LOCATION</p>
+              <h2>{copy.title}</h2>
+              <p>{copy.subtitle}</p>
+              <button type="button" className="locahome-map-sheet-action" onClick={onClose}>{copy.explore}<span aria-hidden="true"> →</span></button>
+            </>
+          )}
         </div>
       </div>
       <div className="locahome-map-attribution">© OpenStreetMap contributors</div>
