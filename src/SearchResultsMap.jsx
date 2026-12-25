@@ -149,6 +149,10 @@ export default function SearchResultsMap({
 }) {
   const nodeRef = useRef(null);
   const mapRef = useRef(null);
+  const formatPriceRef = useRef(formatPrice);
+  const onSelectRef = useRef(onSelect);
+  formatPriceRef.current = formatPrice;
+  onSelectRef.current = onSelect;
   const markersRef = useRef([]);
   const markerLayerRef = useRef(null);
   const hasInitialFitRef = useRef(false);
@@ -430,7 +434,7 @@ export default function SearchResultsMap({
     }
     const renderId = ++markerRenderRef.current;
     markersRef.current = visibleMapped.map((property) => {
-      const price = formatPrice ? formatPrice(property.price, property.currency) : property.price;
+      const price = formatPriceRef.current ? formatPriceRef.current(property.price, property.currency) : property.price;
       const marker = L.marker(
         approximatePoint(property),
         {
@@ -472,7 +476,7 @@ export default function SearchResultsMap({
       const action = document.createElement("button");
       action.type = "button";
       action.textContent = copy.details;
-      action.addEventListener("click", () => onSelect?.(property));
+      action.addEventListener("click", () => onSelectRef.current?.(property));
       content.append(title, location, amount, action);
       popup.appendChild(content);
       marker.bindPopup(popup, { closeButton: true, maxWidth: 260 });
@@ -525,7 +529,7 @@ export default function SearchResultsMap({
       map.fitBounds(bounds.pad(0.18), { maxZoom: 12 });
       hasInitialFitRef.current = true;
     }
-  }, [visibleMapped, onSelect, formatPrice, lang, mapReady, userLocation]);
+  }, [visibleMapped, lang, mapReady, userLocation]);
 
   return (
     <section className="locahome-map-experience" aria-label={copy.title}>
