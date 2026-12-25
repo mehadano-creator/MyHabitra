@@ -3,6 +3,7 @@ import { supabase } from "./supabase";
 import { compareRentalPrices } from "./marketConfig.js";
 import AuthModal from "./components/AuthModal.jsx";
 import AccountDashboard from "./components/AccountDashboard.jsx";
+import PublicProfilePage from "./PublicProfilePage.jsx";
 import PropertyDetailModal from "./components/PropertyDetailModal.jsx";
 import TripsMarketplace from "./components/TripsMarketplace.jsx";
 import HotelMarketplace from "./components/HotelMarketplace.jsx";
@@ -99,6 +100,7 @@ export default function App() {
   const [accountOpen, setAccountOpen] = useState(false);
   const [user, setUser] = useState(null);
   const [selectedProperty, setSelectedProperty] = useState(null);
+  const [publicProfileId, setPublicProfileId] = useState(() => new URLSearchParams(window.location.search).get("profile"));
   const [favoriteIds, setFavoriteIds] = useState([]);
   const [language, setLanguage] = useState(() => { try { const saved = window.localStorage.getItem("locahome_language"); return ["en","ar","de","es","it"].includes(saved) ? saved : "fr"; } catch { return "fr"; } });
   const t = languageCopy[language];
@@ -229,6 +231,8 @@ export default function App() {
       return new Date(b.created_at||0).getTime()-new Date(a.created_at||0).getTime();
     });
   }, [properties,category,query,sortBy,language]);
+
+  if (publicProfileId) return <PublicProfilePage supabase={supabase} profileId={publicProfileId} lang={language} onBack={() => { window.history.replaceState({}, "", window.location.pathname); setPublicProfileId(null); }} />;
 
   return <div className="app-shell">
     <header className="site-header">
