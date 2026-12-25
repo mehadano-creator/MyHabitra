@@ -69,6 +69,7 @@ export default function App() {
   const [loading, setLoading] = useState(true);
   const [category, setCategory] = useState("all");
   const [query, setQuery] = useState("");
+  const [sortBy, setSortBy] = useState("newest");
   const [error, setError] = useState("");
   const [authOpen, setAuthOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
@@ -129,7 +130,7 @@ export default function App() {
         .eq("availability_status", "available")
         .eq("type", "Rent")
         .order("created_at", { ascending: false })
-        .limit(12);
+        .limit(1000);
       if (!active) return;
       if (requestError) setError("Impossible de charger les annonces pour le moment.");
       else setProperties(data || []);
@@ -139,11 +140,19 @@ export default function App() {
     return () => { active = false; };
   }, []);
 
-  const visibleProperties = useMemo(() => properties.filter((item) => {
-    const matchesCategory = category === "all" || String(item.property_type || "").toLowerCase() === category.toLowerCase();
-    const haystack = [item.title, item.city, item.country].join(" ").toLowerCase();
-    return matchesCategory && haystack.includes(query.trim().toLowerCase());
-  }), [properties, category, query]);
+  const visibleProperties = useMemo(() => {
+    const needle = query.trim().toLocaleLowerCase(language === "ar" ? "ar" : language === "fr" ? "fr" : "en");
+    const filtered = properties.filter((item) => {
+      const matchesCategory = category === "all" || String(item.property_type || "").toLowerCase() === category.toLowerCase();
+      const haystack = [item.title, item.description, item.city, item.country, item.property_type, item.type].filter(Boolean).join(" ").toLocaleLowerCase(language === "ar" ? "ar" : language === "fr" ? "fr" : "en");
+      return matchesCategory && (!needle || haystack.includes(needle));
+    });
+    return [...filtered].sort((a, b) => {
+      if (sortBy === "price-asc") return Number(a.price || 0) - Number(b.price || 0);
+      if (sortBy === "price-desc") return Number(b.price || 0) - Number(a.price || 0);
+      return new Date(b.created_at || 0).getTime() - new Date(a.created_at || 0).getTime();
+    });
+  }, [properties, category, query, sortBy, language]);
 
   return <div className="app-shell">
     <header className="site-header">
@@ -177,7 +186,7 @@ export default function App() {
       <section className="explore-section" id="explore">
         <div className="section-top"><div><span className="eyebrow">EXPLOREZ SELON VOS ENVIES</span><h2>{t.exploreTitle}</h2><p>{t.exploreText}</p></div><button className="see-all" onClick={()=>{setQuery("");setCategory("all");}}>{t.seeAll} <span>↗</span></button></div>
         <div className="category-row">{categories.map(c => <button key={c.id} className={category === c.id ? "category-chip selected" : "category-chip"} onClick={() => setCategory(c.id)}><span>{c.icon}</span>{categoryTranslations[language]?.[c.id]||c.label}</button>)}</div>
-        <div className="listing-heading"><h3>{t.listings}</h3><span>{loading ? "Chargement…" : visibleProperties.length + " annonces"}</span></div>
+        <div className="listing-heading"><h3>{t.listings}</h3><div className="listing-tools"><span>{loading ? "Chargement…" : visibleProperties.length + " annonces"}</span><label className="sort-control"><span>{language === "ar" ? "ترتيب" : language === "en" ? "Sort" : "Trier"}</span><select value={sortBy} onChange={event => setSortBy(event.target.value)} aria-label={language === "ar" ? "ترتيب النتائج" : language === "en" ? "Sort results" : "Trier les résultats"}><option value="newest">{language === "ar" ? "الأحدث" : language === "en" ? "Newest" : "Plus récentes"}</option><option value="price-asc">{language === "ar" ? "الأقل سعراً" : language === "en" ? "Lowest price" : "Prix croissant"}</option><option value="price-desc">{language === "ar" ? "الأعلى سعراً" : language === "en" ? "Highest price" : "Prix décroissant"}</option></select></label></div></div>
         {error && <div className="notice">{error}</div>}
         {!loading && !error && visibleProperties.length === 0 && <div className="empty-state"><span>⌂</span><h3>{t.emptyTitle}</h3><p>{t.emptyText}</p><button onClick={() => { setQuery(""); setCategory("all"); }}>{t.reset}</button></div>}
         <div className="listings-map-layout">
