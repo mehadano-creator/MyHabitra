@@ -27,7 +27,7 @@ export default function PropertyDetailModal({ property, user, onClose, onLogin, 
   const [notice, setNotice] = useState("");
   const units = useMemo(() => countUnits(checkIn, checkOut, property.rental_period), [checkIn, checkOut, property.rental_period]);
   const total = units * Number(property.price || 0);
-  const image = property.image || property.images?.[0];
+  const images = property.images?.length ? property.images : property.image ? [property.image] : [];
   const currency = property.currency || "MAD";
 
   async function requestBooking(event) {
@@ -50,7 +50,7 @@ export default function PropertyDetailModal({ property, user, onClose, onLogin, 
   return <div className="detail-overlay" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
     <section className="detail-panel" role="dialog" aria-modal="true" aria-labelledby="detail-title">
       <button className="modal-close detail-close" onClick={onClose} aria-label="Fermer">×</button>
-      {image ? <img className="detail-cover" src={image} alt={property.title} /> : <div className="detail-cover detail-empty">LocaHome</div>}
+      {images.length ? <div className="detail-gallery">{images.slice(0,5).map((url,index)=><img key={url+index} className={index===0?"detail-cover":"detail-gallery-thumb"} src={url} alt={property.title+" "+(index+1)} />)}</div> : <div className="detail-cover detail-empty">LocaHome</div>}
       <div className="detail-content">
         <span className="eyebrow">{property.property_type || "Location"} · {property.city || "Maroc"}</span>
         <h2 id="detail-title">{property.title}</h2>
