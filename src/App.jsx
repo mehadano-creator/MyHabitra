@@ -11451,14 +11451,14 @@ function App() {
             }, 160);
           }}>{t.supportCenterTitle}</button> : <p className="support-login-note">{t.supportLoginNote}</p>}
           <div className="support-contact-grid">
-            <a className="support-contact-card support-phone-card" href="tel:+212663861353">
+            <a className="support-contact-card support-phone-card" href="tel:+212773237753">
               <span className="support-contact-icon" aria-hidden="true">☎</span>
-              <span className="support-contact-copy"><small>{t.supportPhone}</small><strong dir="ltr">0663861353</strong></span>
+              <span className="support-contact-copy"><small>{t.supportPhone}</small><strong dir="ltr">0773237753</strong></span>
               <span className="support-contact-arrow" aria-hidden="true">↗</span>
             </a>
-            <a className="support-contact-card support-email-card" href="mailto:mehadano@gmail.com">
+            <a className="support-contact-card support-email-card" href="mailto:locahome.app@gmail.com">
               <span className="support-contact-icon" aria-hidden="true">✉</span>
-              <span className="support-contact-copy"><small>{t.supportEmail}</small><strong dir="ltr">mehadano@gmail.com</strong></span>
+              <span className="support-contact-copy"><small>{t.supportEmail}</small><strong dir="ltr">locahome.app@gmail.com</strong></span>
               <span className="support-contact-arrow" aria-hidden="true">↗</span>
             </a>
           </div>
@@ -12793,7 +12793,7 @@ function App() {
 
       <a
         className="locahome-whatsapp-float"
-        href="https://wa.me/212723223495"
+        href="https://wa.me/212773237753"
         target="_blank"
         rel="noopener noreferrer"
         aria-label="Contacter LocaHome sur WhatsApp"
@@ -12846,8 +12846,8 @@ function App() {
           <h2>{t.footerContact}</h2>
           <p>{t.footerContactDesc}</p>
           <a href="#support">{t.supportNav} <span aria-hidden="true">→</span></a>
-          <a href="https://wa.me/212723223495" target="_blank" rel="noopener noreferrer" dir="ltr" aria-label="Contacter LocaHome sur WhatsApp">WhatsApp · +212 723 223 495</a>
-          <a href="tel:+212663861353" dir="ltr">0663861353</a>
+          <a href="https://wa.me/212773237753" target="_blank" rel="noopener noreferrer" dir="ltr" aria-label="Contacter LocaHome sur WhatsApp">WhatsApp · +212 773 237 753</a>
+          <a href="tel:+212773237753" dir="ltr">0773237753</a>
           <a href="mailto:locahome.app@gmail.com" dir="ltr">locahome.app@gmail.com</a>
         </div>
         <div className="footer-column footer-legal">
