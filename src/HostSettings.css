@@ -27,3 +27,14 @@
 .host-payouts-note { margin:0; padding-top:12px; border-top:1px solid #e8efec; color:#64748b; font-size:12px; line-height:1.65; }
 [dir="rtl"] .host-payouts-card { text-align:right; }
 @media (max-width:600px) { .host-payouts-card { padding:17px; border-radius:15px; } }
+
+
+.host-bank-card { display:grid; gap:16px; margin:18px 0 24px; padding:20px; border:1px solid #dce8e4; border-radius:16px; background:#fff; box-shadow:0 10px 28px #101d2c0a; }
+.host-bank-heading h4 { margin:0 0 5px; color:#101d2c; font-size:17px; }
+.host-bank-heading p { margin:0; color:#64748b; font-size:12px; line-height:1.6; }
+.host-bank-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:13px; }
+.host-bank-grid label { display:grid; gap:7px; color:#435161; font-size:13px; font-weight:700; }
+.host-bank-grid input,.host-bank-grid select { width:100%; min-height:44px; padding:9px 12px; border:1px solid #dce6e2; border-radius:9px; background:#fbfdfc; color:#101d2c; font:inherit; }
+.host-bank-rib { grid-column:1/-1; }
+[dir="rtl"] .host-bank-card { text-align:right; }
+@media(max-width:600px){.host-bank-card{padding:16px}.host-bank-grid{grid-template-columns:1fr}.host-bank-rib{grid-column:auto}}
