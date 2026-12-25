@@ -152,7 +152,8 @@ export default function App() {
       document.getElementById("locahome-rental-schema")?.remove();
       return;
     }
-    const rentalUrl = base + "?rental=" + encodeURIComponent(selectedProperty.id);\n    window.history.replaceState({}, "", rentalUrl);
+    const rentalUrl = base + "?rental=" + encodeURIComponent(selectedProperty.id);
+    window.history.replaceState({}, "", rentalUrl);
     const place = [selectedProperty.city,selectedProperty.country].filter(Boolean).join(", ");
     const title = selectedProperty.title + (place ? " — " + place : "") + " | LocaHome";
     const summary = (selectedProperty.description || "Rental accommodation on LocaHome.").replace(/\s+/g," ").slice(0,280);
