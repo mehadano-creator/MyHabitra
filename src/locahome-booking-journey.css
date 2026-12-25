@@ -307,3 +307,44 @@
   .app .lh-owner-finance-heading { flex-direction: column; }
   .app .lh-owner-finance-note { text-align: start; }
 }
+
+
+/* Dedicated tenant workspace navigation and responsive dashboard layout */
+.app .dashboard-nav-tenant {
+  gap: 7px;
+}
+.app .dashboard-nav-tenant button {
+  min-height: 46px;
+  border-radius: 12px;
+  padding: 10px 13px;
+  text-align: start;
+}
+.app .dashboard-nav-tenant button:hover,
+.app .dashboard-nav-tenant button:focus-visible {
+  background: #eef8f4;
+  color: #146d55;
+}
+.app .dashboard-tenant-quick-actions {
+  grid-template-columns: repeat(3,minmax(0,1fr));
+}
+.app .dashboard-tenant-quick-actions > button {
+  min-height: 88px;
+  border: 1px solid #e7eeea;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 7px 22px rgba(16,29,44,.045);
+}
+.app .dashboard-tenant-quick-actions > button:hover {
+  border-color: #bfe8d8;
+  box-shadow: 0 12px 26px rgba(16,29,44,.075);
+  transform: translateY(-2px);
+}
+@media (max-width: 900px) {
+  .app .dashboard-tenant-quick-actions { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media (max-width: 600px) {
+  .app .dashboard-nav-tenant { gap: 5px; }
+  .app .dashboard-nav-tenant button { min-height: 43px; padding: 9px 11px; }
+  .app .dashboard-tenant-quick-actions { grid-template-columns: 1fr; gap: 10px; }
+  .app .dashboard-tenant-quick-actions > button { min-height: 72px; }
+}
