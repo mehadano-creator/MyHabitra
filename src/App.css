@@ -16667,3 +16667,74 @@ button:disabled { cursor: not-allowed; }
   .app .dashboard-bookings-page .rental-booking-details { gap: 7px; }
 }
 [dir="rtl"] .app .dashboard-bookings-page .rental-booking-details { text-align: start; }
+
+
+/* Mobile profile repair: prevent security copy from collapsing into a narrow column. */
+@media (max-width: 760px) {
+  .app .dashboard-profile-section,
+  .app .dashboard-profile-section > *,
+  .app .dashboard-profile-section .profile-account-security,
+  .app .dashboard-profile-section .profile-account-security-copy,
+  .app .dashboard-profile-section .profile-privacy-card,
+  .app .dashboard-profile-section .profile-privacy-copy {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+  }
+
+  .app .dashboard-profile-section .profile-account-security {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    justify-content: flex-start !important;
+    gap: 14px !important;
+    padding: 16px !important;
+  }
+
+  .app .dashboard-profile-section .profile-account-security-copy {
+    display: block !important;
+    flex: 0 0 auto !important;
+  }
+
+  .app .dashboard-profile-section .profile-account-security-copy > * {
+    max-width: 100% !important;
+    white-space: normal !important;
+    word-break: normal !important;
+    overflow-wrap: anywhere !important;
+  }
+
+  .app .dashboard-profile-section .profile-account-meta {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    width: 100% !important;
+    gap: 10px !important;
+  }
+
+  .app .dashboard-profile-section .profile-account-meta > p,
+  .app .dashboard-profile-section .profile-account-meta > p > span,
+  .app .dashboard-profile-section .profile-account-meta > p > strong {
+    display: block !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    white-space: normal !important;
+    word-break: normal !important;
+    overflow-wrap: anywhere !important;
+  }
+
+  .app .dashboard-profile-section .profile-security-actions {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    gap: 9px !important;
+  }
+
+  .app .dashboard-profile-section .profile-security-actions > button,
+  .app .dashboard-profile-section .profile-privacy-card > button {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    white-space: normal !important;
+  }
+}
