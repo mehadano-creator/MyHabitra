@@ -19,7 +19,7 @@ test("rental reports use the protected server-side report submission RPC",()=>{
 });
 
 test("rental detail URLs load directly and publish listing-specific SEO metadata",()=>{
- assert.match(app,/new URLSearchParams\(window\.location\.search\)\.get\("rental"\)/);
+ assert.match(app,/new URLSearchParams\(window\.location\.search\)\.get\("rental"\)/);\n assert.match(app,/eq\("availability_status","available"\)/);\n assert.match(app,/is\("owner_archived_at",null\)/);
  assert.match(app,/locahome-rental-schema/);
  assert.match(app,/rel="canonical"/);
  assert.ok(app.includes('href={"/?rental="+'));
