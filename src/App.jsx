@@ -20,10 +20,11 @@ function money(value, currency = "MAD") {
   return new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 0 }).format(Number(value || 0)) + " " + currency;
 }
 
-function PropertyCard({ property, onOpen }) {
+function PropertyCard({ property, onOpen, isFavorite, onToggleFavorite }) {
   const image = property.image || property.images?.[0];
-  return <article className="property-card" role="button" tabIndex={0} onClick={onOpen} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") onOpen(); }}>
-    <div className="property-photo">
+  return <article className="property-card">
+    <div className="property-photo" onClick={onOpen} role="button" tabIndex={0} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") onOpen(); }}>
+      <button className={isFavorite?"favorite-button active":"favorite-button"} aria-label={isFavorite?"Retirer des favoris":"Ajouter aux favoris"} onClick={(event)=>{event.stopPropagation();onToggleFavorite();}}>{isFavorite?"♥":"♡"}</button>
       {image ? <img src={image} alt={property.title || "Logement à louer"} loading="lazy" /> : <div className="photo-placeholder">LocaHome</div>}
 
       {property.is_verified && <span className="verified-tag">✓ Vérifié</span>}
@@ -33,6 +34,7 @@ function PropertyCard({ property, onOpen }) {
       <p>{[property.city, property.country].filter(Boolean).join(", ") || "Emplacement à confirmer"}</p>
       <p className="property-meta">{property.bedrooms ? property.bedrooms + " chambres · " : ""}{property.area ? property.area + " m²" : "Détails disponibles"}</p>
       <strong>{money(property.price, property.currency)} <small>/ {property.rental_period || "mois"}</small></strong>
+      <button className="property-open-button" onClick={onOpen}>Découvrir le logement</button>
     </div>
   </article>;
 }
@@ -47,6 +49,7 @@ export default function App() {
   const [accountOpen, setAccountOpen] = useState(false);
   const [user, setUser] = useState(null);
   const [selectedProperty, setSelectedProperty] = useState(null);
+  const [favoriteIds, setFavoriteIds] = useState([]);
 
   useEffect(() => {
     if (!supabase) return;
@@ -54,6 +57,27 @@ export default function App() {
     const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => setUser(session?.user || null));
     return () => listener.subscription.unsubscribe();
   }, []);
+
+  useEffect(() => {
+    let active = true;
+    if (!user || !supabase) { setFavoriteIds([]); return () => { active = false; }; }
+    supabase.from("user_favorites").select("entity_id").eq("user_id", user.id).eq("entity_type", "property")
+      .then(({ data }) => { if (active) setFavoriteIds((data || []).map(item => String(item.entity_id))); });
+    return () => { active = false; };
+  }, [user?.id]);
+
+  async function toggleFavorite(property) {
+    if (!user) { setAuthOpen(true); return; }
+    const id = String(property.id);
+    const exists = favoriteIds.includes(id);
+    if (exists) {
+      const { error: removeError } = await supabase.from("user_favorites").delete().eq("user_id", user.id).eq("entity_type", "property").eq("entity_id", id);
+      if (!removeError) setFavoriteIds(old => old.filter(value => value !== id));
+    } else {
+      const { error: addError } = await supabase.from("user_favorites").insert({ user_id: user.id, entity_type: "property", entity_id: id });
+      if (!addError) setFavoriteIds(old => [...old, id]);
+    }
+  }
 
   useEffect(() => {
     let active = true;
@@ -123,7 +147,7 @@ export default function App() {
         {error && <div className="notice">{error}</div>}
         {!loading && !error && visibleProperties.length === 0 && <div className="empty-state"><span>⌂</span><h3>Aucune annonce pour cette recherche</h3><p>Essayez une autre destination ou une autre catégorie.</p><button onClick={() => { setQuery(""); setCategory("all"); }}>Réinitialiser la recherche</button></div>}
         {loading && <div className="loading-grid">{[1,2,3,4].map(n => <div className="skeleton" key={n} />)}</div>}
-        <div className="property-grid">{visibleProperties.map(item => <PropertyCard key={item.id} property={item} onOpen={() => setSelectedProperty(item)} />)}</div>
+        <div className="property-grid">{visibleProperties.map(item => <PropertyCard key={item.id} property={item} onOpen={() => setSelectedProperty(item)} isFavorite={favoriteIds.includes(String(item.id))} onToggleFavorite={() => toggleFavorite(item)} />)}</div>
       </section>
 
       <HotelMarketplace user={user} onLogin={() => setAuthOpen(true)} />
