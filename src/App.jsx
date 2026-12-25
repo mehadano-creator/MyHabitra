@@ -7078,6 +7078,8 @@ function App() {
     const profileCompletionItems = [
       { key: "name", done: Boolean(profile?.full_name?.trim()), label: isArabic ? "الاسم الكامل" : lang === "fr" ? "Nom complet" : "Full name" },
       { key: "phone", done: Boolean(profile?.phone?.trim()), label: isArabic ? "رقم الهاتف" : lang === "fr" ? "Téléphone" : "Phone number" },
+      { key: "phoneVerified", done: Boolean(user.phone_confirmed_at), label: isArabic ? "تأكيد رقم الهاتف" : lang === "fr" ? "Téléphone vérifié" : "Verified phone" },
+      { key: "identity", done: Boolean(profile?.identity_verified_at), label: isArabic ? "تأكيد الهوية" : lang === "fr" ? "Identité vérifiée" : "Identity verified" },
       { key: "country", done: Boolean(profile?.country?.trim()), label: isArabic ? "البلد" : lang === "fr" ? "Pays" : "Country" },
       { key: "city", done: Boolean(profile?.city?.trim()), label: isArabic ? "المدينة" : lang === "fr" ? "Ville" : "City" },
       { key: "avatar", done: Boolean(profile?.avatar_url?.trim()), label: isArabic ? "الصورة الشخصية" : lang === "fr" ? "Photo de profil" : "Profile photo" },
