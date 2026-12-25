@@ -7131,7 +7131,7 @@ function App() {
         "I request permanent deletion of my LocaHome account and associated personal data.",
         "Please review active and historical bookings, listings, payments, refunds, verification records and legal retention requirements before processing.",
         "I understand this is a request for review and my account remains active until the request is approved and processed."
-      ].join("\\n");
+      ].join("\n");
       const { data, error } = await supabase.rpc("submit_support_ticket", {
         p_category: "account",
         p_subject: subject,
