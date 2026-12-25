@@ -17237,6 +17237,55 @@ button:disabled { cursor: not-allowed; }
   box-shadow: 0 5px 16px rgba(16,29,44,.32);
   transform: translate(-50%, -55%) scale(1.04);
 }
+.locahome-map-price-marker {
+  min-height: 36px;
+  max-width: 168px;
+  padding: 8px 13px;
+  border: 1px solid rgba(16,29,44,.12);
+  border-radius: 22px;
+  background: #fff;
+  box-shadow: 0 3px 12px rgba(16,29,44,.18);
+  color: #101d2c;
+  font-size: 12px;
+  font-weight: 800;
+}
+.locahome-map-price-marker:hover,
+.locahome-map-price-marker.is-selected {
+  background: #101d2c;
+  color: #fff;
+  border-color: #fff;
+  box-shadow: 0 5px 16px rgba(16,29,44,.28);
+  transform: translate(-50%, -55%) scale(1.05);
+}
+.search-results-map-wrap {
+  padding: 8px;
+  border: 1px solid #e7ecea;
+  border-radius: 20px;
+  box-shadow: 0 12px 32px rgba(16,29,44,.08);
+}
+.search-results-map {
+  height: clamp(420px, 62vh, 680px);
+  border-radius: 15px;
+  background: #edf3f1;
+}
+.search-results-map .leaflet-control-zoom {
+  border: 0;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 3px 14px rgba(16,29,44,.16);
+}
+.search-results-map .leaflet-control-zoom a {
+  width: 38px;
+  height: 38px;
+  line-height: 38px;
+  color: #101d2c;
+}
+@media (max-width: 640px) {
+  .search-results-map-wrap { padding: 5px; border-radius: 16px; }
+  .search-results-map { height: min(68vh, 560px); min-height: 390px; border-radius: 12px; }
+  .locahome-map-price-marker { min-height: 34px; padding: 7px 11px; font-size: 11px; }
+}
+
 .leaflet-marker-icon:focus .locahome-map-price-marker {
   outline: 3px solid rgba(49,198,160,.45);
   outline-offset: 2px;
