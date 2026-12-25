@@ -299,3 +299,14 @@ html[dir="rtl"] .header-actions { direction: rtl; }
 .lh-map-empty{position:absolute;z-index:420;left:50%;bottom:18px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);padding:11px 15px;border:1px solid #e4ebe7;border-radius:12px;background:rgba(255,255,255,.96);color:#53636a;font-size:11px;text-align:center;box-shadow:0 4px 16px #101d2c18;pointer-events:none}
 @media(max-width:1050px){.lh-map-shell{height:460px}}
 @media(max-width:700px){.lh-map-heading{display:block}.lh-map-heading .map-count{display:inline-block;margin-top:12px}.lh-map-shell{height:420px;min-height:360px;border-radius:17px}.lh-map-hint{top:12px;font-size:9px;padding:8px 10px}.lh-map-reset{top:auto;right:12px;bottom:12px;padding:9px 11px}.lh-map-cities button{padding:8px 12px}}
+
+
+/* Trust, safety and listing-report controls */
+.detail-report{margin:14px 0;padding:12px 14px;border:1px solid #e1e7ed;border-radius:12px;background:#f8fafb}
+.detail-report>button{border:0;background:transparent;color:#8b3440;text-decoration:underline;text-underline-offset:3px;font:inherit;cursor:pointer;padding:4px 0}
+.detail-report form{display:grid;gap:10px;margin-top:10px}
+.detail-report label{display:grid;gap:6px;font-size:.92rem;font-weight:600}
+.detail-report select,.detail-report textarea{width:100%;border:1px solid #d7e0e8;border-radius:9px;padding:10px;background:#fff;color:#182334;font:inherit}
+.detail-report textarea{min-height:90px;resize:vertical}
+.detail-report form button{justify-self:start;border:0;border-radius:9px;padding:10px 14px;background:#101d2c;color:#fff;font:inherit;cursor:pointer}
+.detail-report form button:disabled{opacity:.55;cursor:not-allowed}
