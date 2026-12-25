@@ -46,7 +46,8 @@ export default function HostSettings({ supabase, user, lang = "fr" }) {
       payoutsTitle:"Bank details",
       accountHolder:"Account holder name",
       bankName:"Bank name",
-      rib:"RIB / IBAN",
+      rib:"RIB (24 chiffres)",
+      iban:"IBAN",
       swift:"SWIFT / BIC (optional)",
       country:"Account country",
       currency:"Currency",
@@ -72,7 +73,8 @@ export default function HostSettings({ supabase, user, lang = "fr" }) {
       payoutsTitle:"Coordonnées bancaires",
       accountHolder:"Nom du titulaire du compte",
       bankName:"Nom de la banque",
-      rib:"RIB / IBAN",
+      rib:"RIB (24 digits)",
+      iban:"IBAN",
       swift:"SWIFT / BIC (facultatif)",
       country:"Pays du compte",
       currency:"Devise",
@@ -137,7 +139,7 @@ export default function HostSettings({ supabase, user, lang = "fr" }) {
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
-  const [bankDetails, setBankDetails] = useState({ account_holder:"", bank_name:"", rib:"", swift_bic:"", country_code:"MA", currency:"MAD" });
+  const [bankDetails, setBankDetails] = useState({ bank_account_holder:"", bank_name:"", bank_country:"Maroc", bank_rib:"", bank_iban:"", bank_swift:"" });
   const [bankLoading, setBankLoading] = useState(true);
   const [bankSaving, setBankSaving] = useState(false);
   const [bankNotice, setBankNotice] = useState("");
@@ -163,8 +165,8 @@ export default function HostSettings({ supabase, user, lang = "fr" }) {
     async function loadBankDetails() {
       if (!supabase || !user?.id) { setBankLoading(false); return; }
       const { data, error: queryError } = await supabase
-        .from("host_bank_details")
-        .select("account_holder,bank_name,rib,swift_bic,country_code,currency")
+        .from("profile_private_details")
+        .select("bank_account_holder,bank_name,bank_country,bank_rib,bank_iban,bank_swift")
         .eq("user_id", user.id)
         .maybeSingle();
       if (!active) return;
@@ -182,8 +184,29 @@ export default function HostSettings({ supabase, user, lang = "fr" }) {
     setBankError("");
     if (!supabase || !user?.id) return;
     setBankSaving(true);
-    const payload = { user_id:user.id, ...bankDetails, updated_at:new Date().toISOString() };
-    const { error: saveError } = await supabase.from("host_bank_details").upsert(payload, { onConflict:"user_id" });
+    const normalizedRib = bankDetails.bank_rib.replace(/\s/g, "");
+    const normalizedIban = bankDetails.bank_iban.replace(/\s/g, "").toUpperCase();
+    if (!normalizedRib && !normalizedIban) {
+      setBankError(words.bankSaveError + (lang === "ar" ? "أدخل RIB أو IBAN." : lang === "en" ? "Enter a RIB or IBAN." : "Saisissez un RIB ou un IBAN."));
+      setBankSaving(false);
+      return;
+    }
+    if (normalizedRib && !/^\d{24}$/.test(normalizedRib)) {
+      setBankError(words.bankSaveError + (lang === "ar" ? "RIB يجب أن يتكون من 24 رقماً." : lang === "en" ? "RIB must contain exactly 24 digits." : "Le RIB doit contenir exactement 24 chiffres."));
+      setBankSaving(false);
+      return;
+    }
+    const payload = {
+      user_id:user.id,
+      bank_account_holder:bankDetails.bank_account_holder.trim(),
+      bank_name:bankDetails.bank_name.trim(),
+      bank_country:bankDetails.bank_country,
+      bank_rib:normalizedRib || null,
+      bank_iban:normalizedIban || null,
+      bank_swift:bankDetails.bank_swift.trim().toUpperCase() || null,
+      updated_at:new Date().toISOString()
+    };
+    const { error: saveError } = await supabase.from("profile_private_details").upsert(payload, { onConflict:"user_id" });
     if (saveError) setBankError(words.bankSaveError + saveError.message);
     else setBankNotice(words.bankSaved);
     setBankSaving(false);
@@ -222,12 +245,12 @@ export default function HostSettings({ supabase, user, lang = "fr" }) {
         </div>
         {bankLoading ? <p>{words.loading}</p> : (
           <div className="host-bank-grid">
-            <label>{words.accountHolder}<input autoComplete="name" value={bankDetails.account_holder} onChange={(e) => setBankDetails((v) => ({ ...v, account_holder:e.target.value }))} required /></label>
+            <label>{words.accountHolder}<input autoComplete="name" value={bankDetails.bank_account_holder} onChange={(e) => setBankDetails((v) => ({ ...v, bank_account_holder:e.target.value }))} required /></label>
             <label>{words.bankName}<input value={bankDetails.bank_name} onChange={(e) => setBankDetails((v) => ({ ...v, bank_name:e.target.value }))} required /></label>
-            <label className="host-bank-rib">{words.rib}<input autoComplete="off" value={bankDetails.rib} onChange={(e) => setBankDetails((v) => ({ ...v, rib:e.target.value.replace(/\s/g, "").toUpperCase() }))} required /></label>
-            <label>{words.swift}<input autoComplete="off" value={bankDetails.swift_bic} onChange={(e) => setBankDetails((v) => ({ ...v, swift_bic:e.target.value.toUpperCase() }))} /></label>
-            <label>{words.country}<select value={bankDetails.country_code} onChange={(e) => setBankDetails((v) => ({ ...v, country_code:e.target.value, currency:e.target.value === "MA" ? "MAD" : v.currency }))}><option value="MA">Maroc</option><option value="FR">France</option><option value="ES">Espagne</option><option value="BE">Belgique</option><option value="OT">Autre</option></select></label>
-            <label>{words.currency}<select value={bankDetails.currency} onChange={(e) => setBankDetails((v) => ({ ...v, currency:e.target.value }))}><option value="MAD">MAD</option><option value="EUR">EUR</option><option value="USD">USD</option></select></label>
+            <label>{words.rib}<input inputMode="numeric" autoComplete="off" maxLength={24} value={bankDetails.bank_rib} onChange={(e) => setBankDetails((v) => ({ ...v, bank_rib:e.target.value.replace(/\D/g, "").slice(0,24) }))} /></label>
+            <label>{words.iban}<input autoComplete="off" value={bankDetails.bank_iban} onChange={(e) => setBankDetails((v) => ({ ...v, bank_iban:e.target.value.toUpperCase() }))} /></label>
+            <label>{words.swift}<input autoComplete="off" value={bankDetails.bank_swift} onChange={(e) => setBankDetails((v) => ({ ...v, bank_swift:e.target.value.toUpperCase() }))} /></label>
+            <label>{words.country}<select value={bankDetails.bank_country} onChange={(e) => setBankDetails((v) => ({ ...v, bank_country:e.target.value }))}><option value="Maroc">Maroc</option><option value="France">France</option><option value="Espagne">Espagne</option><option value="Belgique">Belgique</option><option value="Autre">Autre</option></select></label>
           </div>
         )}
         {bankError && <p className="host-settings-error" role="alert">{bankError}</p>}
