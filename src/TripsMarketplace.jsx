@@ -71,7 +71,8 @@ const emptyForm = {
   title: "", destination: "", country: "Morocco", category: "Nature",
   description: "", itinerary: "", start_date: "", end_date: "",
   duration_hours: "4", price: "", currency: "MAD", capacity: "10",
-  meeting_point: "", cover_image: ""
+  meeting_point: "", cover_image: "", departure_city: "", transport_type: "", accommodation_type: "",
+  package_details: { included_services: "", meals: "", luggage_info: "" }
 };
 
 function formatDate(value, locale) {
@@ -105,7 +106,7 @@ export default function TripsMarketplace({ supabase, user, lang = "fr", onRequir
     setLoading(true);
     setError("");
     const { data, error: loadError } = await supabase.from("trips")
-      .select("id, organizer_id, title, destination, country, category, description, itinerary, start_date, end_date, duration_hours, price, currency, capacity, booked_spots, meeting_point, cover_image, status, created_at")
+      .select("id, organizer_id, title, destination, country, category, description, itinerary, start_date, end_date, duration_hours, price, currency, capacity, booked_spots, meeting_point, cover_image, status, created_at, departure_city, transport_type, accommodation_type, package_details")
       .eq("status", "published").order("start_date", { ascending: true });
     if (loadError) setError(loadError.message);
     else setTrips(data || []);
@@ -164,7 +165,11 @@ export default function TripsMarketplace({ supabase, user, lang = "fr", onRequir
     const payload = {
       ...form, title: form.title.trim(), destination: form.destination.trim(),
       price: Number(form.price), duration_hours: Number(form.duration_hours),
-      capacity: Number(form.capacity), booked_spots: 0, organizer_id: user.id, status: "published"
+      capacity: Number(form.capacity), booked_spots: 0, organizer_id: user.id, status: "published",
+      departure_city: form.departure_city.trim() || null,
+      transport_type: form.transport_type || null,
+      accommodation_type: form.accommodation_type || null,
+      package_details: { included_services: String(form.package_details.included_services || "").trim(), meals: String(form.package_details.meals || "").trim(), luggage_info: String(form.package_details.luggage_info || "").trim() }
     };
     const { error: insertError } = await supabase.from("trips").insert(payload);
     if (insertError) { setError(insertError.message || t.publishFailed); return; }
@@ -257,6 +262,12 @@ export default function TripsMarketplace({ supabase, user, lang = "fr", onRequir
             {field("duration_hours",t.duration,"number")}{field("price",t.price,"number",true)}
             <label className="trips-field"><span>{t.currency}</span><select value={form.currency} onChange={(e)=>setForm({...form,currency:e.target.value})}>{["MAD","EUR","USD","GBP"].map(v=><option key={v}>{v}</option>)}</select></label>
             {field("capacity",t.capacity,"number",true)}{field("meeting_point",t.meeting)}
+            {field("departure_city",lang === "ar" ? "مدينة الانطلاق" : lang === "en" ? "Departure city" : "Ville de départ")}
+            <label className="trips-field"><span>Transport</span><select value={form.transport_type} onChange={(e) => setForm({...form, transport_type:e.target.value})}><option value="">—</option>{[["bus","Bus / Autocar"],["plane","Avion / Plane"],["train","Train"],["minibus","Minibus"],["car","Voiture / Car"],["other","Autre / Other"]].map(([v,label])=><option key={v} value={v}>{label}</option>)}</select></label>
+            <label className="trips-field"><span>{lang === "ar" ? "الإقامة" : lang === "en" ? "Accommodation" : "Hébergement"}</span><select value={form.accommodation_type} onChange={(e) => setForm({...form, accommodation_type:e.target.value})}><option value="">—</option>{[["hotel","Hotel"],["apartment","Apartment"],["camping","Camping"],["none","No accommodation"],["other","Other"]].map(([v,label])=><option key={v} value={v}>{label}</option>)}</select></label>
+            <label className="trips-field trips-field-wide"><span>{lang === "ar" ? "الخدمات المشمولة" : lang === "en" ? "Included services" : "Services inclus"}</span><textarea value={form.package_details.included_services} onChange={(e)=>setForm({...form,package_details:{...form.package_details,included_services:e.target.value}})} rows="2" /></label>
+            <label className="trips-field"><span>{lang === "ar" ? "الوجبات" : lang === "en" ? "Meals" : "Repas"}</span><input value={form.package_details.meals} onChange={(e)=>setForm({...form,package_details:{...form.package_details,meals:e.target.value}})} /></label>
+            <label className="trips-field"><span>{lang === "ar" ? "الأمتعة" : lang === "en" ? "Luggage information" : "Bagages"}</span><input value={form.package_details.luggage_info} onChange={(e)=>setForm({...form,package_details:{...form.package_details,luggage_info:e.target.value}})} /></label>
             <label className="trips-field trips-field-wide"><span>{t.image}</span><input value={form.cover_image} onChange={(e)=>setForm({...form,cover_image:e.target.value})} /></label>
             <button className="trips-primary trips-submit" type="submit">{t.publish}</button>
           </form>
@@ -290,6 +301,12 @@ export default function TripsMarketplace({ supabase, user, lang = "fr", onRequir
           <p className="trips-detail-location">⌖ {selected.destination}, {selected.country} · {formatDate(selected.start_date,locale)}</p>
           <p>{selected.description}</p><h3>{t.itinerary}</h3><p>{selected.itinerary || "—"}</p>
           <p><strong>{t.meeting}:</strong> {selected.meeting_point || "—"}</p>
+           {selected.departure_city && <p><strong>{lang === "ar" ? "مدينة الانطلاق" : lang === "en" ? "Departure city" : "Ville de départ"}:</strong> {selected.departure_city}</p>}
+           {selected.transport_type && <p><strong>Transport:</strong> {selected.transport_type}</p>}
+           {selected.accommodation_type && <p><strong>{lang === "ar" ? "الإقامة" : lang === "en" ? "Accommodation" : "Hébergement"}:</strong> {selected.accommodation_type}</p>}
+           {selected.package_details?.included_services && <p><strong>{lang === "ar" ? "الخدمات المشمولة" : lang === "en" ? "Included services" : "Services inclus"}:</strong> {selected.package_details.included_services}</p>}
+           {selected.package_details?.meals && <p><strong>{lang === "ar" ? "الوجبات" : lang === "en" ? "Meals" : "Repas"}:</strong> {selected.package_details.meals}</p>}
+           {selected.package_details?.luggage_info && <p><strong>{lang === "ar" ? "الأمتعة" : lang === "en" ? "Luggage" : "Bagages"}:</strong> {selected.package_details.luggage_info}</p>
           <button className="trips-organizer-preview" type="button" onClick={() => { setSelected(null); openOrganizerProfile(selected.organizer_id); }}><span className="trips-organizer-avatar">✦</span><span><small>{t.organizer}</small><strong>{t.viewProfile}</strong></span><span aria-hidden="true">→</span></button>
           <p><strong>{t.duration}:</strong> {selected.duration_hours} {t.hours}</p>
           <p className="trips-detail-price">{Number(selected.price).toLocaleString(locale)} {selected.currency}</p>
