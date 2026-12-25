@@ -145,7 +145,7 @@ function markerIcon(L, property, price) {
 }
 export default function SearchResultsMap({
   properties = [], onSelect, onBoundsChange, onClose, formatPrice, lang = "fr",
-  favorites = [], onToggleFavorite, reviewSummaries = {}
+  favorites = [], onToggleFavorite, reviewSummaries = {}, occupancyPeriods = []
 }) {
   const nodeRef = useRef(null);
   const mapRef = useRef(null);
@@ -281,8 +281,16 @@ export default function SearchResultsMap({
     if ((checkIn || checkOut) && property.availability_status !== "available") return false;
     if (checkIn && property.availability_start && property.availability_start > checkIn) return false;
     if (checkOut && property.availability_end && property.availability_end < checkOut) return false;
+    if (checkIn || checkOut) {
+      const requestedEnd = checkOut || checkIn;
+      const hasConflict = occupancyPeriods.some((period) =>
+        String(period.property_id) === String(property.id) &&
+        checkIn <= period.end_date && requestedEnd >= period.start_date
+      );
+      if (hasConflict) return false;
+    }
     return true;
-  }), [boundsMapped, minimumPrice, maximumPrice, minimumBedrooms, minimumGuests, selectedCurrency, checkIn, checkOut]);
+  }), [boundsMapped, minimumPrice, maximumPrice, minimumBedrooms, minimumGuests, selectedCurrency, checkIn, checkOut, occupancyPeriods]);
   const categoryNames = {
     Apartment: lang === "ar" ? "شقق" : lang === "fr" ? "Appartements" : "Apartments",
     House: lang === "ar" ? "منازل" : lang === "fr" ? "Maisons" : "Houses",
@@ -660,7 +668,7 @@ export default function SearchResultsMap({
                 <article className="locahome-map-result-card" key={property.id}>
                   <button type="button" className="locahome-map-result-main" onClick={() => { setSelectedProperty(property); setSheetExpanded(true); setSheetMode("peek"); mapRef.current?.flyTo(approximatePoint(property), Math.max(mapRef.current.getZoom(), 13), { duration: .7 }); }}>
                     {photo ? <img src={photo} alt={property.title || copy.stay} loading="lazy" /> : <span className="locahome-map-result-placeholder"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10h-6v-6H9v6H3V10Z"/></svg></span>}
-                    <span className="locahome-map-result-info"><strong>{property.title || copy.stay}</strong><small>{[property.city, property.bedrooms ? `${property.bedrooms} ${copy.bedrooms}` : ""].filter(Boolean).join(" · ")}</small><b>{priceLabel(property)}</b>{ratingLabel(property) && <small className="locahome-map-result-rating">★ {ratingLabel(property).average_rating} ({ratingLabel(property).review_count})</small>}{distanceLabel(property) && <small>{copy.distance}: {distanceLabel(property)}</small>}</span>
+                    <span className="locahome-map-result-info"><strong>{property.title || copy.stay}</strong><small>{[property.city, property.bedrooms ? `${property.bedrooms} ${copy.bedrooms}` : "", property.max_guests ? `${property.max_guests} ${copy.guests}` : ""].filter(Boolean).join(" · ")}</small><b>{priceLabel(property)}</b>{ratingLabel(property) && <small className="locahome-map-result-rating">★ {ratingLabel(property).average_rating} ({ratingLabel(property).review_count})</small>}{distanceLabel(property) && <small>{copy.distance}: {distanceLabel(property)}</small>}</span>
                   </button>
                   <div className="locahome-map-result-actions">
                     <button type="button" className={isFavorite(property) ? "is-favorite" : ""} onClick={() => onToggleFavorite?.(property.id)} aria-label={isFavorite(property) ? copy.remove : copy.saved} aria-pressed={isFavorite(property)}>{isFavorite(property) ? "♥" : "♡"}</button>
