@@ -16037,3 +16037,39 @@ button:disabled { cursor: not-allowed; }
   }
   .app .dashboard-profile-section .profile-form-actions button { width: 100%; }
 }
+
+
+/* Verification overview: clear account trust status at a glance. */
+.verification-overview {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 16px 0 20px;
+}
+.verification-overview-item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid var(--border-color, #e5e7eb);
+  border-radius: 14px;
+  background: var(--surface-soft, rgba(127, 127, 127, .06));
+}
+.verification-overview-label {
+  color: var(--text-muted, #6b7280);
+  font-size: .88rem;
+  line-height: 1.45;
+}
+.verification-overview-item .trust-status {
+  display: inline-flex;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 520px) {
+  .verification-overview { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .verification-overview-item { flex-direction: row; align-items: center; }
+}
