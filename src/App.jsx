@@ -67,7 +67,7 @@ function PropertyCard({ property, onOpen, isFavorite, onToggleFavorite, language
       {property.is_verified && <span className="verified-tag">✓ {language==="en"?"Verified":language==="ar"?"موثّق":"Vérifié"}</span>}
     </div>
     <div className="property-info">
-      <div className="property-heading"><h3>{property.title || (language==="en"?"Rental to discover":language==="ar"?"سكن لاكتشافه":"Logement à découvrir")}</h3></div>
+      <div className="property-heading"><h3><a href={"/?rental="+encodeURIComponent(property.id)} onClick={(event)=>{event.preventDefault();onOpen();}}>{property.title || (language==="en"?"Rental to discover":language==="ar"?"سكن لاكتشافه":"Logement à découvrir")}</a></h3></div>
       <p>{[property.city, property.country].filter(Boolean).join(", ") || "Emplacement à confirmer"}</p>
       <p className="property-meta">{property.bedrooms ? property.bedrooms + (language==="en"?" bedrooms · ":language==="ar"?" غرف · ":" chambres · ") : ""}{property.area ? property.area + " m²" : (language==="en"?"Details available":language==="ar"?"التفاصيل متاحة":"Détails disponibles")}</p>
       <strong>{money(property.price, property.currency)} <small>/ {property.rental_period || "mois"}</small></strong>
@@ -152,7 +152,7 @@ export default function App() {
       document.getElementById("locahome-rental-schema")?.remove();
       return;
     }
-    const rentalUrl = base + "?rental=" + encodeURIComponent(selectedProperty.id);
+    const rentalUrl = base + "?rental=" + encodeURIComponent(selectedProperty.id);\n    window.history.replaceState({}, "", rentalUrl);
     const place = [selectedProperty.city,selectedProperty.country].filter(Boolean).join(", ");
     const title = selectedProperty.title + (place ? " — " + place : "") + " | LocaHome";
     const summary = (selectedProperty.description || "Rental accommodation on LocaHome.").replace(/\s+/g," ").slice(0,280);
