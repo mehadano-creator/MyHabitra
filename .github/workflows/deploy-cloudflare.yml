@@ -40,6 +40,13 @@ jobs:
       - name: Validate Supabase migration filenames
         run: npm run check:migrations
 
+      - name: Generate sitemap for published rental listings
+        run: node scripts/generate-sitemap.mjs
+        env:
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
+          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+
       - name: Build Vite application
         run: npm run build
         env:
