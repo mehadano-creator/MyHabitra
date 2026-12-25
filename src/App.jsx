@@ -3583,6 +3583,14 @@ function DashboardTrustCenter({ userId, t, bookingTrustError, onCompleteProfile 
     });
   }
 
+  function openAdminSection(event, sectionId) {
+    event.preventDefault();
+    const section = document.getElementById(sectionId);
+    if (!section) return;
+    section.open = true;
+    section.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
   return (
     <section className="dashboard-role-section trust-center" id="trust-center">
       <header className="dashboard-heading">
@@ -3760,17 +3768,17 @@ function DashboardTrustCenter({ userId, t, bookingTrustError, onCompleteProfile 
                   <div className="superadmin-shortcut-group">
                     <span>{lang === "fr" ? "SÉCURITÉ ET COMMUNAUTÉ" : isArabic ? "الأمان والمجتمع" : "SAFETY & COMMUNITY"}</span>
                     <div className="superadmin-shortcut-grid">
-                      <a className="superadmin-shortcut" href="#superadmin-verifications"><i aria-hidden="true">✓</i><span><strong>{t.adminVerifications}</strong><small>{adminData.verifications.length} · {lang === "fr" ? "Demandes" : isArabic ? "طلبات" : "Requests"}</small></span><b aria-hidden="true">›</b></a>
-                      <a className="superadmin-shortcut" href="#superadmin-reports"><i aria-hidden="true">⚑</i><span><strong>{t.adminReports}</strong><small>{adminData.reports.length} · {lang === "fr" ? "Signalements" : isArabic ? "بلاغات" : "Reports"}</small></span><b aria-hidden="true">›</b></a>
-                      <a className="superadmin-shortcut" href="#superadmin-users"><i aria-hidden="true">♙</i><span><strong>{t.adminUsers}</strong><small>{adminData.users.length} · {lang === "fr" ? "Comptes" : isArabic ? "حسابات" : "Accounts"}</small></span><b aria-hidden="true">›</b></a>
+                      <a className="superadmin-shortcut" href="#superadmin-verifications" onClick={(event) => openAdminSection(event, "superadmin-verifications")}><i aria-hidden="true">✓</i><span><strong>{t.adminVerifications}</strong><small>{adminData.verifications.length} · {lang === "fr" ? "Demandes" : isArabic ? "طلبات" : "Requests"}</small></span><b aria-hidden="true">›</b></a>
+                      <a className="superadmin-shortcut" href="#superadmin-reports" onClick={(event) => openAdminSection(event, "superadmin-reports")}><i aria-hidden="true">⚑</i><span><strong>{t.adminReports}</strong><small>{adminData.reports.length} · {lang === "fr" ? "Signalements" : isArabic ? "بلاغات" : "Reports"}</small></span><b aria-hidden="true">›</b></a>
+                      <a className="superadmin-shortcut" href="#superadmin-users" onClick={(event) => openAdminSection(event, "superadmin-users")}><i aria-hidden="true">♙</i><span><strong>{t.adminUsers}</strong><small>{adminData.users.length} · {lang === "fr" ? "Comptes" : isArabic ? "حسابات" : "Accounts"}</small></span><b aria-hidden="true">›</b></a>
                     </div>
                   </div>
                   <div className="superadmin-shortcut-group">
                     <span>{lang === "fr" ? "GESTION DE LA MARKETPLACE" : isArabic ? "تسيير المنصة" : "MARKETPLACE MANAGEMENT"}</span>
                     <div className="superadmin-shortcut-grid">
-                      <a className="superadmin-shortcut" href="#superadmin-properties"><i aria-hidden="true">⌂</i><span><strong>{t.adminProperties}</strong><small>{adminData.properties.length} · {lang === "fr" ? "Annonces" : isArabic ? "إعلانات" : "Listings"}</small></span><b aria-hidden="true">›</b></a>
-                      <a className="superadmin-shortcut" href="#superadmin-hotels"><i aria-hidden="true">▦</i><span><strong>{t.adminHotels}</strong><small>{adminData.hotels.length} · {lang === "fr" ? "Hébergements" : isArabic ? "فنادق" : "Hotels"}</small></span><b aria-hidden="true">›</b></a>
-                      <a className="superadmin-shortcut" href="#superadmin-bookings"><i aria-hidden="true">▣</i><span><strong>{t.adminBookings}</strong><small>{adminData.bookings.length} · {lang === "fr" ? "Réservations" : isArabic ? "حجوزات" : "Bookings"}</small></span><b aria-hidden="true">›</b></a>
+                      <a className="superadmin-shortcut" href="#superadmin-properties" onClick={(event) => openAdminSection(event, "superadmin-properties")}><i aria-hidden="true">⌂</i><span><strong>{t.adminProperties}</strong><small>{adminData.properties.length} · {lang === "fr" ? "Annonces" : isArabic ? "إعلانات" : "Listings"}</small></span><b aria-hidden="true">›</b></a>
+                      <a className="superadmin-shortcut" href="#superadmin-hotels" onClick={(event) => openAdminSection(event, "superadmin-hotels")}><i aria-hidden="true">▦</i><span><strong>{t.adminHotels}</strong><small>{adminData.hotels.length} · {lang === "fr" ? "Hébergements" : isArabic ? "فنادق" : "Hotels"}</small></span><b aria-hidden="true">›</b></a>
+                      <a className="superadmin-shortcut" href="#superadmin-bookings" onClick={(event) => openAdminSection(event, "superadmin-bookings")}><i aria-hidden="true">▣</i><span><strong>{t.adminBookings}</strong><small>{adminData.bookings.length} · {lang === "fr" ? "Réservations" : isArabic ? "حجوزات" : "Bookings"}</small></span><b aria-hidden="true">›</b></a>
                     </div>
                   </div>
                 </nav>
