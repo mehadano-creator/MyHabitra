@@ -69,6 +69,34 @@ const cardCopy = {
   it:{verified:"Verificato",fallback:"Alloggio da scoprire",location:"Posizione da confermare",bedrooms:"camere",details:"Dettagli disponibili",view:"Scopri l'alloggio",period:"mese",remove:"Rimuovi dai preferiti",add:"Aggiungi ai preferiti"}
 };
 
+function expandSmartSearch(value) {
+  const normalized = String(value || "").toLocaleLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").replace(/[’']/g, " ");
+  const aliases = [
+    [/\\b(casa|kaza|casablanca|الدار البيضاء)\\b/g, "casablanca"],
+    [/\\b(marrakech|marrakesh|mrakch|مراكش)\\b/g, "marrakech"],
+    [/\\b(rabat|rbat|الرباط)\\b/g, "rabat"],
+    [/\\b(tanger|tangier|طنجة)\\b/g, "tanger"],
+    [/\\b(agadir|أكادير)\\b/g, "agadir"],
+    [/\\b(appartement|apartment|flat|شقة|شقق)\\b/g, "apartment"],
+    [/\\b(maison|house|دار|منزل)\\b/g, "house"],
+    [/\\b(villa|فيلا)\\b/g, "villa"],
+    [/\\b(studio|ستوديو)\\b/g, "studio"],
+    [/\\b(plage|beach|البحر|بحر)\\b/g, "beach"],
+    [/\\b(meuble|furnished|مفروش)\\b/g, "furnished"],
+    [/\\b(wifi|wi fi|واي فاي)\\b/g, "wifi"],
+    [/\\b(jardin|garden|حديقة)\\b/g, "garden"],
+    [/\\b(piscine|pool|مسبح)\\b/g, "pool"],
+    [/\\b(chambre|bedroom|غرفة)\\b/g, "bedroom"]
+  ];
+  let expanded = normalized;
+  aliases.forEach(([pattern, replacement]) => { expanded = expanded.replace(pattern, replacement); });
+  const budgetMatch = normalized.match(/(?:\\b(?:moins de|max|maximum|budget|under|below|less than)\\s*)?(\\d{2,7})\\s*(?:dh|dhs|mad|درهم)/i);
+  const budget = budgetMatch ? Number(budgetMatch[1]) : null;
+  const stopWords = new Set(["bghit"," بغيت","je","veux","un","une","des","de","du","a","à","f","fi","pour","the","a","in","with","and","near","proche","قريب","بغيت","ابحث","عن","في","من","درهم","dhs","mad","dh"]);
+  const tokens = expanded.split(/[^\\p{L}\\p{N}]+/u).filter(token => token.length > 1 && !stopWords.has(token) && !/^\\d+$/.test(token));
+  return { tokens: [...new Set(tokens)], budget };
+}
+
 function PropertyCard({ property, onOpen, isFavorite, onToggleFavorite, isCompared, onToggleCompare, compareDisabled, language }) {
   const image = property.image || property.images?.[0];
   const copy = cardCopy[language] || cardCopy.fr;
@@ -270,11 +298,13 @@ export default function App() {
   }, []);
 
   const visibleProperties = useMemo(() => {
-    const needle = query.trim().toLocaleLowerCase(language);
+    const smart = expandSmartSearch(query);
     const filtered = properties.filter((item) => {
       const matchesCategory = category === "all" || String(item.property_type || "").toLowerCase() === category.toLowerCase();
-      const haystack = [item.title, item.description, item.city, item.country, item.property_type, item.type].filter(Boolean).join(" ").toLocaleLowerCase(language);
-      return matchesCategory && (!needle || haystack.includes(needle));
+      const haystack = [item.title, item.description, item.city, item.country, item.property_type, item.type, ...(Array.isArray(item.amenities) ? item.amenities : [])].filter(Boolean).join(" ").toLocaleLowerCase(language).normalize("NFD").replace(/[\\u0300-\\u036f]/g, "");
+      const matchesWords = smart.tokens.every(token => haystack.includes(token));
+      const matchesBudget = smart.budget === null || Number(item.price || 0) <= smart.budget;
+      return matchesCategory && matchesWords && matchesBudget;
     });
     return [...filtered].sort((a,b) => {
       if (sortBy === "price-asc") return compareRentalPrices(a,b,"asc");
