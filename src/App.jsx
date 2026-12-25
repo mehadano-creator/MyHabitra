@@ -7408,24 +7408,14 @@ function App() {
                   <h3>{t.profileSettings}</h3>
                 </div>
 
-                <nav className="profile-category-nav" aria-label={isArabic ? "أقسام الملف الشخصي" : lang === "fr" ? "Rubriques du profil" : "Profile categories"}>
-                  <a className="profile-category-card" href="#profile-account-security">
-                    <span className="profile-category-icon" aria-hidden="true">✓</span>
-                    <span><strong>{isArabic ? "توثيق الحساب" : lang === "fr" ? "Valider votre compte" : "Verify your account"}</strong><small>{isArabic ? "تأكيد البريد والهاتف ومعلومات الهوية" : lang === "fr" ? "E-mail, téléphone et identité" : "Email, phone and identity"}</small></span>
-                    <span aria-hidden="true">›</span>
-                  </a>
-                  <a className="profile-category-card" href="#profile-personal-info">
-                    <span className="profile-category-icon" aria-hidden="true">◎</span>
-                    <span><strong>{isArabic ? "معلوماتك الشخصية" : lang === "fr" ? "Vos informations" : "Your information"}</strong><small>{isArabic ? "الاسم والصورة والعنوان والبيانات الشخصية" : lang === "fr" ? "Nom, photos et informations personnelles" : "Name, photos and personal details"}</small></span>
-                    <span aria-hidden="true">›</span>
-                  </a>
-                  <a className="profile-category-card" href="#profile-bank-details">
-                    <span className="profile-category-icon" aria-hidden="true">▤</span>
-                    <span><strong>{isArabic ? "الإحداثيات البنكية" : lang === "fr" ? "Coordonnées bancaires" : "Bank details"}</strong><small>{isArabic ? "RIB وIBAN ومعلومات الحساب البنكي" : lang === "fr" ? "RIB, IBAN et compte bancaire" : "RIB, IBAN and bank account"}</small></span>
-                    <span aria-hidden="true">›</span>
-                  </a>
-                </nav>
+         </nav>
 
+                <details className="profile-accordion">
+                  <summary className="profile-accordion-summary"><span className="profile-category-icon" aria-hidden="true">◎</span><span><strong>{isArabic ? "معلوماتك الشخصية" : lang === "fr" ? "Vos informations" : "Your information"}</strong><small>{isArabic ? "الاسم والصور والعنوان والبيانات الشخصية" : lang === "fr" ? "Nom, photos et informations personnelles" : "Name, photos and personal details"}</small></span><span className="profile-accordion-chevron" aria-hidden="true">⌄</span></summary>
+
+                </details>
+                <details className="profile-accordion">
+                  <summary className="profile-accordion-summary"><span className="profile-category-icon" aria-hidden="true">▤</span><span><strong>{isArabic ? "الإحداثيات البنكية" : lang === "fr" ? "Coordonnées bancaires" : "Bank details"}</strong><small>{isArabic ? "RIB وIBAN ومعلومات الحساب البنكي" : lang === "fr" ? "RIB, IBAN et compte bancaire" : "RIB, IBAN and bank account"}</small></span><span className="profile-accordion-chevron" aria-hidden="true">⌄</span></summary>
                 <div className="profile-section-heading"><span>{isArabic ? "ملفك الشخصي" : lang === "fr" ? "VOTRE ESPACE" : "YOUR SPACE"}</span><h4>{isArabic ? "المعلومات الشخصية" : lang === "fr" ? "Informations personnelles" : "Personal information"}</h4><p>{isArabic ? "الصورة والتعريف والمعلومات الأساسية ديالك." : lang === "fr" ? "Votre identité, vos photos et vos informations essentielles." : "Your identity, photos and essential details."}</p></div>\n                <div className="profile-card" id="profile-personal-info">
                   <div className="profile-avatar">
                     <UserAvatar
@@ -7479,6 +7469,10 @@ function App() {
                   <HostSettings supabase={supabase} user={user} lang={lang} bankOnly />
                 </div>
 
+
+                </details>
+                <details className="profile-accordion">
+                  <summary className="profile-accordion-summary"><span className="profile-category-icon" aria-hidden="true">✓</span><span><strong>{isArabic ? "توثيق وأمان الحساب" : lang === "fr" ? "Valider votre compte" : "Verify and secure your account"}</strong><small>{isArabic ? "البريد والهاتف وكلمة المرور" : lang === "fr" ? "E-mail, téléphone et mot de passe" : "Email, phone and password"}</small></span><span className="profile-accordion-chevron" aria-hidden="true">⌄</span></summary>
                 <section className="profile-account-security" id="profile-account-security" aria-labelledby="profile-account-security-title">
                   <div className="profile-account-security-copy">
                     <span className="profile-completion-eyebrow">{isArabic ? "أمان الحساب" : lang === "fr" ? "SÉCURITÉ DU COMPTE" : "ACCOUNT SECURITY"}</span>
@@ -7603,6 +7597,10 @@ function App() {
                   )}
                 </section>
 
+
+                </details>
+                <details className="profile-accordion">
+                  <summary className="profile-accordion-summary"><span className="profile-category-icon" aria-hidden="true">♧</span><span><strong>{isArabic ? "الإشعارات" : lang === "fr" ? "Notifications" : "Notifications"}</strong><small>{isArabic ? "اختيارات تنبيهات الرسائل والحجوزات" : lang === "fr" ? "Préférences des messages et réservations" : "Message and booking alert preferences"}</small></span><span className="profile-accordion-chevron" aria-hidden="true">⌄</span></summary>
                 <section className="profile-privacy-card profile-notification-preferences" aria-labelledby="profile-notification-preferences-title">
                   <div className="profile-privacy-copy">
                     <span className="profile-completion-eyebrow">{isArabic ? "التنبيهات" : lang === "fr" ? "NOTIFICATIONS" : "NOTIFICATIONS"}</span>
@@ -7633,6 +7631,10 @@ function App() {
                   {notificationPreferencesMessage && <p className="profile-message" role="status">{notificationPreferencesMessage}</p>}
                 </section>
 
+
+                </details>
+                <details className="profile-accordion">
+                  <summary className="profile-accordion-summary"><span className="profile-category-icon" aria-hidden="true">⇩</span><span><strong>{isArabic ? "بياناتك وخصوصيتك" : lang === "fr" ? "Vos données et confidentialité" : "Your data and privacy"}</strong><small>{isArabic ? "تنزيل بياناتك والتحكم في الخصوصية" : lang === "fr" ? "Téléchargement et confidentialité" : "Data export and privacy controls"}</small></span><span className="profile-accordion-chevron" aria-hidden="true">⌄</span></summary>
                 <section className="profile-privacy-card profile-data-section" aria-labelledby="profile-data-export-title">
                   <div className="profile-privacy-copy">
                     <span className="profile-completion-eyebrow">{isArabic ? "بياناتك وخصوصيتك" : lang === "fr" ? "VOS DONNÉES" : "YOUR DATA"}</span>
@@ -7651,6 +7653,10 @@ function App() {
                   {dataExportMessage && <p className="profile-message" role="status">{dataExportMessage}</p>}
                 </section>
 
+
+                </details>
+                <details className="profile-accordion">
+                  <summary className="profile-accordion-summary"><span className="profile-category-icon" aria-hidden="true">⚙</span><span><strong>{isArabic ? "إدارة الحساب" : lang === "fr" ? "Gestion du compte" : "Account management"}</strong><small>{isArabic ? "طلبات وإعدادات الحساب" : lang === "fr" ? "Demandes et paramètres du compte" : "Account requests and settings"}</small></span><span className="profile-accordion-chevron" aria-hidden="true">⌄</span></summary>
                 <section className="profile-privacy-card profile-delete-account-card" aria-labelledby="profile-delete-account-title">
                   <div className="profile-privacy-copy">
                     <span className="profile-completion-eyebrow">{isArabic ? "إدارة الحساب" : lang === "fr" ? "GESTION DU COMPTE" : "ACCOUNT MANAGEMENT"}</span>
@@ -7693,6 +7699,8 @@ function App() {
                   {accountDeletionMessage && <p className="profile-message" role="status">{accountDeletionMessage}</p>}
                 </section>
 
+
+                </details>
                 {profile?.roles?.includes("owner") && (
                   <section className="profile-privacy-card" aria-labelledby="profile-privacy-title">
                     <div className="profile-privacy-copy">
@@ -7712,6 +7720,8 @@ function App() {
                   </section>
                 )}
 
+                <details className="profile-accordion">
+                  <summary className="profile-accordion-summary"><span className="profile-category-icon" aria-hidden="true">◔</span><span><strong>{isArabic ? "اكتمال الملف الشخصي" : lang === "fr" ? "Complétude du profil" : "Profile completion"}</strong><small>{isArabic ? "النسبة والمعلومات الناقصة" : lang === "fr" ? "Progression et informations manquantes" : "Progress and missing details"}</small></span><span className="profile-accordion-chevron" aria-hidden="true">⌄</span></summary>
                 <section className="profile-completion-card" aria-labelledby="profile-completion-title">
                   <div className="profile-completion-heading">
                     <div>
@@ -7740,6 +7750,8 @@ function App() {
                   )}
                 </section>
 
+
+                </details>
                 {profile?.roles?.includes("owner") && (
                   <section className="payout-bank-card" aria-labelledby="payout-bank-card-title">
                     <div className="payout-bank-card-icon" aria-hidden="true">↗</div>
