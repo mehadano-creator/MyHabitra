@@ -521,3 +521,8 @@ footer{background:#fff}
 .booking-guest-count{display:grid;gap:6px;margin:10px 0;color:#344b57;font-size:12px;font-weight:750}
 .booking-guest-count select{width:100%;min-height:42px;border:1px solid #dce7e2;border-radius:9px;padding:9px 11px;background:#fff;color:#101d2c;font:inherit}
 .booking-request-details{margin:8px 0 0;padding:10px 12px;border-left:3px solid #31c6a0;border-radius:7px;background:#f2faf6;color:#425761;font-size:12px;line-height:1.6;white-space:pre-line;overflow-wrap:anywhere}
+
+
+/* Recently viewed rentals and listing sharing */
+.recent-section{padding:48px max(7.5vw,24px) 20px;background:#fff}.recent-section .property-grid{margin-top:24px}.detail-share-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:12px 0 18px}.detail-share-button{border:1px solid #dce9e3;border-radius:9px;background:#f7fbf9;color:#176f59;padding:10px 14px;font-size:11px;font-weight:800;cursor:pointer}.detail-share-row span{font-size:11px;color:#168d70}
+@media(max-width:700px){.recent-section{padding:38px 18px 12px}.recent-section .section-top{display:flex}.recent-section .section-top h2{font-size:25px}}
