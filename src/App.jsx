@@ -4528,7 +4528,7 @@ function getPropertyImageUrls(property) {
 
 async function attachPublicMapCoordinates(supabase, properties = []) {
   const rows = Array.isArray(properties) ? properties : [];
-  const ids = rows.map((item) => item?.id).filter((id) => typeof id === "string" && id.trim());
+  const ids = rows.map((item) => Number(item.id)).filter((id) => Number.isSafeInteger(id) && id > 0);
   if (!supabase || ids.length === 0) return rows.map((item) => ({ ...item, latitude: null, longitude: null }));
   const { data, error } = await supabase.rpc("get_public_property_map_points", { p_property_ids: ids });
   if (error) throw error;
