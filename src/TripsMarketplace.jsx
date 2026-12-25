@@ -21,7 +21,7 @@ const copy = {
     rejected: "Refusée", cancelled: "Annulée", participants: "Participants",
     message: "Message pour l’organisateur (facultatif)", send: "Envoyer la demande",
     noRequests: "Aucune demande reçue.", currency: "Devise", required: "Veuillez remplir les champs obligatoires.",
-    signIn: "Se connecter"
+    signIn: "Se connecter", organizerProfile: "Profil de l’organisateur", viewProfile: "Voir le profil", tripsHosted: "Expériences proposées", noHostedTrips: "Aucune expérience publiée.", verified: "Profil LocaHome", about: "À propos"
   },
   en: {
     eyebrow: "EXPERIENCES & DISCOVERIES", title: "Go somewhere wonderful.",
@@ -42,7 +42,7 @@ const copy = {
     rejected: "Rejected", cancelled: "Cancelled", participants: "Participants",
     message: "Message to organizer (optional)", send: "Send request",
     noRequests: "No requests yet.", currency: "Currency", required: "Please complete the required fields.",
-    signIn: "Sign in"
+    signIn: "Sign in", organizerProfile: "Organizer profile", viewProfile: "View profile", tripsHosted: "Experiences hosted", noHostedTrips: "No published experiences yet.", verified: "LocaHome profile", about: "About"
   },
   ar: {
     eyebrow: "تجارب واكتشافات", title: "انطلق في مغامرة جديدة.",
@@ -63,7 +63,7 @@ const copy = {
     rejected: "مرفوض", cancelled: "ملغى", participants: "المشاركون",
     message: "رسالة للمنظم (اختياري)", send: "إرسال طلب الحجز",
     noRequests: "لا توجد طلبات بعد.", currency: "العملة", required: "يرجى ملء الحقول المطلوبة.",
-    signIn: "تسجيل الدخول"
+    signIn: "تسجيل الدخول", organizerProfile: "ملف منظم الرحلات", viewProfile: "عرض الملف الشخصي", tripsHosted: "الرحلات التي ينظمها", noHostedTrips: "لا توجد رحلات منشورة حالياً.", verified: "ملف LocaHome", about: "نبذة"
   }
 };
 
@@ -96,6 +96,9 @@ export default function TripsMarketplace({ supabase, user, lang = "fr", onRequir
   const [form, setForm] = useState(emptyForm);
   const [participants, setParticipants] = useState("1");
   const [bookingMessage, setBookingMessage] = useState("");
+  const [organizerProfile, setOrganizerProfile] = useState(null);
+  const [organizerTrips, setOrganizerTrips] = useState([]);
+  const [organizerLoading, setOrganizerLoading] = useState(false);
 
   const load = useCallback(async () => {
     if (!supabase) { setLoading(false); setError("Supabase is not configured."); return; }
@@ -125,6 +128,26 @@ export default function TripsMarketplace({ supabase, user, lang = "fr", onRequir
   }, [supabase, user?.id]);
 
   useEffect(() => { load(); }, [load]);
+
+  async function openOrganizerProfile(organizerId) {
+    if (!organizerId || !supabase) return;
+    setOrganizerLoading(true);
+    setOrganizerProfile({ id: organizerId, full_name: "", avatar_url: "", cover_url: "", city: "", country: "", about_me: "", verified: false });
+    setOrganizerTrips([]);
+    try {
+      const [{ data: profileData, error: profileError }, { data: hostedTrips, error: tripsError }] = await Promise.all([
+        supabase.rpc("get_public_profile", { p_user_id: organizerId }),
+        supabase.from("trips").select("id, organizer_id, title, destination, country, category, description, start_date, duration_hours, price, currency, capacity, booked_spots, cover_image, status").eq("organizer_id", organizerId).eq("status", "published").gte("start_date", new Date().toISOString().slice(0, 10)).order("start_date", { ascending: true })
+      ]);
+      if (tripsError) throw tripsError;
+      if (profileError) throw profileError;
+      const publicProfile = Array.isArray(profileData) ? profileData[0] : profileData;
+      if (publicProfile) setOrganizerProfile({ ...publicProfile, id: organizerId });
+      setOrganizerTrips(hostedTrips || []);
+    } catch (profileError) {
+      setError(profileError?.message || t.login);
+    } finally { setOrganizerLoading(false); }
+  }
 
   const filtered = trips.filter((trip) =>
     (category === "all" || trip.category === category)
@@ -212,6 +235,7 @@ export default function TripsMarketplace({ supabase, user, lang = "fr", onRequir
 
       {user && <section className="trips-organizer-area">
         <div className="trips-section-title"><div><span className="trips-eyebrow">{t.organizer}</span><h2>{t.myTrips}</h2></div><button className="trips-primary" type="button" onClick={() => setOrganizeOpen(true)}>＋ {t.organize}</button></div>
+        <button className="trips-profile-link" type="button" onClick={() => openOrganizerProfile(user.id)}>{t.viewProfile} →</button>
         {mine.map((trip) => <div className="trips-own-row" key={trip.id}><strong>{trip.title}</strong><span>{trip.destination} · {formatDate(trip.start_date, locale)}</span><small>{trip.status}</small></div>)}
         <h3>{t.requests}</h3>
         {requests.length ? requests.map((request) => <div className="trips-request-row" key={request.id}>
@@ -239,12 +263,34 @@ export default function TripsMarketplace({ supabase, user, lang = "fr", onRequir
         </section>
       </div>}
 
+      {organizerProfile && <div className="trips-modal-backdrop trips-profile-backdrop" role="presentation" onMouseDown={(e) => { if (e.target === e.currentTarget) setOrganizerProfile(null); }}>
+        <section className="trips-modal trips-organizer-profile" role="dialog" aria-modal="true" aria-labelledby="trips-organizer-profile-title">
+          <div className="trips-modal-head"><h2 id="trips-organizer-profile-title">{t.organizerProfile}</h2><button type="button" onClick={() => setOrganizerProfile(null)}>×</button></div>
+          {organizerLoading ? <p className="trips-empty">…</p> : <>
+            <div className="trips-profile-cover" style={organizerProfile.cover_url ? { backgroundImage: "linear-gradient(180deg,transparent,#101d2c99),url(\"" + organizerProfile.cover_url + "\")" } : undefined}>
+              <div className="trips-profile-avatar">{organizerProfile.avatar_url ? <img src={organizerProfile.avatar_url} alt="" /> : (organizerProfile.full_name || "✦").slice(0, 1).toUpperCase()}</div>
+            </div>
+            <div className="trips-profile-content"><span className="trips-eyebrow">{t.organizer}</span><h2>{organizerProfile.full_name || t.organizerProfile}</h2>
+              <p className="trips-profile-location">⌖ {[organizerProfile.city, organizerProfile.country].filter(Boolean).join(", ") || "—"}</p>
+              {organizerProfile.verified && <span className="trips-profile-verified">✓ {t.verified}</span>}
+              {organizerProfile.about_me && <div className="trips-profile-about"><h3>{t.about}</h3><p>{organizerProfile.about_me}</p></div>}
+              <div className="trips-profile-trips-head"><h3>{t.tripsHosted}</h3><span>{organizerTrips.length}</span></div>
+              {organizerTrips.length ? <div className="trips-profile-trip-list">{organizerTrips.map((trip) => <article className="trips-profile-trip" key={trip.id}>
+                {trip.cover_image ? <img src={trip.cover_image} alt="" loading="lazy" /> : <div className="trips-profile-trip-placeholder">✦</div>}
+                <div><strong>{trip.title}</strong><small>{trip.destination} · {formatDate(trip.start_date, locale)}</small><b>{Number(trip.price).toLocaleString(locale)} {trip.currency}</b></div>
+              </article>)}</div> : <p className="trips-empty">{t.noHostedTrips}</p>}
+            </div>
+          </>}
+        </section>
+      </div>}
+
       {selected && <div className="trips-modal-backdrop" role="presentation" onMouseDown={(e)=>{if(e.target===e.currentTarget)setSelected(null);}}>
         <section className="trips-modal" role="dialog" aria-modal="true">
           <div className="trips-modal-head"><h2>{selected.title}</h2><button type="button" onClick={()=>setSelected(null)}>×</button></div>
           <p className="trips-detail-location">⌖ {selected.destination}, {selected.country} · {formatDate(selected.start_date,locale)}</p>
           <p>{selected.description}</p><h3>{t.itinerary}</h3><p>{selected.itinerary || "—"}</p>
           <p><strong>{t.meeting}:</strong> {selected.meeting_point || "—"}</p>
+          <button className="trips-organizer-preview" type="button" onClick={() => openOrganizerProfile(selected.organizer_id)}><span className="trips-organizer-avatar">✦</span><span><small>{t.organizer}</small><strong>{t.viewProfile}</strong></span><span aria-hidden="true">→</span></button>
           <p><strong>{t.duration}:</strong> {selected.duration_hours} {t.hours}</p>
           <p className="trips-detail-price">{Number(selected.price).toLocaleString(locale)} {selected.currency}</p>
           <form className="trips-book-form" onSubmit={requestSpot}>
