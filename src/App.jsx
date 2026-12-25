@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { supabase } from "./supabase";
 import AuthModal from "./components/AuthModal.jsx";
 import AccountDashboard from "./components/AccountDashboard.jsx";
+import PropertyDetailModal from "./components/PropertyDetailModal.jsx";
 import "./App.css";
 
 const categories = [
@@ -17,12 +18,12 @@ function money(value, currency = "MAD") {
   return new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 0 }).format(Number(value || 0)) + " " + currency;
 }
 
-function PropertyCard({ property }) {
+function PropertyCard({ property, onOpen }) {
   const image = property.image || property.images?.[0];
-  return <article className="property-card">
+  return <article className="property-card" role="button" tabIndex={0} onClick={onOpen} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") onOpen(); }}>
     <div className="property-photo">
       {image ? <img src={image} alt={property.title || "Logement à louer"} loading="lazy" /> : <div className="photo-placeholder">LocaHome</div>}
-      <button className="save-button" aria-label="Ajouter aux favoris">♡</button>
+
       {property.is_verified && <span className="verified-tag">✓ Vérifié</span>}
     </div>
     <div className="property-info">
@@ -43,6 +44,7 @@ export default function App() {
   const [authOpen, setAuthOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
   const [user, setUser] = useState(null);
+  const [selectedProperty, setSelectedProperty] = useState(null);
 
   useEffect(() => {
     if (!supabase) return;
@@ -119,13 +121,14 @@ export default function App() {
         {error && <div className="notice">{error}</div>}
         {!loading && !error && visibleProperties.length === 0 && <div className="empty-state"><span>⌂</span><h3>Aucune annonce pour cette recherche</h3><p>Essayez une autre destination ou une autre catégorie.</p><button onClick={() => { setQuery(""); setCategory("all"); }}>Réinitialiser la recherche</button></div>}
         {loading && <div className="loading-grid">{[1,2,3,4].map(n => <div className="skeleton" key={n} />)}</div>}
-        <div className="property-grid">{visibleProperties.map(item => <PropertyCard key={item.id} property={item} />)}</div>
+        <div className="property-grid">{visibleProperties.map(item => <PropertyCard key={item.id} property={item} onOpen={() => setSelectedProperty(item)} />)}</div>
       </section>
 
       <section className="host-banner" id="host"><div><span className="eyebrow">VOUS AVEZ UN ESPACE À LOUER ?</span><h2>Votre logement mérite<br />d'être découvert.</h2><p>Présentez votre bien et échangez avec des voyageurs en toute simplicité.</p><button>Découvrir l'espace hôte <span>↗</span></button></div><div className="host-art">L<span>H</span><i>+</i></div></section>
     </main>
 
     <footer id="how"><a className="brand footer-brand" href="/"><img src="/locahome-mark.svg" alt="" /><span>Loca<span className="brand-accent">Home</span></span></a><p>Contrôlez votre séjour.</p><div><a href="mailto:locahome.app@gmail.com">Contact</a><a href="https://wa.me/212723223495">WhatsApp</a><span>© {new Date().getFullYear()} LocaHome</span></div></footer>
+    {selectedProperty && <PropertyDetailModal property={selectedProperty} user={user} onClose={() => setSelectedProperty(null)} onLogin={() => { setSelectedProperty(null); setAuthOpen(true); }} />}
     {authOpen && <AuthModal onClose={() => setAuthOpen(false)} onAuthenticated={() => { setAuthOpen(false); setAccountOpen(true); }} />}
     {accountOpen && user && <AccountDashboard user={user} onClose={() => setAccountOpen(false)} onSignOut={async () => { await supabase.auth.signOut(); setAccountOpen(false); }} />}
   </div>;
