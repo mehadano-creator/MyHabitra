@@ -75,8 +75,8 @@ const emptyHotel = {
   booking_mode: "request_to_book"
 };
 
-const emptyRoom = { name: "", description: "", capacity: "2", beds: "1", price_per_night: "", total_rooms: "1" };
-const emptyIndividualRoom = { room_number: "", description: "", capacity: "2", beds: "1", price_per_night: "" };
+const emptyRoom = { name: "", description: "", capacity: "2", beds: "1", price_per_night: "", total_rooms: "1", amenities_text: "" };
+const emptyIndividualRoom = { room_number: "", description: "", capacity: "2", beds: "1", price_per_night: "", amenities_text: "" };
 
 const emptyHotelDetails = { star_rating: "0", check_in_time: "15:00", check_out_time: "11:00", cancellation_policy: "moderate", amenities_text: "", breakfast_included: false, pool: false, parking: false, wifi: true, restaurant: false, airport_transfer: false, pets_allowed: false, smoking_allowed: false, reception_24h: false, house_rules: "" };
 function detailsFromMetadata(metadata = {}) {
@@ -510,6 +510,7 @@ export default function HotelOwnerDashboard({ supabase, user, lang = "fr", baseT
       beds: String(room.beds ?? 1),
       price_per_night: String(room.price_per_night ?? ""),
       total_rooms: String(room.total_rooms ?? 1)
+      amenities_text: Array.isArray(room.amenities) ? room.amenities.join(", ") : ""
     });
     setError("");
     setNotice("");
@@ -530,6 +531,7 @@ export default function HotelOwnerDashboard({ supabase, user, lang = "fr", baseT
     const values = {
       description: roomEditDraft.description.trim() || null,
       capacity, beds, price_per_night: price
+      amenities: String(roomEditDraft.amenities_text || "").split(",").map((item) => item.trim()).filter(Boolean).slice(0, 40)
     };
     if (table === "hotel_room_types") {
       values.name = roomEditDraft.name.trim();
@@ -685,7 +687,8 @@ export default function HotelOwnerDashboard({ supabase, user, lang = "fr", baseT
         beds: Number(roomDraft.beds),
         price_per_night: Number(roomDraft.price_per_night),
         currency: hotel.currency,
-        total_rooms: Number(roomDraft.total_rooms)
+        total_rooms: Number(roomDraft.total_rooms),
+        amenities: roomDraft.amenities_text.split(",").map((item) => item.trim()).filter(Boolean).slice(0, 40)
       });
       if (insertError) throw insertError;
       setNotice(t.roomSaved || "Room type saved.");
@@ -713,7 +716,8 @@ export default function HotelOwnerDashboard({ supabase, user, lang = "fr", baseT
         beds: Number(individualRoomDraft.beds),
         price_per_night: Number(individualRoomDraft.price_per_night),
         currency: hotel.currency,
-        status: "available"
+        status: "available",
+        amenities: individualRoomDraft.amenities_text.split(",").map((item) => item.trim()).filter(Boolean).slice(0, 40)
       });
       if (insertError) throw insertError;
       setNotice(t.roomSaved || "Room saved.");
@@ -1024,6 +1028,7 @@ export default function HotelOwnerDashboard({ supabase, user, lang = "fr", baseT
                 <label>{t.quantity || "Quantity"}<input type="number" min="1" required value={roomDraft.total_rooms} onChange={(e) => setRoomDraft({ ...roomDraft, total_rooms: e.target.value })} /></label>
               </div>
               <label>{t.description || "Description"}<textarea value={roomDraft.description} onChange={(e) => setRoomDraft({ ...roomDraft, description: e.target.value })} /></label>
+              <label>{t.amenitiesComma || "Room amenities (comma-separated)"}<input value={roomDraft.amenities_text} onChange={(e) => setRoomDraft({ ...roomDraft, amenities_text: e.target.value })} placeholder="Wi-Fi, climatisation, balcon, vue..." /></label>
               <button className="primary" type="submit" disabled={saving}>{t.addRoomType || "Save room type"}</button>
               <ul className="hotel-owner-list">{(hotel.hotel_room_types || []).map((item) => (
                 <li key={item.id}>
@@ -1039,6 +1044,7 @@ export default function HotelOwnerDashboard({ supabase, user, lang = "fr", baseT
                       <label>{t.basePrice || "Base price"}<input type="number" min="0.01" step="0.01" required value={roomEditDraft.price_per_night || ""} onChange={(event) => setRoomEditDraft({ ...roomEditDraft, price_per_night: event.target.value })} /></label>
                       <label>{t.roomQuantity || "Room quantity"}<input type="number" min="1" required value={roomEditDraft.total_rooms || ""} onChange={(event) => setRoomEditDraft({ ...roomEditDraft, total_rooms: event.target.value })} /></label>
                       <label>{t.description || "Description"}<textarea value={roomEditDraft.description || ""} onChange={(event) => setRoomEditDraft({ ...roomEditDraft, description: event.target.value })} /></label>
+                       <label>{t.amenitiesComma || "Room amenities (comma-separated)"}<input value={roomEditDraft.amenities_text || ""} onChange={(event) => setRoomEditDraft({ ...roomEditDraft, amenities_text: event.target.value })} placeholder="Wi-Fi, climatisation, balcon, vue..." /></label>
                       <button className="primary" type="submit" disabled={saving}>{t.save || "Save"}</button>
                       <button type="button" className="secondary" onClick={() => setEditingRoomId("")}>{t.cancel || "Cancel"}</button>
                     </form>
@@ -1063,6 +1069,7 @@ export default function HotelOwnerDashboard({ supabase, user, lang = "fr", baseT
                 <label>{t.pricePerNight || "Price per night"} ({hotel.currency})<input type="number" min="1" step="0.01" required value={individualRoomDraft.price_per_night} onChange={(e) => setIndividualRoomDraft({ ...individualRoomDraft, price_per_night: e.target.value })} /></label>
               </div>
               <label>{t.description || "Description"}<textarea value={individualRoomDraft.description} onChange={(e) => setIndividualRoomDraft({ ...individualRoomDraft, description: e.target.value })} /></label>
+              <label>{t.amenitiesComma || "Room amenities (comma-separated)"}<input value={individualRoomDraft.amenities_text} onChange={(e) => setIndividualRoomDraft({ ...individualRoomDraft, amenities_text: e.target.value })} placeholder="Wi-Fi, climatisation, balcon, vue..." /></label>
               <button className="primary" type="submit" disabled={saving}>{t.addRoom || "Save room"}</button>
               <ul className="hotel-owner-list">{(hotel.hotel_rooms || []).map((item) => (
                 <li key={item.id}>
@@ -1078,6 +1085,7 @@ export default function HotelOwnerDashboard({ supabase, user, lang = "fr", baseT
                       <label>{t.beds || "Beds"}<input type="number" min="1" required value={roomEditDraft.beds || ""} onChange={(event) => setRoomEditDraft({ ...roomEditDraft, beds: event.target.value })} /></label>
                       <label>{t.basePrice || "Base price"}<input type="number" min="0.01" step="0.01" required value={roomEditDraft.price_per_night || ""} onChange={(event) => setRoomEditDraft({ ...roomEditDraft, price_per_night: event.target.value })} /></label>
                       <label>{t.description || "Description"}<textarea value={roomEditDraft.description || ""} onChange={(event) => setRoomEditDraft({ ...roomEditDraft, description: event.target.value })} /></label>
+                       <label>{t.amenitiesComma || "Room amenities (comma-separated)"}<input value={roomEditDraft.amenities_text || ""} onChange={(event) => setRoomEditDraft({ ...roomEditDraft, amenities_text: event.target.value })} placeholder="Wi-Fi, climatisation, balcon, vue..." /></label>
                       <button className="primary" type="submit" disabled={saving}>{t.save || "Save"}</button>
                       <button type="button" className="secondary" onClick={() => setEditingRoomId("")}>{t.cancel || "Cancel"}</button>
                     </form>
