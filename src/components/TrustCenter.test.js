@@ -9,7 +9,7 @@ test("trust center submits private verification documents through the protected 
  assert.match(source,/createSignedUrl\(path,60\)/);
 });
 test("moderation uses administrator RPCs and checks platform-admin status",()=>{
- for(const rpc of ["is_platform_admin","admin_list_verification_requests","admin_list_reports","admin_list_users","admin_list_properties","admin_review_verification_request","admin_update_marketplace_report","admin_set_user_suspension","admin_set_property_moderation"])assert.ok(source.includes(rpc));
+ for(const rpc of ["is_platform_admin","admin_list_verification_requests","admin_list_reports","admin_list_users","admin_list_properties","admin_review_verification_request","admin_update_marketplace_report","admin_set_user_suspension","admin_set_property_moderation","admin_list_hotels","admin_review_hotel"])assert.ok(source.includes(rpc));
 });
 const detail=readFileSync(new URL("./PropertyDetailModal.jsx",import.meta.url),"utf8");
 const app=readFileSync(new URL("../App.jsx",import.meta.url),"utf8");
