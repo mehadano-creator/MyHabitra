@@ -5316,6 +5316,8 @@ function App() {
   const [accountDeletionPhrase, setAccountDeletionPhrase] = useState("");
   const [accountDeletionLoading, setAccountDeletionLoading] = useState(false);
   const [accountDeletionMessage, setAccountDeletionMessage] = useState("");
+  const [dataExportLoading, setDataExportLoading] = useState(false);
+  const [dataExportMessage, setDataExportMessage] = useState("");
 
   const calculatedProfileAge = privateProfileDraft.birth_year
     ? new Date().getFullYear() - Number(privateProfileDraft.birth_year)
@@ -7187,6 +7189,65 @@ function App() {
     }
   }
 
+  async function exportMyData() {
+    if (!user?.id || !supabase || dataExportLoading) return;
+    setDataExportLoading(true);
+    setDataExportMessage("");
+    try {
+      const requests = await Promise.all([
+        supabase.from("profiles").select("*").eq("id", user.id).maybeSingle(),
+        supabase.from("profile_private_details").select("*").eq("user_id", user.id).maybeSingle(),
+        supabase.from("properties").select("*").eq("owner_id", user.id),
+        supabase.from("rental_bookings").select("*").eq("tenant_id", user.id),
+        supabase.from("notifications").select("*").eq("recipient_id", user.id),
+        supabase.from("user_notification_preferences").select("*").eq("user_id", user.id).maybeSingle(),
+        supabase.from("messages").select("*").eq("sender_id", user.id).order("created_at", { ascending: true })
+      ]);
+      const failed = requests.find((result) => result.error);
+      if (failed?.error) throw failed.error;
+      const [profileResult, privateResult, propertiesResult, bookingsResult, notificationsResult, preferencesResult, messagesResult] = requests;
+      const exportPayload = {
+        product: "LocaHome",
+        export_type: "personal_data",
+        exported_at: new Date().toISOString(),
+        account: {
+          id: user.id,
+          email: user.email || null,
+          created_at: user.created_at || null,
+          last_sign_in_at: user.last_sign_in_at || null,
+          user_metadata: user.user_metadata || {}
+        },
+        profile: profileResult.data || null,
+        private_profile_details: privateResult.data || null,
+        rental_listings_owned: propertiesResult.data || [],
+        rental_bookings_as_tenant: bookingsResult.data || [],
+        notifications_received: notificationsResult.data || [],
+        notification_preferences: preferencesResult.data || null,
+        messages_sent: messagesResult.data || []
+      };
+      const json = JSON.stringify(exportPayload, null, 2);
+      const blob = new Blob([json], { type: "application/json;charset=utf-8" });
+      const downloadUrl = URL.createObjectURL(blob);
+      const anchor = document.createElement("a");
+      anchor.href = downloadUrl;
+      anchor.download = `locahome-personal-data-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(anchor);
+      anchor.click();
+      anchor.remove();
+      URL.revokeObjectURL(downloadUrl);
+      setDataExportMessage(
+        isArabic ? "تم تجهيز ملف بياناتك وتنزيله." : lang === "fr" ? "Votre fichier de données a été préparé et téléchargé." : "Your personal data file has been prepared and downloaded."
+      );
+    } catch (error) {
+      setDataExportMessage(
+        (isArabic ? "تعذر تصدير البيانات: " : lang === "fr" ? "Export impossible : " : "Could not export data: ")
+        + (error?.message || String(error))
+      );
+    } finally {
+      setDataExportLoading(false);
+    }
+  }
+
   async function saveNotificationPreference(key, nextValue) {
     if (!user?.id || !supabase || !["in_app_messages", "in_app_bookings"].includes(key)) return;
     const previousValue = notificationPreferences[key];
@@ -7476,6 +7537,24 @@ function App() {
                   </div>
                   {notificationPreferencesLoading && <p className="profile-role-hint" role="status">{isArabic ? "كيتم تحميل الإعدادات..." : lang === "fr" ? "Chargement des préférences..." : "Loading preferences..."}</p>}
                   {notificationPreferencesMessage && <p className="profile-message" role="status">{notificationPreferencesMessage}</p>}
+                </section>
+
+                <section className="profile-privacy-card" aria-labelledby="profile-data-export-title">
+                  <div className="profile-privacy-copy">
+                    <span className="profile-completion-eyebrow">{isArabic ? "بياناتك وخصوصيتك" : lang === "fr" ? "VOS DONNÉES" : "YOUR DATA"}</span>
+                    <h4 id="profile-data-export-title">{isArabic ? "تنزيل نسخة من بياناتك" : lang === "fr" ? "Télécharger vos données" : "Download your data"}</h4>
+                    <p>{isArabic
+                      ? "حمّل نسخة JSON من معلومات حسابك وملفك الشخصي وتفاصيلك الخاصة وإعلاناتك وحجوزاتك وإشعاراتك والرسائل التي أرسلتها."
+                      : lang === "fr"
+                        ? "Téléchargez une copie JSON de votre compte, profil, informations privées, annonces, réservations, notifications et messages envoyés."
+                        : "Download a JSON copy of your account, profile, private details, listings, bookings, notifications and messages you sent."}</p>
+                  </div>
+                  <button className="secondary profile-security-action" type="button" onClick={exportMyData} disabled={dataExportLoading}>
+                    {dataExportLoading
+                      ? (isArabic ? "كيتم تجهيز الملف..." : lang === "fr" ? "Préparation..." : "Preparing file...")
+                      : (isArabic ? "تنزيل بياناتي" : lang === "fr" ? "Télécharger mes données" : "Download my data")}
+                  </button>
+                  {dataExportMessage && <p className="profile-message" role="status">{dataExportMessage}</p>}
                 </section>
 
                 <section className="profile-privacy-card profile-delete-account-card" aria-labelledby="profile-delete-account-title">
