@@ -6765,6 +6765,15 @@ function App() {
         if (!data?.session || !data?.user) {
           throw new Error("Phone verification did not return an authenticated session.");
         }
+        // The auth.users trigger creates the matching profile row; keep its
+        // contact phone synchronized without making profile sync block login.
+        const { error: profilePhoneError } = await supabase
+          .from("profiles")
+          .update({ phone })
+          .eq("id", data.user.id);
+        if (profilePhoneError) {
+          console.warn("Verified phone could not be copied to profile:", profilePhoneError.message);
+        }
         setUser(data.user);
         setShowAuth(false);
         setAuthPhoneOtp("");
