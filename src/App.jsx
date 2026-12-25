@@ -25,9 +25,14 @@ const categories = [
 ];
 
 const languageCopy = {
-  fr: { explore:"Explorer", how:"Comment ça marche", hotels:"Hôtels", trips:"Trips", host:"Devenir hôte", login:"Connexion", signup:"Créer un compte", eyebrow:"VOTRE PROCHAIN SÉJOUR COMMENCE ICI", intro:"Des locations choisies avec soin, pour vivre chaque séjour à votre façon.", destination:"Destination", destinationPlaceholder:"Ville, quartier ou logement", stayType:"Type de séjour", allTypes:"Tous les logements", search:"Rechercher", trust:"Des locations pour vos envies, partout.", exploreTitle:"Un séjour à votre image", exploreText:"Des espaces pour chaque moment de vie.", seeAll:"Voir toutes les locations", listings:"Des lieux à découvrir", emptyTitle:"Aucune annonce pour cette recherche", emptyText:"Essayez une autre destination ou une autre catégorie.", reset:"Réinitialiser la recherche", hostTitle:"Votre logement mérite d’être découvert.", hostText:"Présentez votre bien et échangez avec des voyageurs en toute simplicité.", hostButton:"Découvrir l’espace hôte", footer:"Contrôlez votre séjour." },
+  fr: { explore:"Explorer", how:"Comment ça marche", hotels:"Hôtels", trips:"Trips", host:"Devenir hôte", login:"Connexion", signup:"Créer un compte", eyebrow:"VOTRE PROCHAIN SÉJOUR COMMENCE ICI", intro:"Des locations choisies avec soin, pour vivre chaque séjour à votre façon.", destination:"Destination", destinationPlaceholder:"Ville, quartier ou logement", stayType:"Type de séjour", allTypes:"Tous les logements", search:"Rechercher", trust:"{t.trust}", exploreTitle:"Un séjour à votre image", exploreText:"Des espaces pour chaque moment de vie.", seeAll:"Voir toutes les locations", listings:"Des lieux à découvrir", emptyTitle:"Aucune annonce pour cette recherche", emptyText:"Essayez une autre destination ou une autre catégorie.", reset:"Réinitialiser la recherche", hostTitle:"Votre logement mérite d’être découvert.", hostText:"Présentez votre bien et échangez avec des voyageurs en toute simplicité.", hostButton:"Découvrir l’espace hôte", footer:"Contrôlez votre séjour." },
   en: { explore:"Explore", how:"How it works", hotels:"Hotels", trips:"Trips", host:"Become a host", login:"Log in", signup:"Create account", eyebrow:"YOUR NEXT STAY STARTS HERE", intro:"Thoughtfully selected rentals for stays that match your way of life.", destination:"Destination", destinationPlaceholder:"City, neighbourhood or property", stayType:"Stay type", allTypes:"All rentals", search:"Search", trust:"Rentals for every plan, everywhere.", exploreTitle:"A stay that feels like you", exploreText:"Spaces for every moment in life.", seeAll:"See all rentals", listings:"Places to discover", emptyTitle:"No rentals match this search", emptyText:"Try another destination or category.", reset:"Reset search", hostTitle:"Your property deserves to be discovered.", hostText:"Showcase your property and connect with guests with ease.", hostButton:"Explore the host space", footer:"Make your stay yours." },
   ar: { explore:"استكشف", how:"كيف تعمل المنصة", hotels:"فنادق", trips:"رحلات", host:"كن مضيفاً", login:"تسجيل الدخول", signup:"إنشاء حساب", eyebrow:"إقامتك القادمة تبدأ من هنا", intro:"إقامات مختارة بعناية لتعيش كل تجربة بالطريقة التي تحب.", destination:"الوجهة", destinationPlaceholder:"المدينة أو الحي أو السكن", stayType:"نوع الإقامة", allTypes:"جميع الإيجارات", search:"بحث", trust:"إيجارات تناسب خططك أينما كنت.", exploreTitle:"إقامة على ذوقك", exploreText:"مساحات تناسب كل لحظة في حياتك.", seeAll:"عرض جميع الإيجارات", listings:"أماكن لاكتشافها", emptyTitle:"لا توجد إعلانات مطابقة", emptyText:"جرّب وجهة أو فئة أخرى.", reset:"إعادة ضبط البحث", hostTitle:"مسكنك يستحق أن يكتشفه الجميع.", hostText:"اعرض عقارك وتواصل بسهولة مع الضيوف.", hostButton:"اكتشف فضاء المضيف", footer:"تحكّم في إقامتك." }
+};
+
+const categoryTranslations = {
+  en: { all:"All", Apartment:"Apartments", House:"Houses", Villa:"Villas", Studio:"Studios", "Student accommodation":"Student stays", "Holiday rental":"Holiday rentals", "Serviced apartment":"Serviced apartments", Commercial:"Commercial", Office:"Offices", Coworking:"Coworking", "Flexible space":"Flexible spaces", Other:"Other" },
+  ar: { all:"الكل", Apartment:"شقق", House:"منازل", Villa:"فيلات", Studio:"استوديوهات", "Student accommodation":"سكن الطلبة", "Holiday rental":"إيجارات العطلات", "Serviced apartment":"شقق فندقية", Commercial:"تجاري", Office:"مكاتب", Coworking:"مساحات عمل مشتركة", "Flexible space":"مساحات مرنة", Other:"أخرى" }
 };
 
 function money(value, currency = "MAD") {
@@ -63,7 +68,9 @@ export default function App() {
   const [accountOpen, setAccountOpen] = useState(false);
   const [user, setUser] = useState(null);
   const [selectedProperty, setSelectedProperty] = useState(null);
-  const [favoriteIds, setFavoriteIds] = useState([]);\n  const [language, setLanguage] = useState("fr");\n  const t = languageCopy[language];
+  const [favoriteIds, setFavoriteIds] = useState([]);
+  const [language, setLanguage] = useState("fr");
+  const t = languageCopy[language];
 
   useEffect(() => {
     if (!supabase) return;
@@ -136,12 +143,12 @@ export default function App() {
       <section className="hero">
         <div className="hero-copy">
           <span className="eyebrow"><i /> {t.eyebrow}</span>
-          <h1>Trouvez un lieu<br />qui vous <em>ressemble.</em></h1>
+          <h1>{language==="fr"?<>Trouvez un lieu<br/>qui vous <em>ressemble.</em></>:language==="en"?<>Find a place<br/>that feels like <em>you.</em></>:<>اعثر على مكان<br/>يناسب <em>ذوقك.</em></>}</h1>
           <p>{t.intro}</p>
           <div className="search-panel">
             <label className="search-field"><span className="search-icon">⌕</span><span><small>{t.destination}</small><input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t.destinationPlaceholder} /></span></label>
             <span className="search-divider" />
-            <label className="search-field compact"><span className="search-icon">⌑</span><span><small>{t.stayType}</small><select value={category} onChange={(e) => setCategory(e.target.value)}><option value="all">{t.allTypes}</option>{categories.slice(1).map(c => <option key={c.id} value={c.id}>{c.label}</option>)}</select></span></label>
+            <label className="search-field compact"><span className="search-icon">⌑</span><span><small>{t.stayType}</small><select value={category} onChange={(e) => setCategory(e.target.value)}><option value="all">{t.allTypes}</option>{categories.slice(1).map(c => <option key={c.id} value={c.id}>{categoryTranslations[language]?.[c.id]||c.label}</option>)}</select></span></label>
             <button className="search-submit" onClick={() => document.getElementById("explore")?.scrollIntoView({ behavior: "smooth" })}><span>⌕</span> {t.search}</button>
           </div>
           <div className="hero-trust"><span>✦</span> Des locations pour vos envies, partout.</div>
@@ -156,7 +163,7 @@ export default function App() {
 
       <section className="explore-section" id="explore">
         <div className="section-top"><div><span className="eyebrow">EXPLOREZ SELON VOS ENVIES</span><h2>{t.exploreTitle}</h2><p>{t.exploreText}</p></div><button className="see-all" onClick={()=>{setQuery("");setCategory("all");}}>{t.seeAll} <span>↗</span></button></div>
-        <div className="category-row">{categories.map(c => <button key={c.id} className={category === c.id ? "category-chip selected" : "category-chip"} onClick={() => setCategory(c.id)}><span>{c.icon}</span>{c.label}</button>)}</div>
+        <div className="category-row">{categories.map(c => <button key={c.id} className={category === c.id ? "category-chip selected" : "category-chip"} onClick={() => setCategory(c.id)}><span>{c.icon}</span>{categoryTranslations[language]?.[c.id]||c.label}</button>)}</div>
         <div className="listing-heading"><h3>{t.listings}</h3><span>{loading ? "Chargement…" : visibleProperties.length + " annonces"}</span></div>
         {error && <div className="notice">{error}</div>}
         {!loading && !error && visibleProperties.length === 0 && <div className="empty-state"><span>⌂</span><h3>{t.emptyTitle}</h3><p>{t.emptyText}</p><button onClick={() => { setQuery(""); setCategory("all"); }}>{t.reset}</button></div>}
@@ -168,7 +175,7 @@ export default function App() {
       <HotelMarketplace user={user} onLogin={() => setAuthOpen(true)} />
       <TripsMarketplace user={user} onLogin={() => setAuthOpen(true)} />
 
-      <section className="host-banner" id="host"><div><span className="eyebrow">VOUS AVEZ UN ESPACE À LOUER ?</span><h2>Votre logement mérite<br />d'être découvert.</h2><p>Présentez votre bien et échangez avec des voyageurs en toute simplicité.</p><button>Découvrir l'espace hôte <span>↗</span></button></div><div className="host-art">L<span>H</span><i>+</i></div></section>
+      <section className="host-banner" id="host"><div><span className="eyebrow">VOUS AVEZ UN ESPACE À LOUER ?</span><h2>{t.hostTitle}</h2><p>{t.hostText}</p><button onClick={()=>user?setAccountOpen(true):setAuthOpen(true)}>{t.hostButton} <span>↗</span></button></div><div className="host-art">L<span>H</span><i>+</i></div></section>
     </main>
 
     <footer id="how"><a className="brand footer-brand" href="/"><img src="/locahome-mark.svg" alt="" /><span>Loca<span className="brand-accent">Home</span></span></a><p>{t.footer}</p><div><a href="mailto:locahome.app@gmail.com">Contact</a><a href="https://wa.me/212723223495">WhatsApp</a><span>© {new Date().getFullYear()} LocaHome</span></div></footer>
