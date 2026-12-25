@@ -1959,12 +1959,12 @@ const appScreenTranslations = {
 Object.entries(appScreenTranslations).forEach(([language, values]) => Object.assign(translations[language], values));
 
 const appVisualTranslations = {
-  fr:{ heroTitleFirst:"Contrôlez votre", heroTitleSecond:"séjour.", heroImageAlt:"Maison contemporaine entourée de verdure", bookingFilterLabels:{all:"Tout",pending:"En attente",accepted:"Acceptées",rejected:"Refusées",cancelled:"Annulées",completed:"Terminées"} },
-  en:{ heroTitleFirst:"Control your", heroTitleSecond:"stay.", heroImageAlt:"Modern home surrounded by greenery", bookingFilterLabels:{all:"All",pending:"Pending",accepted:"Accepted",rejected:"Rejected",cancelled:"Cancelled",completed:"Completed"} },
-  ar:{ heroTitleFirst:"تحكّم في", heroTitleSecond:"إقامتك.", heroImageAlt:"منزل عصري وسط مساحة خضراء", bookingFilterLabels:{all:"الكل",pending:"في الانتظار",accepted:"مقبولة",rejected:"مرفوضة",cancelled:"ملغاة",completed:"مكتملة"} },
-  de:{ heroTitleFirst:"Gestalten Sie Ihren", heroTitleSecond:"Aufenthalt.", heroImageAlt:"Modernes Haus inmitten von Grün", bookingFilterLabels:{all:"Alle",pending:"Ausstehend",accepted:"Angenommen",rejected:"Abgelehnt",cancelled:"Storniert",completed:"Abgeschlossen"} },
-  es:{ heroTitleFirst:"Controla tu", heroTitleSecond:"estancia.", heroImageAlt:"Casa moderna rodeada de vegetación", bookingFilterLabels:{all:"Todas",pending:"Pendientes",accepted:"Aceptadas",rejected:"Rechazadas",cancelled:"Canceladas",completed:"Completadas"} },
-  it:{ heroTitleFirst:"Gestisci il tuo", heroTitleSecond:"soggiorno.", heroImageAlt:"Casa moderna immersa nel verde", bookingFilterLabels:{all:"Tutte",pending:"In attesa",accepted:"Accettate",rejected:"Rifiutate",cancelled:"Annullate",completed:"Completate"} }
+  fr:{ heroTitleFirst:"Contrôlez votre", heroTitleSecond:"séjour.", heroImageAlt:"Maison contemporaine entourée de verdure", bookingReferenceLabel:"Référence de réservation", bookingRequestedAtLabel:"Demande envoyée", bookingFilterLabels:{all:"Tout",pending:"En attente",accepted:"Acceptées",rejected:"Refusées",cancelled:"Annulées",completed:"Terminées",expired:"Expirées"} },
+  en:{ heroTitleFirst:"Control your", heroTitleSecond:"stay.", heroImageAlt:"Modern home surrounded by greenery", bookingReferenceLabel:"Booking reference", bookingRequestedAtLabel:"Request sent", bookingFilterLabels:{all:"All",pending:"Pending",accepted:"Accepted",rejected:"Rejected",cancelled:"Cancelled",completed:"Completed",expired:"Expired"} },
+  ar:{ heroTitleFirst:"تحكّم في", heroTitleSecond:"إقامتك.", heroImageAlt:"منزل عصري وسط مساحة خضراء", bookingReferenceLabel:"رقم الحجز", bookingRequestedAtLabel:"تاريخ إرسال الطلب", bookingFilterLabels:{all:"الكل",pending:"في الانتظار",accepted:"مقبولة",rejected:"مرفوضة",cancelled:"ملغاة",completed:"مكتملة",expired:"منتهية الصلاحية"} },
+  de:{ heroTitleFirst:"Gestalten Sie Ihren", heroTitleSecond:"Aufenthalt.", heroImageAlt:"Modernes Haus inmitten von Grün", bookingReferenceLabel:"Buchungsreferenz", bookingRequestedAtLabel:"Anfrage gesendet", bookingFilterLabels:{all:"Alle",pending:"Ausstehend",accepted:"Angenommen",rejected:"Abgelehnt",cancelled:"Storniert",completed:"Abgeschlossen",expired:"Abgelaufen"} },
+  es:{ heroTitleFirst:"Controla tu", heroTitleSecond:"estancia.", heroImageAlt:"Casa moderna rodeada de vegetación", bookingReferenceLabel:"Referencia de reserva", bookingRequestedAtLabel:"Solicitud enviada", bookingFilterLabels:{all:"Todas",pending:"Pendientes",accepted:"Aceptadas",rejected:"Rechazadas",cancelled:"Canceladas",completed:"Completadas",expired:"Caducadas"} },
+  it:{ heroTitleFirst:"Gestisci il tuo", heroTitleSecond:"soggiorno.", heroImageAlt:"Casa moderna immersa nel verde", bookingReferenceLabel:"Riferimento prenotazione", bookingRequestedAtLabel:"Richiesta inviata", bookingFilterLabels:{all:"Tutte",pending:"In attesa",accepted:"Accettate",rejected:"Rifiutate",cancelled:"Annullate",completed:"Completate",expired:"Scadute"} }
 };
 Object.entries(appVisualTranslations).forEach(([language, values]) => Object.assign(translations[language], values));
 
@@ -3165,6 +3165,10 @@ function RentalBookingCard({
         <strong>
           {t.bookingTotal}: {formatBookingPrice(booking.total_price, booking.currency, lang)}
         </strong>
+      </div>
+      <div className="booking-reference-meta">
+        <span><small>{t.bookingReferenceLabel || "Booking reference"}</small><strong>#{String(booking.id).slice(0, 8).toUpperCase()}</strong></span>
+        {booking.created_at && <span><small>{t.bookingRequestedAtLabel || "Request sent"}</small><strong>{new Intl.DateTimeFormat(({ fr:"fr-FR", en:"en-US", ar:"ar-MA", de:"de-DE", es:"es-ES", it:"it-IT" })[lang] || "fr-FR", { dateStyle: "medium" }).format(new Date(booking.created_at))}</strong></span>}
       </div>
 
       <section
@@ -10366,7 +10370,8 @@ function App() {
     { value: "accepted", label: t.bookingFilterLabels.accepted },
     { value: "rejected", label: t.bookingFilterLabels.rejected },
     { value: "cancelled", label: t.bookingFilterLabels.cancelled },
-    { value: "completed", label: t.bookingFilterLabels.completed }
+    { value: "completed", label: t.bookingFilterLabels.completed },
+    { value: "expired", label: t.bookingFilterLabels.expired }
   ];
 
   function openDashboardPage(view, targetId) {
