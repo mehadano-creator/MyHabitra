@@ -344,3 +344,139 @@ html[dir="rtl"] .header-actions { direction: rtl; }
 .listing-amenities label,.trip-package-options label{display:inline-flex;align-items:center;gap:7px;font-size:13px;color:#29423f;cursor:pointer}
 .listing-amenities input[type=checkbox],.trip-package-options input[type=checkbox]{width:17px;height:17px;accent-color:#31c6a0}
 .trip-package-summary{font-size:12px;color:#526b66}
+
+
+/* LocaHome premium visual refinement — homepage only */
+:root{
+  --lh-navy:#101d2c;
+  --lh-mint:#31c6a0;
+  --lh-ink:#1a2c3a;
+  --lh-muted:#71818a;
+  --lh-border:#e5eeea;
+  --lh-surface:#f5f9f7;
+}
+.site-header{
+  position:sticky;top:0;z-index:800;
+  height:76px;
+  background:rgba(255,255,255,.94);
+  border-bottom:1px solid rgba(222,234,228,.85);
+  backdrop-filter:blur(18px);
+  box-shadow:0 5px 24px rgba(16,29,44,.035);
+}
+.brand{gap:11px;letter-spacing:-.8px}
+.brand img{width:39px;height:39px}
+.desktop-nav a{position:relative;transition:color .2s ease}
+.desktop-nav a:hover,.desktop-nav a.active{color:var(--lh-navy)}
+.desktop-nav a.active:after{
+  content:"";position:absolute;left:0;right:0;bottom:-10px;height:2px;
+  border-radius:4px;background:var(--lh-mint)
+}
+.language-button{
+  border:1px solid var(--lh-border);border-radius:9px;background:#fff;
+  color:var(--lh-navy);padding:9px 10px;font-size:11px;font-weight:800
+}
+.header-actions .signup-button{
+  border-radius:10px;background:var(--lh-navy);
+  box-shadow:0 5px 14px rgba(16,29,44,.12);
+  transition:transform .18s ease,background .18s ease
+}
+.header-actions .signup-button:hover{background:#1a3449;transform:translateY(-1px)}
+.hero{
+  position:relative;isolation:isolate;
+  max-width:none;padding:76px max(7.5vw,28px) 78px;
+  background:
+    radial-gradient(ellipse at 83% 28%,rgba(49,198,160,.12),transparent 34%),
+    linear-gradient(180deg,#fff 0%,#fbfdfc 100%);
+}
+.hero:before{
+  content:"";position:absolute;z-index:-1;left:-110px;bottom:-180px;
+  width:360px;height:360px;border:1px solid rgba(49,198,160,.12);border-radius:50%
+}
+.hero-copy .eyebrow{color:#278d76}
+.hero h1{letter-spacing:-3.2px;line-height:1.04}
+.hero-copy>p{max-width:460px;color:#687b83;font-size:15px}
+.search-panel{
+  border-color:#e0ebe6;border-radius:17px;padding:10px;
+  box-shadow:0 18px 48px rgba(16,29,44,.09)
+}
+.search-field{padding:10px 12px}
+.search-field input:focus,.search-field select:focus{color:var(--lh-navy)}
+.search-submit{border-radius:11px;min-height:48px;transition:transform .18s ease,box-shadow .18s ease}
+.search-submit:hover{transform:translateY(-1px);box-shadow:0 7px 18px rgba(49,198,160,.22)}
+.hero-image-main{border-radius:46% 46% 20px 20px;box-shadow:0 28px 65px rgba(16,29,44,.18)}
+.hero-image-small{border-radius:19px}
+.floating-note{border:1px solid rgba(226,237,232,.9);box-shadow:0 14px 38px rgba(16,29,44,.14)}
+.explore-section{background:linear-gradient(180deg,#f7faf8 0%,#f2f7f5 100%)}
+.section-top h2{letter-spacing:-1.2px}
+.category-row{padding-top:26px}
+.category-chip{border-color:#e1eae6;transition:all .18s ease}
+.category-chip:hover{border-color:#9ddfca;color:var(--lh-navy);transform:translateY(-1px)}
+.category-chip.selected{box-shadow:0 5px 14px rgba(16,29,44,.12)}
+.listing-heading{margin-top:12px;margin-bottom:20px}
+.listing-heading h3{font-size:19px;letter-spacing:-.35px}
+.sort-control select{border-color:#dfe9e4;padding:9px 11px}
+.property-grid{gap:20px}
+.property-card{
+  border:1px solid #e7eeeb;border-radius:16px;
+  box-shadow:0 7px 22px rgba(16,29,44,.045);
+  transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease
+}
+.property-card:hover{
+  transform:translateY(-3px);border-color:#cfe8dd;
+  box-shadow:0 15px 34px rgba(16,29,44,.10)
+}
+.property-photo{border-radius:15px 15px 0 0}
+.property-photo img{transition:transform .55s cubic-bezier(.2,.7,.2,1)}
+.property-card:hover .property-photo img{transform:scale(1.055)}
+.property-info{padding:14px 14px 13px}
+.property-heading h3{font-size:13px;letter-spacing:-.15px}
+.property-info>p{line-height:1.45}
+.property-info strong{font-size:13px}
+.property-info .property-open-button{
+  min-height:39px;border-radius:10px;background:var(--lh-navy);
+  transition:background .18s ease,transform .18s ease
+}
+.property-info .property-open-button:hover{background:#1b3a4c;transform:translateY(-1px)}
+.listings-map-layout{gap:30px;grid-template-columns:minmax(0,1.4fr) minmax(320px,.9fr)}
+.listings-map-layout .property-map-section{position:sticky;top:98px}
+.lh-map-heading h2{font-family:Manrope,sans-serif;letter-spacing:-1px}
+.lh-map-shell{border:1px solid #dce9e3;border-radius:20px;box-shadow:0 15px 36px rgba(16,29,44,.09)}
+.lh-map-price{border-color:#dce9e3;box-shadow:0 4px 13px rgba(16,29,44,.18)}
+.host-banner{
+  position:relative;isolation:isolate;
+  background:linear-gradient(115deg,#101d2c 0%,#17384a 100%);
+  box-shadow:0 18px 42px rgba(16,29,44,.13)
+}
+.host-banner:after{
+  content:"";position:absolute;z-index:-1;right:16%;top:-145px;
+  width:310px;height:310px;border:1px solid rgba(49,198,160,.22);border-radius:50%
+}
+.host-banner button{border-radius:10px;transition:transform .18s ease,box-shadow .18s ease}
+.host-banner button:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(49,198,160,.2)}
+footer{background:#fff}
+.footer-brand{letter-spacing:-.5px}
+@media(max-width:1050px){
+  .listings-map-layout{grid-template-columns:1fr}
+  .listings-map-layout .property-map-section{position:static}
+}
+@media(max-width:700px){
+  .site-header{height:66px;padding:0 15px}
+  .brand img{width:32px;height:32px}
+  .hero{padding:43px 19px 40px}
+  .hero h1{letter-spacing:-2.6px}
+  .hero-visual{margin-top:2px}
+  .search-panel{border-radius:14px;box-shadow:0 12px 30px rgba(16,29,44,.08)}
+  .explore-section{padding-top:43px}
+  .property-grid{gap:14px 11px}
+  .property-card{border-radius:12px}
+  .property-photo{border-radius:11px 11px 0 0}
+  .property-info{padding:9px}
+  .property-info strong{font-size:11px}
+  .property-info .property-open-button{min-height:35px}
+  .listings-map-layout .property-map-section{margin-top:4px}
+  .lh-map-shell{border-radius:16px}
+  .host-banner{box-shadow:0 12px 28px rgba(16,29,44,.12)}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
