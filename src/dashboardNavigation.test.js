@@ -122,3 +122,17 @@ test("homepage Morocco map uses satellite imagery without a drawn border overlay
   assert.doesNotMatch(propertyMap, /tile\.openstreetmap\.org/);
   assert.match(propertyMap, /© Esri, Maxar, Earthstar Geographics/);
 });
+
+const hotelOwnerDashboard = readFileSync(new URL("./HotelOwnerDashboard.jsx", import.meta.url), "utf8");
+const accountDashboard = readFileSync(new URL("./components/AccountDashboard.jsx", import.meta.url), "utf8");
+
+test("hotel account tab uses the complete hotel owner workspace", () => {
+  assert.match(accountDashboard, /HotelOwnerDashboard supabase=\{supabase\} user=\{user\} lang=\{language\}/);
+  assert.match(hotelOwnerDashboard, /function saveHotelDetails/);
+  assert.match(hotelOwnerDashboard, /function addHotelPhoto/);
+  assert.match(hotelOwnerDashboard, /function addRoomPhotos/);
+  assert.match(hotelOwnerDashboard, /function saveRoomEdit/);
+  assert.match(hotelOwnerDashboard, /function saveSeasonalRate/);
+  assert.match(hotelOwnerDashboard, /function updateBooking/);
+  assert.match(hotelOwnerDashboard, /update_hotel_booking_stay_status/);
+});
