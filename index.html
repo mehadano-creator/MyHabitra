@@ -28,6 +28,8 @@
     <meta property="og:url" content="https://applocahome.mehadano.workers.dev/" />
     <meta name="twitter:title" content="LocaHome — Find your place, anywhere" />
     <meta property="og:locale" content="fr_FR" />
+    <meta property="og:locale:alternate" content="en_US" />
+    <meta property="og:locale:alternate" content="ar_MA" />
     <meta name="twitter:description" content="Découvrez des logements et hôtels à louer dans le monde entier avec LocaHome." />
     <meta name="robots" content="index, follow, max-image-preview:large" />
     <meta property="og:image" content="https://applocahome.mehadano.workers.dev/brand/locahome-dark.svg" />
@@ -37,11 +39,24 @@
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
-        "@type": "Organization",
-        "name": "LocaHome",
-        "url": "https://applocahome.mehadano.workers.dev/",
-        "logo": "https://applocahome.mehadano.workers.dev/brand/locahome-dark.svg",
-        "description": "An international marketplace for rental homes, apartments, holiday stays and hotels."
+        "@graph": [
+          {
+            "@type": "Organization",
+            "@id": "https://applocahome.mehadano.workers.dev/#organization",
+            "name": "LocaHome",
+            "url": "https://applocahome.mehadano.workers.dev/",
+            "logo": "https://applocahome.mehadano.workers.dev/brand/locahome-dark.svg",
+            "description": "An international marketplace for rental homes, apartments, holiday stays and hotels."
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://applocahome.mehadano.workers.dev/#website",
+            "url": "https://applocahome.mehadano.workers.dev/",
+            "name": "LocaHome",
+            "publisher": { "@id": "https://applocahome.mehadano.workers.dev/#organization" },
+            "inLanguage": ["fr", "en", "ar"]
+          }
+        ]
       }
     </script>
     <meta name="google-site-verification" content="ZZnyif89H8o70C4Vcr377NSrGFoKLmbmvRne6wCiYf8" />
