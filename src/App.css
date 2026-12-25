@@ -17568,3 +17568,19 @@ html { scroll-behavior: smooth; }
   .app .superadmin-admin-section > .admin-trust-item,
   .app .superadmin-admin-section > p { margin: 10px; }
 }
+
+
+/* Super Admin navigation: visible focus, clear expanded state, and compact records. */
+.app .superadmin-shortcut:focus-visible,
+.app .superadmin-admin-summary:focus-visible { outline: 3px solid rgba(49,198,160,.55); outline-offset: 3px; }
+.app details.superadmin-admin-section[open] { border-color: #b8ded1; box-shadow: 0 8px 24px rgba(16,29,44,.045); }
+.app details.superadmin-admin-section[open] > .superadmin-admin-summary { color: #167c63; border-bottom: 1px solid #e7efeb; }
+.app .superadmin-admin-section { scroll-margin-top: 24px; }
+.app .superadmin-admin-section .admin-trust-item { min-width: 0; overflow-wrap: anywhere; }
+.app .superadmin-admin-section .admin-inline-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+@media (max-width: 640px) {
+  .app .superadmin-admin-section { padding: 12px; border-radius: 14px; }
+  .app .superadmin-admin-summary { min-height: 54px; gap: 10px; }
+  .app .superadmin-admin-section .admin-trust-item { padding: 12px 0; }
+  .app .superadmin-admin-section .admin-inline-actions > button { flex: 1 1 130px; min-width: 0; }
+}
