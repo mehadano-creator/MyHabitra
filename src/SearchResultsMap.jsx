@@ -39,7 +39,7 @@ const COPY = {
     error: "تعذر تحميل الخريطة. تحقق من الاتصال بالإنترنت.", stay: "سكن",
     details: "عرض السكن", title: "خطط لإقامتك القادمة", subtitle: "اكتشف أماكن الإقامة المتاحة حولك",
     close: "إغلاق الخريطة", count: "إعلان بموقع محدد", explore: "استكشف الإعلانات",
-    location: "المغرب وشبه الجزيرة الإيبيرية", locate: "موقعي", legend: "أنواع الإقامات", cities: "المدن المتاحة", citySelected: "إقامات متاحة في", availableListings: "إعلانات متاحة", backToMap: "العودة إلى الخريطة", allTypes: "الكل", noCityResults: "لا توجد إعلانات في هذه المدينة", bedrooms: "غرف", filters: "تصفية", apply: "تطبيق", clear: "مسح", minPrice: "أقل ثمن", maxPrice: "أقصى ثمن", minBeds: "عدد الغرف", checkIn: "تاريخ الدخول", checkOut: "تاريخ الخروج", searchArea: "ابحث في هذه المنطقة", saved: "المفضلة", compare: "قارن", compareSelected: "مقارنة العقارات", remove: "إزالة", distance: "المسافة", listings: "إقامات", close: "إغلاق", noCompare: "اختر عقارين على الأقل", approximate: "الموقع المعروض تقريبي لحماية خصوصية المضيف"
+    location: "المغرب وشبه الجزيرة الإيبيرية", locate: "موقعي", legend: "أنواع الإقامات", cities: "المدن المتاحة", citySelected: "إقامات متاحة في", availableListings: "إعلانات متاحة", backToMap: "العودة إلى الخريطة", allTypes: "الكل", noCityResults: "لا توجد إعلانات في هذه المدينة", bedrooms: "غرف", guests: "الأشخاص", filters: "تصفية", apply: "تطبيق", clear: "مسح", minPrice: "أقل ثمن", maxPrice: "أقصى ثمن", minBeds: "عدد الغرف", checkIn: "تاريخ الدخول", checkOut: "تاريخ الخروج", searchArea: "ابحث في هذه المنطقة", saved: "المفضلة", compare: "قارن", compareSelected: "مقارنة العقارات", remove: "إزالة", distance: "المسافة", listings: "إقامات", close: "إغلاق", noCompare: "اختر عقارين على الأقل", approximate: "الموقع المعروض تقريبي لحماية خصوصية المضيف"
   },
   fr: {
     loading: "Chargement de la carte...", empty: "Aucune annonce avec coordonnées réelles à afficher.",
@@ -47,7 +47,7 @@ const COPY = {
     details: "Voir le logement", title: "Planifiez votre prochain séjour",
     subtitle: "Explorez les locations disponibles sur la carte", close: "Fermer la carte",
     count: "annonce(s) géolocalisée(s)", explore: "Explorer les logements",
-    location: "Maroc et péninsule Ibérique", locate: "Ma position", legend: "Types de logements", cities: "Villes disponibles", citySelected: "Locations disponibles à", availableListings: "logement(s) disponible(s)", backToMap: "Retour à la carte", allTypes: "Tout", noCityResults: "Aucun logement dans cette ville", bedrooms: "chambres", filters: "Filtres", apply: "Appliquer", clear: "Effacer", minPrice: "Prix min.", maxPrice: "Prix max.", minBeds: "Chambres min.", checkIn: "Arrivée", checkOut: "Départ", searchArea: "Rechercher dans cette zone", saved: "Favoris", compare: "Comparer", compareSelected: "Comparer les logements", remove: "Retirer", distance: "Distance", listings: "logements", close: "Fermer", noCompare: "Sélectionnez au moins deux logements", approximate: "Emplacement affiché approximatif pour protéger l’hôte"
+    location: "Maroc et péninsule Ibérique", locate: "Ma position", legend: "Types de logements", cities: "Villes disponibles", citySelected: "Locations disponibles à", availableListings: "logement(s) disponible(s)", backToMap: "Retour à la carte", allTypes: "Tout", noCityResults: "Aucun logement dans cette ville", bedrooms: "chambres", guests: "voyageurs", filters: "Filtres", apply: "Appliquer", clear: "Effacer", minPrice: "Prix min.", maxPrice: "Prix max.", minBeds: "Chambres min.", checkIn: "Arrivée", checkOut: "Départ", searchArea: "Rechercher dans cette zone", saved: "Favoris", compare: "Comparer", compareSelected: "Comparer les logements", remove: "Retirer", distance: "Distance", listings: "logements", close: "Fermer", noCompare: "Sélectionnez au moins deux logements", approximate: "Emplacement affiché approximatif pour protéger l’hôte"
   },
   en: {
     loading: "Loading map...", empty: "No listings with real coordinates are available.",
@@ -55,7 +55,7 @@ const COPY = {
     details: "View listing", title: "Plan your next stay",
     subtitle: "Explore available rentals on the map", close: "Close map",
     count: "mapped listing(s)", explore: "Explore rentals",
-    location: "Morocco and the Iberian Peninsula", locate: "My location", legend: "Rental types", cities: "Available cities", citySelected: "Available rentals in", availableListings: "available listing(s)", backToMap: "Back to map", allTypes: "All", noCityResults: "No rentals in this city", bedrooms: "beds", filters: "Filters", apply: "Apply", clear: "Clear", minPrice: "Min price", maxPrice: "Max price", minBeds: "Min bedrooms", checkIn: "Check-in", checkOut: "Check-out", searchArea: "Search this area", saved: "Saved", compare: "Compare", compareSelected: "Compare rentals", remove: "Remove", distance: "Distance", listings: "rentals", close: "Close", noCompare: "Choose at least two rentals", approximate: "Displayed location is approximate to protect the host"
+    location: "Morocco and the Iberian Peninsula", locate: "My location", legend: "Rental types", cities: "Available cities", citySelected: "Available rentals in", availableListings: "available listing(s)", backToMap: "Back to map", allTypes: "All", noCityResults: "No rentals in this city", bedrooms: "beds", guests: "guests", filters: "Filters", apply: "Apply", clear: "Clear", minPrice: "Min price", maxPrice: "Max price", minBeds: "Min bedrooms", checkIn: "Check-in", checkOut: "Check-out", searchArea: "Search this area", saved: "Saved", compare: "Compare", compareSelected: "Compare rentals", remove: "Remove", distance: "Distance", listings: "rentals", close: "Close", noCompare: "Choose at least two rentals", approximate: "Displayed location is approximate to protect the host"
   }
 };
 
@@ -171,6 +171,7 @@ export default function SearchResultsMap({
   const [minimumPrice, setMinimumPrice] = useState("");
   const [maximumPrice, setMaximumPrice] = useState("");
   const [minimumBedrooms, setMinimumBedrooms] = useState("0");
+  const [minimumGuests, setMinimumGuests] = useState("1");
   const [selectedCurrency, setSelectedCurrency] = useState("All");
   const [checkIn, setCheckIn] = useState("");
   const [checkOut, setCheckOut] = useState("");
@@ -276,10 +277,12 @@ export default function SearchResultsMap({
     if (maximumPrice !== "" && Number.isFinite(price) && price > Number(maximumPrice)) return false;
     if (selectedCurrency !== "All" && property.currency !== selectedCurrency) return false;
     if (minimumBedrooms !== "0" && Number(property.bedrooms || 0) < Number(minimumBedrooms)) return false;
-    if (checkIn && property.availability_end && property.availability_end < checkIn) return false;
-    if (checkOut && property.availability_start && property.availability_start > checkOut) return false;
+    if (minimumGuests !== "1" && (!property.max_guests || Number(property.max_guests) < Number(minimumGuests))) return false;
+    if ((checkIn || checkOut) && property.availability_status !== "available") return false;
+    if (checkIn && property.availability_start && property.availability_start > checkIn) return false;
+    if (checkOut && property.availability_end && property.availability_end < checkOut) return false;
     return true;
-  }), [boundsMapped, minimumPrice, maximumPrice, minimumBedrooms, selectedCurrency, checkIn, checkOut]);
+  }), [boundsMapped, minimumPrice, maximumPrice, minimumBedrooms, minimumGuests, selectedCurrency, checkIn, checkOut]);
   const categoryNames = {
     Apartment: lang === "ar" ? "شقق" : lang === "fr" ? "Appartements" : "Apartments",
     House: lang === "ar" ? "منازل" : lang === "fr" ? "Maisons" : "Houses",
@@ -328,6 +331,7 @@ export default function SearchResultsMap({
     setMinimumPrice("");
     setMaximumPrice("");
     setMinimumBedrooms("0");
+    setMinimumGuests("1");
     setSelectedCurrency("All");
     setCheckIn("");
     setCheckOut("");
@@ -530,6 +534,7 @@ export default function SearchResultsMap({
             <label>{copy.minPrice}<input type="number" min="0" inputMode="numeric" disabled={availableCurrencies.length > 1 && selectedCurrency === "All"} value={minimumPrice} onChange={(event) => setMinimumPrice(event.target.value)} placeholder="0" /></label>
             <label>{copy.maxPrice}<input type="number" min="0" inputMode="numeric" disabled={availableCurrencies.length > 1 && selectedCurrency === "All"} value={maximumPrice} onChange={(event) => setMaximumPrice(event.target.value)} placeholder={String(priceCeiling)} /></label>
             <label>{copy.minBeds}<select value={minimumBedrooms} onChange={(event) => setMinimumBedrooms(event.target.value)}><option value="0">0+</option><option value="1">1+</option><option value="2">2+</option><option value="3">3+</option><option value="4">4+</option></select></label>
+            <label>{copy.guests}<select value={minimumGuests} onChange={(event) => setMinimumGuests(event.target.value)}>{Array.from({ length: 10 }, (_, index) => index + 1).map((count) => <option value={String(count)} key={count}>{count}+</option>)}</select></label>
             <label>{lang === "ar" ? "العملة" : lang === "fr" ? "Devise" : "Currency"}<select value={selectedCurrency} onChange={(event) => setSelectedCurrency(event.target.value)}><option value="All">{copy.allTypes}</option>{availableCurrencies.map((currency) => <option value={currency} key={currency}>{currency}</option>)}</select></label>
             <label>{copy.checkIn}<input type="date" value={checkIn} min={new Date().toISOString().slice(0, 10)} onChange={(event) => setCheckIn(event.target.value)} /></label>
             <label>{copy.checkOut}<input type="date" value={checkOut} min={checkIn || new Date().toISOString().slice(0, 10)} onChange={(event) => setCheckOut(event.target.value)} /></label>
@@ -632,7 +637,7 @@ export default function SearchResultsMap({
                   return (
                     <button type="button" className="locahome-map-listing-card" key={property.id || property.title} onClick={() => setSelectedProperty(property)}>
                       {photo ? <img src={photo} alt="" loading="lazy" /> : <span className="locahome-map-listing-placeholder"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10h-6v-6H9v6H3V10Z"/></svg></span>}
-                      <span className="locahome-map-listing-info"><strong>{property.title || copy.stay}</strong><small>{[property.city, property.bedrooms ? `${property.bedrooms} ${copy.bedrooms}` : ""].filter(Boolean).join(" · ")}</small><b>{priceLabel(property)}</b></span>
+                      <span className="locahome-map-listing-info"><strong>{property.title || copy.stay}</strong><small>{[property.city, property.bedrooms ? `${property.bedrooms} ${copy.bedrooms}` : "", property.max_guests ? `${property.max_guests} ${copy.guests}` : ""].filter(Boolean).join(" · ")}</small><b>{priceLabel(property)}</b></span>
                     </button>
                   );
                 })}
