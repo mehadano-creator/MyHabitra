@@ -5356,6 +5356,13 @@ function App() {
   const [notificationPanelOpen, setNotificationPanelOpen] = useState(false);
   const [notificationRefreshTick, setNotificationRefreshTick] = useState(0);
   const [globalSignOutLoading, setGlobalSignOutLoading] = useState(false);
+  const [mfaFactors, setMfaFactors] = useState([]);
+  const [mfaLoading, setMfaLoading] = useState(false);
+  const [mfaBusy, setMfaBusy] = useState(false);
+  const [mfaSetup, setMfaSetup] = useState(null);
+  const [mfaCode, setMfaCode] = useState("");
+  const [mfaMessage, setMfaMessage] = useState("");
+  const [mfaError, setMfaError] = useState("");
   const [tenantBookings, setTenantBookings] = useState([]);
   const [ownerBookings, setOwnerBookings] = useState([]);
   const [bookingStatusHistory, setBookingStatusHistory] = useState({});
@@ -5370,6 +5377,31 @@ function App() {
   const [bookingActionErrors, setBookingActionErrors] = useState({});
   const [focusedBookingId, setFocusedBookingId] = useState(null);
   const [focusedHotelId, setFocusedHotelId] = useState(null);
+
+  useEffect(() => {
+    let active = true;
+    async function loadAuthenticatorFactors() {
+      if (!user?.id || !supabase?.auth?.mfa) {
+        setMfaFactors([]);
+        return;
+      }
+      setMfaLoading(true);
+      try {
+        const { data, error } = await supabase.auth.mfa.listFactors();
+        if (error) throw error;
+        if (active) setMfaFactors(data?.totp || []);
+      } catch (error) {
+        if (active) setMfaError(
+          (isArabic ? "تعذر تحميل إعدادات المصادقة الثنائية: " : lang === "fr" ? "Impossible de charger la double authentification : " : "Could not load two-factor settings: ")
+          + (error?.message || String(error))
+        );
+      } finally {
+        if (active) setMfaLoading(false);
+      }
+    }
+    loadAuthenticatorFactors();
+    return () => { active = false; };
+  }, [user?.id, supabase]);
   const messageHistoryRef = useRef(null);
   const assistantHistoryRef = useRef(null);
   const latestMessageIdRef = useRef(null);
@@ -7317,6 +7349,100 @@ function App() {
     }
   }
 
+  async function refreshMfaFactors() {
+    if (!supabase?.auth?.mfa) return;
+    const { data, error } = await supabase.auth.mfa.listFactors();
+    if (error) throw error;
+    setMfaFactors(data?.totp || []);
+  }
+
+  async function startMfaEnrollment() {
+    if (!supabase?.auth?.mfa || !user?.id) return;
+    setMfaBusy(true);
+    setMfaError("");
+    setMfaMessage("");
+    try {
+      const { data, error } = await supabase.auth.mfa.enroll({
+        factorType: "totp",
+        friendlyName: "LocaHome authenticator"
+      });
+      if (error) throw error;
+      setMfaSetup({
+        id: data.id,
+        qrCode: data.totp?.qr_code,
+        secret: data.totp?.secret
+      });
+      setMfaCode("");
+      setMfaMessage(isArabic
+        ? "امسح رمز QR بتطبيق المصادقة، ثم أدخل الرمز المكوّن من 6 أرقام."
+        : lang === "fr"
+          ? "Scannez le QR code avec votre application d’authentification, puis saisissez le code à 6 chiffres."
+          : "Scan the QR code with your authenticator app, then enter its 6-digit code.");
+    } catch (error) {
+      setMfaError((isArabic ? "تعذر تفعيل المصادقة الثنائية: " : lang === "fr" ? "Activation impossible : " : "Could not start two-factor setup: ") + (error?.message || String(error)));
+    } finally {
+      setMfaBusy(false);
+    }
+  }
+
+  async function verifyMfaEnrollment(event) {
+    event.preventDefault();
+    if (!mfaSetup?.id || !supabase?.auth?.mfa) return;
+    const code = mfaCode.replace(/\s+/g, "");
+    if (!/^\d{6}$/.test(code)) {
+      setMfaError(isArabic ? "أدخل رمزاً صحيحاً من 6 أرقام." : lang === "fr" ? "Saisissez un code valide à 6 chiffres." : "Enter a valid 6-digit code.");
+      return;
+    }
+    setMfaBusy(true);
+    setMfaError("");
+    setMfaMessage("");
+    try {
+      const { data: challenge, error: challengeError } = await supabase.auth.mfa.challenge({ factorId: mfaSetup.id });
+      if (challengeError) throw challengeError;
+      const { error: verifyError } = await supabase.auth.mfa.verify({
+        factorId: mfaSetup.id,
+        challengeId: challenge.id,
+        code
+      });
+      if (verifyError) throw verifyError;
+      await refreshMfaFactors();
+      setMfaSetup(null);
+      setMfaCode("");
+      setMfaMessage(isArabic ? "تم تفعيل المصادقة الثنائية بنجاح." : lang === "fr" ? "La double authentification est activée." : "Two-factor authentication is now enabled.");
+    } catch (error) {
+      setMfaError((isArabic ? "الرمز غير صحيح أو انتهت صلاحيته: " : lang === "fr" ? "Code incorrect ou expiré : " : "The code is invalid or expired: ") + (error?.message || String(error)));
+    } finally {
+      setMfaBusy(false);
+    }
+  }
+
+  async function disableMfaFactor(factorId) {
+    if (!factorId || !supabase?.auth?.mfa) return;
+    const code = mfaCode.replace(/\s+/g, "");
+    if (!/^\d{6}$/.test(code)) {
+      setMfaError(isArabic ? "أدخل رمز المصادقة الحالي من 6 أرقام أولاً." : lang === "fr" ? "Saisissez d’abord le code actuel à 6 chiffres." : "Enter your current 6-digit authenticator code first.");
+      return;
+    }
+    setMfaBusy(true);
+    setMfaError("");
+    setMfaMessage("");
+    try {
+      const { data: challenge, error: challengeError } = await supabase.auth.mfa.challenge({ factorId });
+      if (challengeError) throw challengeError;
+      const { error: verifyError } = await supabase.auth.mfa.verify({ factorId, challengeId: challenge.id, code });
+      if (verifyError) throw verifyError;
+      const { error: unenrollError } = await supabase.auth.mfa.unenroll({ factorId });
+      if (unenrollError) throw unenrollError;
+      await refreshMfaFactors();
+      setMfaCode("");
+      setMfaMessage(isArabic ? "تم إيقاف المصادقة الثنائية." : lang === "fr" ? "La double authentification a été désactivée." : "Two-factor authentication has been disabled.");
+    } catch (error) {
+      setMfaError((isArabic ? "تعذر إيقاف المصادقة الثنائية: " : lang === "fr" ? "Impossible de désactiver la double authentification : " : "Could not disable two-factor authentication: ") + (error?.message || String(error)));
+    } finally {
+      setMfaBusy(false);
+    }
+  }
+
   async function saveNotificationPreference(key, nextValue) {
     if (!user?.id || !supabase || !["in_app_messages", "in_app_bookings"].includes(key)) return;
     const previousValue = notificationPreferences[key];
@@ -7549,6 +7675,48 @@ function App() {
                         : (isArabic ? "الخروج من جميع الأجهزة" : lang === "fr" ? "Déconnecter tous les appareils" : "Sign out all devices")}
                     </button>
                   </div>
+                  <section className="profile-privacy-card profile-mfa-card" aria-labelledby="profile-mfa-title">
+                    <div className="profile-privacy-copy">
+                      <span className="profile-completion-eyebrow">{isArabic ? "حماية إضافية" : lang === "fr" ? "PROTECTION RENFORCÉE" : "EXTRA PROTECTION"}</span>
+                      <h4 id="profile-mfa-title">{isArabic ? "المصادقة الثنائية (2FA)" : lang === "fr" ? "Double authentification (2FA)" : "Two-factor authentication (2FA)"}</h4>
+                      <p>{isArabic ? "زيد طبقة حماية باستعمال تطبيق مصادقة بحال Google Authenticator أو Microsoft Authenticator. ماشي SMS." : lang === "fr" ? "Ajoutez une protection avec une application comme Google Authenticator ou Microsoft Authenticator. Pas de SMS." : "Add protection with an authenticator app such as Google Authenticator or Microsoft Authenticator. No SMS required."}</p>
+                    </div>
+                    {mfaLoading ? (
+                      <p className="profile-role-hint" role="status">{isArabic ? "جارٍ تحميل الحالة..." : lang === "fr" ? "Chargement de l’état..." : "Loading status..."}</p>
+                    ) : (
+                      <>
+                        {mfaFactors.filter((factor) => factor.status === "verified").length > 0 ? (
+                          <div className="profile-security-actions">
+                            <strong className="profile-security-confirmed">{isArabic ? "المصادقة الثنائية مفعّلة" : lang === "fr" ? "Double authentification activée" : "Two-factor authentication is enabled"}</strong>
+                            {mfaFactors.filter((factor) => factor.status === "verified").map((factor) => (
+                              <button key={factor.id} className="secondary profile-security-action" type="button" disabled={mfaBusy} onClick={() => disableMfaFactor(factor.id)}>
+                                {isArabic ? "إيقاف المصادقة الثنائية" : lang === "fr" ? "Désactiver la 2FA" : "Disable 2FA"}
+                              </button>
+                            ))}
+                            <label htmlFor="profile-mfa-disable-code">{isArabic ? "رمز التطبيق لتأكيد الإيقاف" : lang === "fr" ? "Code de l’application pour confirmer" : "Authenticator code to confirm"}</label>
+                            <input id="profile-mfa-disable-code" inputMode="numeric" autoComplete="one-time-code" maxLength="6" value={mfaCode} onChange={(event) => setMfaCode(event.target.value.replace(/[^0-9]/g, "").slice(0, 6))} />
+                          </div>
+                        ) : !mfaSetup ? (
+                          <button className="primary profile-security-action" type="button" disabled={mfaBusy || !supabase?.auth?.mfa} onClick={startMfaEnrollment}>
+                            {mfaBusy ? (isArabic ? "جارٍ التحضير..." : lang === "fr" ? "Préparation..." : "Preparing...") : (isArabic ? "تفعيل المصادقة الثنائية" : lang === "fr" ? "Activer la 2FA" : "Enable 2FA")}
+                          </button>
+                        ) : (
+                          <form className="profile-email-change" onSubmit={verifyMfaEnrollment}>
+                            {mfaSetup.qrCode && <img src={mfaSetup.qrCode} alt={isArabic ? "رمز QR للمصادقة الثنائية" : "Authenticator setup QR code"} style={{ width: "min(220px, 100%)", height: "auto", background: "#fff", padding: "12px", borderRadius: "12px" }} />}
+                            {mfaSetup.secret && <p className="profile-role-hint">{isArabic ? "المفتاح اليدوي: " : lang === "fr" ? "Clé manuelle : " : "Manual key: "}<strong>{mfaSetup.secret}</strong></p>}
+                            <label htmlFor="profile-mfa-verify-code">{isArabic ? "رمز التحقق من التطبيق" : lang === "fr" ? "Code de l’application" : "Authenticator code"}</label>
+                            <input id="profile-mfa-verify-code" inputMode="numeric" autoComplete="one-time-code" maxLength="6" required value={mfaCode} onChange={(event) => setMfaCode(event.target.value.replace(/[^0-9]/g, "").slice(0, 6))} />
+                            <div className="profile-security-actions">
+                              <button className="primary profile-security-action" type="submit" disabled={mfaBusy || mfaCode.length !== 6}>{mfaBusy ? (isArabic ? "جارٍ التحقق..." : lang === "fr" ? "Vérification..." : "Verifying...") : (isArabic ? "تأكيد وتفعيل" : lang === "fr" ? "Confirmer et activer" : "Confirm and enable")}</button>
+                              <button className="secondary profile-security-action" type="button" disabled={mfaBusy} onClick={() => { setMfaSetup(null); setMfaCode(""); setMfaError(""); }}>{t.close}</button>
+                            </div>
+                          </form>
+                        )}
+                      </>
+                    )}
+                    {mfaMessage && <p className="profile-message" role="status">{mfaMessage}</p>}
+                    {mfaError && <p className="profile-message" role="alert">{mfaError}</p>}
+                  </section>
                   {emailEditorOpen && (
                     <form className="profile-email-change" onSubmit={requestEmailChange}>
                       <label htmlFor="profile-new-email">
