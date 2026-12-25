@@ -25,3 +25,8 @@
   overflow-wrap: anywhere;
 }
 [dir="rtl"] .public-profile-bio { text-align: right; }
+
+.public-profile-stats{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.public-profile-stats>span{display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border:1px solid #dcebe8;border-radius:999px;background:#f4fbf8;color:#42536a;font-size:12px;font-weight:700}
+.public-profile-rating strong{color:#a66a13;font-size:14px}
+[dir="rtl"] .public-profile-stats{justify-content:flex-start}
