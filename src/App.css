@@ -480,3 +480,28 @@ footer{background:#fff}
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+
+
+/* Side-by-side rental comparison */
+.compare-listing-button{width:100%;margin-top:7px;padding:9px 12px;border:1px solid #dce9e3;border-radius:10px;background:#f5faf7;color:#1b6e5b;font-size:10px;font-weight:800;cursor:pointer;transition:background .18s,border-color .18s}
+.compare-listing-button:hover,.compare-listing-button.selected{background:#e4f7ef;border-color:#8bd9bd}
+.compare-listing-button:disabled{opacity:.38;cursor:not-allowed}
+.compare-floating-bar{position:fixed;z-index:1200;left:50%;bottom:18px;transform:translateX(-50%);display:flex;align-items:center;gap:13px;max-width:calc(100% - 24px);padding:10px 12px 10px 17px;border:1px solid #dce9e3;border-radius:15px;background:#fff;box-shadow:0 12px 38px rgba(16,29,44,.2);color:#253c49;font-size:12px;font-weight:750}
+.compare-floating-bar>button:not(.compare-clear-button),.compare-close-button{border:0;border-radius:9px;background:#101d2c;color:#fff;padding:10px 14px;font-size:11px;font-weight:800;cursor:pointer;white-space:nowrap}
+.compare-floating-bar>button:disabled{opacity:.4;cursor:not-allowed}
+.compare-floating-bar .compare-clear-button{border:0;background:transparent;color:#6a7a83;font-size:21px;cursor:pointer}
+.compare-modal-backdrop{position:fixed;inset:0;z-index:1400;display:grid;place-items:center;padding:18px;background:rgba(9,22,32,.62);backdrop-filter:blur(5px)}
+.compare-modal{width:min(100%,1000px);max-height:min(88vh,850px);overflow:auto;border-radius:20px;background:#fff;padding:22px;box-shadow:0 24px 80px rgba(0,0,0,.25)}
+.compare-modal-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+.compare-modal-heading h2{margin:0;color:#101d2c;font-size:20px}
+.compare-modal-heading>button{border:0;background:#f1f5f3;border-radius:50%;width:34px;height:34px;font-size:22px;cursor:pointer}
+.compare-table-scroll{overflow-x:auto}
+.compare-table{width:100%;border-collapse:collapse;min-width:550px;text-align:left}
+.compare-table th,.compare-table td{padding:13px 12px;border-bottom:1px solid #e8efeb;vertical-align:top;font-size:12px;line-height:1.5;color:#344b57}
+.compare-table thead th{min-width:150px;background:#f6faf8;color:#101d2c}
+.compare-table thead th:first-child{min-width:115px}
+.compare-table tbody th{font-weight:800;color:#61727b;white-space:nowrap}
+.compare-table thead th span{display:block;margin-bottom:8px;font-size:13px}
+.compare-table thead th button{border:0;background:transparent;color:#9b4750;text-decoration:underline;font-size:10px;cursor:pointer;padding:0}
+.compare-close-button{margin-top:18px}
+@media(max-width:600px){.compare-floating-bar{bottom:10px;gap:8px;padding:9px 10px;font-size:10px}.compare-floating-bar>button:not(.compare-clear-button){padding:9px 10px;font-size:10px}.compare-modal{padding:15px;border-radius:16px}.compare-modal-heading h2{font-size:17px}}
