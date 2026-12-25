@@ -110,35 +110,52 @@ export default function PropertyMap({ properties, onSelect, language = "fr" }) {
   }, [properties, language, t.error]);
 
   useEffect(() => {
-    const L = window.L;
-    if (!mapElement.current || !L || mapInstance.current) return undefined;
+    let cancelled = false;
+    let retryTimer;
 
-    const map = L.map(mapElement.current, {
-      zoomControl: false,
-      scrollWheelZoom: true,
-      minZoom: 4,
-      maxZoom: 18,
-      maxBounds: MOROCCO_BOUNDS,
-      maxBoundsViscosity: 0.72
-    }).setView(MOROCCO_CENTER, 5);
+    const initializeMap = () => {
+      if (cancelled || !mapElement.current || mapInstance.current) return;
+      const L = window.L;
+      // Leaflet is loaded from a deferred CDN script; wait briefly if React mounts first.
+      if (!L) {
+        retryTimer = window.setTimeout(initializeMap, 100);
+        return;
+      }
 
-    // Satellite imagery avoids baked-in political labels and border strokes.
-    // The map remains constrained to Morocco and uses only privacy-safe listing points.
-    L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {
-      maxZoom: 19,
-      attribution: '&copy; Esri, Maxar, Earthstar Geographics, and the GIS User Community'
-    }).addTo(map);
+      const map = L.map(mapElement.current, {
+        zoomControl: false,
+        scrollWheelZoom: true,
+        minZoom: 4,
+        maxZoom: 18,
+        maxBounds: MOROCCO_BOUNDS,
+        maxBoundsViscosity: 0.72
+      }).setView(MOROCCO_CENTER, 5);
 
-    L.control.zoom({ position: "bottomright" }).addTo(map);
-    markerLayer.current = L.layerGroup().addTo(map);
-    mapInstance.current = map;
-    setMapReady(true);
-    window.setTimeout(() => map.invalidateSize(), 120);
+      // Satellite imagery avoids baked-in political labels and border strokes.
+      // The map remains constrained to Morocco and uses only privacy-safe listing points.
+      L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {
+        maxZoom: 19,
+        attribution: '&copy; Esri, Maxar, Earthstar Geographics, and the GIS User Community'
+      }).addTo(map);
 
+      L.control.zoom({ position: "bottomright" }).addTo(map);
+      markerLayer.current = L.layerGroup().addTo(map);
+      mapInstance.current = map;
+      setMapReady(true);
+      window.setTimeout(() => {
+        if (!cancelled && mapInstance.current === map) map.invalidateSize();
+      }, 120);
+    };
+
+    initializeMap();
     return () => {
-      map.remove();
-      mapInstance.current = null;
-      markerLayer.current = null;
+      cancelled = true;
+      window.clearTimeout(retryTimer);
+      if (mapInstance.current) {
+        mapInstance.current.remove();
+        mapInstance.current = null;
+        markerLayer.current = null;
+      }
     };
   }, []);
 
