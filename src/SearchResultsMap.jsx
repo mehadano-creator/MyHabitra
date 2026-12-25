@@ -730,7 +730,7 @@ export default function SearchResultsMap({
           {visibleMapped.length > resultsLimit && <button type="button" className="locahome-map-sheet-action locahome-map-show-more" onClick={() => setResultsLimit((value) => value + 12)}>{copy.showMore}</button>}
         </div>
       </div>
-      <div className="locahome-map-attribution">© OpenStreetMap contributors</div>
+      <div className="locahome-map-attribution">© Esri, Maxar, Earthstar Geographics, and the GIS User Community</div>
     </section>
   );
 }
