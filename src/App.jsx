@@ -3586,6 +3586,8 @@ function DashboardTrustCenter({ userId, t, lang = "fr", bookingTrustError, onCom
 
   const [adminSearch, setAdminSearch] = useState("");
   const [adminStatusFilter, setAdminStatusFilter] = useState("all");
+  const [adminDateFrom, setAdminDateFrom] = useState("");
+  const [adminDateTo, setAdminDateTo] = useState("");
   const filteredAdminRecords = adminData ? Object.fromEntries(
     Object.entries(adminData).map(([key, records]) => [key, records.filter((record) => {
       const query = adminSearch.trim().toLocaleLowerCase();
@@ -3597,8 +3599,14 @@ function DashboardTrustCenter({ userId, t, lang = "fr", bookingTrustError, onCom
         record.status || record.moderation_status || record.verification_status
         || (key === "users" ? (record.suspended_at ? "suspended" : "active") : "")
       ).toLowerCase();
+      const recordDateValue = record.created_at || record.submitted_at || record.updated_at || null;
+      const recordDate = recordDateValue ? String(recordDateValue).slice(0, 10) : "";
+      const matchesDateFrom = !adminDateFrom || (recordDate && recordDate >= adminDateFrom);
+      const matchesDateTo = !adminDateTo || (recordDate && recordDate <= adminDateTo);
       return (!query || searchableText.includes(query))
-        && (adminStatusFilter === "all" || recordStatus === adminStatusFilter);
+        && (adminStatusFilter === "all" || recordStatus === adminStatusFilter)
+        && matchesDateFrom
+        && matchesDateTo;
     })])
   ) : null;
 
@@ -3840,21 +3848,29 @@ function DashboardTrustCenter({ userId, t, lang = "fr", bookingTrustError, onCom
                       <option value="accepted">{lang === "fr" ? "Accepté" : isArabic ? "مقبول" : "Accepted"}</option>
                       <option value="rejected">{lang === "fr" ? "Refusé" : isArabic ? "مرفوض" : "Rejected"}</option>
                       <option value="verified">{lang === "fr" ? "Vérifié" : isArabic ? "موثق" : "Verified"}</option>
-                      <option value="active">{lang === "fr" ? "Actif" : isArabic ? "نشط" : "Active"}</option>
                       <option value="suspended">{lang === "fr" ? "Suspendu" : isArabic ? "موقوف" : "Suspended"}</option>
+                      <option value="active">{lang === "fr" ? "Actif" : isArabic ? "نشط" : "Active"}</option>
                       <option value="completed">{lang === "fr" ? "Terminé" : isArabic ? "مكتمل" : "Completed"}</option>
                       <option value="cancelled">{lang === "fr" ? "Annulé" : isArabic ? "ملغى" : "Cancelled"}</option>
                     </select>
                   </label>
-                  {(adminSearch || adminStatusFilter !== "all") && (
-                    <button className="secondary superadmin-filter-reset" type="button" onClick={() => { setAdminSearch(""); setAdminStatusFilter("all"); }}>
+                  <label className="superadmin-date-label">
+                    <span>{lang === "fr" ? "Du" : isArabic ? "من تاريخ" : "From date"}</span>
+                    <input type="date" value={adminDateFrom} max={adminDateTo || undefined} onChange={(event) => setAdminDateFrom(event.target.value)} />
+                  </label>
+                  <label className="superadmin-date-label">
+                    <span>{lang === "fr" ? "Au" : isArabic ? "إلى تاريخ" : "To date"}</span>
+                    <input type="date" value={adminDateTo} min={adminDateFrom || undefined} onChange={(event) => setAdminDateTo(event.target.value)} />
+                  </label>
+                  {(adminSearch || adminStatusFilter !== "all" || adminDateFrom || adminDateTo) && (
+                    <button className="secondary superadmin-filter-reset" type="button" onClick={() => { setAdminSearch(""); setAdminStatusFilter("all"); setAdminDateFrom(""); setAdminDateTo(""); }}>
                       {lang === "fr" ? "Effacer les filtres" : isArabic ? "مسح التصفية" : "Clear filters"}
                     </button>
                   )}
                 </div>
                 <div className="admin-trust-sections">
                 <details id="superadmin-verifications" className="superadmin-admin-section">
-                  <summary className="superadmin-admin-summary"><span>{t.adminVerifications} ({adminData.verifications.length})</span><b aria-hidden="true">⌄</b></summary>
+                  <summary className="superadmin-admin-summary"><span>{t.adminVerifications} ({filteredAdminRecords.verifications.length}{(adminSearch || adminStatusFilter !== "all" || adminDateFrom || adminDateTo) ? ` / ${adminData.verifications.length}` : ""})</span><b aria-hidden="true">⌄</b></summary>
                   {filteredAdminRecords.verifications.length === 0 ? <p>{t.adminNoRecords}</p> : (
                     filteredAdminRecords.verifications.map((request) => (
                       <article className="admin-trust-item" key={request.id}>
@@ -3902,7 +3918,7 @@ function DashboardTrustCenter({ userId, t, lang = "fr", bookingTrustError, onCom
                 </details>
 
                 <details id="superadmin-reports" className="superadmin-admin-section">
-                  <summary className="superadmin-admin-summary"><span>{t.adminReports} ({adminData.reports.length})</span><b aria-hidden="true">⌄</b></summary>
+                  <summary className="superadmin-admin-summary"><span>{t.adminReports} ({filteredAdminRecords.reports.length}{(adminSearch || adminStatusFilter !== "all" || adminDateFrom || adminDateTo) ? ` / ${adminData.reports.length}` : ""})</span><b aria-hidden="true">⌄</b></summary>
                   {filteredAdminRecords.reports.length === 0 ? <p>{t.adminNoRecords}</p> : (
                     filteredAdminRecords.reports.map((report) => (
                       <article className="admin-trust-item" key={report.id}>
@@ -3952,7 +3968,7 @@ function DashboardTrustCenter({ userId, t, lang = "fr", bookingTrustError, onCom
                 </details>
 
                 <details id="superadmin-properties" className="superadmin-admin-section">
-                  <summary className="superadmin-admin-summary"><span>{t.adminProperties} ({adminData.properties.length})</span><b aria-hidden="true">⌄</b></summary>
+                  <summary className="superadmin-admin-summary"><span>{t.adminProperties} ({filteredAdminRecords.properties.length}{(adminSearch || adminStatusFilter !== "all" || adminDateFrom || adminDateTo) ? ` / ${adminData.properties.length}` : ""})</span><b aria-hidden="true">⌄</b></summary>
                   {filteredAdminRecords.properties.length === 0 ? <p>{t.adminNoRecords}</p> : (
                     filteredAdminRecords.properties.map((property) => (
                       <article className="admin-trust-item" key={property.property_id}>
@@ -3997,7 +4013,7 @@ function DashboardTrustCenter({ userId, t, lang = "fr", bookingTrustError, onCom
                 </details>
 
                 <details id="superadmin-users" className="superadmin-admin-section">
-                  <summary className="superadmin-admin-summary"><span>{t.adminUsers} ({adminData.users.length})</span><b aria-hidden="true">⌄</b></summary>
+                  <summary className="superadmin-admin-summary"><span>{t.adminUsers} ({filteredAdminRecords.users.length}{(adminSearch || adminStatusFilter !== "all" || adminDateFrom || adminDateTo) ? ` / ${adminData.users.length}` : ""})</span><b aria-hidden="true">⌄</b></summary>
                   {filteredAdminRecords.users.length === 0 ? <p>{t.adminNoRecords}</p> : (
                     filteredAdminRecords.users.map((account) => (
                       <article className="admin-trust-item" key={account.user_id}>
@@ -4017,7 +4033,7 @@ function DashboardTrustCenter({ userId, t, lang = "fr", bookingTrustError, onCom
                 </details>
 
                 <details id="superadmin-hotels" className="superadmin-admin-section">
-                  <summary className="superadmin-admin-summary"><span>{t.adminHotels} ({adminData.hotels.length})</span><b aria-hidden="true">⌄</b></summary>
+                  <summary className="superadmin-admin-summary"><span>{t.adminHotels} ({filteredAdminRecords.hotels.length}{(adminSearch || adminStatusFilter !== "all" || adminDateFrom || adminDateTo) ? ` / ${adminData.hotels.length}` : ""})</span><b aria-hidden="true">⌄</b></summary>
                   {filteredAdminRecords.hotels.length === 0 ? <p>{t.adminNoRecords}</p> : (
                     filteredAdminRecords.hotels.map((hotel) => (
                       <article className="admin-trust-item" key={hotel.hotel_id}>
@@ -4045,7 +4061,7 @@ function DashboardTrustCenter({ userId, t, lang = "fr", bookingTrustError, onCom
                 </details>
 
                 <details id="superadmin-bookings" className="superadmin-admin-section">
-                  <summary className="superadmin-admin-summary"><span>{t.adminBookings} ({adminData.bookings.length})</span><b aria-hidden="true">⌄</b></summary>
+                  <summary className="superadmin-admin-summary"><span>{t.adminBookings} ({filteredAdminRecords.bookings.length}{(adminSearch || adminStatusFilter !== "all" || adminDateFrom || adminDateTo) ? ` / ${adminData.bookings.length}` : ""})</span><b aria-hidden="true">⌄</b></summary>
                   {filteredAdminRecords.bookings.length === 0 ? <p>{t.adminNoRecords}</p> : (
                     filteredAdminRecords.bookings.map((booking) => (
                       <article className="admin-trust-item" key={booking.booking_id}>
