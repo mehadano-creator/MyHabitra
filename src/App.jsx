@@ -5305,6 +5305,9 @@ function App() {
   const [profileMessage, setProfileMessage] = useState("");
   const [publicProfileEnabled, setPublicProfileEnabled] = useState(true);
   const [privacySaving, setPrivacySaving] = useState(false);
+  const [emailEditorOpen, setEmailEditorOpen] = useState(false);
+  const [emailDraft, setEmailDraft] = useState("");
+  const [emailChanging, setEmailChanging] = useState(false);
 
   const calculatedProfileAge = privateProfileDraft.birth_year
     ? new Date().getFullYear() - Number(privateProfileDraft.birth_year)
@@ -7074,6 +7077,41 @@ function App() {
     });
   }
 
+  async function requestEmailChange(event) {
+    event.preventDefault();
+    const nextEmail = emailDraft.trim().toLowerCase();
+    if (!user?.id || !supabase || !nextEmail) return;
+    if (nextEmail === String(user.email || "").trim().toLowerCase()) {
+      setProfileMessage(isArabic
+        ? "هذا هو البريد الإلكتروني الحالي."
+        : lang === "fr" ? "C’est déjà votre adresse e-mail actuelle." : "That is already your current email address.");
+      return;
+    }
+    setEmailChanging(true);
+    setProfileMessage("");
+    try {
+      const { error } = await supabase.auth.updateUser(
+        { email: nextEmail },
+        { emailRedirectTo: `${window.location.origin}/my-profile` }
+      );
+      if (error) throw error;
+      setEmailEditorOpen(false);
+      setEmailDraft("");
+      setProfileMessage(isArabic
+        ? "طلب تغيير البريد تسجل. أكد البريد الجديد من الرابط اللي غادي يوصلك."
+        : lang === "fr"
+          ? "Demande enregistrée. Confirmez la nouvelle adresse avec le lien reçu par e-mail."
+          : "Email change requested. Confirm the new address using the link sent to your inbox.");
+    } catch (error) {
+      setProfileMessage(
+        (isArabic ? "تعذر تغيير البريد: " : lang === "fr" ? "Impossible de changer l’e-mail : " : "Could not change email: ")
+        + (error?.message || String(error))
+      );
+    } finally {
+      setEmailChanging(false);
+    }
+  }
+
   async function savePublicProfileVisibility(nextValue) {
     if (!user?.id || !supabase) {
       setProfileMessage(isArabic
@@ -7213,6 +7251,16 @@ function App() {
                     </div>
                   </div>
                   <div className="profile-security-actions">
+                    <button
+                      className="secondary profile-security-action"
+                      type="button"
+                      onClick={() => {
+                        setEmailDraft(user.email || "");
+                        setEmailEditorOpen((open) => !open);
+                      }}
+                    >
+                      {isArabic ? "تغيير البريد الإلكتروني" : lang === "fr" ? "Changer l’e-mail" : "Change email"}
+                    </button>
                     {!user.phone_confirmed_at && (
                       <button
                         className="secondary profile-security-action"
@@ -7244,6 +7292,36 @@ function App() {
                       {isArabic ? "تغيير كلمة المرور" : lang === "fr" ? "Réinitialiser le mot de passe" : "Reset password"}
                     </button>
                   </div>
+                  {emailEditorOpen && (
+                    <form className="profile-email-change" onSubmit={requestEmailChange}>
+                      <label htmlFor="profile-new-email">
+                        {isArabic ? "البريد الإلكتروني الجديد" : lang === "fr" ? "Nouvelle adresse e-mail" : "New email address"}
+                      </label>
+                      <input
+                        id="profile-new-email"
+                        type="email"
+                        autoComplete="email"
+                        required
+                        maxLength="254"
+                        value={emailDraft}
+                        disabled={emailChanging}
+                        onChange={(event) => setEmailDraft(event.target.value)}
+                      />
+                      <div className="profile-security-actions">
+                        <button className="primary profile-security-action" type="submit" disabled={emailChanging}>
+                          {emailChanging
+                            ? (isArabic ? "كيتم الإرسال..." : lang === "fr" ? "Envoi..." : "Sending...")
+                            : (isArabic ? "إرسال رابط التأكيد" : lang === "fr" ? "Envoyer le lien de confirmation" : "Send confirmation link")}
+                        </button>
+                        <button className="secondary profile-security-action" type="button" disabled={emailChanging} onClick={() => setEmailEditorOpen(false)}>
+                          {t.close}
+                        </button>
+                      </div>
+                      <small className="profile-role-hint">
+                        {isArabic ? "غادي يبقى البريد الحالي حتى تأكد العنوان الجديد." : lang === "fr" ? "Votre adresse actuelle reste active jusqu’à la confirmation de la nouvelle." : "Your current email remains active until the new address is confirmed."}
+                      </small>
+                    </form>
+                  )}
                 </section>
 
                 {profile?.roles?.includes("owner") && (
