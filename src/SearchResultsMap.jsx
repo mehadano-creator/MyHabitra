@@ -153,6 +153,9 @@ export default function SearchResultsMap({
   const markerLayerRef = useRef(null);
   const hasInitialFitRef = useRef(false);
   const initialMapMoveRef = useRef(true);
+  const markerRenderRef = useRef(0);
+  const sheetTouchStartRef = useRef(null);
+  const sheetTouchHandledRef = useRef(false);
   const [error, setError] = useState("");
   const [mapReady, setMapReady] = useState(false);
   const [sheetExpanded, setSheetExpanded] = useState(true);
@@ -258,8 +261,7 @@ export default function SearchResultsMap({
   const boundsMapped = useMemo(() => {
     if (!appliedBounds) return mapped;
     return mapped.filter((property) => {
-      const latitude = Number(property.latitude);
-      const longitude = Number(property.longitude);
+      const [latitude, longitude] = approximatePoint(property);
       return latitude >= appliedBounds.south && latitude <= appliedBounds.north &&
         longitude >= appliedBounds.west && longitude <= appliedBounds.east;
     });
@@ -413,6 +415,7 @@ export default function SearchResultsMap({
       map.removeLayer(markerLayerRef.current);
       markerLayerRef.current = null;
     }
+    const renderId = ++markerRenderRef.current;
     markersRef.current = visibleMapped.map((property) => {
       const price = formatPrice ? formatPrice(property.price, property.currency) : property.price;
       const marker = L.marker(
@@ -473,7 +476,7 @@ export default function SearchResultsMap({
     });
 
     loadMarkerCluster(L).then((clusterReady) => {
-      if (!mapRef.current || mapRef.current !== map) return;
+      if (!mapRef.current || mapRef.current !== map || renderId !== markerRenderRef.current) return;
       const layer = clusterReady
         ? L.markerClusterGroup({
             showCoverageOnHover: false,
@@ -582,7 +585,22 @@ export default function SearchResultsMap({
         <button
           type="button"
           className="locahome-map-sheet-handle"
-          onClick={() => { setSheetExpanded((value) => !value); setSheetMode((value) => value === "full" ? "peek" : "full"); }}
+          onClick={() => {
+            if (sheetTouchHandledRef.current) { sheetTouchHandledRef.current = false; return; }
+            setSheetExpanded((value) => !value);
+            setSheetMode((value) => value === "full" ? "peek" : "full");
+          }}
+          onTouchStart={(event) => { sheetTouchStartRef.current = event.touches[0]?.clientY ?? null; }}
+          onTouchEnd={(event) => {
+            const start = sheetTouchStartRef.current;
+            const end = event.changedTouches[0]?.clientY;
+            if (start !== null && end !== undefined && Math.abs(end - start) > 35) {
+              sheetTouchHandledRef.current = true;
+              if (end < start) { setSheetExpanded(true); setSheetMode("full"); }
+              else { setSheetExpanded(false); setSheetMode("peek"); }
+            }
+            sheetTouchStartRef.current = null;
+          }}
           aria-label={sheetExpanded ? "Réduire le panneau" : "Développer le panneau"}
         ><span /></button>
         <div className="locahome-map-sheet-content">
@@ -595,7 +613,7 @@ export default function SearchResultsMap({
               <div className="locahome-map-comparison-heading"><strong>{copy.compareSelected}</strong><button type="button" onClick={() => setShowComparison(false)}>{copy.close}</button></div>
               {comparisonProperties.length < 2 ? <p>{copy.noCompare}</p> : (
                 <div className="locahome-map-comparison-grid">
-                  {comparisonProperties.map((property) => <div key={property.id}><strong>{property.title || copy.stay}</strong><b>{priceLabel(property)}</b><small>{property.bedrooms || "—"} {copy.bedrooms}</small><button type="button" onClick={() => toggleComparison(property)}>{copy.remove}</button></div>)}
+                  {comparisonProperties.map((property) => <div key={property.id}><strong>{property.title || copy.stay}</strong><b>{priceLabel(property)}</b><small>{property.bedrooms || "—"} {copy.bedrooms}</small>{ratingLabel(property) && <small>★ {ratingLabel(property).average_rating} ({ratingLabel(property).review_count})</small>}<button type="button" onClick={() => toggleComparison(property)}>{copy.remove}</button></div>)}
                 </div>
               )}
             </div>
