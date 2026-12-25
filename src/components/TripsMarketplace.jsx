@@ -22,7 +22,7 @@ export default function TripsMarketplace({user,onLogin,language="fr"}){
  useEffect(()=>{load()},[user?.id]);
  async function createTrip(e){
   e.preventDefault();if(!supabase){setNotice("Le service est momentanément indisponible.");return;}if(!user){onLogin();return;}setBusy(true);setNotice("");
-  const payload={organizer_id:user.id,title:form.title.trim(),destination:form.destination.trim(),country:form.country,category:form.category,description:form.description.trim(),itinerary:form.itinerary.trim(),start_date:form.start_date,end_date:form.end_date||null,duration_hours:Number(form.duration_hours),price:Number(form.price),currency:"MAD",capacity:Number(form.capacity),meeting_point:form.meeting_point.trim(),status:"published"};
+  const payload={organizer_id:user.id,title:form.title.trim(),destination:form.destination.trim(),country:form.country,category:form.category,description:form.description.trim(),itinerary:form.itinerary.trim(),start_date:form.start_date,end_date:form.end_date||null,duration_hours:Number(form.duration_hours),price:Number(form.price),currency:form.country==="France"?"EUR":"MAD",capacity:Number(form.capacity),meeting_point:form.meeting_point.trim(),status:"published"};
   const {error}=await supabase.from("trips").insert(payload);
   if(error)setNotice(error.message);else{setNotice("Votre sortie est publiée.");setShowForm(false);setForm(empty);await load();}
   setBusy(false);
