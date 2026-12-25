@@ -70,7 +70,7 @@ export default function App() {
   const [selectedProperty, setSelectedProperty] = useState(null);
   const [favoriteIds, setFavoriteIds] = useState([]);
   const [language, setLanguage] = useState("fr");
-  const t = languageCopy[language];
+  const t = languageCopy[language];\n\n  useEffect(() => {\n    document.documentElement.lang = language;\n    document.documentElement.dir = language === "ar" ? "rtl" : "ltr";\n  }, [language]);
 
   useEffect(() => {
     if (!supabase) return;
