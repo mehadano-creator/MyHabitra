@@ -35,6 +35,12 @@ const categoryTranslations = {
   ar: { all:"الكل", Apartment:"شقق", House:"منازل", Villa:"فيلات", Studio:"استوديوهات", "Student accommodation":"سكن الطلبة", "Holiday rental":"إيجارات العطلات", "Serviced apartment":"شقق فندقية", Commercial:"تجاري", Office:"مكاتب", Coworking:"مساحات عمل مشتركة", "Flexible space":"مساحات مرنة", Other:"أخرى" }
 };
 
+const howCopy = {
+  fr: { eyebrow:"SIMPLE, DU DÉBUT À LA FIN", title:"Louer n’a jamais été aussi simple", intro:"Quelques étapes pour préparer votre prochain séjour.", steps:[["01","Explorez","Trouvez le logement qui correspond à votre projet."],["02","Envoyez votre demande","Choisissez vos dates et échangez avec le propriétaire."],["03","Profitez de votre séjour","Votre réservation est confirmée par le propriétaire."]] },
+  en: { eyebrow:"SIMPLE FROM START TO FINISH", title:"Renting made simple", intro:"Just a few steps to plan your next stay.", steps:[["01","Explore","Find a rental that fits your plans."],["02","Send your request","Choose your dates and connect with the host."],["03","Enjoy your stay","Your booking is confirmed by the host."]] },
+  ar: { eyebrow:"بسهولة من البداية إلى النهاية", title:"الكراء أصبح أسهل", intro:"خطوات بسيطة لتحضير إقامتك القادمة.", steps:[["01","اكتشف","اعثر على السكن الذي يناسب خططك."],["02","أرسل طلبك","اختر التواريخ وتواصل مع المضيف."],["03","استمتع بإقامتك","يؤكد المضيف طلب الحجز."]] }
+};
+
 function money(value, currency = "MAD") {
   return new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 0 }).format(Number(value || 0)) + " " + currency;
 }
@@ -71,6 +77,7 @@ export default function App() {
   const [favoriteIds, setFavoriteIds] = useState([]);
   const [language, setLanguage] = useState(() => { try { const saved = window.localStorage.getItem("locahome_language"); return saved === "en" || saved === "ar" ? saved : "fr"; } catch { return "fr"; } });
   const t = languageCopy[language];
+  const how = howCopy[language];
 
   useEffect(() => {
     try { window.localStorage.setItem("locahome_language", language); } catch { /* Storage may be unavailable. */ }
@@ -184,7 +191,7 @@ export default function App() {
       <section className="host-banner" id="host"><div><span className="eyebrow">VOUS AVEZ UN ESPACE À LOUER ?</span><h2>{t.hostTitle}</h2><p>{t.hostText}</p><button onClick={()=>user?setAccountOpen(true):setAuthOpen(true)}>{t.hostButton} <span>↗</span></button></div><div className="host-art">L<span>H</span><i>+</i></div></section>
     </main>
 
-    <footer id="how"><a className="brand footer-brand" href="/"><img src="/locahome-mark.svg" alt="" /><span>Loca<span className="brand-accent">Home</span></span></a><p>{t.footer}</p><div><a href="mailto:locahome.app@gmail.com">Contact</a><a href="https://wa.me/212723223495">WhatsApp</a><span>© {new Date().getFullYear()} LocaHome</span></div></footer>
+    <footer><a className="brand footer-brand" href="/"><img src="/locahome-mark.svg" alt="" /><span>Loca<span className="brand-accent">Home</span></span></a><p>{t.footer}</p><div><a href="mailto:locahome.app@gmail.com">Contact</a><a href="https://wa.me/212723223495">WhatsApp</a><span>© {new Date().getFullYear()} LocaHome</span></div></footer>
     {selectedProperty && <PropertyDetailModal language={language} property={selectedProperty} user={user} onClose={() => setSelectedProperty(null)} onLogin={() => { setSelectedProperty(null); setAuthOpen(true); }} />}
     {authOpen && <AuthModal language={language} onClose={() => setAuthOpen(false)} onAuthenticated={() => { setAuthOpen(false); setAccountOpen(true); }} />}
     {accountOpen && user && <AccountDashboard language={language} user={user} onClose={() => setAccountOpen(false)} onSignOut={async () => { await supabase.auth.signOut(); setAccountOpen(false); }} />}
