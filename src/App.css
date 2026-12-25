@@ -17601,3 +17601,54 @@ html { scroll-behavior: smooth; }
 .app .superadmin-overview-grid em { color:#b17a2e; font-size:.7rem; font-style:normal; }
 @media(max-width:760px) { .app .superadmin-overview { padding:14px; border-radius:16px; } .app .superadmin-overview-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; } .app .superadmin-overview-grid article { padding:10px; gap:8px; } .app .superadmin-overview-grid article > i { flex-basis:32px; width:32px; height:32px; } }
 @media(max-width:360px) { .app .superadmin-overview-grid { grid-template-columns:minmax(0,1fr); } }
+
+
+/* Mobile trust center: keep verification and admin panels full-width and stacked. */
+@media (max-width: 760px) {
+  .app .trust-center .trust-center-grid {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    gap: 14px !important;
+  }
+  .app .trust-center .trust-center-grid > .trust-card,
+  .app .trust-center .trust-center-grid > .admin-trust-card {
+    grid-column: 1 / -1 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+    box-sizing: border-box !important;
+  }
+  .app .trust-center .admin-trust-card,
+  .app .trust-center .admin-trust-card > * {
+    min-width: 0;
+  }
+  .app .trust-center .admin-trust-heading {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .app .trust-center .admin-trust-heading > div {
+    flex: 1 1 180px;
+    min-width: 0;
+  }
+  .app .trust-center .superadmin-overview,
+  .app .trust-center .superadmin-shortcuts {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+  }
+  .app .trust-center .superadmin-shortcut-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 390px) {
+  .app .trust-center .superadmin-shortcut-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
