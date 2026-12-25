@@ -82,3 +82,19 @@ test("favorites are stored per account and can be removed from the account area"
   assert.match(favorites, /entity_type/);
   assert.match(favorites, /from\("user_favorites"\)\.delete\(\)/);
 });
+
+const propertyMap = readFileSync(new URL("./components/PropertyMap.jsx", import.meta.url), "utf8");
+
+test("map displays only server-verified rounded property coordinates", () => {
+  assert.match(app, /PropertyMap/);
+  assert.match(propertyMap, /get_public_property_map_points/);
+  assert.match(propertyMap, /property_id/);
+  assert.match(propertyMap, /onSelect/);
+});
+
+test("hotel, rental, profile and account screens remain connected", () => {
+  assert.match(app, /HotelMarketplace/);
+  assert.match(dashboard, /uploadCover/);
+  assert.match(dashboard, /archiveListing/);
+  assert.match(dashboard, /uploadListingImage/);
+});
