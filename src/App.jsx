@@ -2041,6 +2041,9 @@ const emptyProfile = {
   city: "",
   avatar_url: "",
   about_me: "",
+  cover_url: "",
+  occupation: "",
+  languages: "",
   roles: []
 };
 const PROPERTY_AMENITY_GROUPS = [
@@ -4156,6 +4159,9 @@ function normalizeProfile(profileData) {
     city: profileData?.city || "",
     avatar_url: profileData?.avatar_url || "",
     about_me: profileData?.about_me || "",
+    cover_url: profileData?.cover_url || "",
+    occupation: profileData?.occupation || "",
+    languages: Array.isArray(profileData?.languages) ? profileData.languages.join(", ") : (profileData?.languages || ""),
     roles
   };
 }
@@ -5293,6 +5299,9 @@ function App() {
   const [avatarFile, setAvatarFile] = useState(null);
   const [avatarPreviewUrl, setAvatarPreviewUrl] = useState("");
   const avatarPreviewRef = useRef(null);
+  const [coverFile, setCoverFile] = useState(null);
+  const [coverPreviewUrl, setCoverPreviewUrl] = useState("");
+  const coverPreviewRef = useRef(null);
   const [conversationProfiles, setConversationProfiles] = useState({});
   const [conversationProfilesError, setConversationProfilesError] = useState("");
   const [profile, setProfile] = useState(null);
@@ -5737,7 +5746,7 @@ function App() {
       try {
         const { data, error } = await supabase
           .from("profiles")
-          .select("id, full_name, phone, country, city, avatar_url, about_me, roles, verified_at, identity_verified_at")
+          .select("id, full_name, phone, country, city, avatar_url, cover_url, about_me, occupation, languages, roles, verified_at, identity_verified_at")
           .eq("id", userId)
           .maybeSingle();
 
@@ -7042,7 +7051,9 @@ function App() {
   function editProfile() {
     setShowBankAccountNumbers(false);
     clearAvatarPreview();
+    clearCoverPreview();
     setAvatarFile(null);
+    setCoverFile(null);
     const normalizedProfile = normalizeProfile(profile);
     const approvedHost = Boolean(profile?.identity_verified_at && profile?.verified_at && profile?.roles?.includes("owner"));
     setProfileDraft(approvedHost ? { ...normalizedProfile, roles: ["owner"] } : normalizedProfile);
@@ -7053,7 +7064,9 @@ function App() {
   function cancelProfileEdit() {
     setShowBankAccountNumbers(false);
     clearAvatarPreview();
+    clearCoverPreview();
     setAvatarFile(null);
+    setCoverFile(null);
     setProfileEditing(false);
   }
 
@@ -7063,6 +7076,35 @@ function App() {
       avatarPreviewRef.current = null;
     }
     setAvatarPreviewUrl("");
+  }
+
+  function clearCoverPreview() {
+    if (coverPreviewRef.current) {
+      URL.revokeObjectURL(coverPreviewRef.current);
+      coverPreviewRef.current = null;
+    }
+    setCoverPreviewUrl("");
+  }
+
+  function handleCoverFileChange(event) {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+    if (!getImageFileExtension(file)) { setProfileMessage(t.unsupportedImage); return; }
+    if (file.size > 10 * 1024 * 1024) { setProfileMessage(t.imageTooLarge); return; }
+    clearCoverPreview();
+    const previewUrl = URL.createObjectURL(file);
+    coverPreviewRef.current = previewUrl;
+    setCoverPreviewUrl(previewUrl);
+    setCoverFile(file);
+    setProfileMessage("");
+  }
+
+  function removeCoverPhoto() {
+    clearCoverPreview();
+    setCoverFile(null);
+    setProfileDraft((current) => ({ ...current, cover_url: "" }));
+    setProfileMessage("");
   }
 
   function handleAvatarFileChange(event) {
@@ -7352,6 +7394,9 @@ function App() {
       { key: "country", done: Boolean(profile?.country?.trim()), label: isArabic ? "البلد" : lang === "fr" ? "Pays" : "Country" },
       { key: "city", done: Boolean(profile?.city?.trim()), label: isArabic ? "المدينة" : lang === "fr" ? "Ville" : "City" },
       { key: "avatar", done: Boolean(profile?.avatar_url?.trim()), label: isArabic ? "الصورة الشخصية" : lang === "fr" ? "Photo de profil" : "Profile photo" },
+      { key: "cover", done: Boolean(profile?.cover_url?.trim()), label: isArabic ? "صورة الغلاف" : lang === "fr" ? "Photo de couverture" : "Cover photo" },
+      { key: "occupation", done: Boolean(profile?.occupation?.trim()), label: isArabic ? "المهنة" : lang === "fr" ? "Profession" : "Occupation" },
+      { key: "languages", done: Boolean(profile?.languages?.length), label: isArabic ? "اللغات" : lang === "fr" ? "Langues" : "Languages" },
       { key: "bio", done: Boolean(profile?.about_me?.trim()), label: isArabic ? "نبذة عني" : lang === "fr" ? "Présentation" : lang === "es" ? "Presentación" : lang === "it" ? "Presentazione" : lang === "de" ? "Kurzvorstellung" : "About me" },
       { key: "birth", done: Boolean(privateProfileDraft.birth_year), label: isArabic ? "سنة الازدياد" : lang === "fr" ? "Année de naissance" : "Birth year" }
     ];
@@ -8043,11 +8088,21 @@ function App() {
     setProfileMessage("");
 
     let uploadedAvatarPath = null;
+    let uploadedCoverPath = null;
     let avatarUploadPending = false;
+    let coverUploadPending = false;
     let profileCommitted = false;
 
     try {
       let savedAvatarUrl = avatarUrl || null;
+      let savedCoverUrl = profileDraft.cover_url.trim() || null;
+      if (coverFile) {
+        coverUploadPending = true;
+        const uploadedCover = await uploadMediaPhoto(supabase, user.id, "covers", coverFile, t.unsupportedImage);
+        uploadedCoverPath = uploadedCover.objectPath;
+        savedCoverUrl = uploadedCover.publicUrl;
+        coverUploadPending = false;
+      }
       if (avatarFile) {
         avatarUploadPending = true;
         const uploadedAvatar = await uploadMediaPhoto(
@@ -8069,14 +8124,17 @@ function App() {
         country: profileDraft.country.trim(),
         city: profileDraft.city.trim() || null,
         avatar_url: savedAvatarUrl,
+        cover_url: savedCoverUrl,
         about_me: profileDraft.about_me.trim() || null,
+        occupation: profileDraft.occupation.trim() || null,
+        languages: profileDraft.languages.split(",").map((value) => value.trim()).filter(Boolean).slice(0, 10),
         roles: approvedHost ? ["owner"] : [...new Set(selectedRoles.filter((role) => profileRoles.includes(role)))]
       };
 
       const { data, error } = await supabase
         .from("profiles")
         .upsert(profileUpdate, { onConflict: "id" })
-        .select("id, full_name, phone, country, city, avatar_url, about_me, roles, verified_at, identity_verified_at")
+        .select("id, full_name, phone, country, city, avatar_url, cover_url, about_me, occupation, languages, roles, verified_at, identity_verified_at")
         .single();
 
       if (error) throw error;
@@ -8160,7 +8218,9 @@ function App() {
       setProfileEditing(false);
       setShowBankAccountNumbers(false);
       clearAvatarPreview();
+      clearCoverPreview();
       setAvatarFile(null);
+      setCoverFile(null);
 
       const oldAvatarPath = getManagedPhotoPath(profile?.avatar_url, user.id);
       const avatarChanged = (profile?.avatar_url || null) !== savedProfile.avatar_url;
@@ -8178,10 +8238,22 @@ function App() {
       } else {
         setProfileMessage(t.profileSaved);
       }
+      const oldCoverPath = getManagedPhotoPath(profile?.cover_url, user.id);
+      const coverChanged = (profile?.cover_url || null) !== savedProfile.cover_url;
+      if (oldCoverPath && coverChanged && oldCoverPath !== uploadedCoverPath) {
+        const { error: cleanupError } = await supabase.storage.from(MEDIA_BUCKET).remove([oldCoverPath]);
+        if (cleanupError) setProfileMessage(t.avatarCleanupWarning + cleanupError.message);
+      }
     } catch (error) {
-      let message = avatarUploadPending
+      let message = (avatarUploadPending || coverUploadPending)
         ? t.photoUploadError + error.message
         : t.profileSaveError + error.message;
+      if (uploadedCoverPath && !profileCommitted) {
+        try {
+          const { error: cleanupError } = await supabase.storage.from(MEDIA_BUCKET).remove([uploadedCoverPath]);
+          if (cleanupError) message += ` ${t.photoCleanupWarning}${cleanupError.message}`;
+        } catch (cleanupError) { message += ` ${t.photoCleanupWarning}${cleanupError.message}`; }
+      }
       if (uploadedAvatarPath && !profileCommitted) {
         try {
           const { error: cleanupError } = await supabase.storage
