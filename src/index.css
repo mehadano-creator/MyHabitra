@@ -8,7 +8,10 @@
   --brand-purple-dark: #0b1724;
   
   /* Semantic tokens */
-  --surface-soft: #f2f8f5;\n  --surface: #ffffff;\n  --border-subtle: #e1e9e6;\n  --shadow-soft: 0 8px 26px rgba(16,29,44,.055);
+  --surface-soft: #f2f8f5;
+  --surface: #ffffff;
+  --border-subtle: #e1e9e6;
+  --shadow-soft: 0 8px 26px rgba(16,29,44,.055);
   --text-muted: #64748b;
   
   font-family: Inter, Manrope, Tajawal, "Segoe UI", Arial, sans-serif;
