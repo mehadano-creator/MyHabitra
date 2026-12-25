@@ -42,3 +42,51 @@
   .detail-content { padding: 20px 16px 28px; }
   .booking-date-grid { grid-template-columns: 1fr; }
 }
+
+
+/* Account profile, messaging and notification workspace */
+.account-tabs { overflow-x: auto; }
+.profile-edit-form { display: grid; gap: 15px; max-width: 720px; }
+.profile-edit-form > label, .profile-form-grid label { display: grid; gap: 7px; color: #536271; font-size: 13px; font-weight: 650; }
+.profile-edit-form input, .profile-edit-form select, .profile-edit-form textarea { width: 100%; min-width: 0; padding: 12px 13px; border: 1px solid #dce5e5; border-radius: 10px; background: white; color: #101d2c; font: inherit; }
+.profile-edit-form > button { justify-self: start; padding: 12px 18px; border: 0; border-radius: 10px; background: #101d2c; color: white; font-weight: 700; cursor: pointer; }
+.profile-edit-heading { display: flex; align-items: center; gap: 18px; padding: 18px; margin-bottom: 4px; border-radius: 16px; background: #f4f8f7; }
+.profile-edit-heading > div { display: grid; justify-items: center; gap: 8px; }
+.profile-edit-heading img, .profile-avatar-placeholder { width: 76px; height: 76px; border-radius: 50%; object-fit: cover; background: #dcece8; }
+.profile-avatar-placeholder { display: grid; place-items: center; color: #176d5c; font-size: 28px; font-weight: 800; }
+.profile-edit-heading h3, .profile-edit-heading p { margin: 0 0 5px; }
+.avatar-upload { color: #137c68; font-size: 12px; cursor: pointer; }
+.avatar-upload input { display: none; }
+.profile-form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.messages-center { display: grid; grid-template-columns: minmax(180px, 240px) minmax(0, 1fr); min-height: 440px; border: 1px solid #e5eceb; border-radius: 16px; overflow: hidden; }
+.messages-sidebar { padding: 14px; border-right: 1px solid #e5eceb; background: #f8fbfa; }
+.messages-sidebar h3 { margin: 4px 0 12px; font-size: 15px; }
+.messages-sidebar > button { display: grid; width: 100%; gap: 4px; padding: 11px; margin-bottom: 6px; text-align: left; border: 0; border-radius: 10px; background: transparent; color: #20313e; cursor: pointer; }
+.messages-sidebar > button.active { background: #e5f4ef; }
+.messages-sidebar small, .messages-thread-head small { color: #7b8993; font-size: 11px; }
+.messages-thread { display: flex; min-width: 0; flex-direction: column; }
+.messages-thread-head { display: grid; gap: 3px; padding: 15px 18px; border-bottom: 1px solid #e5eceb; }
+.messages-list { display: flex; flex: 1; flex-direction: column; gap: 10px; min-height: 280px; max-height: 440px; overflow-y: auto; padding: 16px; background: #fcfdfd; }
+.message-bubble { align-self: flex-start; max-width: 82%; padding: 10px 13px; border-radius: 14px 14px 14px 4px; background: #edf2f2; }
+.message-bubble.mine { align-self: flex-end; border-radius: 14px 14px 4px 14px; background: #dff5ed; }
+.message-bubble p { margin: 0 0 5px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.message-bubble time { color: #7b8993; font-size: 10px; }
+.message-compose { display: flex; gap: 8px; padding: 12px; border-top: 1px solid #e5eceb; }
+.message-compose input { flex: 1; min-width: 0; padding: 11px 12px; border: 1px solid #dce5e5; border-radius: 10px; }
+.message-compose button, .notification-item button { padding: 10px 13px; border: 0; border-radius: 10px; background: #101d2c; color: white; font-weight: 650; cursor: pointer; }
+.message-compose button:disabled { opacity: .5; }
+.messages-empty { display: grid; flex: 1; place-items: center; color: #7b8993; }
+.notification-center { display: grid; gap: 10px; }
+.notification-item { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px; border: 1px solid #e7eeec; border-radius: 12px; background: white; }
+.notification-item.unread { border-color: #b9e7d8; background: #f4fbf8; }
+.notification-item > div { display: grid; gap: 5px; }
+.notification-item small { color: #7b8993; }
+.notification-item button { font-size: 11px; white-space: nowrap; }
+@media (max-width: 650px) {
+  .profile-form-grid { grid-template-columns: 1fr; }
+  .messages-center { grid-template-columns: 1fr; }
+  .messages-sidebar { border-right: 0; border-bottom: 1px solid #e5eceb; }
+  .messages-sidebar > button { display: inline-grid; width: auto; min-width: 130px; margin-right: 5px; }
+  .messages-sidebar { overflow-x: auto; white-space: nowrap; }
+  .notification-item { align-items: flex-start; flex-direction: column; }
+}
