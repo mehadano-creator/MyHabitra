@@ -7292,12 +7292,14 @@ function App() {
                     onSubmit={saveProfile}
                   >
                     <h3>{t.myProfile}</h3>
-                    <label htmlFor="profile-name">{t.profileName}</label>
+                    <label htmlFor="profile-name">{t.profileName} *</label>
                     <input
                       id="profile-name"
                       type="text"
                       autoComplete="name"
+                      minLength="2"
                       maxLength="120"
+                      required
                       value={profileDraft.full_name}
                       onChange={(e) => setProfileDraft({
                         ...profileDraft,
@@ -7542,6 +7544,19 @@ function App() {
 
     const approvedHost = Boolean(profile?.verified_at && profile?.roles?.includes("owner"));
     const selectedRoles = approvedHost ? ["owner"] : profileDraft.roles;
+    const normalizedFullName = profileDraft.full_name.trim().replace(/\\s+/g, " ");
+    if (normalizedFullName.length < 2 || normalizedFullName.length > 120) {
+      setProfileMessage(t.profileSaveError + (isArabic ? "الاسم الكامل مطلوب (من حرفين إلى 120)." : lang === "fr" ? "Le nom complet est obligatoire (2 à 120 caractères)." : "Full name is required (2–120 characters)."));
+      return;
+    }
+    const normalizedPhone = profileDraft.phone.trim();
+    if (normalizedPhone) {
+      const phoneDigits = normalizedPhone.replace(/[\\s().-]/g, "");
+      if (!/^\\+?[0-9]{7,15}$/.test(phoneDigits)) {
+        setProfileMessage(t.profileSaveError + (isArabic ? "رقم الهاتف غير صالح. استعمل رمز الدولة." : lang === "fr" ? "Numéro invalide. Utilisez l’indicatif du pays." : "Invalid phone number. Include the country calling code."));
+        return;
+      }
+    }
     if (selectedRoles.length !== 1 || (!approvedHost && !profileRoles.includes(selectedRoles[0]))) {
       setProfileMessage(t.rolesRequired);
       return;
@@ -7644,7 +7659,7 @@ function App() {
 
       const profileUpdate = {
         id: user.id,
-        full_name: profileDraft.full_name.trim() || null,
+        full_name: normalizedFullName,
         phone: profileDraft.phone.trim() || null,
         country: profileDraft.country.trim(),
         city: profileDraft.city.trim() || null,
