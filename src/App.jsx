@@ -7426,7 +7426,7 @@ function App() {
                   </a>
                 </nav>
 
-                <div className="profile-card" id="profile-personal-info">
+                <div className="profile-section-heading"><span>{isArabic ? "ملفك الشخصي" : lang === "fr" ? "VOTRE ESPACE" : "YOUR SPACE"}</span><h4>{isArabic ? "المعلومات الشخصية" : lang === "fr" ? "Informations personnelles" : "Personal information"}</h4><p>{isArabic ? "الصورة والتعريف والمعلومات الأساسية ديالك." : lang === "fr" ? "Votre identité, vos photos et vos informations essentielles." : "Your identity, photos and essential details."}</p></div>\n                <div className="profile-card" id="profile-personal-info">
                   <div className="profile-avatar">
                     <UserAvatar
                       url={profile?.avatar_url}
@@ -7475,11 +7475,11 @@ function App() {
                   </button>
                 </div>
 
-                <div id="profile-bank-details" className="profile-bank-details">
+                <div className="profile-section-heading"><span>{isArabic ? "المدفوعات" : lang === "fr" ? "PAIEMENTS" : "PAYMENTS"}</span><h4>{isArabic ? "الإحداثيات البنكية" : lang === "fr" ? "Coordonnées bancaires" : "Bank details"}</h4><p>{isArabic ? "معلوماتك البنكية خاصة وتستعمل عند الحاجة للأداء والتحويلات." : lang === "fr" ? "Vos coordonnées bancaires restent privées et servent aux paiements et versements." : "Your bank details stay private and are used for payments and payouts."}</p></div>\n                <div id="profile-bank-details" className="profile-bank-details">
                   <HostSettings supabase={supabase} user={user} lang={lang} bankOnly />
                 </div>
 
-                <section className="profile-account-security" aria-labelledby="profile-account-security-title">
+                <section className="profile-account-security" id="profile-account-security" aria-labelledby="profile-account-security-title">
                   <div className="profile-account-security-copy">
                     <span className="profile-completion-eyebrow">{isArabic ? "أمان الحساب" : lang === "fr" ? "SÉCURITÉ DU COMPTE" : "ACCOUNT SECURITY"}</span>
                     <h4 id="profile-account-security-title">{isArabic ? "بيانات الدخول والحماية" : lang === "fr" ? "Connexion et protection" : "Sign-in and protection"}</h4>
@@ -7633,7 +7633,7 @@ function App() {
                   {notificationPreferencesMessage && <p className="profile-message" role="status">{notificationPreferencesMessage}</p>}
                 </section>
 
-                <section className="profile-privacy-card" aria-labelledby="profile-data-export-title">
+                <section className="profile-privacy-card profile-data-section" aria-labelledby="profile-data-export-title">
                   <div className="profile-privacy-copy">
                     <span className="profile-completion-eyebrow">{isArabic ? "بياناتك وخصوصيتك" : lang === "fr" ? "VOS DONNÉES" : "YOUR DATA"}</span>
                     <h4 id="profile-data-export-title">{isArabic ? "تنزيل نسخة من بياناتك" : lang === "fr" ? "Télécharger vos données" : "Download your data"}</h4>
