@@ -46,7 +46,8 @@ alter table public.trip_bookings enable row level security;
 
 grant select on public.trips to anon, authenticated;
 grant insert, update, delete on public.trips to authenticated;
-grant select, insert, update on public.trip_bookings to authenticated;
+grant select, insert on public.trip_bookings to authenticated;
+grant update (status) on public.trip_bookings to authenticated;
 
 drop policy if exists "trips_public_read_published" on public.trips;
 create policy "trips_public_read_published" on public.trips for select to anon, authenticated
@@ -84,3 +85,45 @@ using (exists (select 1 from public.trips t where t.id = trip_id and t.organizer
 with check (exists (select 1 from public.trips t where t.id = trip_id and t.organizer_id = (select auth.uid())));
 
 -- Bookings are requests only. No payment collection is enabled in this phase.
+
+-- Keep the advertised capacity accurate when an organizer accepts or reverses a request.
+create or replace function public.locahome_sync_trip_booked_spots()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_delta integer := 0;
+begin
+  if tg_op = 'UPDATE' then
+    if old.status is distinct from 'accepted' and new.status = 'accepted' then
+      v_delta := new.participants;
+    elsif old.status = 'accepted' and new.status is distinct from 'accepted' then
+      v_delta := -old.participants;
+    elsif old.status = 'accepted' and new.status = 'accepted' and old.participants <> new.participants then
+      v_delta := new.participants - old.participants;
+    end if;
+  end if;
+
+  if v_delta > 0 then
+    update public.trips
+      set booked_spots = booked_spots + v_delta, updated_at = now()
+      where id = new.trip_id and booked_spots + v_delta <= capacity;
+    if not found then
+      raise exception 'Not enough available places for this trip';
+    end if;
+  elsif v_delta < 0 then
+    update public.trips
+      set booked_spots = greatest(0, booked_spots + v_delta), updated_at = now()
+      where id = new.trip_id;
+  end if;
+  return new;
+end;
+$$;
+
+revoke all on function public.locahome_sync_trip_booked_spots() from public, anon, authenticated;
+drop trigger if exists locahome_trip_booking_capacity on public.trip_bookings;
+create trigger locahome_trip_booking_capacity
+after update of status, participants on public.trip_bookings
+for each row execute function public.locahome_sync_trip_booked_spots();
