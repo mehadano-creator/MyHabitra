@@ -7,7 +7,10 @@ const css = readFileSync(new URL("./App.css", import.meta.url), "utf8");
 
 test("LocaHome header keeps a compact language control on desktop and mobile", () => {
   assert.match(app, /className="language-button"/);
-  assert.match(app, /<option value="fr">FR<\/option>/);\n  assert.match(app, /<option value="en">EN<\/option>/);\n  assert.match(app, /<option value="ar">AR<\/option>/);\n  assert.match(app, /document\.documentElement\.dir/);
+  assert.match(app, /<option value="fr">FR<\/option>/);
+  assert.match(app, /<option value="en">EN<\/option>/);
+  assert.match(app, /<option value="ar">AR<\/option>/);
+  assert.match(app, /document\.documentElement\.dir/);
   assert.match(css, /\.language-button/);
 });
 
