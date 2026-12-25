@@ -1,0 +1,252 @@
+import { useCallback, useEffect, useState } from "react";
+import "./TripsMarketplace.css";
+
+const copy = {
+  fr: {
+    eyebrow: "EXPÉRIENCES & DÉCOUVERTES", title: "Partez à l’aventure.",
+    intro: "Découvrez des excursions, des activités et des expériences proposées par des organisateurs.",
+    explore: "Explorer", organize: "Proposer une sortie", destination: "Ville ou destination",
+    all: "Toutes les expériences", categories: ["Nature", "Aventure", "Mer", "Culture", "Excursion", "Famille", "Autre"],
+    date: "Date de départ", price: "Prix par personne", duration: "Durée", hours: "heures",
+    spots: "places disponibles", details: "Voir les détails", book: "Demander une place",
+    organizer: "Organisateur", meeting: "Point de rencontre", itinerary: "Programme",
+    description: "Description", titleLabel: "Nom de l’expérience", country: "Pays",
+    category: "Catégorie", endDate: "Date de fin", capacity: "Nombre total de places",
+    image: "URL de la photo (facultatif)", publish: "Publier l’expérience",
+    close: "Fermer", noTrips: "Aucune expérience publiée pour le moment.",
+    login: "Connectez-vous pour continuer.", requestSent: "Votre demande a été envoyée.",
+    requestFailed: "Impossible d’envoyer la demande.", publishFailed: "Publication impossible.",
+    published: "Votre expérience est publiée.", myTrips: "Mes expériences",
+    requests: "Demandes reçues", pending: "En attente", accepted: "Acceptée",
+    rejected: "Refusée", cancelled: "Annulée", participants: "Participants",
+    message: "Message pour l’organisateur (facultatif)", send: "Envoyer la demande",
+    noRequests: "Aucune demande reçue.", currency: "Devise", required: "Veuillez remplir les champs obligatoires.",
+    signIn: "Se connecter"
+  },
+  en: {
+    eyebrow: "EXPERIENCES & DISCOVERIES", title: "Go somewhere wonderful.",
+    intro: "Explore trips, activities and local experiences offered by independent organizers.",
+    explore: "Explore", organize: "Host a trip", destination: "City or destination",
+    all: "All experiences", categories: ["Nature", "Adventure", "Sea", "Culture", "Excursion", "Family", "Other"],
+    date: "Departure date", price: "Price per person", duration: "Duration", hours: "hours",
+    spots: "spots available", details: "View details", book: "Request a spot",
+    organizer: "Organizer", meeting: "Meeting point", itinerary: "Itinerary",
+    description: "Description", titleLabel: "Experience name", country: "Country",
+    category: "Category", endDate: "End date", capacity: "Total capacity",
+    image: "Photo URL (optional)", publish: "Publish experience",
+    close: "Close", noTrips: "No experiences have been published yet.",
+    login: "Sign in to continue.", requestSent: "Your request has been sent.",
+    requestFailed: "Could not send your request.", publishFailed: "Could not publish this experience.",
+    published: "Your experience is now published.", myTrips: "My experiences",
+    requests: "Booking requests", pending: "Pending", accepted: "Accepted",
+    rejected: "Rejected", cancelled: "Cancelled", participants: "Participants",
+    message: "Message to organizer (optional)", send: "Send request",
+    noRequests: "No requests yet.", currency: "Currency", required: "Please complete the required fields.",
+    signIn: "Sign in"
+  },
+  ar: {
+    eyebrow: "تجارب واكتشافات", title: "انطلق في مغامرة جديدة.",
+    intro: "اكتشف الرحلات والأنشطة والتجارب المحلية التي يقدمها منظمو الرحلات.",
+    explore: "اكتشف", organize: "نظّم رحلة", destination: "المدينة أو الوجهة",
+    all: "جميع التجارب", categories: ["الطبيعة", "المغامرة", "البحر", "الثقافة", "جولة", "عائلية", "أخرى"],
+    date: "تاريخ الانطلاق", price: "السعر للفرد", duration: "المدة", hours: "ساعات",
+    spots: "أماكن متاحة", details: "التفاصيل", book: "طلب الحجز",
+    organizer: "المنظم", meeting: "نقطة اللقاء", itinerary: "برنامج الرحلة",
+    description: "الوصف", titleLabel: "اسم التجربة", country: "البلد",
+    category: "التصنيف", endDate: "تاريخ النهاية", capacity: "عدد الأماكن",
+    image: "رابط الصورة (اختياري)", publish: "نشر الرحلة",
+    close: "إغلاق", noTrips: "لا توجد رحلات منشورة حالياً.",
+    login: "سجّل الدخول للمتابعة.", requestSent: "تم إرسال طلبك.",
+    requestFailed: "تعذر إرسال الطلب.", publishFailed: "تعذر نشر الرحلة.",
+    published: "تم نشر رحلتك.", myTrips: "رحلاتي",
+    requests: "طلبات الحجز", pending: "قيد الانتظار", accepted: "مقبول",
+    rejected: "مرفوض", cancelled: "ملغى", participants: "المشاركون",
+    message: "رسالة للمنظم (اختياري)", send: "إرسال طلب الحجز",
+    noRequests: "لا توجد طلبات بعد.", currency: "العملة", required: "يرجى ملء الحقول المطلوبة.",
+    signIn: "تسجيل الدخول"
+  }
+};
+
+const emptyForm = {
+  title: "", destination: "", country: "Morocco", category: "Nature",
+  description: "", itinerary: "", start_date: "", end_date: "",
+  duration_hours: "4", price: "", currency: "MAD", capacity: "10",
+  meeting_point: "", cover_image: ""
+};
+
+function formatDate(value, locale) {
+  if (!value) return "—";
+  return new Intl.DateTimeFormat(locale, { dateStyle: "medium" }).format(new Date(value + "T12:00:00"));
+}
+
+export default function TripsMarketplace({ supabase, user, lang = "fr", onRequireLogin }) {
+  const t = copy[lang] || copy.fr;
+  const rtl = lang === "ar";
+  const locale = lang === "ar" ? "ar" : lang === "en" ? "en" : "fr";
+  const [trips, setTrips] = useState([]);
+  const [mine, setMine] = useState([]);
+  const [requests, setRequests] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+  const [destination, setDestination] = useState("");
+  const [category, setCategory] = useState("all");
+  const [organizeOpen, setOrganizeOpen] = useState(false);
+  const [selected, setSelected] = useState(null);
+  const [form, setForm] = useState(emptyForm);
+  const [participants, setParticipants] = useState("1");
+  const [bookingMessage, setBookingMessage] = useState("");
+
+  const load = useCallback(async () => {
+    if (!supabase) { setLoading(false); setError("Supabase is not configured."); return; }
+    setLoading(true);
+    setError("");
+    const { data, error: loadError } = await supabase.from("trips")
+      .select("id, organizer_id, title, destination, country, category, description, itinerary, start_date, end_date, duration_hours, price, currency, capacity, booked_spots, meeting_point, cover_image, status, created_at")
+      .eq("status", "published").order("start_date", { ascending: true });
+    if (loadError) setError(loadError.message);
+    else setTrips(data || []);
+    if (user?.id) {
+      const [{ data: ownTrips }, { data: ownRequests }] = await Promise.all([
+        supabase.from("trips").select("id, title, destination, start_date, status").eq("organizer_id", user.id).order("created_at", { ascending: false }),
+        supabase.from("trip_bookings").select("id, trip_id, user_id, participants, message, status, created_at, trips(title, destination, start_date)").order("created_at", { ascending: false })
+      ]);
+      setMine(ownTrips || []);
+      setRequests(ownRequests || []);
+    } else { setMine([]); setRequests([]); }
+    setLoading(false);
+  }, [supabase, user?.id]);
+
+  useEffect(() => { load(); }, [load]);
+
+  const filtered = trips.filter((trip) =>
+    (category === "all" || trip.category === category)
+    && (!destination.trim() || `${trip.destination} ${trip.country}`.toLowerCase().includes(destination.trim().toLowerCase()))
+  );
+
+  async function publish(event) {
+    event.preventDefault();
+    if (!user) { onRequireLogin?.(); return; }
+    if (!form.title.trim() || !form.destination.trim() || !form.start_date || !form.price || Number(form.capacity) < 1) {
+      setError(t.required); return;
+    }
+    setError(""); setNotice("");
+    const payload = {
+      ...form, title: form.title.trim(), destination: form.destination.trim(),
+      price: Number(form.price), duration_hours: Number(form.duration_hours),
+      capacity: Number(form.capacity), booked_spots: 0, organizer_id: user.id, status: "published"
+    };
+    const { error: insertError } = await supabase.from("trips").insert(payload);
+    if (insertError) { setError(insertError.message || t.publishFailed); return; }
+    setNotice(t.published); setForm(emptyForm); setOrganizeOpen(false); await load();
+  }
+
+  async function requestSpot(event) {
+    event.preventDefault();
+    if (!user) { onRequireLogin?.(); return; }
+    const count = Math.max(1, Math.min(20, Number(participants) || 1));
+    const { error: insertError } = await supabase.from("trip_bookings").insert({
+      trip_id: selected.id, user_id: user.id, participants: count,
+      message: bookingMessage.trim() || null, status: "pending"
+    });
+    if (insertError) { setError(insertError.message || t.requestFailed); return; }
+    setNotice(t.requestSent); setSelected(null); setBookingMessage(""); await load();
+  }
+
+  async function updateRequest(id, status) {
+    const { error: updateError } = await supabase.from("trip_bookings").update({ status }).eq("id", id);
+    if (updateError) setError(updateError.message);
+    else await load();
+  }
+
+  const field = (key, label, type = "text", required = false) => (
+    <label className="trips-field" key={key}><span>{label}</span>
+      <input type={type} value={form[key]} required={required}
+        onChange={(event) => setForm((current) => ({ ...current, [key]: event.target.value }))} />
+    </label>
+  );
+
+  return (
+    <main className={`trips-page${rtl ? " trips-rtl" : ""}`} dir={rtl ? "rtl" : "ltr"}>
+      <section className="trips-hero">
+        <div className="trips-hero-copy">
+          <span className="trips-eyebrow">✦ {t.eyebrow}</span>
+          <h1>{t.title}</h1><p>{t.intro}</p>
+          <div className="trips-hero-actions">
+            <button type="button" className="trips-primary" onClick={() => document.getElementById("trips-results")?.scrollIntoView({ behavior: "smooth" })}>{t.explore}</button>
+            <button type="button" className="trips-secondary" onClick={() => { if (!user) onRequireLogin?.(); else setOrganizeOpen(true); }}>＋ {t.organize}</button>
+          </div>
+        </div>
+        <div className="trips-hero-art" aria-hidden="true"><span>✈</span><i>⌁</i><b>◉</b></div>
+      </section>
+
+      <section className="trips-content" id="trips-results">
+        <div className="trips-toolbar">
+          <label><span>{t.destination}</span><input value={destination} onChange={(e) => setDestination(e.target.value)} placeholder={t.destination} /></label>
+          <label><span>{t.category}</span><select value={category} onChange={(e) => setCategory(e.target.value)}><option value="all">{t.all}</option>{t.categories.map((name, i) => <option key={i} value={["Nature","Adventure","Sea","Culture","Excursion","Family","Other"][i]}>{name}</option>)}</select></label>
+        </div>
+        {error && <p className="trips-alert" role="alert">{error}</p>}
+        {notice && <p className="trips-notice" role="status">{notice}</p>}
+        {loading ? <p className="trips-empty">…</p> : filtered.length ? (
+          <div className="trips-grid">{filtered.map((trip) => (
+            <article className="trip-card" key={trip.id}>
+              <button className="trip-card-image" type="button" onClick={() => setSelected(trip)} style={trip.cover_image ? { backgroundImage: `linear-gradient(180deg, transparent, rgba(8,20,34,.25)),url("${trip.cover_image}")` } : undefined}>
+                {!trip.cover_image && <span>✦</span>}<small>{trip.category}</small>
+              </button>
+              <div className="trip-card-body"><div className="trip-card-meta"><span>⌖ {trip.destination}, {trip.country}</span><span>{formatDate(trip.start_date, locale)}</span></div>
+                <h2>{trip.title}</h2><p>{trip.description}</p>
+                <div className="trip-card-bottom"><strong>{Number(trip.price).toLocaleString(locale)} {trip.currency} <small>/ {locale === "ar" ? "للفرد" : locale === "en" ? "person" : "pers."}</small></strong><button type="button" onClick={() => setSelected(trip)}>{t.details} →</button></div>
+                <small className="trip-spots">{Math.max(0, Number(trip.capacity) - Number(trip.booked_spots || 0))} {t.spots}</small>
+              </div>
+            </article>
+          ))}</div>
+        ) : <p className="trips-empty">{t.noTrips}</p>}
+      </section>
+
+      {user && <section className="trips-organizer-area">
+        <div className="trips-section-title"><div><span className="trips-eyebrow">{t.organizer}</span><h2>{t.myTrips}</h2></div><button className="trips-primary" type="button" onClick={() => setOrganizeOpen(true)}>＋ {t.organize}</button></div>
+        {mine.map((trip) => <div className="trips-own-row" key={trip.id}><strong>{trip.title}</strong><span>{trip.destination} · {formatDate(trip.start_date, locale)}</span><small>{trip.status}</small></div>)}
+        <h3>{t.requests}</h3>
+        {requests.length ? requests.map((request) => <div className="trips-request-row" key={request.id}>
+          <div><strong>{request.trips?.title || "Trip"}</strong><span>{request.participants} · {t.participants}</span><small>{request.message}</small></div>
+          <span>{t[request.status] || request.status}</span>
+          {request.status === "pending" && <div className="trips-request-actions"><button type="button" onClick={() => updateRequest(request.id, "accepted")}>{t.accepted}</button><button type="button" onClick={() => updateRequest(request.id, "rejected")}>{t.rejected}</button></div>}
+        </div>) : <p className="trips-empty">{t.noRequests}</p>}
+      </section>}
+
+      {organizeOpen && <div className="trips-modal-backdrop" role="presentation" onMouseDown={(e) => { if (e.target === e.currentTarget) setOrganizeOpen(false); }}>
+        <section className="trips-modal" role="dialog" aria-modal="true" aria-labelledby="trips-create-title">
+          <div className="trips-modal-head"><h2 id="trips-create-title">{t.organize}</h2><button type="button" onClick={() => setOrganizeOpen(false)}>×</button></div>
+          <form onSubmit={publish} className="trips-form">
+            {field("title",""+t.titleLabel,"text",true)}{field("destination",t.destination,"text",true)}{field("country",t.country)}
+            <label className="trips-field"><span>{t.category}</span><select value={form.category} onChange={(e) => setForm({...form,category:e.target.value})}>{["Nature","Adventure","Sea","Culture","Excursion","Family","Other"].map((v,i)=><option key={v} value={v}>{t.categories[i]}</option>)}</select></label>
+            <label className="trips-field trips-field-wide"><span>{t.description}</span><textarea value={form.description} onChange={(e)=>setForm({...form,description:e.target.value})} rows="3" /></label>
+            <label className="trips-field trips-field-wide"><span>{t.itinerary}</span><textarea value={form.itinerary} onChange={(e)=>setForm({...form,itinerary:e.target.value})} rows="3" /></label>
+            {field("start_date",t.date,"date",true)}{field("end_date",t.endDate,"date")}
+            {field("duration_hours",t.duration,"number")}{field("price",t.price,"number",true)}
+            <label className="trips-field"><span>{t.currency}</span><select value={form.currency} onChange={(e)=>setForm({...form,currency:e.target.value})}>{["MAD","EUR","USD","GBP"].map(v=><option key={v}>{v}</option>)}</select></label>
+            {field("capacity",t.capacity,"number",true)}{field("meeting_point",t.meeting)}
+            <label className="trips-field trips-field-wide"><span>{t.image}</span><input value={form.cover_image} onChange={(e)=>setForm({...form,cover_image:e.target.value})} /></label>
+            <button className="trips-primary trips-submit" type="submit">{t.publish}</button>
+          </form>
+        </section>
+      </div>}
+
+      {selected && <div className="trips-modal-backdrop" role="presentation" onMouseDown={(e)=>{if(e.target===e.currentTarget)setSelected(null);}}>
+        <section className="trips-modal" role="dialog" aria-modal="true">
+          <div className="trips-modal-head"><h2>{selected.title}</h2><button type="button" onClick={()=>setSelected(null)}>×</button></div>
+          <p className="trips-detail-location">⌖ {selected.destination}, {selected.country} · {formatDate(selected.start_date,locale)}</p>
+          <p>{selected.description}</p><h3>{t.itinerary}</h3><p>{selected.itinerary || "—"}</p>
+          <p><strong>{t.meeting}:</strong> {selected.meeting_point || "—"}</p>
+          <p><strong>{t.duration}:</strong> {selected.duration_hours} {t.hours}</p>
+          <p className="trips-detail-price">{Number(selected.price).toLocaleString(locale)} {selected.currency}</p>
+          <form className="trips-book-form" onSubmit={requestSpot}>
+            <label>{t.participants}<input type="number" min="1" max="20" value={participants} onChange={(e)=>setParticipants(e.target.value)} /></label>
+            <label>{t.message}<textarea rows="2" value={bookingMessage} onChange={(e)=>setBookingMessage(e.target.value)} /></label>
+            <button className="trips-primary" type="submit">{t.send}</button>
+          </form>
+        </section>
+      </div>}
+    </main>
+  );
+}
