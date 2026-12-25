@@ -3760,6 +3760,20 @@ function DashboardTrustCenter({ userId, t, bookingTrustError, onCompleteProfile 
 
             {adminData && (
               <>
+                <section className="superadmin-overview" aria-label={lang === "fr" ? "Vue d'ensemble" : isArabic ? "نظرة عامة" : "Overview"}>
+                  <div className="superadmin-overview-heading">
+                    <div><h5>{lang === "fr" ? "Vue d’ensemble" : isArabic ? "نظرة عامة" : "Platform overview"}</h5><p>{lang === "fr" ? "Un aperçu rapide de l’activité de LocaHome." : isArabic ? "نظرة سريعة على نشاط منصة LocaHome." : "A quick snapshot of LocaHome activity."}</p></div>
+                    <span>{lang === "fr" ? "EN DIRECT" : isArabic ? "مباشر" : "LIVE"}</span>
+                  </div>
+                  <div className="superadmin-overview-grid">
+                    <article><i>♙</i><span><small>{t.adminUsers}</small><strong>{adminData.users.length}</strong></span></article>
+                    <article><i>⌂</i><span><small>{t.adminProperties}</small><strong>{adminData.properties.length}</strong></span></article>
+                    <article><i>▦</i><span><small>{t.adminHotels}</small><strong>{adminData.hotels.length}</strong></span></article>
+                    <article><i>▣</i><span><small>{t.adminBookings}</small><strong>{adminData.bookings.length}</strong></span></article>
+                    <article><i>✓</i><span><small>{t.adminVerifications}</small><strong>{adminData.verifications.filter((item) => item.status === "pending").length}</strong><em>{lang === "fr" ? "En attente" : isArabic ? "قيد الانتظار" : "Pending"}</em></span></article>
+                    <article><i>⚑</i><span><small>{t.adminReports}</small><strong>{adminData.reports.filter((item) => item.status === "open").length}</strong><em>{lang === "fr" ? "À traiter" : isArabic ? "مفتوحة" : "Open"}</em></span></article>
+                  </div>
+                </section>
                 <nav className="superadmin-shortcuts" aria-label={lang === "fr" ? "Raccourcis d’administration" : isArabic ? "اختصارات الإدارة" : "Admin shortcuts"}>
                   <div className="superadmin-shortcuts-heading">
                     <h5>{lang === "fr" ? "Accès rapide" : isArabic ? "وصول سريع" : "Quick access"}</h5>
