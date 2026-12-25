@@ -5275,6 +5275,9 @@ function App() {
   const [profileSaving, setProfileSaving] = useState(false);
   const [profileEditing, setProfileEditing] = useState(false);
   const [profileMessage, setProfileMessage] = useState("");
+  const [publicProfileEnabled, setPublicProfileEnabled] = useState(true);
+  const [privacySaving, setPrivacySaving] = useState(false);
+
   const calculatedProfileAge = privateProfileDraft.birth_year
     ? new Date().getFullYear() - Number(privateProfileDraft.birth_year)
     : "";
@@ -5741,6 +5744,27 @@ function App() {
       active = false;
     };
   }, [userId, t.profileLoadError]);
+
+  useEffect(() => {
+    let active = true;
+    async function loadPrivacySetting() {
+      if (!userId || !profile?.roles?.includes("owner")) return;
+      const { data, error } = await supabase
+        .from("host_settings")
+        .select("public_profile")
+        .eq("user_id", userId)
+        .maybeSingle();
+      if (!active) return;
+      if (error) {
+        console.warn("Profile privacy setting could not be loaded:", error.message);
+        return;
+      }
+      setPublicProfileEnabled(data?.public_profile !== false);
+    }
+    loadPrivacySetting();
+    return () => { active = false; };
+  }, [userId, profile?.roles]);
+
 
   useEffect(() => {
     if (profileEditing) {
@@ -7126,6 +7150,40 @@ function App() {
                     {isArabic ? "تغيير كلمة المرور" : lang === "fr" ? "Réinitialiser le mot de passe" : "Reset password"}
                   </button>
                 </section>
+
+                {profile?.roles?.includes("owner") && (
+                  <section className="profile-privacy-card" aria-labelledby="profile-privacy-title">
+                    <div className="profile-privacy-copy">
+                      <span className="profile-completion-eyebrow">{isArabic ? "الخصوصية" : lang === "fr" ? "CONFIDENTIALITÉ" : "PRIVACY"}</span>
+                      <h4 id="profile-privacy-title">{isArabic ? "التحكم في ظهور ملفك العام" : lang === "fr" ? "Visibilité de votre profil public" : "Public profile visibility"}</h4>
+                      <p>{isArabic ? "إلا فعلتي هاد الاختيار، الناس يقدرو يشوفو معلوماتك العامة والإعلانات المنشورة ديالك. معلومات الاتصال والهوية والحساب البنكي كتبقى خاصة." : lang === "fr" ? "Autorisez les visiteurs à consulter votre profil public et vos annonces. Vos coordonnées, documents d’identité et informations bancaires restent privés." : "Let visitors view your public profile and published listings. Your contact details, identity documents and bank information remain private."}</p>
+                    </div>
+                    <label className="profile-privacy-toggle">
+                      <input
+                        type="checkbox"
+                        checked={publicProfileEnabled}
+                        disabled={privacySaving}
+                        onChange={async (event) => {
+                          const nextValue = event.target.checked;
+                          setPrivacySaving(true);
+                          setProfileMessage("");
+                          const { error } = await supabase.from("host_settings").upsert(
+                            { user_id: userId, public_profile: nextValue },
+                            { onConflict: "user_id" }
+                          );
+                          setPrivacySaving(false);
+                          if (error) {
+                            setProfileMessage((isArabic ? "تعذر حفظ إعداد الخصوصية: " : lang === "fr" ? "Impossible d’enregistrer : " : "Could not save privacy setting: ") + error.message);
+                            return;
+                          }
+                          setPublicProfileEnabled(nextValue);
+                          setProfileMessage(isArabic ? "تم حفظ إعداد الخصوصية." : lang === "fr" ? "Paramètre de confidentialité enregistré." : "Privacy setting saved.");
+                        }}
+                      />
+                      <span>{privacySaving ? (isArabic ? "كيحفظ..." : lang === "fr" ? "Enregistrement..." : "Saving...") : publicProfileEnabled ? (isArabic ? "الملف ظاهر للعموم" : lang === "fr" ? "Profil public activé" : "Public profile on") : (isArabic ? "الملف مخفي" : lang === "fr" ? "Profil masqué" : "Profile hidden")}</span>
+                    </label>
+                  </section>
+                )}
 
                 <section className="profile-completion-card" aria-labelledby="profile-completion-title">
                   <div className="profile-completion-heading">
