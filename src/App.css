@@ -199,3 +199,7 @@
 
 .listing-row-actions { display: flex; align-items: center; gap: 10px; }
 .listing-row-actions button { padding: 7px 9px; border: 1px solid #eadcda; border-radius: 8px; background: #fff; color: #9a443b; font-size: 10px; font-weight: 700; cursor: pointer; }
+
+.listing-image-upload { display: flex; align-items: center; justify-content: center; min-height: 42px; padding: 8px 10px; border: 1px dashed #b7cbc4; border-radius: 9px; color: #176d5c; font-size: 11px; font-weight: 700; cursor: pointer; }
+.listing-image-upload input { display: none; }
+.listing-image-preview { width: 100%; max-height: 180px; border-radius: 12px; object-fit: cover; }
