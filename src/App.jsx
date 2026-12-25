@@ -7089,6 +7089,43 @@ function App() {
                   </button>
                 </div>
 
+                <section className="profile-account-security" aria-labelledby="profile-account-security-title">
+                  <div className="profile-account-security-copy">
+                    <span className="profile-completion-eyebrow">{isArabic ? "أمان الحساب" : lang === "fr" ? "SÉCURITÉ DU COMPTE" : "ACCOUNT SECURITY"}</span>
+                    <h4 id="profile-account-security-title">{isArabic ? "بيانات الدخول والحماية" : lang === "fr" ? "Connexion et protection" : "Sign-in and protection"}</h4>
+                    <div className="profile-account-meta">
+                      <p>
+                        <span>{isArabic ? "البريد الإلكتروني" : lang === "fr" ? "Adresse e-mail" : "Email address"}</span>
+                        <strong>{user.email || "—"}</strong>
+                      </p>
+                      <p>
+                        <span>{isArabic ? "حالة البريد" : lang === "fr" ? "Vérification de l’e-mail" : "Email verification"}</span>
+                        <strong className={user.email_confirmed_at || user.confirmed_at ? "profile-security-confirmed" : "profile-security-pending"}>
+                          {user.email_confirmed_at || user.confirmed_at
+                            ? (isArabic ? "مؤكد" : lang === "fr" ? "Confirmé" : "Verified")
+                            : (isArabic ? "غير مؤكد" : lang === "fr" ? "Non confirmé" : "Not verified")}
+                        </strong>
+                      </p>
+                      <p>
+                        <span>{isArabic ? "تاريخ إنشاء الحساب" : lang === "fr" ? "Compte créé le" : "Account created"}</span>
+                        <strong>{user.created_at ? new Date(user.created_at).toLocaleDateString(lang === "ar" ? "ar-MA" : lang === "fr" ? "fr-FR" : "en-GB") : "—"}</strong>
+                      </p>
+                    </div>
+                  </div>
+                  <button
+                    className="secondary profile-security-action"
+                    type="button"
+                    onClick={() => {
+                      setAuthEmail(user.email || "");
+                      setAuthMode("reset-request");
+                      setAuthMessage("");
+                      setShowAuth(true);
+                    }}
+                  >
+                    {isArabic ? "تغيير كلمة المرور" : lang === "fr" ? "Réinitialiser le mot de passe" : "Reset password"}
+                  </button>
+                </section>
+
                 <section className="profile-completion-card" aria-labelledby="profile-completion-title">
                   <div className="profile-completion-heading">
                     <div>
