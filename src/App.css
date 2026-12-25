@@ -163,3 +163,14 @@
 .hotel-notice { color: #176d5c; font-size: 12px; }
 @media (max-width: 900px) { .hotel-grid { grid-template-columns: repeat(2,minmax(0,1fr)); } }
 @media (max-width: 600px) { .hotel-section { padding: 55px 5%; } .hotel-grid { grid-template-columns: 1fr; } .hotel-date-grid { grid-template-columns: 1fr; } .hotel-booking-panel { padding: 22px 16px; } }
+
+
+.profile-cover-editor { display: flex; min-height: 130px; align-items: flex-end; justify-content: flex-end; padding: 12px; margin-bottom: 0; border-radius: 15px; background: linear-gradient(120deg,#142c3b,#287b6d); background-position: center; background-size: cover; }
+.profile-cover-editor label { padding: 8px 11px; border-radius: 8px; background: rgba(255,255,255,.92); color: #17303b; font-size: 11px; font-weight: 700; cursor: pointer; }
+.profile-cover-editor input { display: none; }
+.owner-hotel-card { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px; margin: 12px 0; border: 1px solid #e5eceb; border-radius: 12px; }
+.owner-hotel-card > div { display: grid; gap: 5px; }
+.owner-hotel-card small { color: #73818c; font-size: 11px; }
+.owner-hotel-card button { padding: 9px 12px; border: 0; border-radius: 9px; background: #101d2c; color: white; font-size: 11px; font-weight: 700; cursor: pointer; }
+.hotel-owner-bookings-title { margin: 26px 0 12px; }
+@media (max-width: 600px) { .owner-hotel-card { align-items: flex-start; flex-direction: column; } }
