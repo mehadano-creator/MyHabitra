@@ -16095,3 +16095,41 @@ button:disabled { cursor: not-allowed; }
     width: 100%;
   }
 }
+
+
+/* Profile email-change form */
+.app .profile-email-change {
+  display: grid;
+  gap: 10px;
+  width: min(100%, 560px);
+  margin-top: 14px;
+  padding: 16px;
+  border: 1px solid var(--border-color, #dce7e5);
+  border-radius: 14px;
+  background: var(--surface-soft, #f8fbfa);
+}
+.app .profile-email-change > label {
+  color: var(--text-primary, #253448);
+  font-size: 13px;
+  font-weight: 750;
+}
+.app .profile-email-change > input {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid var(--border-color, #dce7e5);
+  border-radius: 10px;
+  background: var(--surface, #fff);
+  color: var(--text-primary, #253448);
+}
+.app .profile-email-change .profile-security-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+@media (max-width: 600px) {
+  .app .profile-email-change { width: 100%; padding: 13px; }
+  .app .profile-email-change .profile-security-actions { flex-direction: column; }
+  .app .profile-email-change .profile-security-action { width: 100%; }
+}
