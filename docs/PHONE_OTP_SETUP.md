@@ -33,8 +33,9 @@ Phone OTP sign-in may create a new Supabase Auth user for a phone number. Supaba
 
 ## Costs and limits
 
-Twilio charges by destination and message segment; rates and carrier fees can change. Check the current destination pricing and Verify pricing in the Twilio Console before launch. Supabase also applies OTP/SMS rate limits. Do not remove those limits to make testing easier.
+Twilio Verify charges a base fee per successful verification plus destination-specific channel delivery fees. The exact total for Morocco and other countries must be checked in Twilio Verify pricing/Console; standard Programmable Messaging rates are not a substitute for Verify pricing. Supabase also applies OTP/SMS rate limits. Do not remove those limits to make testing easier.
 
 - Supabase phone login: https://supabase.com/docs/guides/auth/phone-login
-- Twilio Morocco SMS pricing: https://www.twilio.com/en-us/sms/pricing/ma
+- Twilio Verify pricing: https://www.twilio.com/en-us/verify/pricing
+- Twilio Morocco SMS pricing reference: https://www.twilio.com/en-us/sms/pricing/ma
 - Twilio Morocco SMS guidelines: https://www.twilio.com/en-us/guidelines/ma/sms
