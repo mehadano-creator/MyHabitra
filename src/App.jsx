@@ -39,21 +39,21 @@ function money(value, currency = "MAD") {
   return new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 0 }).format(Number(value || 0)) + " " + currency;
 }
 
-function PropertyCard({ property, onOpen, isFavorite, onToggleFavorite }) {
+function PropertyCard({ property, onOpen, isFavorite, onToggleFavorite, language }) {
   const image = property.image || property.images?.[0];
   return <article className="property-card">
     <div className="property-photo" onClick={onOpen} role="button" tabIndex={0} onKeyDown={(event) => { if (event.target === event.currentTarget && (event.key === "Enter" || event.key === " ")) onOpen(); }}>
       <button className={isFavorite?"favorite-button active":"favorite-button"} aria-label={isFavorite?"Retirer des favoris":"Ajouter aux favoris"} onClick={(event)=>{event.stopPropagation();onToggleFavorite();}}>{isFavorite?"♥":"♡"}</button>
       {image ? <img src={image} alt={property.title || "Logement à louer"} loading="lazy" /> : <div className="photo-placeholder">LocaHome</div>}
 
-      {property.is_verified && <span className="verified-tag">✓ Vérifié</span>}
+      {property.is_verified && <span className="verified-tag">✓ {language==="en"?"Verified":language==="ar"?"موثّق":"Vérifié"}</span>}
     </div>
     <div className="property-info">
-      <div className="property-heading"><h3>{property.title || "Logement à découvrir"}</h3><span>★  —</span></div>
+      <div className="property-heading"><h3>{property.title || (language==="en"?"Rental to discover":language==="ar"?"سكن لاكتشافه":"Logement à découvrir")}</h3></div>
       <p>{[property.city, property.country].filter(Boolean).join(", ") || "Emplacement à confirmer"}</p>
-      <p className="property-meta">{property.bedrooms ? property.bedrooms + " chambres · " : ""}{property.area ? property.area + " m²" : "Détails disponibles"}</p>
+      <p className="property-meta">{property.bedrooms ? property.bedrooms + (language==="en"?" bedrooms · ":language==="ar"?" غرف · ":" chambres · ") : ""}{property.area ? property.area + " m²" : (language==="en"?"Details available":language==="ar"?"التفاصيل متاحة":"Détails disponibles")}</p>
       <strong>{money(property.price, property.currency)} <small>/ {property.rental_period || "mois"}</small></strong>
-      <button className="property-open-button" onClick={onOpen}>Découvrir le logement</button>
+      <button className="property-open-button" onClick={onOpen}>{language==="en"?"View rental":language==="ar"?"عرض السكن":"Découvrir le logement"}</button>
     </div>
   </article>;
 }
@@ -173,7 +173,7 @@ export default function App() {
         {error && <div className="notice">{error}</div>}
         {!loading && !error && visibleProperties.length === 0 && <div className="empty-state"><span>⌂</span><h3>{t.emptyTitle}</h3><p>{t.emptyText}</p><button onClick={() => { setQuery(""); setCategory("all"); }}>{t.reset}</button></div>}
         {loading && <div className="loading-grid">{[1,2,3,4].map(n => <div className="skeleton" key={n} />)}</div>}
-        <div className="property-grid">{visibleProperties.map(item => <PropertyCard key={item.id} property={item} onOpen={() => setSelectedProperty(item)} isFavorite={favoriteIds.includes(String(item.id))} onToggleFavorite={() => toggleFavorite(item)} />)}</div>
+        <div className="property-grid">{visibleProperties.map(item => <PropertyCard key={item.id} property={item} onOpen={() => setSelectedProperty(item)} isFavorite={favoriteIds.includes(String(item.id))} onToggleFavorite={() => toggleFavorite(item)} language={language} />)}</div>
       </section>
 
       <PropertyMap properties={visibleProperties} onSelect={setSelectedProperty} />
