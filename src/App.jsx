@@ -54,6 +54,15 @@ const howCopy = {
   it: { eyebrow:"SEMPLICE DALL'INIZIO ALLA FINE", title:"Affittare è più semplice", intro:"Pochi passaggi per organizzare il tuo prossimo soggiorno.", steps:[["01","Esplora","Trova un alloggio adatto ai tuoi programmi."],["02","Invia la richiesta","Scegli le date e contatta l'host."],["03","Goditi il soggiorno","La prenotazione viene confermata dall'host."]] }
 };
 
+const homeBenefits = {
+  fr: [{icon:"⌕",title:"Trouvez facilement",text:"Explorez des locations adaptées à vos envies."},{icon:"✓",title:"Échangez en confiance",text:"Contactez directement les propriétaires."},{icon:"⌂",title:"Choisissez votre séjour",text:"Du court au long terme, partout."}],
+  en: [{icon:"⌕",title:"Find with ease",text:"Explore rentals that fit your plans."},{icon:"✓",title:"Connect with confidence",text:"Speak directly with property owners."},{icon:"⌂",title:"Choose your stay",text:"Short or long stays, wherever you go."}],
+  ar: [{icon:"⌕",title:"ابحث بسهولة",text:"اكتشف إيجارات تناسب احتياجاتك."},{icon:"✓",title:"تواصل بثقة",text:"تواصل مباشرة مع أصحاب العقارات."},{icon:"⌂",title:"اختر إقامتك",text:"من الإقامة القصيرة إلى الطويلة."}],
+  de: [{icon:"⌕",title:"Einfach finden",text:"Entdecken Sie passende Mietunterkünfte."},{icon:"✓",title:"Vertrauensvoll verbinden",text:"Kontaktieren Sie Eigentümer direkt."},{icon:"⌂",title:"Aufenthalt wählen",text:"Kurz- oder Langzeitaufenthalte."}],
+  es: [{icon:"⌕",title:"Encuentra fácilmente",text:"Explora alquileres que se adaptan a ti."},{icon:"✓",title:"Conecta con confianza",text:"Habla directamente con propietarios."},{icon:"⌂",title:"Elige tu estancia",text:"Estancias cortas o largas."}],
+  it: [{icon:"⌕",title:"Trova facilmente",text:"Esplora affitti adatti ai tuoi piani."},{icon:"✓",title:"Connettiti con fiducia",text:"Contatta direttamente i proprietari."},{icon:"⌂",title:"Scegli il soggiorno",text:"Soggiorni brevi o lunghi."}]
+};
+
 function money(value, currency = "MAD", language = "fr") {
   const locale = ({fr:"fr-FR",en:"en-US",ar:"ar-MA",de:"de-DE",es:"es-ES",it:"it-IT"})[language] || "fr-FR";
   return new Intl.NumberFormat(locale, { maximumFractionDigits: 0 }).format(Number(value || 0)) + " " + currency;
@@ -257,6 +266,13 @@ export default function App() {
           <div className="floating-note"><span className="note-icon">⌂</span><span><strong>Votre espace, votre rythme</strong><small>Réservez en toute simplicité</small></span></div>
           <div className="hero-orbit" />
         </div>
+      </section>
+
+      <section className="home-benefits" aria-label={language==="ar"?"مزايا LocaHome":"LocaHome benefits"}>
+        {(homeBenefits[language] || homeBenefits.fr).map((benefit) => <article className="home-benefit-card" key={benefit.title}>
+          <span className="home-benefit-icon" aria-hidden="true">{benefit.icon}</span>
+          <span><strong>{benefit.title}</strong><small>{benefit.text}</small></span>
+        </article>)}
       </section>
 
       <section className="explore-section" id="explore">
