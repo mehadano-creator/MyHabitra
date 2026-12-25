@@ -383,3 +383,14 @@
   .app .booking-reference-meta { margin-inline: 12px; }
   .app .booking-reference-meta > span { flex: 1 1 120px; }
 }
+
+
+/* Tenant stay map entry point */
+.app .dashboard-stays-heading { display:flex; align-items:flex-start; justify-content:space-between; gap:16px; flex-wrap:wrap; }
+.app .dashboard-stays-map-hint { margin:5px 0 0; color:#788780; font-size:12px; }
+.app .dashboard-stay-map-toggle { display:inline-flex; align-items:center; gap:8px; min-height:42px; white-space:nowrap; }
+.app .dashboard-stay-map-toggle span { font-size:18px; line-height:1; }
+.app .dashboard-tenant-stay-map { position:relative; margin:16px 0 22px; min-height:110px; overflow:hidden; border:1px solid #e5ece8; border-radius:18px; background:#f8fbf9; }
+.app .dashboard-tenant-stay-map .locahome-map-overlay { position:relative; inset:auto; min-height:620px; }
+.app .dashboard-tenant-stay-map .locahome-map-container { min-height:620px; }
+@media (max-width:600px) { .app .dashboard-stay-map-toggle { width:100%; justify-content:center; } .app .dashboard-tenant-stay-map .locahome-map-overlay, .app .dashboard-tenant-stay-map .locahome-map-container { min-height:540px; } }
