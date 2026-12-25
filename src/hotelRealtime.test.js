@@ -5,7 +5,8 @@ import { readFileSync } from "node:fs";
 const marketplace = readFileSync(new URL("./HotelMarketplace.jsx", import.meta.url), "utf8");
 
 test("hotel review realtime handler is registered before subscribing", () => {
-  const start = marketplace.indexOf("locahome-public-hotel-reviews-");
+  const marker = marketplace.indexOf("locahome-public-hotel-reviews-");
+  const start = marketplace.lastIndexOf("const channel = supabase.channel(", marker);
   assert.notEqual(start, -1, "hotel review channel should use a unique topic");
   const end = marketplace.indexOf("\n  }, [supabase]);", start);
   assert.notEqual(end, -1, "hotel review realtime effect should be present");
