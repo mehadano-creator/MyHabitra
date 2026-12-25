@@ -174,3 +174,9 @@
 .owner-hotel-card button { padding: 9px 12px; border: 0; border-radius: 9px; background: #101d2c; color: white; font-size: 11px; font-weight: 700; cursor: pointer; }
 .hotel-owner-bookings-title { margin: 26px 0 12px; }
 @media (max-width: 600px) { .owner-hotel-card { align-items: flex-start; flex-direction: column; } }
+
+
+.favorite-button { position: absolute; top: 12px; right: 12px; z-index: 2; display: grid; width: 36px; height: 36px; place-items: center; border: 0; border-radius: 50%; background: rgba(255,255,255,.94); color: #273c48; font-size: 22px; line-height: 1; box-shadow: 0 3px 12px rgba(0,0,0,.12); cursor: pointer; }
+.favorite-button.active { color: #df5264; }
+.property-photo { position: relative; cursor: pointer; }
+.property-open-button { margin-top: 12px; padding: 9px 12px; border: 1px solid #dbe8e4; border-radius: 9px; background: #f5faf8; color: #176d5c; font-size: 12px; font-weight: 700; cursor: pointer; }
