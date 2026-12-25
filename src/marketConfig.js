@@ -3,7 +3,7 @@ export const COUNTRY_MARKETS = [
   ["United States","USD"],["United Kingdom","GBP"],["Canada","CAD"],["Australia","AUD"],["New Zealand","NZD"],["Switzerland","CHF"],["Japan","JPY"],["China","CNY"],["India","INR"],
   ["United Arab Emirates","AED"],["Saudi Arabia","SAR"],["Qatar","QAR"],["Kuwait","KWD"],["Bahrain","BHD"],["Oman","OMR"],["Egypt","EGP"],["South Africa","ZAR"],["Nigeria","NGN"],["Kenya","KES"],["Ghana","GHS"],["Senegal","XOF"],["Côte d’Ivoire","XOF"],["Cameroon","XAF"],["Tunisia","TND"],["Algeria","DZD"],["Turkey","TRY"],
   ["Singapore","SGD"],["Malaysia","MYR"],["Thailand","THB"],["Indonesia","IDR"],["Philippines","PHP"],["Vietnam","VND"],["Mexico","MXN"],["Brazil","BRL"],["Argentina","ARS"],["Chile","CLP"],["Colombia","COP"],["Peru","PEN"],
-  ["Poland","PLN"],["Sweden","SEK"],["Norway","NOK"],["Denmark","DKK"],["Czechia","CZK"],["Hungary","HUF"],["Romania","RON"],["Ukraine","UAH"],["Israel","ILS"],["Pakistan","PKR"],["Bangladesh","BDT"],["Nepal","NPR"],["Iraq","IQD"],["Jordan","JOD"]
+  ["Poland","PLN"],["Sweden","SEK"],["Norway","NOK"],["Denmark","DKK"],["Czechia","CZK"],["Hungary","HUF"],["Romania","RON"],["Ukraine","UAH"],["Israel","ILS"],["Pakistan","PKR"],["Bangladesh","BDT"],["Nepal","NPR"],["Iraq","IQD"],["Jordan","JOD"],["Hong Kong","HKD"],["South Korea","KRW"],["Taiwan","TWD"],["Tanzania","TZS"],["Uganda","UGX"]
 ].map(([country,currency])=>({country,currency}));
 
 const normalized = (value) => String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim().toLocaleLowerCase();
