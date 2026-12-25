@@ -13,7 +13,13 @@ function countUnits(start, end, period) {
 
 const today = new Date().toISOString().slice(0, 10);
 
-export default function PropertyDetailModal({ property, user, onClose, onLogin }) {
+export default function PropertyDetailModal({ property, user, onClose, onLogin, language = "fr" }) {
+  const copy = {
+    fr: { fallback:"Contactez le propriétaire pour obtenir davantage d'informations sur ce logement.", bedrooms:"chambres", bathrooms:"salles de bain", verified:"Annonce vérifiée", book:"Demander une réservation", arrival:"Arrivée", departure:"Départ", ownerMessage:"Message au propriétaire", placeholder:"Présentez brièvement votre demande (facultatif).", invalid:"Veuillez choisir des dates de séjour valides.", sent:"Votre demande a été envoyée au propriétaire. Vous pouvez suivre son statut dans Mon espace.", sending:"Envoi…", send:"Envoyer la demande", login:"Connectez-vous pour réserver", pending:"{t.pending}" },
+    en: { fallback:"Contact the host for more information about this rental.", bedrooms:"bedrooms", bathrooms:"bathrooms", verified:"Verified listing", book:"Request a booking", arrival:"Check-in", departure:"Check-out", ownerMessage:"Message to the host", placeholder:"Briefly introduce your request (optional).", invalid:"Please choose valid stay dates.", sent:"Your request has been sent to the host. Track its status in My account.", sending:"Sending…", send:"Send request", login:"Log in to book", pending:"Your booking stays pending until the host responds. No payment is collected here." },
+    ar: { fallback:"تواصل مع المضيف للحصول على مزيد من المعلومات حول هذا السكن.", bedrooms:"غرف نوم", bathrooms:"حمامات", verified:"إعلان موثّق", book:"طلب حجز", arrival:"تاريخ الوصول", departure:"تاريخ المغادرة", ownerMessage:"رسالة إلى المضيف", placeholder:"اكتب طلبك باختصار (اختياري).", invalid:"يرجى اختيار تواريخ إقامة صحيحة.", sent:"تم إرسال طلبك إلى المضيف. يمكنك متابعة الحالة من حسابي.", sending:"جارٍ الإرسال…", send:"إرسال الطلب", login:"سجّل الدخول للحجز", pending:"يبقى طلب الحجز قيد الانتظار حتى يجيب المضيف. لا يتم تحصيل أي مبلغ هنا." }
+  };
+  const t = copy[language] || copy.fr;
   const [checkIn, setCheckIn] = useState("");
   const [checkOut, setCheckOut] = useState("");
   const [message, setMessage] = useState("");
@@ -28,7 +34,7 @@ export default function PropertyDetailModal({ property, user, onClose, onLogin }
     event.preventDefault();
     setNotice("");
     if (!user) { onLogin(); return; }
-    if (!units) { setNotice("Veuillez choisir des dates de séjour valides."); return; }
+    if (!units) { setNotice(t.invalid); return; }
     setBusy(true);
     const { error } = await supabase.rpc("request_rental_booking", {
       p_property_id: property.id,
@@ -37,7 +43,7 @@ export default function PropertyDetailModal({ property, user, onClose, onLogin }
       p_message: message.trim() || null,
     });
     if (error) setNotice(error.message || "La demande n'a pas pu être envoyée.");
-    else setNotice("Votre demande a été envoyée au propriétaire. Vous pouvez suivre son statut dans Mon espace.");
+    else setNotice(t.sent);
     setBusy(false);
   }
 
@@ -48,24 +54,24 @@ export default function PropertyDetailModal({ property, user, onClose, onLogin }
       <div className="detail-content">
         <span className="eyebrow">{property.property_type || "Location"} · {property.city || "Maroc"}</span>
         <h2 id="detail-title">{property.title}</h2>
-        <p className="detail-description">{property.description || "Contactez le propriétaire pour obtenir davantage d'informations sur ce logement."}</p>
+        <p className="detail-description">{property.description || t.fallback}</p>
         <div className="detail-facts">
-          {property.bedrooms != null && <span>{property.bedrooms} chambres</span>}
-          {property.bathrooms != null && <span>{property.bathrooms} salles de bain</span>}
+          {property.bedrooms != null && <span>{property.bedrooms} {t.bedrooms}</span>}
+          {property.bathrooms != null && <span>{property.bathrooms} {t.bathrooms}</span>}
           {property.area != null && <span>{property.area} m²</span>}
-          {property.is_verified && <span>✓ Annonce vérifiée</span>}
+          {property.is_verified && <span>✓ {t.verified}</span>}
         </div>
         <div className="detail-price"><strong>{new Intl.NumberFormat("fr-FR").format(property.price || 0)} {currency}</strong><span>/ {property.rental_period || "période"}</span></div>
         <form className="booking-form" onSubmit={requestBooking}>
-          <h3>Demander une réservation</h3>
+          <h3>{t.book}</h3>
           <div className="booking-date-grid">
-            <label>Arrivée<input type="date" min={today} value={checkIn} onChange={(e) => setCheckIn(e.target.value)} required /></label>
-            <label>Départ<input type="date" min={checkIn || today} value={checkOut} onChange={(e) => setCheckOut(e.target.value)} required /></label>
+            <label>{t.arrival}<input type="date" min={today} value={checkIn} onChange={(e) => setCheckIn(e.target.value)} required /></label>
+            <label>{t.departure}<input type="date" min={checkIn || today} value={checkOut} onChange={(e) => setCheckOut(e.target.value)} required /></label>
           </div>
-          <label>Message au propriétaire<textarea rows="3" maxLength="2000" value={message} onChange={(e) => setMessage(e.target.value)} placeholder="Présentez brièvement votre demande (facultatif)." /></label>
+          <label>{t.ownerMessage}<textarea rows="3" maxLength="2000" value={message} onChange={(e) => setMessage(e.target.value)} placeholder={t.placeholder} /></label>
           {units > 0 && <div className="booking-total"><span>{units} × {new Intl.NumberFormat("fr-FR").format(property.price || 0)} {currency}</span><strong>{new Intl.NumberFormat("fr-FR").format(total)} {currency}</strong></div>}
           {notice && <p className="booking-notice" role="status">{notice}</p>}
-          <button className="booking-submit" disabled={busy}>{busy ? "Envoi…" : user ? "Envoyer la demande" : "Connectez-vous pour réserver"}</button>
+          <button className="booking-submit" disabled={busy}>{busy ? t.sending : user ? t.send : t.login}</button>
           <small>La réservation reste en attente jusqu'à la réponse du propriétaire. Aucun paiement n'est prélevé ici.</small>
         </form>
       </div>
