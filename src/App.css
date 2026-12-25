@@ -249,3 +249,7 @@ html[dir="rtl"] .header-actions { direction: rtl; }
 .detail-gallery .detail-cover { grid-row: span 2; height: 285px; }
 .detail-gallery-thumb { min-height: 0; }
 @media (max-width: 600px) { .detail-gallery { height: 225px; grid-template-rows: 110px 110px; } .detail-gallery .detail-cover { height: 225px; } }
+
+.detail-gallery.single { display: block; }
+.detail-gallery.single .detail-cover { width: 100%; height: 285px; }
+@media (max-width: 600px) { .detail-gallery.single .detail-cover { height: 225px; } }
