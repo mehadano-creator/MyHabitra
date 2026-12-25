@@ -38,7 +38,7 @@ const COPY = {
     error: "تعذر تحميل الخريطة. تحقق من الاتصال بالإنترنت.", stay: "سكن",
     details: "عرض السكن", title: "خطط لإقامتك القادمة", subtitle: "اكتشف أماكن الإقامة المتاحة حولك",
     close: "إغلاق الخريطة", count: "إعلان بموقع محدد", explore: "استكشف الإعلانات",
-    location: "المغرب وشبه الجزيرة الإيبيرية", locate: "موقعي", legend: "أنواع الإقامات", cities: "المدن المتاحة", citySelected: "إقامات متاحة في", availableListings: "إعلانات متاحة", backToMap: "العودة إلى الخريطة"
+    location: "المغرب وشبه الجزيرة الإيبيرية", locate: "موقعي", legend: "أنواع الإقامات", cities: "المدن المتاحة", citySelected: "إقامات متاحة في", availableListings: "إعلانات متاحة", backToMap: "العودة إلى الخريطة", allTypes: "الكل", noCityResults: "لا توجد إعلانات في هذه المدينة", bedrooms: "غرف"
   },
   fr: {
     loading: "Chargement de la carte...", empty: "Aucune annonce avec coordonnées réelles à afficher.",
@@ -46,7 +46,7 @@ const COPY = {
     details: "Voir le logement", title: "Planifiez votre prochain séjour",
     subtitle: "Explorez les locations disponibles sur la carte", close: "Fermer la carte",
     count: "annonce(s) géolocalisée(s)", explore: "Explorer les logements",
-    location: "Maroc et péninsule Ibérique", locate: "Ma position", legend: "Types de logements", cities: "Villes disponibles", citySelected: "Locations disponibles à", availableListings: "logement(s) disponible(s)", backToMap: "Retour à la carte"
+    location: "Maroc et péninsule Ibérique", locate: "Ma position", legend: "Types de logements", cities: "Villes disponibles", citySelected: "Locations disponibles à", availableListings: "logement(s) disponible(s)", backToMap: "Retour à la carte", allTypes: "Tout", noCityResults: "Aucun logement dans cette ville", bedrooms: "chambres"
   },
   en: {
     loading: "Loading map...", empty: "No listings with real coordinates are available.",
@@ -54,7 +54,7 @@ const COPY = {
     details: "View listing", title: "Plan your next stay",
     subtitle: "Explore available rentals on the map", close: "Close map",
     count: "mapped listing(s)", explore: "Explore rentals",
-    location: "Morocco and the Iberian Peninsula", locate: "My location", legend: "Rental types", cities: "Available cities", citySelected: "Available rentals in", availableListings: "available listing(s)", backToMap: "Back to map"
+    location: "Morocco and the Iberian Peninsula", locate: "My location", legend: "Rental types", cities: "Available cities", citySelected: "Available rentals in", availableListings: "available listing(s)", backToMap: "Back to map", allTypes: "All", noCityResults: "No rentals in this city", bedrooms: "beds"
   }
 };
 
@@ -105,6 +105,7 @@ export default function SearchResultsMap({
   const [locating, setLocating] = useState(false);
   const [locationMessage, setLocationMessage] = useState("");
   const [selectedCity, setSelectedCity] = useState("");
+  const [selectedCategory, setSelectedCategory] = useState("All");
   const [selectedProperty, setSelectedProperty] = useState(null);
   const copy = COPY[lang] || COPY.fr;
 
@@ -178,7 +179,19 @@ export default function SearchResultsMap({
     };
   }, []);
 
-  const cityGroups = mapped.reduce((groups, property) => {
+  const availableCategories = [...new Set(mapped.map((property) => property.property_type || property.type).filter(Boolean))];
+  const categoryNames = {
+    Apartment: lang === "ar" ? "شقق" : lang === "fr" ? "Appartements" : "Apartments",
+    House: lang === "ar" ? "منازل" : lang === "fr" ? "Maisons" : "Houses",
+    Villa: lang === "ar" ? "فيلات" : lang === "fr" ? "Villas" : "Villas",
+    Studio: lang === "ar" ? "استوديو" : lang === "fr" ? "Studios" : "Studios",
+    Commercial: lang === "ar" ? "تجاري" : lang === "fr" ? "Locaux" : "Commercial",
+    Hotel: lang === "ar" ? "فنادق" : lang === "fr" ? "Hôtels" : "Hotels",
+    "Student accommodation": lang === "ar" ? "سكن الطلبة" : lang === "fr" ? "Étudiants" : "Student stays",
+    Rent: lang === "ar" ? "كراء" : lang === "fr" ? "Locations" : "Rentals"
+  };
+  const visibleMapped = selectedCategory === "All" ? mapped : mapped.filter((property) => (property.property_type || property.type) === selectedCategory);
+  const cityGroups = visibleMapped.reduce((groups, property) => {
     const city = String(property.city || property.location || "").trim();
     if (!city) return groups;
     if (!groups[city]) groups[city] = [];
@@ -213,7 +226,7 @@ export default function SearchResultsMap({
     if (!map || !L) return;
 
     markersRef.current.forEach((marker) => marker.remove());
-    markersRef.current = mapped.map((property) => {
+    markersRef.current = visibleMapped.map((property) => {
       const price = formatPrice ? formatPrice(property) : property.price;
       const marker = L.marker(
         [Number(property.latitude), Number(property.longitude)],
@@ -279,7 +292,7 @@ export default function SearchResultsMap({
       map.fitBounds(bounds.pad(0.18), { maxZoom: 12 });
       hasInitialFitRef.current = true;
     }
-  }, [properties, onSelect, formatPrice, lang, mapReady]);
+  }, [visibleMapped, onSelect, formatPrice, lang, mapReady]);
 
   return (
     <section className="locahome-map-experience" aria-label={copy.title}>
@@ -294,9 +307,22 @@ export default function SearchResultsMap({
 
       {error && <p className="search-error locahome-map-error" role="alert">{error}</p>}
       <div className="locahome-map-count" aria-live="polite">
-        <strong>{mapped.length}</strong><span>{copy.count}</span>
+        <strong>{visibleMapped.length}</strong><span>{copy.count}</span>
       </div>
       {mapped.length === 0 && !error && <p className="locahome-map-empty">{copy.empty}</p>}
+      {availableCategories.length > 0 && (
+        <div className="locahome-map-category-strip" role="group" aria-label={copy.legend}>
+          <button type="button" className={`locahome-map-category-chip ${selectedCategory === "All" ? "is-active" : ""}`} onClick={() => { setSelectedCategory("All"); setSelectedCity(""); setSelectedProperty(null); }}>
+            <span className="locahome-map-category-icon"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span>{copy.allTypes}
+          </button>
+          {availableCategories.map((category) => (
+            <button type="button" key={category} className={`locahome-map-category-chip ${selectedCategory === category ? "is-active" : ""}`} onClick={() => { setSelectedCategory(category); setSelectedCity(""); setSelectedProperty(null); }}>
+              <span className="locahome-map-category-icon"><svg viewBox="0 0 24 24" dangerouslySetInnerHTML={{ __html: TYPE_ICONS[category] || TYPE_ICONS.House }} /></span>
+              {categoryNames[category] || category}
+            </button>
+          ))}
+        </div>
+      )}
       {cities.length > 0 && (
         <div className="locahome-map-city-strip" aria-label={copy.cities}>
           {cities.slice(0, 8).map(([city, items]) => (
@@ -337,13 +363,14 @@ export default function SearchResultsMap({
               <p className="locahome-map-sheet-eyebrow">{copy.citySelected}</p>
               <h2>{selectedCity}</h2>
               <p>{cityProperties.length} {copy.availableListings}</p>
+              {cityProperties.length === 0 && <p className="locahome-map-no-city-results">{copy.noCityResults}</p>}
               <div className="locahome-map-city-listings">
-                {cityProperties.slice(0, 6).map((property) => {
+                {cityProperties.slice(0, 8).map((property) => {
                   const photo = [property.image, ...(Array.isArray(property.images) ? property.images : [])].find((candidate) => typeof candidate === "string" && /^https?:\/\//i.test(candidate));
                   return (
                     <button type="button" className="locahome-map-listing-card" key={property.id || property.title} onClick={() => setSelectedProperty(property)}>
                       {photo ? <img src={photo} alt="" loading="lazy" /> : <span className="locahome-map-listing-placeholder"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10h-6v-6H9v6H3V10Z"/></svg></span>}
-                      <span className="locahome-map-listing-info"><strong>{property.title || copy.stay}</strong><small>{property.city || ""}</small><b>{formatPrice ? formatPrice(property) : property.price || ""}</b></span>
+                      <span className="locahome-map-listing-info"><strong>{property.title || copy.stay}</strong><small>{[property.city, property.bedrooms ? `${property.bedrooms} ${copy.bedrooms}` : ""].filter(Boolean).join(" · ")}</small><b>{formatPrice ? formatPrice(property) : property.price || ""}</b></span>
                     </button>
                   );
                 })}
