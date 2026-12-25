@@ -253,3 +253,23 @@ html[dir="rtl"] .header-actions { direction: rtl; }
 .detail-gallery.single { display: block; }
 .detail-gallery.single .detail-cover { width: 100%; height: 285px; }
 @media (max-width: 600px) { .detail-gallery.single .detail-cover { height: 225px; } }
+
+
+/* Approved LocaHome homepage: listings and Morocco map side by side */
+.listings-map-layout{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(300px,.85fr);gap:28px;align-items:start}
+.listings-column{min-width:0}
+.listings-map-layout .property-map-section{padding:0;background:transparent;min-width:0}
+.listings-map-layout .property-map-section .section-top{display:block;margin:0 0 18px}
+.listings-map-layout .property-map-section .section-top h2{font-size:clamp(21px,2vw,29px);margin:10px 0}
+.listings-map-layout .property-map-section .section-top p{font-size:11px;line-height:1.6}
+.listings-map-layout .map-count{display:inline-block;margin-top:12px}
+.listings-map-layout .property-map{height:560px;min-height:360px;border-radius:18px}
+.listings-map-layout .map-price-marker{font-size:10px;padding:6px 8px}
+.property-card{background:#fff;border-radius:14px;padding:0 0 10px;overflow:hidden;box-shadow:0 5px 22px rgba(16,29,44,.045);border:1px solid #edf1ef}
+.property-photo{cursor:pointer}
+.favorite-button{position:absolute;right:12px;top:12px;border:0;background:#fff;color:#263847;border-radius:50%;width:34px;height:34px;font-size:20px;z-index:2;cursor:pointer;box-shadow:0 2px 9px #101d2c20}
+.favorite-button.active{color:#e35d72}
+.property-info{padding:13px}
+.property-open-button{margin-top:12px;width:100%;border:1px solid #dcebe5;border-radius:9px;background:#f5faf7;color:#176d5c;padding:10px;font-size:10px;font-weight:800;cursor:pointer}
+@media(max-width:1050px){.listings-map-layout{grid-template-columns:1fr}.listings-map-layout .property-map{height:420px}}
+@media(max-width:700px){.listings-map-layout{gap:24px}.listings-map-layout .property-map{height:390px}.property-info{padding:9px}.property-open-button{padding:9px 6px;font-size:9px}}
