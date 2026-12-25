@@ -7877,6 +7877,27 @@ function App() {
                     )}
                     <p className="profile-role-hint">{t.privateDetailsNote}</p>
 
+                    <section className="profile-cover-editor">
+                      <div className="profile-cover-preview" style={{ backgroundImage: (coverPreviewUrl || profileDraft.cover_url) ? `url("${coverPreviewUrl || profileDraft.cover_url}")` : "none" }}>
+                        {!(coverPreviewUrl || profileDraft.cover_url) && <span>{isArabic ? "أضف صورة غلاف لحسابك" : lang === "fr" ? "Ajoutez une photo de couverture" : "Add a profile cover photo"}</span>}
+                      </div>
+                      <div className="profile-cover-controls">
+                        <label htmlFor="profile-cover-file">{isArabic ? "صورة الغلاف" : lang === "fr" ? "Photo de couverture" : "Cover photo"}</label>
+                        <input id="profile-cover-file" type="file" accept="image/jpeg,image/png,image/webp" disabled={profileSaving} onChange={handleCoverFileChange} />
+                        {(coverPreviewUrl || profileDraft.cover_url) && <button className="secondary" type="button" disabled={profileSaving} onClick={removeCoverPhoto}>{isArabic ? "حذف الغلاف" : lang === "fr" ? "Supprimer la couverture" : "Remove cover"}</button>}
+                        <small className="profile-role-hint">{isArabic ? "JPG أو PNG أو WebP، حتى 10 ميغابايت." : "JPG, PNG or WebP · 10 MB max"}</small>
+                      </div>
+                    </section>
+                    <div className="form-row">
+                      <div>
+                        <label htmlFor="profile-occupation">{isArabic ? "المهنة أو النشاط" : lang === "fr" ? "Profession ou activité" : "Occupation"}</label>
+                        <input id="profile-occupation" type="text" maxLength="100" value={profileDraft.occupation} onChange={(e) => setProfileDraft((current) => ({ ...current, occupation: e.target.value }))} />
+                      </div>
+                      <div>
+                        <label htmlFor="profile-languages">{isArabic ? "اللغات التي تتحدثها" : lang === "fr" ? "Langues parlées" : "Languages spoken"}</label>
+                        <input id="profile-languages" type="text" maxLength="160" placeholder="العربية, Français, English" value={profileDraft.languages} onChange={(e) => setProfileDraft((current) => ({ ...current, languages: e.target.value }))} />
+                      </div>
+                    </div>
                     <label htmlFor="profile-about-me">{isArabic ? "نبذة عني" : lang === "fr" ? "À propos de moi" : lang === "es" ? "Sobre mí" : lang === "it" ? "Su di me" : lang === "de" ? "Über mich" : "About me"}</label>
                     <textarea
                       id="profile-about-me"
