@@ -22,7 +22,7 @@ test("rental detail URLs load directly and publish listing-specific SEO metadata
  assert.match(app,/new URLSearchParams\(window\.location\.search\)\.get\("rental"\)/);
  assert.match(app,/locahome-rental-schema/);
  assert.match(app,/rel="canonical"/);
- assert.match(app,/href=\{"\/?rental="/);
+ assert.ok(app.includes('href={"/?rental="+'));
 });
 
 test("the main marketplace exposes all six supported language choices",()=>{
