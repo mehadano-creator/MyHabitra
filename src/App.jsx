@@ -7356,7 +7356,7 @@ function App() {
                           }))}
                         />
                         <small className="profile-role-hint" aria-live="polite">
-                          {t.calculatedAge}: {calculatedProfileAge || t.notSet}
+                          {isArabic ? "العمر التقريبي" : lang === "fr" ? "Âge estimé" : "Approximate age"}: {calculatedProfileAge || t.notSet}
                         </small>
                       </div>
                       <div>
