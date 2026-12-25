@@ -12405,7 +12405,7 @@ function App() {
           )}
         </section>
 
-        <section className="ai-section" id="ai">
+        {false && <section className="ai-section" id="ai">
           <div className="ai-heading">
             <div className="ai-icon">✦</div>
             <p className="eyebrow">{t.assistant}</p>
@@ -12786,7 +12786,7 @@ function App() {
               </button>
             </form>
           </div>
-        </section>
+        </section>}
           </>
         )}
       </main>
@@ -12833,7 +12833,6 @@ function App() {
           <h2>{t.footerExplore}</h2>
           <a href="#properties">{t.explore}</a>
           <a href="#categories">{t.categoriesNav}</a>
-          <a href="#ai">{t.ai}</a>
         </div>
         <div className="footer-column">
           <h2>{t.footerManage}</h2>
