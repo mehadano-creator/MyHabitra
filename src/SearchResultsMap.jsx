@@ -229,8 +229,8 @@ export default function SearchResultsMap({
       }).setView([29.2, -9.0], 4.65);
 
       L.control.zoom({ position: "topright" }).addTo(map);
-      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+      L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {
+        attribution: '&copy; Esri, Maxar, Earthstar Geographics, and the GIS User Community',
         maxZoom: 19,
         minZoom: 3
       }).addTo(map);
@@ -730,7 +730,7 @@ export default function SearchResultsMap({
           {visibleMapped.length > resultsLimit && <button type="button" className="locahome-map-sheet-action locahome-map-show-more" onClick={() => setResultsLimit((value) => value + 12)}>{copy.showMore}</button>}
         </div>
       </div>
-      <div className="locahome-map-attribution">© OpenStreetMap contributors</div>
+      <div className="locahome-map-attribution">© Esri, Maxar, Earthstar Geographics, and the GIS User Community</div>
     </section>
   );
 }
