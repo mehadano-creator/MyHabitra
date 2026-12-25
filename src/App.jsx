@@ -7718,6 +7718,36 @@ function App() {
                   )}
                 </section>
 
+                {profile?.roles?.includes("owner") && (
+                  <section className="payout-bank-card" aria-labelledby="payout-bank-card-title">
+                    <div className="payout-bank-card-icon" aria-hidden="true">↗</div>
+                    <div className="payout-bank-card-content">
+                      <span className="payout-bank-eyebrow">{isArabic ? "حساب المضيف" : lang === "fr" ? "ESPACE HÔTE" : "HOST ACCOUNT"}</span>
+                      <h4 id="payout-bank-card-title">{isArabic ? "الحساب البنكي واستلام الأرباح" : lang === "fr" ? "Compte bancaire et versements" : "Bank account & payouts"}</h4>
+                      <p>{privateProfileDraft.bank_rib || privateProfileDraft.bank_iban
+                        ? (isArabic ? "المعلومات البنكية مسجلة بشكل خاص. يمكنك مراجعتها أو تحديثها في أي وقت." : lang === "fr" ? "Vos coordonnées bancaires sont enregistrées en privé. Vous pouvez les modifier à tout moment." : "Your bank details are saved privately. You can review or update them at any time.")
+                        : (isArabic ? "أضف حسابك البنكي باش تكون واجد لاستلام مستحقاتك من LocaHome." : lang === "fr" ? "Ajoutez votre compte bancaire pour préparer la réception de vos revenus LocaHome." : "Add your bank account to get ready to receive your LocaHome payouts.")}</p>
+                      <div className="payout-bank-card-footer">
+                        <span className={privateProfileDraft.bank_rib || privateProfileDraft.bank_iban ? "payout-bank-status is-saved" : "payout-bank-status"}>
+                          <span aria-hidden="true">{privateProfileDraft.bank_rib || privateProfileDraft.bank_iban ? "✓" : "•"}</span>
+                          {privateProfileDraft.bank_rib || privateProfileDraft.bank_iban
+                            ? (isArabic ? "معلومات مسجلة" : lang === "fr" ? "Coordonnées enregistrées" : "Details saved")
+                            : (isArabic ? "لم تتم الإضافة بعد" : lang === "fr" ? "À compléter" : "Not added yet")}
+                        </span>
+                        <button className="payout-bank-action" type="button" onClick={() => {
+                          editProfile();
+                          window.requestAnimationFrame(() => window.requestAnimationFrame(() => {
+                            document.getElementById("profile-bank-section")?.scrollIntoView({ behavior: "smooth", block: "center" });
+                          }));
+                        }}>
+                          {isArabic ? "إضافة أو تعديل الحساب" : lang === "fr" ? "Ajouter ou modifier" : "Add or manage"}
+                          <span aria-hidden="true">→</span>
+                        </button>
+                      </div>
+                    </div>
+                  </section>
+                )}
+
                 <DashboardTrustCenter
                   userId={userId}
                   t={t}
@@ -7823,7 +7853,7 @@ function App() {
                       </div>
                     </div>
                     {profileDraft.roles.includes("owner") && (
-                      <fieldset className="profile-role-list profile-bank-section">
+                      <fieldset className="profile-role-list profile-bank-section" id="profile-bank-section">
                         <legend>{t.bankDetailsTitle}</legend>
                         <button className="secondary profile-bank-visibility" type="button"
                           aria-pressed={showBankAccountNumbers}
