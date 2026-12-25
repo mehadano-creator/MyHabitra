@@ -15950,3 +15950,90 @@ button:disabled { cursor: not-allowed; }
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+
+/* LocaHome profile page: balanced actions, readable details and responsive editor. */
+.app .dashboard-profile-section > .profile-card {
+  grid-template-columns: 76px minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 14px 18px;
+}
+.app .dashboard-profile-section .profile-card-info { min-width: 0; }
+.app .dashboard-profile-section .profile-card-details {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px 16px;
+  margin-top: 12px;
+}
+.app .dashboard-profile-section .profile-card-details p {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  min-width: 0;
+  margin: 0;
+  padding: 7px 0;
+  border-bottom: 1px solid #edf2ef;
+}
+.app .dashboard-profile-section .profile-card-details p span { color: #718096; }
+.app .dashboard-profile-section .profile-card-details p strong {
+  min-width: 0;
+  color: #243746;
+  text-align: end;
+  overflow-wrap: anywhere;
+}
+.app .dashboard-profile-section > .profile-card > button {
+  min-height: 42px;
+  white-space: nowrap;
+}
+.app .dashboard-profile-section .profile-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 16px;
+}
+.app .dashboard-profile-section .profile-form > h3,
+.app .dashboard-profile-section .profile-form > label,
+.app .dashboard-profile-section .profile-form > textarea,
+.app .dashboard-profile-section .profile-form > small,
+.app .dashboard-profile-section .profile-form > fieldset,
+.app .dashboard-profile-section .profile-form > .form-row,
+.app .dashboard-profile-section .profile-form > .avatar-edit-row,
+.app .dashboard-profile-section .profile-form > .profile-form-actions {
+  grid-column: 1 / -1;
+}
+.app .dashboard-profile-section .profile-form > input { width: 100%; min-width: 0; }
+.app .dashboard-profile-section .profile-form .form-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.app .dashboard-profile-section .profile-form .form-row > div { min-width: 0; }
+.app .dashboard-profile-section .profile-form input,
+.app .dashboard-profile-section .profile-form textarea { max-width: 100%; }
+@media (max-width: 760px) {
+  .app .dashboard-profile-section > .profile-card {
+    grid-template-columns: 58px minmax(0, 1fr);
+    align-items: start;
+    gap: 12px;
+  }
+  .app .dashboard-profile-section > .profile-card .profile-avatar {
+    width: 58px; height: 58px; flex-basis: 58px;
+  }
+  .app .dashboard-profile-section > .profile-card > button {
+    grid-column: 1 / -1;
+    width: 100%;
+  }
+  .app .dashboard-profile-section .profile-card-details {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+  .app .dashboard-profile-section .profile-form { padding: 15px; }
+  .app .dashboard-profile-section .profile-form .form-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+  .app .dashboard-profile-section .profile-form-actions {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+  .app .dashboard-profile-section .profile-form-actions button { width: 100%; }
+}
