@@ -7807,6 +7807,8 @@ function App() {
                 )}
 
                 {profileEditing && (
+                  <details className="profile-accordion profile-editor-accordion">
+                    <summary className="profile-accordion-summary"><span className="profile-category-icon" aria-hidden="true">✎</span><span><strong>{isArabic ? "تعديل معلوماتك" : lang === "fr" ? "Modifier mes informations" : "Edit my information"}</strong><small>{isArabic ? "تعديل البيانات والصور والمعلومات الشخصية" : lang === "fr" ? "Modifier vos données, photos et informations personnelles" : "Update your details, photos and personal information"}</small></span><span className="profile-accordion-chevron" aria-hidden="true">⌄</span></summary>
                   <form
                     className="property-form profile-form"
                     id="profile-editor"
@@ -8076,6 +8078,7 @@ function App() {
                       </button>
                     </div>
                   </form>
+                  </details>
                 )}
               </section>
     );
