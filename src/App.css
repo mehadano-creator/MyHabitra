@@ -18643,3 +18643,274 @@ html { scroll-behavior: smooth; }
   background: rgba(49,198,160,.18);
   color: #54dfb8;
 }
+
+
+/* LocaHome map: clusters, search controls, compare and listing drawer */
+.locahome-map-cluster-shell {
+  display: grid !important;
+  place-items: center;
+  border: 0 !important;
+  background: transparent !important;
+}
+.locahome-map-cluster-count {
+  display: grid;
+  width: 46px;
+  height: 46px;
+  place-items: center;
+  border: 4px solid rgba(255,255,255,.96);
+  border-radius: 50%;
+  background: #101d2c;
+  box-shadow: 0 4px 16px rgba(16,29,44,.28), 0 0 0 5px rgba(49,198,160,.22);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 900;
+}
+.locahome-map-filter-trigger {
+  position: absolute;
+  z-index: 680;
+  top: 77px;
+  right: 18px;
+  display: inline-flex;
+  min-height: 40px;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 13px;
+  border: 1px solid rgba(16,29,44,.08);
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 3px 14px rgba(16,29,44,.13);
+  color: #142b38;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.locahome-map-filter-trigger svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+.locahome-map-filter-panel {
+  position: absolute;
+  z-index: 900;
+  top: 126px;
+  right: 18px;
+  width: min(350px, calc(100vw - 36px));
+  padding: 17px;
+  border: 1px solid #e9efec;
+  border-radius: 19px;
+  background: #fff;
+  box-shadow: 0 15px 45px rgba(16,29,44,.2);
+}
+.locahome-map-filter-heading,
+.locahome-map-comparison-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 13px;
+  color: #101d2c;
+}
+.locahome-map-filter-heading button,
+.locahome-map-comparison-heading button {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: #f1f5f3;
+  color: #334b52;
+  font-size: 19px;
+  cursor: pointer;
+}
+.locahome-map-filter-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 11px;
+}
+.locahome-map-filter-grid label {
+  display: grid;
+  gap: 6px;
+  color: #62736d;
+  font-size: 11px;
+  font-weight: 750;
+}
+.locahome-map-filter-grid input,
+.locahome-map-filter-grid select {
+  width: 100%;
+  min-width: 0;
+  min-height: 40px;
+  padding: 8px 10px;
+  border: 1px solid #e1e9e5;
+  border-radius: 10px;
+  outline: none;
+  background: #fbfdfc;
+  color: #172c38;
+  font-size: 12px;
+}
+.locahome-map-filter-grid input:focus,
+.locahome-map-filter-grid select:focus { border-color: #31c6a0; box-shadow: 0 0 0 3px rgba(49,198,160,.13); }
+.locahome-map-filter-actions {
+  display: flex;
+  gap: 9px;
+  margin-top: 15px;
+}
+.locahome-map-filter-actions button {
+  min-height: 40px;
+  flex: 1;
+  border: 1px solid #e5ece8;
+  border-radius: 11px;
+  background: #f7faf8;
+  color: #334b52;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.locahome-map-filter-actions button:last-child { border-color: #101d2c; background: #101d2c; color: #fff; }
+.locahome-map-filter-note { margin: 12px 0 0; color: #84918c; font-size: 10px; line-height: 1.5; }
+.locahome-map-search-area {
+  position: absolute;
+  z-index: 690;
+  top: 218px;
+  left: 50%;
+  min-height: 42px;
+  padding: 9px 17px;
+  border: 1px solid rgba(16,29,44,.08);
+  border-radius: 999px;
+  background: #101d2c;
+  box-shadow: 0 5px 18px rgba(16,29,44,.2);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 850;
+  transform: translateX(-50%);
+  cursor: pointer;
+}
+.locahome-map-sheet {
+  max-height: 44vh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.locahome-map-sheet.is-full { max-height: 76vh; }
+.locahome-map-sheet-content { padding-bottom: 8px; }
+.locahome-map-sheet-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 12px;
+  color: #101d2c;
+  font-size: 13px;
+}
+.locahome-map-sheet-toolbar button {
+  min-height: 34px;
+  padding: 6px 12px;
+  border: 1px solid #e0e9e4;
+  border-radius: 999px;
+  background: #fff;
+  color: #334b52;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.locahome-map-sheet-toolbar button.is-active { border-color: #31c6a0; background: #eafff7; color: #087c60; }
+.locahome-map-results-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 11px;
+  padding: 3px 0 12px;
+}
+.locahome-map-result-card {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid #edf1ef;
+  border-radius: 15px;
+  background: #fff;
+}
+.locahome-map-result-main {
+  display: grid;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #172c38;
+  text-align: left;
+  cursor: pointer;
+}
+.locahome-map-result-main > img,
+.locahome-map-result-placeholder {
+  display: grid;
+  width: 100%;
+  height: 112px;
+  place-items: center;
+  object-fit: cover;
+  background: #edf5f1;
+}
+.locahome-map-result-placeholder svg { width: 29px; height: 29px; fill: none; stroke: #159b80; stroke-width: 1.7; }
+.locahome-map-result-info { display: grid; min-width: 0; gap: 5px; padding: 9px 10px 4px; }
+.locahome-map-result-info strong,
+.locahome-map-result-info small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.locahome-map-result-info strong { font-size: 12px; }
+.locahome-map-result-info small { color: #7b8983; font-size: 10px; }
+.locahome-map-result-info b { color: #168b72; font-size: 13px; font-weight: 900; }
+.locahome-map-result-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 9px 9px;
+}
+.locahome-map-result-actions button {
+  display: inline-flex;
+  min-height: 31px;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 5px 8px;
+  border: 1px solid #e8eeeb;
+  border-radius: 9px;
+  background: #fff;
+  color: #60716a;
+  font-size: 10px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.locahome-map-result-actions button:first-child { width: 34px; font-size: 17px; }
+.locahome-map-result-actions button.is-favorite { border-color: #f2d7df; background: #fff5f7; color: #d64c75; }
+.locahome-map-result-actions button.is-active { border-color: #b5ead9; background: #edfff7; color: #087c60; }
+.locahome-map-comparison {
+  margin: 0 0 12px;
+  padding: 12px;
+  border: 1px solid #d9eee6;
+  border-radius: 14px;
+  background: #f6fffb;
+}
+.locahome-map-comparison p { margin: 0; color: #72827b; font-size: 12px; }
+.locahome-map-comparison-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.locahome-map-comparison-grid > div { display: grid; gap: 6px; padding: 9px; border-radius: 10px; background: #fff; }
+.locahome-map-comparison-grid strong { font-size: 11px; }
+.locahome-map-comparison-grid b { color: #168b72; font-size: 12px; }
+.locahome-map-comparison-grid small { color: #75837d; font-size: 10px; }
+.locahome-map-comparison-grid button { min-height: 28px; border: 0; border-radius: 8px; background: #f2f5f3; color: #63726c; font-size: 10px; cursor: pointer; }
+.locahome-map-filter-trigger:focus-visible,
+.locahome-map-search-area:focus-visible,
+.locahome-map-result-actions button:focus-visible,
+.locahome-map-result-main:focus-visible { outline: 3px solid rgba(49,198,160,.65); outline-offset: 2px; }
+[dir="rtl"] .locahome-map-filter-trigger { right: auto; left: 18px; }
+[dir="rtl"] .locahome-map-filter-panel { right: auto; left: 18px; }
+[dir="rtl"] .locahome-map-result-main { text-align: right; }
+@media (min-width: 900px) {
+  .locahome-map-sheet { max-height: 62vh; }
+  .locahome-map-sheet.is-full { max-height: 82vh; }
+  .locahome-map-results-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 600px) {
+  .locahome-map-filter-trigger { top: 62px; right: 10px; min-height: 37px; padding: 7px 10px; }
+  .locahome-map-filter-panel { top: 108px; right: 10px; width: min(340px, calc(100vw - 20px)); }
+  .locahome-map-search-area { top: 205px; }
+  .locahome-map-sheet { max-height: 42vh; padding-bottom: max(12px, env(safe-area-inset-bottom)); }
+  .locahome-map-sheet.is-full { max-height: 78vh; }
+  .locahome-map-results-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .locahome-map-result-main > img,
+  .locahome-map-result-placeholder { height: 94px; }
+  .locahome-map-result-info { padding: 7px 8px 3px; }
+  .locahome-map-result-info strong { font-size: 11px; }
+  .locahome-map-result-actions { padding: 5px 7px 7px; }
+  .locahome-map-result-actions button { font-size: 9px; padding: 4px 6px; }
+  [dir="rtl"] .locahome-map-filter-trigger { left: 10px; }
+  [dir="rtl"] .locahome-map-filter-panel { left: 10px; }
+}
