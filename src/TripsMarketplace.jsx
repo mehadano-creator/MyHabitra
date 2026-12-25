@@ -107,10 +107,17 @@ export default function TripsMarketplace({ supabase, user, lang = "fr", onRequir
     if (loadError) setError(loadError.message);
     else setTrips(data || []);
     if (user?.id) {
-      const [{ data: ownTrips }, { data: ownRequests }] = await Promise.all([
-        supabase.from("trips").select("id, title, destination, start_date, status").eq("organizer_id", user.id).order("created_at", { ascending: false }),
-        supabase.from("trip_bookings").select("id, trip_id, user_id, participants, message, status, created_at, trips(title, destination, start_date)").order("created_at", { ascending: false })
-      ]);
+      const { data: ownTrips } = await supabase.from("trips")
+        .select("id, title, destination, start_date, status")
+        .eq("organizer_id", user.id)
+        .order("created_at", { ascending: false });
+      const ownedTripIds = (ownTrips || []).map((trip) => trip.id);
+      const { data: ownRequests } = ownedTripIds.length
+        ? await supabase.from("trip_bookings")
+          .select("id, trip_id, user_id, participants, message, status, created_at, trips(title, destination, start_date)")
+          .in("trip_id", ownedTripIds)
+          .order("created_at", { ascending: false })
+        : { data: [] };
       setMine(ownTrips || []);
       setRequests(ownRequests || []);
     } else { setMine([]); setRequests([]); }
