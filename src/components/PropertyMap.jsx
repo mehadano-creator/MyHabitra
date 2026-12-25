@@ -154,81 +154,47 @@ export default function PropertyMap({ properties, onSelect, language = "fr" }) {
     const map = mapInstance.current;
     const L = window.L;
     const layer = markerLayer.current;
-    if (!map || !L || !layer) return;
+    if (!map || !L || !layer) return undefined;
 
-    layer.clearLayers();
-    if (!visiblePoints.length) return;
-
-    // Group close markers at the current zoom, like Airbnb's map clusters.
-    const buckets = new Map();
-    for (const point of visiblePoints) {
-      const pixel = map.latLngToContainerPoint([point.latitude, point.longitude]);
-      const key = `${Math.floor(pixel.x / 54)}:${Math.floor(pixel.y / 54)}`;
-      if (!buckets.has(key)) buckets.set(key, []);
-      buckets.get(key).push(point);
-    }
-
-    for (const group of buckets.values()) {
-      if (group.length > 1) {
-        const center = L.latLng(
-          group.reduce((sum, point) => sum + point.latitude, 0) / group.length,
-          group.reduce((sum, point) => sum + point.longitude, 0) / group.length
-        );
-        const cluster = L.marker(center, { icon: markerIcon(L, group.length, true), keyboard: true });
-        cluster.on("click", () => {
-          const bounds = L.latLngBounds(group.map(point => [point.latitude, point.longitude]));
-          map.fitBounds(bounds.pad(0.55), { maxZoom: 15, animate: true });
-        });
-        cluster.addTo(layer);
-      } else {
-        const point = group[0];
-        const marker = L.marker([point.latitude, point.longitude], {
-          icon: markerIcon(L, formatPrice(point.property.price, point.property.currency)),
-          keyboard: true,
-          title: point.property.title || "LocaHome rental"
-        });
-        marker.on("click", () => selectRef.current?.(point.property));
-        marker.addTo(layer);
-      }
-    }
-  }, [visiblePoints, mapReady]);
-
-  useEffect(() => {
-    const map = mapInstance.current;
-    if (!map) return undefined;
-    const refresh = () => {
-      const L = window.L;
-      const layer = markerLayer.current;
-      if (!L || !layer) return;
+    const refreshMarkers = () => {
       layer.clearLayers();
       if (!visiblePoints.length) return;
+
+      // Rebuild clusters from the current viewport so markers never duplicate.
       const buckets = new Map();
-      visiblePoints.forEach(point => {
+      for (const point of visiblePoints) {
         const pixel = map.latLngToContainerPoint([point.latitude, point.longitude]);
         const key = `${Math.floor(pixel.x / 54)}:${Math.floor(pixel.y / 54)}`;
         if (!buckets.has(key)) buckets.set(key, []);
         buckets.get(key).push(point);
-      });
-      buckets.forEach(group => {
+      }
+
+      for (const group of buckets.values()) {
         if (group.length > 1) {
           const center = L.latLng(
             group.reduce((sum, point) => sum + point.latitude, 0) / group.length,
             group.reduce((sum, point) => sum + point.longitude, 0) / group.length
           );
-          L.marker(center, { icon: markerIcon(L, group.length, true) })
-            .on("click", () => map.fitBounds(L.latLngBounds(group.map(point => [point.latitude, point.longitude])).pad(0.55), { maxZoom: 15 }))
+          L.marker(center, { icon: markerIcon(L, group.length, true), keyboard: true })
+            .on("click", () => {
+              const bounds = L.latLngBounds(group.map(point => [point.latitude, point.longitude]));
+              map.fitBounds(bounds.pad(0.55), { maxZoom: 15, animate: true });
+            })
             .addTo(layer);
         } else {
           const point = group[0];
           L.marker([point.latitude, point.longitude], {
-            icon: markerIcon(L, formatPrice(point.property.price, point.property.currency))
+            icon: markerIcon(L, formatPrice(point.property.price, point.property.currency)),
+            keyboard: true,
+            title: point.property.title || "LocaHome rental"
           }).on("click", () => selectRef.current?.(point.property)).addTo(layer);
         }
-      });
+      }
     };
-    map.on("moveend zoomend", refresh);
-    refresh();
-    return () => map.off("moveend zoomend", refresh);
+
+    map.on("moveend zoomend", refreshMarkers);
+    refreshMarkers();
+    return () => map.off("moveend zoomend", refreshMarkers);
   }, [visiblePoints, mapReady]);
 
   function resetMap() {
