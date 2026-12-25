@@ -10,6 +10,7 @@ import HostSettings from "../HostSettings.jsx";
 import PropertyAvailabilityManager from "../PropertyAvailabilityManager.jsx";
 import PropertyReviewCenter from "../PropertyReviewCenter.jsx";
 import TripsMarketplace from "./TripsMarketplace.jsx";
+import MoroccoMapPicker from "../MoroccoMapPicker.jsx";
 
 export default function AccountDashboard({ user, onClose, onSignOut, language = "fr" }) {
   const copy = {
@@ -24,7 +25,7 @@ export default function AccountDashboard({ user, onClose, onSignOut, language = 
   const t = copy[language] || copy.fr;
   const [profile,setProfile]=useState(null),[properties,setProperties]=useState([]),[bookings,setBookings]=useState([]),[tab,setTab]=useState("overview"),[audience,setAudience]=useState("customer"),[busy,setBusy]=useState(true),[error,setError]=useState("");
   const [profileSaving,setProfileSaving]=useState(false),[avatarSaving,setAvatarSaving]=useState(false),[coverSaving,setCoverSaving]=useState(false);
-  const [showNew,setShowNew]=useState(false),[newTitle,setNewTitle]=useState(""),[newCity,setNewCity]=useState(""),[newCountry,setNewCountry]=useState("Morocco"),[newPrice,setNewPrice]=useState(""),[newPeriod,setNewPeriod]=useState("monthly"),[newType,setNewType]=useState("Apartment"),[newDescription,setNewDescription]=useState(""),[newArea,setNewArea]=useState(""),[newBedrooms,setNewBedrooms]=useState(""),[newBathrooms,setNewBathrooms]=useState(""),[newGuests,setNewGuests]=useState(""),[newAmenities,setNewAmenities]=useState([]),[newImage,setNewImage]=useState(""),[imageUploading,setImageUploading]=useState(false),[saving,setSaving]=useState(false),[actionBusy,setActionBusy]=useState("");
+  const [showNew,setShowNew]=useState(false),[newTitle,setNewTitle]=useState(""),[newCity,setNewCity]=useState(""),[newCountry,setNewCountry]=useState("Morocco"),[newPrice,setNewPrice]=useState(""),[newPeriod,setNewPeriod]=useState("monthly"),[newType,setNewType]=useState("Apartment"),[newDescription,setNewDescription]=useState(""),[newArea,setNewArea]=useState(""),[newBedrooms,setNewBedrooms]=useState(""),[newBathrooms,setNewBathrooms]=useState(""),[newGuests,setNewGuests]=useState(""),[newAmenities,setNewAmenities]=useState([]),[newLocation,setNewLocation]=useState({latitude:null,longitude:null}),[newImage,setNewImage]=useState(""),[imageUploading,setImageUploading]=useState(false),[saving,setSaving]=useState(false),[actionBusy,setActionBusy]=useState("");
   useEffect(()=>{let live=true;(async()=>{
     const [p,l,b,o]=await Promise.all([
       supabase.from("profiles").select("full_name,phone,country,city,avatar_url,roles,about_me,occupation,languages,cover_url,birth_date,gender,profile_visibility").eq("id",user.id).maybeSingle(),
@@ -112,9 +113,12 @@ export default function AccountDashboard({ user, onClose, onSignOut, language = 
     setImageUploading(false);e.target.value="";
   }
   async function createListing(e){
-    e.preventDefault();setSaving(true);setError("");
-    const {data,error:err}=await supabase.from("properties").insert({owner_id:user.id,title:newTitle.trim(),description:newDescription.trim(),type:"Rent",property_type:newType,city:newCity.trim(),country:newCountry,price:Number(newPrice),currency:getCurrencyForCountry(newCountry),rental_period:newPeriod,area:newArea?Number(newArea):null,bedrooms:newBedrooms?Number(newBedrooms):null,bathrooms:newBathrooms?Number(newBathrooms):null,max_guests:newGuests?Number(newGuests):null,amenities:newAmenities,image:newImage||null,images:newImage?[newImage]:[],availability_status:"available",moderation_status:"published"}).select("id,title,city,price,currency,moderation_status,created_at").single();
-    if(err)setError(err.message);else{setProperties([data,...properties]);setShowNew(false);setNewTitle("");setNewCity("");setNewCountry("Morocco");setNewPrice("");setNewDescription("");setNewArea("");setNewBedrooms("");setNewBathrooms("");setNewGuests("");setNewAmenities([]);setNewImage("");setNewType("Apartment");}
+    e.preventDefault();setError("");
+    if(newLocation.latitude===null||newLocation.longitude===null){setError(language==="ar"?"حدد الموقع الدقيق على الخريطة قبل نشر الإعلان.":language==="en"?"Please pin the exact location on the map before publishing.":"Veuillez indiquer l’emplacement exact sur la carte avant de publier.");return;}
+    if(!newCity.trim()){setError(language==="ar"?"المدينة مطلوبة.":language==="en"?"City is required.":"La ville est obligatoire.");return;}
+    setSaving(true);
+    const {data,error:err}=await supabase.from("properties").insert({owner_id:user.id,title:newTitle.trim(),description:newDescription.trim(),type:"Rent",property_type:newType,city:newCity.trim(),country:newCountry,latitude:newLocation.latitude,longitude:newLocation.longitude,price:Number(newPrice),currency:getCurrencyForCountry(newCountry),rental_period:newPeriod,area:newArea?Number(newArea):null,bedrooms:newBedrooms?Number(newBedrooms):null,bathrooms:newBathrooms?Number(newBathrooms):null,max_guests:newGuests?Number(newGuests):null,amenities:newAmenities,image:newImage||null,images:newImage?[newImage]:[],availability_status:"available",moderation_status:"published"}).select("id,title,city,price,currency,moderation_status,created_at").single();
+    if(err)setError(err.message);else{setProperties([data,...properties]);setShowNew(false);setNewTitle("");setNewCity("");setNewCountry("Morocco");setNewPrice("");setNewDescription("");setNewArea("");setNewBedrooms("");setNewBathrooms("");setNewGuests("");setNewAmenities([]);setNewLocation({latitude:null,longitude:null});setNewImage("");setNewType("Apartment");}
     setSaving(false);
   }
   async function archiveListing(id){
@@ -177,6 +181,7 @@ export default function AccountDashboard({ user, onClose, onSignOut, language = 
       {audience==="host"&&tab==="listings"&&<><div className="account-toolbar"><strong>Vos espaces en location</strong><button onClick={()=>setShowNew(!showNew)}>+ Nouvelle annonce</button></div>{showNew&&<form className="new-listing-form" onSubmit={createListing}>
   <input required maxLength="100" value={newTitle} onChange={e=>setNewTitle(e.target.value)} placeholder="Titre de l'annonce"/>
   <select value={newType} onChange={e=>setNewType(e.target.value)}>{["Apartment","House","Villa","Studio","Student accommodation","Holiday rental","Serviced apartment","Commercial","Office","Coworking","Flexible space","Other"].map(type=><option key={type} value={type}>{type}</option>)}</select>
+  <MoroccoMapPicker value={newLocation} country={newCountry} lang={language} onChange={point=>{setNewLocation({latitude:point.latitude,longitude:point.longitude});if(point.city)setNewCity(point.city);}}/>
   <input required value={newCity} onChange={e=>setNewCity(e.target.value)} placeholder="Ville"/><select value={newCountry} onChange={e=>setNewCountry(e.target.value)}>{COUNTRY_MARKETS.map(({country,currency})=><option key={country} value={country}>{country} · {currency}</option>)}</select>
   <textarea rows="3" maxLength="3000" value={newDescription} onChange={e=>setNewDescription(e.target.value)} placeholder="Description du logement"/>
   <div className="profile-form-grid"><input required type="number" min="1" step="0.01" value={newPrice} onChange={e=>setNewPrice(e.target.value)} placeholder={"Prix / "+getCurrencyForCountry(newCountry)}/><select value={newPeriod} onChange={e=>setNewPeriod(e.target.value)}><option value="daily">Par jour</option><option value="weekly">Par semaine</option><option value="monthly">Par mois</option><option value="yearly">Par an</option></select></div>
