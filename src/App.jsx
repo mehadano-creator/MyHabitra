@@ -3775,8 +3775,8 @@ function DashboardTrustCenter({ userId, t, bookingTrustError, onCompleteProfile 
                   </div>
                 </nav>
                 <div className="admin-trust-sections">
-                <section id="superadmin-verifications" className="superadmin-admin-section">
-                  <h5>{t.adminVerifications} ({adminData.verifications.length})</h5>
+                <details id="superadmin-verifications" className="superadmin-admin-section">
+                  <summary className="superadmin-admin-summary"><span>{t.adminVerifications} ({adminData.verifications.length})</span><b aria-hidden="true">⌄</b></summary>
                   {adminData.verifications.length === 0 ? <p>{t.adminNoRecords}</p> : (
                     adminData.verifications.map((request) => (
                       <article className="admin-trust-item" key={request.id}>
@@ -3821,10 +3821,10 @@ function DashboardTrustCenter({ userId, t, bookingTrustError, onCompleteProfile 
                       </article>
                     ))
                   )}
-                </section>
+                </details>
 
-                <section id="superadmin-reports" className="superadmin-admin-section">
-                  <h5>{t.adminReports} ({adminData.reports.length})</h5>
+                <details id="superadmin-reports" className="superadmin-admin-section">
+                  <summary className="superadmin-admin-summary"><span>{t.adminReports} ({adminData.reports.length})</span><b aria-hidden="true">⌄</b></summary>
                   {adminData.reports.length === 0 ? <p>{t.adminNoRecords}</p> : (
                     adminData.reports.map((report) => (
                       <article className="admin-trust-item" key={report.id}>
@@ -3871,10 +3871,10 @@ function DashboardTrustCenter({ userId, t, bookingTrustError, onCompleteProfile 
                       </article>
                     ))
                   )}
-                </section>
+                </details>
 
-                <section id="superadmin-properties" className="superadmin-admin-section">
-                  <h5>{t.adminProperties} ({adminData.properties.length})</h5>
+                <details id="superadmin-properties" className="superadmin-admin-section">
+                  <summary className="superadmin-admin-summary"><span>{t.adminProperties} ({adminData.properties.length})</span><b aria-hidden="true">⌄</b></summary>
                   {adminData.properties.length === 0 ? <p>{t.adminNoRecords}</p> : (
                     adminData.properties.map((property) => (
                       <article className="admin-trust-item" key={property.property_id}>
@@ -3916,10 +3916,10 @@ function DashboardTrustCenter({ userId, t, bookingTrustError, onCompleteProfile 
                       </article>
                     ))
                   )}
-                </section>
+                </details>
 
-                <section id="superadmin-users" className="superadmin-admin-section">
-                  <h5>{t.adminUsers} ({adminData.users.length})</h5>
+                <details id="superadmin-users" className="superadmin-admin-section">
+                  <summary className="superadmin-admin-summary"><span>{t.adminUsers} ({adminData.users.length})</span><b aria-hidden="true">⌄</b></summary>
                   {adminData.users.length === 0 ? <p>{t.adminNoRecords}</p> : (
                     adminData.users.map((account) => (
                       <article className="admin-trust-item" key={account.user_id}>
@@ -3936,10 +3936,10 @@ function DashboardTrustCenter({ userId, t, bookingTrustError, onCompleteProfile 
                       </article>
                     ))
                   )}
-                </section>
+                </details>
 
-                <section id="superadmin-hotels" className="superadmin-admin-section">
-                  <h5>{t.adminHotels} ({adminData.hotels.length})</h5>
+                <details id="superadmin-hotels" className="superadmin-admin-section">
+                  <summary className="superadmin-admin-summary"><span>{t.adminHotels} ({adminData.hotels.length})</span><b aria-hidden="true">⌄</b></summary>
                   {adminData.hotels.length === 0 ? <p>{t.adminNoRecords}</p> : (
                     adminData.hotels.map((hotel) => (
                       <article className="admin-trust-item" key={hotel.hotel_id}>
@@ -3964,10 +3964,10 @@ function DashboardTrustCenter({ userId, t, bookingTrustError, onCompleteProfile 
                       </article>
                     ))
                   )}
-                </section>
+                </details>
 
-                <section id="superadmin-bookings" className="superadmin-admin-section">
-                  <h5>{t.adminBookings} ({adminData.bookings.length})</h5>
+                <details id="superadmin-bookings" className="superadmin-admin-section">
+                  <summary className="superadmin-admin-summary"><span>{t.adminBookings} ({adminData.bookings.length})</span><b aria-hidden="true">⌄</b></summary>
                   {adminData.bookings.length === 0 ? <p>{t.adminNoRecords}</p> : (
                     adminData.bookings.map((booking) => (
                       <article className="admin-trust-item" key={booking.booking_id}>
@@ -4019,7 +4019,7 @@ function DashboardTrustCenter({ userId, t, bookingTrustError, onCompleteProfile 
                       </article>
                     ))
                   )}
-                </section>
+                </details>
                 </div>
               </>
             )}
