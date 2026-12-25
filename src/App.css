@@ -17313,3 +17313,46 @@ button:disabled { cursor: not-allowed; }
   .search-results-map-summary { border-radius: 14px; }
 }
 [dir="rtl"] .search-results-map-summary { direction: rtl; }
+
+
+/* Mon Profil: collapsed, tap-to-open sections across mobile and desktop. */
+.app .profile-accordion {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  margin: 0 0 16px;
+  border: 1px solid #dfe8e5;
+  border-radius: 22px;
+  background: #fff;
+  box-shadow: 0 8px 24px rgba(16, 29, 44, .045);
+  overflow: clip;
+}
+.app .profile-accordion > .profile-accordion-summary {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 112px;
+  padding: 20px 24px;
+  list-style: none;
+  cursor: pointer;
+  user-select: none;
+  color: #172b3a;
+}
+.app .profile-accordion > .profile-accordion-summary::-webkit-details-marker { display: none; }
+.app .profile-accordion-summary > span:nth-child(2) { display: grid; gap: 7px; min-width: 0; flex: 1; }
+.app .profile-accordion-summary strong { font-size: 1.08rem; line-height: 1.35; font-weight: 800; }
+.app .profile-accordion-summary small { color: #75818c; font-size: .94rem; line-height: 1.5; }
+.app .profile-accordion-chevron { flex: 0 0 auto; color: #7c9890; font-size: 1.7rem; transition: transform .2s ease; }
+.app .profile-accordion[open] > .profile-accordion-summary { border-bottom: 1px solid #edf1ef; background: linear-gradient(110deg,#fff,#f1faf7); }
+.app .profile-accordion[open] .profile-accordion-chevron { transform: rotate(180deg); }
+.app .profile-accordion > :not(summary) { margin-left: 20px; margin-right: 20px; }
+.app .profile-accordion > :last-child { margin-bottom: 20px; }
+.app .profile-accordion .profile-section-heading { margin-top: 18px; }
+.app .profile-accordion .profile-card { margin-top: 12px; }
+@media (max-width: 640px) {
+  .app .profile-accordion { border-radius: 18px; margin-bottom: 12px; }
+  .app .profile-accordion > .profile-accordion-summary { min-height: 94px; padding: 16px; gap: 12px; }
+  .app .profile-accordion-summary strong { font-size: 1rem; }
+  .app .profile-accordion-summary small { font-size: .86rem; }
+  .app .profile-accordion > :not(summary) { margin-left: 12px; margin-right: 12px; }
+}
