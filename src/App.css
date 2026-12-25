@@ -16738,3 +16738,86 @@ button:disabled { cursor: not-allowed; }
     white-space: normal !important;
   }
 }
+
+
+/* Profile categories: verification, personal information and bank details */
+.profile-category-nav {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 18px 0 24px;
+}
+.profile-category-card {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px;
+  color: #172b3b;
+  text-decoration: none;
+  background: #fff;
+  border: 1px solid #e3ece9;
+  border-radius: 14px;
+  box-shadow: 0 5px 18px #101d2c08;
+  transition: border-color .18s ease, transform .18s ease, box-shadow .18s ease;
+}
+.profile-category-card:hover,
+.profile-category-card:focus-visible {
+  border-color: #31c6a0;
+  box-shadow: 0 8px 22px #101d2c12;
+  transform: translateY(-2px);
+  outline: none;
+}
+.profile-category-card > span:nth-child(2) {
+  display: grid;
+  gap: 5px;
+  flex: 1;
+  min-width: 0;
+}
+.profile-category-card strong {
+  font-size: 14px;
+  line-height: 1.35;
+}
+.profile-category-card small {
+  color: #718096;
+  font-size: 12px;
+  line-height: 1.45;
+}
+.profile-category-icon {
+  flex: 0 0 38px;
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  border-radius: 11px;
+  color: #138d70;
+  background: #e8f7f2;
+  font-size: 19px;
+  font-weight: 700;
+}
+.profile-bank-details {
+  scroll-margin-top: 24px;
+  margin: 20px 0 28px;
+}
+#profile-account-security,
+#profile-personal-info,
+#profile-bank-details {
+  scroll-margin-top: 24px;
+}
+@media (max-width: 760px) {
+  .profile-category-nav {
+    grid-template-columns: 1fr;
+    gap: 9px;
+  }
+  .profile-category-card {
+    padding: 13px;
+  }
+  .profile-card {
+    flex-wrap: wrap;
+    align-items: flex-start;
+  }
+  .profile-card > button {
+    flex: 1 1 100%;
+    width: 100%;
+  }
+}
