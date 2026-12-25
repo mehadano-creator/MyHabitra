@@ -85,14 +85,14 @@ function loadMarkerCluster(L) {
       const existing = document.querySelector("script[data-locahome-cluster]");
       const script = existing || document.createElement("script");
       if (L.markerClusterGroup) return resolve(true);
+      script.addEventListener("load", () => resolve(Boolean(L.markerClusterGroup)), { once: true });
+      script.addEventListener("error", () => resolve(false), { once: true });
       if (!existing) {
         script.src = "https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js";
         script.async = true;
         script.dataset.locahomeCluster = "true";
         document.body.appendChild(script);
       }
-      script.addEventListener("load", () => resolve(Boolean(L.markerClusterGroup)), { once: true });
-      script.addEventListener("error", () => resolve(false), { once: true });
     });
   }
   return clusterPromise;
