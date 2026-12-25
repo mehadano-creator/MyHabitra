@@ -11337,74 +11337,80 @@ function App() {
             </div>
           )}
 
-          {searchMapOpen && (
-            <SearchResultsMap
-              properties={searchResults}
-              onSelect={navigateToProperty}
-              onBoundsChange={setMapSearchBounds}
-              formatPrice={formatPrice}
-              favorites={favorites}
-              onToggleFavorite={(propertyId) => toggleFavorite(propertyId)}
-              reviewSummaries={propertyReviewSummaries}
-              occupancyPeriods={[...occupancyPeriods, ...acceptedBookingDates]}
-              availabilityLoading={availabilityLoadingForCurrentProperties}
-              availabilityError={occupancyError}
-              lang={lang}
-              onClose={() => setSearchMapOpen(false)}
-            />
-          )}
-          {searchMapOpen && mapSearchBounds && (
-            <div className="map-area-search-status" aria-live="polite">
-              <span>{t.visibleMapResults}</span>
-              <button type="button" onClick={() => setMapSearchBounds(null)}>
-                {t.showAllResults}
-              </button>
-            </div>
-          )}
+          <div className={`search-discovery-layout${searchMapOpen ? " has-map" : ""}`}>
+            <div className="search-listings-column">
+              <div className="search-results-summary" aria-live="polite">
+                <strong>{searchResultCount}</strong> {t.matchingProperties}
+                {searchLoading && (
+                  <span className="search-loading">{t.searchingProperties}</span>
+                )}
+              </div>
+              {searchError && <p className="search-error" role="alert">{searchError}</p>}
 
-          <div className="search-results-summary" aria-live="polite">
-            <strong>{searchResultCount}</strong> {t.matchingProperties}
-            {searchLoading && (
-              <span className="search-loading">{t.searchingProperties}</span>
+              {loading && <p>{t.loading}</p>}
+              {message && (
+                <p className="search-error" role="alert">
+                  {t.propertiesLoadError}{message}
+                </p>
+              )}
+
+              {!loading && (
+                <div className="property-grid">
+                  {filtered.map((p) => (
+                    <PropertyCard
+                      key={p.id}
+                      property={p}
+                      reviewSummary={propertyReviewSummaries[String(p.id)]}
+                      favorite={favorites.includes(String(p.id))}
+                      availabilityInfo={getAvailabilityFor(p)}
+                      onToggleFavorite={() => toggleFavorite(p.id)}
+                      onSelect={() => navigateToProperty(p)}
+                      formatPrice={formatPrice}
+                      lang={lang}
+                      t={t}
+                    />
+                  ))}
+                </div>
+              )}
+
+              {!loading && filtered.length === 0 && (
+                <div className="empty-state">
+                  <h3>{t.noProperties}</h3>
+                  <p>{supabase ? t.noPropertiesDesc : t.listingsNotConfigured}</p>
+                  <button className="primary" onClick={clearSearchFilters}>
+                    {t.reset}
+                  </button>
+                </div>
+              )}
+            </div>
+
+            {searchMapOpen && (
+              <aside className="search-map-column" aria-label={t.mapLabel}>
+                <SearchResultsMap
+                  properties={searchResults}
+                  onSelect={navigateToProperty}
+                  onBoundsChange={setMapSearchBounds}
+                  formatPrice={formatPrice}
+                  favorites={favorites}
+                  onToggleFavorite={(propertyId) => toggleFavorite(propertyId)}
+                  reviewSummaries={propertyReviewSummaries}
+                  occupancyPeriods={[...occupancyPeriods, ...acceptedBookingDates]}
+                  availabilityLoading={availabilityLoadingForCurrentProperties}
+                  availabilityError={occupancyError}
+                  lang={lang}
+                  onClose={() => setSearchMapOpen(false)}
+                />
+                {mapSearchBounds && (
+                  <div className="map-area-search-status" aria-live="polite">
+                    <span>{t.visibleMapResults}</span>
+                    <button type="button" onClick={() => setMapSearchBounds(null)}>
+                      {t.showAllResults}
+                    </button>
+                  </div>
+                )}
+              </aside>
             )}
           </div>
-          {searchError && <p className="search-error" role="alert">{searchError}</p>}
-
-          {loading && <p>{t.loading}</p>}
-          {message && (
-            <p className="search-error" role="alert">
-              {t.propertiesLoadError}{message}
-            </p>
-          )}
-
-          {!loading && (
-            <div className="property-grid">
-              {filtered.map((p) => (
-                <PropertyCard
-                  key={p.id}
-                  property={p}
-                  reviewSummary={propertyReviewSummaries[String(p.id)]}
-                  favorite={favorites.includes(String(p.id))}
-                  availabilityInfo={getAvailabilityFor(p)}
-                  onToggleFavorite={() => toggleFavorite(p.id)}
-                  onSelect={() => navigateToProperty(p)}
-                  formatPrice={formatPrice}
-                  lang={lang}
-                  t={t}
-                />
-              ))}
-            </div>
-          )}
-
-          {!loading && filtered.length === 0 && (
-            <div className="empty-state">
-              <h3>{t.noProperties}</h3>
-              <p>{supabase ? t.noPropertiesDesc : t.listingsNotConfigured}</p>
-              <button className="primary" onClick={clearSearchFilters}>
-                {t.reset}
-              </button>
-            </div>
-          )}
         </section>
 
         <section className="why-section">
