@@ -180,3 +180,14 @@
 .favorite-button.active { color: #df5264; }
 .property-photo { position: relative; cursor: pointer; }
 .property-open-button { margin-top: 12px; padding: 9px 12px; border: 1px solid #dbe8e4; border-radius: 9px; background: #f5faf8; color: #176d5c; font-size: 12px; font-weight: 700; cursor: pointer; }
+
+
+.favorites-center { display: grid; gap: 12px; }
+.favorites-center h3 { margin: 0 0 4px; }
+.favorites-center article { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px; border: 1px solid #e5eceb; border-radius: 12px; }
+.favorites-center article > div { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.favorites-center img, .favorite-placeholder { width: 64px; height: 56px; flex: 0 0 auto; border-radius: 9px; object-fit: cover; background: #e7f2ef; }
+.favorite-placeholder { display: grid; place-items: center; color: #176d5c; font-weight: 800; }
+.favorites-center article > div > span:last-child { display: grid; gap: 5px; min-width: 0; }
+.favorites-center small { color: #7b8993; font-size: 11px; }
+.favorites-center article > button { padding: 8px 11px; border: 1px solid #eadcda; border-radius: 9px; background: white; color: #9a443b; font-size: 11px; font-weight: 700; cursor: pointer; }
