@@ -12125,7 +12125,7 @@ function App() {
                 <fieldset className="listing-amenities-fieldset">
                   <legend>{t.availableAmenities}</legend>
                   <p className="property-role-hint">{t.selectAvailableAmenitiesOnly}</p>
-                  <div className="listing-amenities-options">
+                  <div className="listing-amenity-groups">
                     {PROPERTY_AMENITY_GROUPS.map((group) => (
                       <section className="listing-amenity-group" key={group.id}>
                         <h4>{amenityGroupLabel(group.id, lang)}</h4>
