@@ -12791,6 +12791,20 @@ function App() {
         )}
       </main>
 
+      <a
+        className="locahome-whatsapp-float"
+        href="https://wa.me/212723223495"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Contacter LocaHome sur WhatsApp"
+        title="WhatsApp LocaHome"
+      >
+        <svg viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+          <path d="M16 3.2A12.6 12.6 0 0 0 5.2 22.3L3.5 28.5l6.4-1.7A12.8 12.8 0 1 0 16 3.2Zm0 23.1c-2 0-3.9-.5-5.6-1.5l-.4-.2-3.8 1 1-3.7-.2-.4A10.4 10.4 0 1 1 16 26.3Zm5.7-7.8c-.3-.2-1.8-.9-2.1-1s-.5-.2-.7.2-.8 1-1 1.2-.4.2-.7.1a8.5 8.5 0 0 1-2.5-1.5 9.4 9.4 0 0 1-1.7-2.1c-.2-.3 0-.5.1-.7l.5-.6.3-.5c.1-.2 0-.4 0-.6s-.7-1.7-1-2.3c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4s-1.2 1.2-1.2 2.8 1.2 3.2 1.4 3.4a12.4 12.4 0 0 0 4.8 4.2c.7.3 1.2.5 1.6.6.7.2 1.3.2 1.8.1.6-.1 1.8-.7 2.1-1.4.3-.7.3-1.3.2-1.4s-.2-.2-.5-.4Z"/>
+        </svg>
+        <span>WhatsApp</span>
+      </a>
+
       <footer
         className="footer"
         onClick={(event) => {
@@ -12832,6 +12846,7 @@ function App() {
           <h2>{t.footerContact}</h2>
           <p>{t.footerContactDesc}</p>
           <a href="#support">{t.supportNav} <span aria-hidden="true">→</span></a>
+          <a href="https://wa.me/212723223495" target="_blank" rel="noopener noreferrer" dir="ltr" aria-label="Contacter LocaHome sur WhatsApp">WhatsApp · +212 723 223 495</a>
           <a href="tel:+212663861353" dir="ltr">0663861353</a>
           <a href="mailto:mehadano@gmail.com" dir="ltr">mehadano@gmail.com</a>
         </div>
