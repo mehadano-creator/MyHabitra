@@ -44,7 +44,15 @@ export default function SearchResultsMap({ properties = [], onSelect, onBoundsCh
   })[lang] || {
     loading: "Chargement de la carte...", empty: "Aucune annonce avec emplacement défini à afficher.", error: "La carte n’a pas pu être chargée. Vérifiez votre connexion.", stay: "Logement", details: "Voir le logement", map: "Carte des annonces"
   };
-  const mapped = properties.filter((p) => Number.isFinite(Number(p.latitude)) && Number.isFinite(Number(p.longitude)) && p.latitude !== null && p.longitude !== null);
+  const mapped = properties.filter((p) => {
+    if (p.latitude === null || p.latitude === undefined || p.longitude === null || p.longitude === undefined) return false;
+    const latitude = Number(p.latitude);
+    const longitude = Number(p.longitude);
+    return Number.isFinite(latitude) && Number.isFinite(longitude)
+      && latitude >= -90 && latitude <= 90
+      && longitude >= -180 && longitude <= 180
+      && p.location_verified === true;
+  });
 
   useEffect(() => {
     let active = true;
@@ -127,6 +135,10 @@ export default function SearchResultsMap({ properties = [], onSelect, onBoundsCh
   return (
     <div className="search-results-map-wrap">
       {error && <p className="search-error" role="alert">{error}</p>}
+      <div className="search-results-map-summary" aria-live="polite">
+        <strong>{mapped.length}</strong>
+        <span>{lang === "ar" ? "عقار بموقع موثّق على الخريطة" : lang === "en" ? "rentals with verified map locations" : "locations vérifiées sur la carte"}</span>
+      </div>
       {mapped.length === 0 && <p className="map-empty-note">{copy.empty}</p>}
       <div className="search-results-map" ref={nodeRef} aria-label={copy.map}>
         {!error && <span className="map-loading-label">{copy.loading}</span>}
