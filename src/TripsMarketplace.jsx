@@ -290,7 +290,7 @@ export default function TripsMarketplace({ supabase, user, lang = "fr", onRequir
           <p className="trips-detail-location">⌖ {selected.destination}, {selected.country} · {formatDate(selected.start_date,locale)}</p>
           <p>{selected.description}</p><h3>{t.itinerary}</h3><p>{selected.itinerary || "—"}</p>
           <p><strong>{t.meeting}:</strong> {selected.meeting_point || "—"}</p>
-          <button className="trips-organizer-preview" type="button" onClick={() => openOrganizerProfile(selected.organizer_id)}><span className="trips-organizer-avatar">✦</span><span><small>{t.organizer}</small><strong>{t.viewProfile}</strong></span><span aria-hidden="true">→</span></button>
+          <button className="trips-organizer-preview" type="button" onClick={() => { setSelected(null); openOrganizerProfile(selected.organizer_id); }}><span className="trips-organizer-avatar">✦</span><span><small>{t.organizer}</small><strong>{t.viewProfile}</strong></span><span aria-hidden="true">→</span></button>
           <p><strong>{t.duration}:</strong> {selected.duration_hours} {t.hours}</p>
           <p className="trips-detail-price">{Number(selected.price).toLocaleString(locale)} {selected.currency}</p>
           <form className="trips-book-form" onSubmit={requestSpot}>
