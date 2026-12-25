@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { supabase } from "./supabase";
+import { compareRentalPrices } from "./marketConfig.js";
 import AuthModal from "./components/AuthModal.jsx";
 import AccountDashboard from "./components/AccountDashboard.jsx";
 import PropertyDetailModal from "./components/PropertyDetailModal.jsx";
@@ -144,6 +145,7 @@ export default function App() {
     supabase.from("properties")
       .select("id,title,description,city,country,type,property_type,price,currency,area,bedrooms,bathrooms,max_guests,amenities,image,images,rental_period,is_verified,moderation_status,availability_status")
       .eq("id", rentalId).eq("type","Rent").eq("moderation_status","published")
+      .eq("availability_status","available").is("owner_archived_at",null)
       .maybeSingle()
       .then(({data}) => { if(active && data) setSelectedProperty(data); });
     return () => { active = false; };
@@ -222,8 +224,8 @@ export default function App() {
       return matchesCategory && (!needle || haystack.includes(needle));
     });
     return [...filtered].sort((a,b) => {
-      if (sortBy === "price-asc") return Number(a.price||0)-Number(b.price||0);
-      if (sortBy === "price-desc") return Number(b.price||0)-Number(a.price||0);
+      if (sortBy === "price-asc") return compareRentalPrices(a,b,"asc");
+      if (sortBy === "price-desc") return compareRentalPrices(a,b,"desc");
       return new Date(b.created_at||0).getTime()-new Date(a.created_at||0).getTime();
     });
   }, [properties,category,query,sortBy,language]);
