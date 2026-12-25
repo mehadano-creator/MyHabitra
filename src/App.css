@@ -17417,3 +17417,65 @@ button:disabled { cursor: not-allowed; }
   .app .dashboard-profile-section .profile-security-actions > button { width: 100%; min-width: 0; white-space: normal; }
   .app .dashboard-profile-section .profile-bank-details button { width: 100%; white-space: normal; }
 }
+
+
+/* Compact, readable personal profile card on narrow phone screens. */
+@media (max-width: 640px) {
+  .app .dashboard-profile-section > .profile-card {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    justify-items: stretch;
+    align-items: start;
+    width: 100%;
+    min-width: 0;
+    gap: 14px;
+    padding: 18px 14px;
+  }
+  .app .dashboard-profile-section > .profile-card .profile-avatar {
+    justify-self: center;
+    width: 88px;
+    height: 88px;
+    flex: none;
+  }
+  .app .dashboard-profile-section > .profile-card .profile-card-info {
+    width: 100%;
+    min-width: 0;
+  }
+  .app .dashboard-profile-section > .profile-card .profile-card-info h3 {
+    text-align: center;
+    font-size: 21px;
+  }
+  .app .dashboard-profile-section > .profile-card .profile-card-details {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    width: 100%;
+    gap: 8px;
+  }
+  .app .dashboard-profile-section > .profile-card .profile-card-details p {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+    min-width: 0;
+    padding: 12px;
+  }
+  .app .dashboard-profile-section > .profile-card .profile-card-details p span {
+    flex: 0 1 45%;
+    margin: 0;
+    font-size: 12px;
+  }
+  .app .dashboard-profile-section > .profile-card .profile-card-details p strong {
+    flex: 0 1 55%;
+    min-width: 0;
+    text-align: end;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+  .app .dashboard-profile-section > .profile-card > button {
+    width: 100%;
+    min-width: 0;
+    white-space: normal;
+  }
+}
