@@ -136,3 +136,10 @@ test("hotel account tab uses the complete hotel owner workspace", () => {
   assert.match(hotelOwnerDashboard, /function updateBooking/);
   assert.match(hotelOwnerDashboard, /update_hotel_booking_stay_status/);
 });
+
+test("hotel discovery cards display uploaded hotel or room photos when available", () => {
+  assert.match(hotels, /metadata\?\.main_image_url/);
+  assert.match(hotels, /metadata\?\.photos/);
+  assert.match(hotels, /className="hotel-card-cover"/);
+  assert.match(hotels, /loading="lazy"/);
+});
