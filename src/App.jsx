@@ -125,7 +125,9 @@ export default function App() {
         <div className="property-grid">{visibleProperties.map(item => <PropertyCard key={item.id} property={item} onOpen={() => setSelectedProperty(item)} />)}</div>
       </section>
 
-      <TripsMarketplace user={user} onLogin={() => setAuthOpen(true)} />\n\n      <section className="host-banner" id="host"><div><span className="eyebrow">VOUS AVEZ UN ESPACE À LOUER ?</span><h2>Votre logement mérite<br />d'être découvert.</h2><p>Présentez votre bien et échangez avec des voyageurs en toute simplicité.</p><button>Découvrir l'espace hôte <span>↗</span></button></div><div className="host-art">L<span>H</span><i>+</i></div></section>
+      <TripsMarketplace user={user} onLogin={() => setAuthOpen(true)} />
+
+      <section className="host-banner" id="host"><div><span className="eyebrow">VOUS AVEZ UN ESPACE À LOUER ?</span><h2>Votre logement mérite<br />d'être découvert.</h2><p>Présentez votre bien et échangez avec des voyageurs en toute simplicité.</p><button>Découvrir l'espace hôte <span>↗</span></button></div><div className="host-art">L<span>H</span><i>+</i></div></section>
     </main>
 
     <footer id="how"><a className="brand footer-brand" href="/"><img src="/locahome-mark.svg" alt="" /><span>Loca<span className="brand-accent">Home</span></span></a><p>Contrôlez votre séjour.</p><div><a href="mailto:locahome.app@gmail.com">Contact</a><a href="https://wa.me/212723223495">WhatsApp</a><span>© {new Date().getFullYear()} LocaHome</span></div></footer>
