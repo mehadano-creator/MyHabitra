@@ -9,6 +9,7 @@ export default function TripsMarketplace({user,onLogin}){
  const [trips,setTrips]=useState([]),[bookings,setBookings]=useState([]),[showForm,setShowForm]=useState(false),[form,setForm]=useState(empty),[participants,setParticipants]=useState({}),[messages,setMessages]=useState({}),[busy,setBusy]=useState(false),[notice,setNotice]=useState("");
  const myBookings=useMemo(()=>new Set(bookings.filter(b=>b.user_id===user?.id).map(b=>b.trip_id)),[bookings,user?.id]);
  async function load(){
+  if(!supabase){setNotice("Le service est momentanément indisponible.");return;}
   const [{data:tripRows,error:tripError},{data:bookingRows}]=await Promise.all([
    supabase.from("trips").select("id,organizer_id,title,destination,country,category,description,itinerary,start_date,end_date,duration_hours,price,currency,capacity,booked_spots,meeting_point,cover_image,status,created_at").eq("status","published").gte("start_date",new Date().toISOString().slice(0,10)).order("start_date",{ascending:true}).limit(30),
    user?supabase.from("trip_bookings").select("id,trip_id,user_id,participants,message,status,created_at").order("created_at",{ascending:false}).limit(100):Promise.resolve({data:[]})
@@ -18,13 +19,14 @@ export default function TripsMarketplace({user,onLogin}){
  }
  useEffect(()=>{load()},[user?.id]);
  async function createTrip(e){
-  e.preventDefault();if(!user){onLogin();return;}setBusy(true);setNotice("");
+  e.preventDefault();if(!supabase){setNotice("Le service est momentanément indisponible.");return;}if(!user){onLogin();return;}setBusy(true);setNotice("");
   const payload={organizer_id:user.id,title:form.title.trim(),destination:form.destination.trim(),country:form.country,category:form.category,description:form.description.trim(),itinerary:form.itinerary.trim(),start_date:form.start_date,end_date:form.end_date||null,duration_hours:Number(form.duration_hours),price:Number(form.price),currency:"MAD",capacity:Number(form.capacity),meeting_point:form.meeting_point.trim(),status:"published"};
   const {error}=await supabase.from("trips").insert(payload);
   if(error)setNotice(error.message);else{setNotice("Votre sortie est publiée.");setShowForm(false);setForm(empty);await load();}
   setBusy(false);
  }
  async function bookTrip(trip){
+  if(!supabase){setNotice("Le service est momentanément indisponible.");return;}
   if(!user){onLogin();return;}
   const count=Math.max(1,Math.min(20,Number(participants[trip.id]||1)));
   const {error}=await supabase.from("trip_bookings").insert({trip_id:trip.id,user_id:user.id,participants:count,message:messages[trip.id]?.trim()||null,status:"pending"});
@@ -32,6 +34,7 @@ export default function TripsMarketplace({user,onLogin}){
   else{setNotice("Votre demande de participation a été envoyée.");await load();}
  }
  async function decideBooking(id,status){
+  if(!supabase){setNotice("Le service est momentanément indisponible.");return;}
   const {error}=await supabase.from("trip_bookings").update({status}).eq("id",id);
   if(error)setNotice(error.message);else{setNotice(status==="accepted"?"Participant accepté.":"Demande refusée.");await load();}
  }
