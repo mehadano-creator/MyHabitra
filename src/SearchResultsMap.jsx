@@ -38,7 +38,7 @@ const COPY = {
     error: "تعذر تحميل الخريطة. تحقق من الاتصال بالإنترنت.", stay: "سكن",
     details: "عرض السكن", title: "خطط لإقامتك القادمة", subtitle: "اكتشف أماكن الإقامة المتاحة حولك",
     close: "إغلاق الخريطة", count: "إعلان بموقع محدد", explore: "استكشف الإعلانات",
-    location: "المغرب وشبه الجزيرة الإيبيرية"
+    location: "المغرب وشبه الجزيرة الإيبيرية", locate: "موقعي", legend: "أنواع الإقامات"
   },
   fr: {
     loading: "Chargement de la carte...", empty: "Aucune annonce avec coordonnées réelles à afficher.",
@@ -46,7 +46,7 @@ const COPY = {
     details: "Voir le logement", title: "Planifiez votre prochain séjour",
     subtitle: "Explorez les locations disponibles sur la carte", close: "Fermer la carte",
     count: "annonce(s) géolocalisée(s)", explore: "Explorer les logements",
-    location: "Maroc et péninsule Ibérique"
+    location: "Maroc et péninsule Ibérique", locate: "Ma position", legend: "Types de logements"
   },
   en: {
     loading: "Loading map...", empty: "No listings with real coordinates are available.",
@@ -54,21 +54,33 @@ const COPY = {
     details: "View listing", title: "Plan your next stay",
     subtitle: "Explore available rentals on the map", close: "Close map",
     count: "mapped listing(s)", explore: "Explore rentals",
-    location: "Morocco and the Iberian Peninsula"
+    location: "Morocco and the Iberian Peninsula", locate: "My location", legend: "Rental types"
   }
+};
+
+const TYPE_ICONS = {
+  Apartment: '<path d="M4 20V5.8L12 3l8 2.8V20M8 8h1m6 0h1M8 12h1m6 0h1M10 20v-4h4v4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>',
+  House: '<path d="m3 11 9-7 9 7M5.5 9.5V20h13V9.5M9 20v-6h6v6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>',
+  Villa: '<path d="m2.8 11 9.2-7 9.2 7M5 10v10h14V10M9 20v-6h6v6M16.5 5.8l2.2-1.7 2.5 1.9" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M7 12h.01M17 12h.01" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>',
+  Studio: '<path d="M4 20V5h16v15M8 9h3m2 0h3m-8 4h3m2 0h3M9 20v-4h6v4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>',
+  Commercial: '<path d="M3 20h18M5 20V8l7-4 7 4v12M9 10h.01M15 10h.01M9 14h.01M15 14h.01M10 20v-3h4v3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>',
+  Hotel: '<path d="M4 20V5m0 10h16v5M4 12h5a3 3 0 0 1 3 3m0-3h5a3 3 0 0 1 3 3M7 8h.01M7 11h.01" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>',
+  "Student accommodation": '<path d="M3 9.5 12 4l9 5.5-9 5.5-9-5.5ZM6 12v5c3.5 3 8.5 3 12 0v-5M21 10v6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>'
 };
 
 function markerIcon(L, property, price) {
   const colors = {
     Apartment: "#315b86", House: "#a27a42", Villa: "#a35c5c",
-    Studio: "#6b8b58", Commercial: "#7b6b9d", Hotel: "#b46d86"
+    Studio: "#6b8b58", Commercial: "#7b6b9d", Hotel: "#b46d86",
+    "Student accommodation": "#7b65a5"
   };
   const type = String(property.property_type || property.type || "");
-  const color = colors[type] || "#31a88a";
+  const color = colors[type] || "#159b80";
+  const icon = TYPE_ICONS[type] || TYPE_ICONS.House;
   const node = document.createElement("div");
   node.className = "locahome-map-pin";
   node.style.setProperty("--pin-accent", color);
-  node.innerHTML = '<span class="locahome-map-pin-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="m3.5 10 8.5-7 8.5 7v10.5h-6v-6h-5v6h-6V10Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M8 10h.01M16 10h.01" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></span>';
+  node.innerHTML = '<span class="locahome-map-pin-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" role="img">' + icon + '</svg></span>';
   const label = document.createElement("span");
   label.className = "locahome-map-pin-price";
   label.textContent = price === null || price === undefined || price === "" ? "LocaHome" : String(price);
@@ -76,11 +88,10 @@ function markerIcon(L, property, price) {
   return L.divIcon({
     className: "locahome-map-marker-shell",
     html: node,
-    iconSize: [76, 64],
-    iconAnchor: [38, 32]
+    iconSize: [82, 68],
+    iconAnchor: [41, 34]
   });
 }
-
 export default function SearchResultsMap({
   properties = [], onSelect, onBoundsChange, onClose, formatPrice, lang = "fr"
 }) {
@@ -91,7 +102,29 @@ export default function SearchResultsMap({
   const [error, setError] = useState("");
   const [mapReady, setMapReady] = useState(false);
   const [sheetExpanded, setSheetExpanded] = useState(true);
+  const [locating, setLocating] = useState(false);
+  const [locationMessage, setLocationMessage] = useState("");
   const copy = COPY[lang] || COPY.fr;
+
+  function locateMe() {
+    if (!navigator.geolocation || !mapRef.current) {
+      setLocationMessage(copy.error);
+      return;
+    }
+    setLocating(true);
+    setLocationMessage("");
+    navigator.geolocation.getCurrentPosition(
+      ({ coords }) => {
+        mapRef.current?.flyTo([coords.latitude, coords.longitude], 13, { duration: 1.1 });
+        setLocating(false);
+      },
+      () => {
+        setLocationMessage(copy.error);
+        setLocating(false);
+      },
+      { enableHighAccuracy: true, timeout: 9000, maximumAge: 60000 }
+    );
+  }
 
   const mapped = properties.filter((property) => {
     if (property.latitude === null || property.latitude === undefined ||
@@ -218,11 +251,11 @@ export default function SearchResultsMap({
     <section className="locahome-map-experience" aria-label={copy.title}>
       <div className="locahome-map-topbar">
         <div className="locahome-map-brand">
-          <span className="locahome-map-brand-mark">L</span>
+          <span className="locahome-map-brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10h-6v-6H9v6H3V10Z" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round"/><path d="m7 7 5-4 5 4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/></svg></span>
           <span>LocaHome</span>
         </div>
         <div className="locahome-map-region">{copy.location}</div>
-        <button className="locahome-map-close" type="button" onClick={onClose} aria-label={copy.close}>×</button>
+        <button className="locahome-map-close" type="button" onClick={onClose} aria-label={copy.close}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg></button>
       </div>
 
       {error && <p className="search-error locahome-map-error" role="alert">{error}</p>}
@@ -233,6 +266,8 @@ export default function SearchResultsMap({
       <div className="search-results-map locahome-map-canvas" ref={nodeRef} aria-label={copy.location}>
         {!mapReady && !error && <span className="map-loading-label">{copy.loading}</span>}
       </div>
+      <button className={`locahome-map-locate ${locating ? "is-loading" : ""}`} type="button" onClick={locateMe} aria-label={copy.locate} title={copy.locate} disabled={locating}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="2.5"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/></svg></button>
+      {locationMessage && <div className="locahome-map-location-message" role="status">{locationMessage}</div>}
       <div className={`locahome-map-sheet ${sheetExpanded ? "is-expanded" : "is-collapsed"}`}>
         <button
           type="button"
