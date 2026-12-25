@@ -3751,8 +3751,31 @@ function DashboardTrustCenter({ userId, t, bookingTrustError, onCompleteProfile 
             {(adminBusy || loading) && <p role="status">{t.adminLoading}</p>}
 
             {adminData && (
-              <div className="admin-trust-sections">
-                <section>
+              <>
+                <nav className="superadmin-shortcuts" aria-label={lang === "fr" ? "Raccourcis d’administration" : isArabic ? "اختصارات الإدارة" : "Admin shortcuts"}>
+                  <div className="superadmin-shortcuts-heading">
+                    <h5>{lang === "fr" ? "Accès rapide" : isArabic ? "وصول سريع" : "Quick access"}</h5>
+                    <p>{lang === "fr" ? "Choisissez une rubrique pour accéder directement à sa gestion." : isArabic ? "اختار القسم باش تمشي مباشرة للتسيير ديالو." : "Choose a section to jump directly to its management."}</p>
+                  </div>
+                  <div className="superadmin-shortcut-group">
+                    <span>{lang === "fr" ? "SÉCURITÉ ET COMMUNAUTÉ" : isArabic ? "الأمان والمجتمع" : "SAFETY & COMMUNITY"}</span>
+                    <div className="superadmin-shortcut-grid">
+                      <a className="superadmin-shortcut" href="#superadmin-verifications"><i aria-hidden="true">✓</i><span><strong>{t.adminVerifications}</strong><small>{adminData.verifications.length} · {lang === "fr" ? "Demandes" : isArabic ? "طلبات" : "Requests"}</small></span><b aria-hidden="true">›</b></a>
+                      <a className="superadmin-shortcut" href="#superadmin-reports"><i aria-hidden="true">⚑</i><span><strong>{t.adminReports}</strong><small>{adminData.reports.length} · {lang === "fr" ? "Signalements" : isArabic ? "بلاغات" : "Reports"}</small></span><b aria-hidden="true">›</b></a>
+                      <a className="superadmin-shortcut" href="#superadmin-users"><i aria-hidden="true">♙</i><span><strong>{t.adminUsers}</strong><small>{adminData.users.length} · {lang === "fr" ? "Comptes" : isArabic ? "حسابات" : "Accounts"}</small></span><b aria-hidden="true">›</b></a>
+                    </div>
+                  </div>
+                  <div className="superadmin-shortcut-group">
+                    <span>{lang === "fr" ? "GESTION DE LA MARKETPLACE" : isArabic ? "تسيير المنصة" : "MARKETPLACE MANAGEMENT"}</span>
+                    <div className="superadmin-shortcut-grid">
+                      <a className="superadmin-shortcut" href="#superadmin-properties"><i aria-hidden="true">⌂</i><span><strong>{t.adminProperties}</strong><small>{adminData.properties.length} · {lang === "fr" ? "Annonces" : isArabic ? "إعلانات" : "Listings"}</small></span><b aria-hidden="true">›</b></a>
+                      <a className="superadmin-shortcut" href="#superadmin-hotels"><i aria-hidden="true">▦</i><span><strong>{t.adminHotels}</strong><small>{adminData.hotels.length} · {lang === "fr" ? "Hébergements" : isArabic ? "فنادق" : "Hotels"}</small></span><b aria-hidden="true">›</b></a>
+                      <a className="superadmin-shortcut" href="#superadmin-bookings"><i aria-hidden="true">▣</i><span><strong>{t.adminBookings}</strong><small>{adminData.bookings.length} · {lang === "fr" ? "Réservations" : isArabic ? "حجوزات" : "Bookings"}</small></span><b aria-hidden="true">›</b></a>
+                    </div>
+                  </div>
+                </nav>
+                <div className="admin-trust-sections">
+                <section id="superadmin-verifications" className="superadmin-admin-section">
                   <h5>{t.adminVerifications} ({adminData.verifications.length})</h5>
                   {adminData.verifications.length === 0 ? <p>{t.adminNoRecords}</p> : (
                     adminData.verifications.map((request) => (
@@ -3800,7 +3823,7 @@ function DashboardTrustCenter({ userId, t, bookingTrustError, onCompleteProfile 
                   )}
                 </section>
 
-                <section>
+                <section id="superadmin-reports" className="superadmin-admin-section">
                   <h5>{t.adminReports} ({adminData.reports.length})</h5>
                   {adminData.reports.length === 0 ? <p>{t.adminNoRecords}</p> : (
                     adminData.reports.map((report) => (
@@ -3850,7 +3873,7 @@ function DashboardTrustCenter({ userId, t, bookingTrustError, onCompleteProfile 
                   )}
                 </section>
 
-                <section>
+                <section id="superadmin-properties" className="superadmin-admin-section">
                   <h5>{t.adminProperties} ({adminData.properties.length})</h5>
                   {adminData.properties.length === 0 ? <p>{t.adminNoRecords}</p> : (
                     adminData.properties.map((property) => (
@@ -3895,7 +3918,7 @@ function DashboardTrustCenter({ userId, t, bookingTrustError, onCompleteProfile 
                   )}
                 </section>
 
-                <section>
+                <section id="superadmin-users" className="superadmin-admin-section">
                   <h5>{t.adminUsers} ({adminData.users.length})</h5>
                   {adminData.users.length === 0 ? <p>{t.adminNoRecords}</p> : (
                     adminData.users.map((account) => (
@@ -3915,7 +3938,7 @@ function DashboardTrustCenter({ userId, t, bookingTrustError, onCompleteProfile 
                   )}
                 </section>
 
-                <section>
+                <section id="superadmin-hotels" className="superadmin-admin-section">
                   <h5>{t.adminHotels} ({adminData.hotels.length})</h5>
                   {adminData.hotels.length === 0 ? <p>{t.adminNoRecords}</p> : (
                     adminData.hotels.map((hotel) => (
@@ -3943,7 +3966,7 @@ function DashboardTrustCenter({ userId, t, bookingTrustError, onCompleteProfile 
                   )}
                 </section>
 
-                <section>
+                <section id="superadmin-bookings" className="superadmin-admin-section">
                   <h5>{t.adminBookings} ({adminData.bookings.length})</h5>
                   {adminData.bookings.length === 0 ? <p>{t.adminNoRecords}</p> : (
                     adminData.bookings.map((booking) => (
@@ -3997,7 +4020,8 @@ function DashboardTrustCenter({ userId, t, bookingTrustError, onCompleteProfile 
                     ))
                   )}
                 </section>
-              </div>
+                </div>
+              </>
             )}
           </section>
         )}
