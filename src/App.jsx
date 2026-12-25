@@ -11071,7 +11071,7 @@ function App() {
 
           {searchMapOpen && (
             <SearchResultsMap
-              properties={liveProperties}
+              properties={searchResults}
               onSelect={navigateToProperty}
               onBoundsChange={setMapSearchBounds}
               formatPrice={formatPrice}
