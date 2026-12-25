@@ -110,3 +110,8 @@ test("hotel favorites are stored in the same account favorites collection", () =
   assert.match(hotels, /entity_type:"hotel"/);
   assert.match(hotels, /favoriteHotelIds/);
 });
+
+test("rental listings use the correct market currency for Morocco and France", () => {
+  assert.match(dashboard, /newCountry/);
+  assert.match(dashboard, /newCountry === "France" \? "EUR" : "MAD"/);
+});
