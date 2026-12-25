@@ -1,0 +1,17 @@
+.property-review-center{display:grid;gap:15px;padding:20px;border:1px solid #dce5e9;border-radius:18px;background:#fff;color:#101d2c}
+.property-review-center>header{display:grid;grid-template-columns:1fr auto;gap:6px 12px;align-items:center}
+.property-review-center>header h3,.property-review-center>header p{margin:0}
+.property-review-center>header p{grid-column:1;color:#63717b;line-height:1.5}
+.property-review-center>header button,.property-review-form button{border:0;border-radius:10px;background:#31c6a0;color:#101d2c;padding:10px 14px;font-weight:700}
+.property-review-center label{display:grid;gap:6px;font-weight:600}
+.property-review-center select,.property-review-center textarea{width:100%;border:1px solid #ccd8de;border-radius:10px;padding:10px;background:white;color:#101d2c;font:inherit}
+.property-review-form,.property-review-list article{display:grid;gap:10px;padding:14px;border:1px solid #e4ebee;border-radius:12px}
+.property-review-form small,.property-review-list small{color:#63717b}
+.property-review-form button{justify-self:start}
+.review-stars{color:#b8860b;letter-spacing:2px}
+.property-review-list{display:grid;gap:10px}
+.property-review-list p{margin:0;line-height:1.55}
+.review-error,.review-success{margin:0;padding:10px 12px;border-radius:10px}
+.review-error{background:#fff0ef;color:#a12c26}
+.review-success{background:#e9faf4;color:#176b53}
+@media(max-width:560px){.property-review-center{padding:14px}.property-review-center>header{grid-template-columns:1fr}.property-review-center>header button{justify-self:start}}
