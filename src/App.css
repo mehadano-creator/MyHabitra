@@ -243,3 +243,9 @@ html[dir="rtl"] .header-actions { direction: rtl; }
 .hotel-card-art .favorite-button { z-index: 3; }
 
 .trip-cover { display: block; width: calc(100% + 40px); height: 150px; margin: -20px -20px 2px; border-radius: 18px 18px 0 0; object-fit: cover; }
+
+.detail-gallery { display: grid; grid-template-columns: 2fr 1fr 1fr; grid-template-rows: 140px 140px; gap: 5px; height: 285px; overflow: hidden; background: #e9eff2; }
+.detail-gallery img { width: 100%; height: 100%; object-fit: cover; }
+.detail-gallery .detail-cover { grid-row: span 2; height: 285px; }
+.detail-gallery-thumb { min-height: 0; }
+@media (max-width: 600px) { .detail-gallery { height: 225px; grid-template-rows: 110px 110px; } .detail-gallery .detail-cover { height: 225px; } }
