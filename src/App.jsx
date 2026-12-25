@@ -53,25 +53,36 @@ const howCopy = {
   it: { eyebrow:"SEMPLICE DALL'INIZIO ALLA FINE", title:"Affittare è più semplice", intro:"Pochi passaggi per organizzare il tuo prossimo soggiorno.", steps:[["01","Esplora","Trova un alloggio adatto ai tuoi programmi."],["02","Invia la richiesta","Scegli le date e contatta l'host."],["03","Goditi il soggiorno","La prenotazione viene confermata dall'host."]] }
 };
 
-function money(value, currency = "MAD") {
-  return new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 0 }).format(Number(value || 0)) + " " + currency;
+function money(value, currency = "MAD", language = "fr") {
+  const locale = ({fr:"fr-FR",en:"en-US",ar:"ar-MA",de:"de-DE",es:"es-ES",it:"it-IT"})[language] || "fr-FR";
+  return new Intl.NumberFormat(locale, { maximumFractionDigits: 0 }).format(Number(value || 0)) + " " + currency;
 }
+
+const cardCopy = {
+  fr:{verified:"Vérifié",fallback:"Logement à découvrir",location:"Emplacement à confirmer",bedrooms:"chambres",details:"Détails disponibles",view:"Découvrir le logement",period:"mois",remove:"Retirer des favoris",add:"Ajouter aux favoris"},
+  en:{verified:"Verified",fallback:"Rental to discover",location:"Location to be confirmed",bedrooms:"bedrooms",details:"Details available",view:"View rental",period:"month",remove:"Remove from favourites",add:"Add to favourites"},
+  ar:{verified:"موثّق",fallback:"سكن لاكتشافه",location:"الموقع قيد التأكيد",bedrooms:"غرف",details:"التفاصيل متاحة",view:"عرض السكن",period:"شهر",remove:"إزالة من المفضلة",add:"إضافة إلى المفضلة"},
+  de:{verified:"Verifiziert",fallback:"Unterkunft entdecken",location:"Standort wird bestätigt",bedrooms:"Schlafzimmer",details:"Details verfügbar",view:"Unterkunft ansehen",period:"Monat",remove:"Aus Favoriten entfernen",add:"Zu Favoriten hinzufügen"},
+  es:{verified:"Verificado",fallback:"Alojamiento por descubrir",location:"Ubicación por confirmar",bedrooms:"dormitorios",details:"Detalles disponibles",view:"Ver alojamiento",period:"mes",remove:"Quitar de favoritos",add:"Añadir a favoritos"},
+  it:{verified:"Verificato",fallback:"Alloggio da scoprire",location:"Posizione da confermare",bedrooms:"camere",details:"Dettagli disponibili",view:"Scopri l'alloggio",period:"mese",remove:"Rimuovi dai preferiti",add:"Aggiungi ai preferiti"}
+};
 
 function PropertyCard({ property, onOpen, isFavorite, onToggleFavorite, language }) {
   const image = property.image || property.images?.[0];
+  const copy = cardCopy[language] || cardCopy.fr;
   return <article className="property-card">
     <div className="property-photo" onClick={onOpen} role="button" tabIndex={0} onKeyDown={(event) => { if (event.target === event.currentTarget && (event.key === "Enter" || event.key === " ")) onOpen(); }}>
-      <button className={isFavorite?"favorite-button active":"favorite-button"} aria-label={isFavorite?"Retirer des favoris":"Ajouter aux favoris"} onClick={(event)=>{event.stopPropagation();onToggleFavorite();}}>{isFavorite?"♥":"♡"}</button>
+      <button className={isFavorite?"favorite-button active":"favorite-button"} aria-label={isFavorite?copy.remove:copy.add} onClick={(event)=>{event.stopPropagation();onToggleFavorite();}}>{isFavorite?"♥":"♡"}</button>
       {image ? <img src={image} alt={property.title || "Logement à louer"} loading="lazy" /> : <div className="photo-placeholder">LocaHome</div>}
 
-      {property.is_verified && <span className="verified-tag">✓ {language==="en"?"Verified":language==="ar"?"موثّق":"Vérifié"}</span>}
+      {property.is_verified && <span className="verified-tag">✓ {copy.verified}</span>}
     </div>
     <div className="property-info">
-      <div className="property-heading"><h3><a href={"/?rental="+encodeURIComponent(property.id)} onClick={(event)=>{event.preventDefault();onOpen();}}>{property.title || (language==="en"?"Rental to discover":language==="ar"?"سكن لاكتشافه":"Logement à découvrir")}</a></h3></div>
-      <p>{[property.city, property.country].filter(Boolean).join(", ") || "Emplacement à confirmer"}</p>
-      <p className="property-meta">{property.bedrooms ? property.bedrooms + (language==="en"?" bedrooms · ":language==="ar"?" غرف · ":" chambres · ") : ""}{property.area ? property.area + " m²" : (language==="en"?"Details available":language==="ar"?"التفاصيل متاحة":"Détails disponibles")}</p>
-      <strong>{money(property.price, property.currency)} <small>/ {property.rental_period || "mois"}</small></strong>
-      <button className="property-open-button" onClick={onOpen}>{language==="en"?"View rental":language==="ar"?"عرض السكن":"Découvrir le logement"}</button>
+      <div className="property-heading"><h3><a href={"/?rental="+encodeURIComponent(property.id)} onClick={(event)=>{event.preventDefault();onOpen();}}>{property.title || copy.fallback}</a></h3></div>
+      <p>{[property.city, property.country].filter(Boolean).join(", ") || copy.location}</p>
+      <p className="property-meta">{property.bedrooms ? property.bedrooms + (" "+copy.bedrooms+" · ") : ""}{property.area ? property.area + " m²" : copy.details}</p>
+      <strong>{money(property.price, property.currency, language)} <small>/ {property.rental_period || copy.period}</small></strong>
+      <button className="property-open-button" onClick={onOpen}>{copy.view}</button>
     </div>
   </article>;
 }
