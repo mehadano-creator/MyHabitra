@@ -167,7 +167,7 @@ export default function TripsMarketplace({ supabase, user, lang = "fr", onRequir
   );
 
   return (
-    <main className={`trips-page${rtl ? " trips-rtl" : ""}`} dir={rtl ? "rtl" : "ltr"}>
+    <section className={`trips-page${rtl ? " trips-rtl" : ""}`} dir={rtl ? "rtl" : "ltr"}>
       <section className="trips-hero">
         <div className="trips-hero-copy">
           <span className="trips-eyebrow">✦ {t.eyebrow}</span>
@@ -247,6 +247,6 @@ export default function TripsMarketplace({ supabase, user, lang = "fr", onRequir
           </form>
         </section>
       </div>}
-    </main>
+    </section>
   );
 }
