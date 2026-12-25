@@ -7408,7 +7408,25 @@ function App() {
                   <h3>{t.profileSettings}</h3>
                 </div>
 
-                <div className="profile-card">
+                <nav className="profile-category-nav" aria-label={isArabic ? "أقسام الملف الشخصي" : lang === "fr" ? "Rubriques du profil" : "Profile categories"}>
+                  <a className="profile-category-card" href="#profile-account-security">
+                    <span className="profile-category-icon" aria-hidden="true">✓</span>
+                    <span><strong>{isArabic ? "توثيق الحساب" : lang === "fr" ? "Valider votre compte" : "Verify your account"}</strong><small>{isArabic ? "تأكيد البريد والهاتف ومعلومات الهوية" : lang === "fr" ? "E-mail, téléphone et identité" : "Email, phone and identity"}</small></span>
+                    <span aria-hidden="true">›</span>
+                  </a>
+                  <a className="profile-category-card" href="#profile-personal-info">
+                    <span className="profile-category-icon" aria-hidden="true">◎</span>
+                    <span><strong>{isArabic ? "معلوماتك الشخصية" : lang === "fr" ? "Vos informations" : "Your information"}</strong><small>{isArabic ? "الاسم والصورة والعنوان والبيانات الشخصية" : lang === "fr" ? "Nom, photos et informations personnelles" : "Name, photos and personal details"}</small></span>
+                    <span aria-hidden="true">›</span>
+                  </a>
+                  <a className="profile-category-card" href="#profile-bank-details">
+                    <span className="profile-category-icon" aria-hidden="true">▤</span>
+                    <span><strong>{isArabic ? "الإحداثيات البنكية" : lang === "fr" ? "Coordonnées bancaires" : "Bank details"}</strong><small>{isArabic ? "RIB وIBAN ومعلومات الحساب البنكي" : lang === "fr" ? "RIB, IBAN et compte bancaire" : "RIB, IBAN and bank account"}</small></span>
+                    <span aria-hidden="true">›</span>
+                  </a>
+                </nav>
+
+                <div className="profile-card" id="profile-personal-info">
                   <div className="profile-avatar">
                     <UserAvatar
                       url={profile?.avatar_url}
@@ -7455,6 +7473,10 @@ function App() {
                   <button className="secondary" type="button" onClick={editProfile}>
                     {t.editProfile}
                   </button>
+                </div>
+
+                <div id="profile-bank-details" className="profile-bank-details">
+                  <HostSettings supabase={supabase} user={user} lang={lang} bankOnly />
                 </div>
 
                 <section className="profile-account-security" aria-labelledby="profile-account-security-title">
