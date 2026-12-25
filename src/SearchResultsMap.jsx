@@ -332,6 +332,7 @@ export default function SearchResultsMap({
             <button type="button" key={category} className={`locahome-map-category-chip ${selectedCategory === category ? "is-active" : ""}`} onClick={() => selectCategory(category)}>
               <span className="locahome-map-category-icon"><svg viewBox="0 0 24 24" dangerouslySetInnerHTML={{ __html: TYPE_ICONS[category] || TYPE_ICONS.House }} /></span>
               {categoryNames[category] || category}
+              <small>{mapped.filter((property) => property.property_type === category).length}</small>
             </button>
           ))}
         </div>
