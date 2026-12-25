@@ -145,7 +145,7 @@ function markerIcon(L, property, price) {
 }
 export default function SearchResultsMap({
   properties = [], onSelect, onBoundsChange, onClose, formatPrice, lang = "fr",
-  favorites = [], onToggleFavorite, reviewSummaries = {}, occupancyPeriods = []
+  favorites = [], onToggleFavorite, reviewSummaries = {}, occupancyPeriods = [], availabilityLoading = false, availabilityError = ""
 }) {
   const nodeRef = useRef(null);
   const mapRef = useRef(null);
@@ -278,19 +278,20 @@ export default function SearchResultsMap({
     if (selectedCurrency !== "All" && property.currency !== selectedCurrency) return false;
     if (minimumBedrooms !== "0" && Number(property.bedrooms || 0) < Number(minimumBedrooms)) return false;
     if (minimumGuests !== "1" && (!property.max_guests || Number(property.max_guests) < Number(minimumGuests))) return false;
-    if ((checkIn || checkOut) && property.availability_status !== "available") return false;
-    if (checkIn && property.availability_start && property.availability_start > checkIn) return false;
-    if (checkOut && property.availability_end && property.availability_end < checkOut) return false;
     if (checkIn || checkOut) {
+      if (availabilityLoading || availabilityError || property.availability_status !== "available") return false;
+      const requestedStart = checkIn || checkOut;
       const requestedEnd = checkOut || checkIn;
+      if (property.availability_start && property.availability_start > requestedStart) return false;
+      if (property.availability_end && property.availability_end < requestedEnd) return false;
       const hasConflict = occupancyPeriods.some((period) =>
         String(period.property_id) === String(property.id) &&
-        checkIn <= period.end_date && requestedEnd >= period.start_date
+        requestedStart <= period.end_date && requestedEnd >= period.start_date
       );
       if (hasConflict) return false;
     }
     return true;
-  }), [boundsMapped, minimumPrice, maximumPrice, minimumBedrooms, minimumGuests, selectedCurrency, checkIn, checkOut, occupancyPeriods]);
+  }), [boundsMapped, minimumPrice, maximumPrice, minimumBedrooms, minimumGuests, selectedCurrency, checkIn, checkOut, occupancyPeriods, availabilityLoading, availabilityError]);
   const categoryNames = {
     Apartment: lang === "ar" ? "شقق" : lang === "fr" ? "Appartements" : "Apartments",
     House: lang === "ar" ? "منازل" : lang === "fr" ? "Maisons" : "Houses",
