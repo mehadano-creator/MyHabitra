@@ -5,6 +5,7 @@ import de from "./translations/de.js";
 import es from "./translations/es.js";
 import it from "./translations/it.js";
 import HotelMarketplace from "./HotelMarketplace.jsx";
+import TripsMarketplace from "./TripsMarketplace.jsx";
 import HostSettings from "./HostSettings.jsx";
 import HotelOwnerDashboard from "./HotelOwnerDashboard.jsx";
 import HotelGuestBookings from "./HotelGuestBookings.jsx";
@@ -10483,6 +10484,13 @@ function App() {
               setAppView("hotels");
               navigateToHome("#hotels");
             }}>{t.hotelsNav}</a>
+            <a href="/#trips" onClick={(event) => {
+              event.preventDefault();
+              setMobileNavOpen(false);
+              setAppView("trips");
+              window.history.pushState(null, "", "/#trips");
+              window.scrollTo({ top: 0, behavior: "smooth" });
+            }}>{lang === "ar" ? "الرحلات" : lang === "en" ? "Trips" : "Voyages"}</a>
             <a href="/#support" onClick={(event) => {
               event.preventDefault();
               setMobileNavOpen(false);
@@ -10782,6 +10790,13 @@ function App() {
               setAppView("home");
               window.history.replaceState(null, "", "/#home");
             }}
+          />
+        ) : appView === "trips" ? (
+          <TripsMarketplace
+            supabase={supabase}
+            user={user}
+            lang={lang}
+            onRequireLogin={requireLogin}
           />
         ) : appView === "manage-hotels" ? (
           <section className="hotel-management-page dashboard-hotel-management-page" id="my-hotel">
