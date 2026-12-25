@@ -7135,6 +7135,14 @@ function App() {
                         <span>{isArabic ? "تاريخ إنشاء الحساب" : lang === "fr" ? "Compte créé le" : "Account created"}</span>
                         <strong>{user.created_at ? new Date(user.created_at).toLocaleDateString(lang === "ar" ? "ar-MA" : lang === "fr" ? "fr-FR" : "en-GB") : "—"}</strong>
                       </p>
+                      <p>
+                        <span>{isArabic ? "تأكيد الهاتف" : lang === "fr" ? "Vérification du téléphone" : "Phone verification"}</span>
+                        <strong className={user.phone_confirmed_at ? "profile-security-confirmed" : "profile-security-pending"}>
+                          {user.phone_confirmed_at
+                            ? (isArabic ? "مؤكد" : lang === "fr" ? "Confirmé" : "Verified")
+                            : (isArabic ? "غير مؤكد" : lang === "fr" ? "Non confirmé" : "Not verified")}
+                        </strong>
+                      </p>
                     </div>
                   </div>
                   <button
