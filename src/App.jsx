@@ -3599,6 +3599,34 @@ function DashboardTrustCenter({ userId, t, bookingTrustError, onCompleteProfile 
         <section className="trust-card" aria-labelledby="verification-title">
           <h4 id="verification-title">{t.verificationTitle}</h4>
           <p>{t.verificationPrivateNote}</p>
+          <div className="verification-overview" aria-live="polite">
+            <div className="verification-overview-item">
+              <span className="verification-overview-label">{t.verificationIdentity}</span>
+              <strong className={`trust-status ${identityVerified ? "approved" : (verificationRequests.find((request) => request.verification_type === "identity")?.status || "pending")}`}>
+                {identityVerified
+                  ? t.verificationApproved
+                  : (() => {
+                    const request = verificationRequests.find((item) => item.verification_type === "identity");
+                    return request
+                      ? t[`verification${request.status[0].toUpperCase()}${request.status.slice(1)}`]
+                      : t.verificationNoRequests;
+                  })()}
+              </strong>
+            </div>
+            <div className="verification-overview-item">
+              <span className="verification-overview-label">{t.verificationHost}</span>
+              <strong className={`trust-status ${hostApproved ? "approved" : (verificationRequests.find((request) => request.verification_type === "host")?.status || "pending")}`}>
+                {hostApproved
+                  ? t.verificationApproved
+                  : (() => {
+                    const request = verificationRequests.find((item) => item.verification_type === "host");
+                    return request
+                      ? t[`verification${request.status[0].toUpperCase()}${request.status.slice(1)}`]
+                      : t.verificationNoRequests;
+                  })()}
+              </strong>
+            </div>
+          </div>
           <form onSubmit={submitVerification}>
             <label>
               {t.verificationTitle}
