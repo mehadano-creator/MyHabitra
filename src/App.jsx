@@ -11217,6 +11217,7 @@ function App() {
               onBoundsChange={setMapSearchBounds}
               formatPrice={formatPrice}
               lang={lang}
+              onClose={() => setSearchMapOpen(false)}
             />
           )}
           {searchMapOpen && mapSearchBounds && (
