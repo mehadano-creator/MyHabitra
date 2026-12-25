@@ -27,39 +27,62 @@ const categories = [
 const languageCopy = {
   fr: { explore:"Explorer", how:"Comment ça marche", hotels:"Hôtels", trips:"Trips", host:"Devenir hôte", login:"Connexion", signup:"Créer un compte", eyebrow:"VOTRE PROCHAIN SÉJOUR COMMENCE ICI", intro:"Des locations choisies avec soin, pour vivre chaque séjour à votre façon.", destination:"Destination", destinationPlaceholder:"Ville, quartier ou logement", stayType:"Type de séjour", allTypes:"Tous les logements", search:"Rechercher", trust:"Des locations pour vos envies, partout.", exploreTitle:"Un séjour à votre image", exploreText:"Des espaces pour chaque moment de vie.", seeAll:"Voir toutes les locations", listings:"Des lieux à découvrir", emptyTitle:"Aucune annonce pour cette recherche", emptyText:"Essayez une autre destination ou une autre catégorie.", reset:"Réinitialiser la recherche", hostTitle:"Votre logement mérite d’être découvert.", hostText:"Présentez votre bien et échangez avec des voyageurs en toute simplicité.", hostButton:"Découvrir l’espace hôte", footer:"Contrôlez votre séjour." },
   en: { explore:"Explore", how:"How it works", hotels:"Hotels", trips:"Trips", host:"Become a host", login:"Log in", signup:"Create account", eyebrow:"YOUR NEXT STAY STARTS HERE", intro:"Thoughtfully selected rentals for stays that match your way of life.", destination:"Destination", destinationPlaceholder:"City, neighbourhood or property", stayType:"Stay type", allTypes:"All rentals", search:"Search", trust:"Rentals for every plan, everywhere.", exploreTitle:"A stay that feels like you", exploreText:"Spaces for every moment in life.", seeAll:"See all rentals", listings:"Places to discover", emptyTitle:"No rentals match this search", emptyText:"Try another destination or category.", reset:"Reset search", hostTitle:"Your property deserves to be discovered.", hostText:"Showcase your property and connect with guests with ease.", hostButton:"Explore the host space", footer:"Make your stay yours." },
-  ar: { explore:"استكشف", how:"كيف تعمل المنصة", hotels:"فنادق", trips:"رحلات", host:"كن مضيفاً", login:"تسجيل الدخول", signup:"إنشاء حساب", eyebrow:"إقامتك القادمة تبدأ من هنا", intro:"إقامات مختارة بعناية لتعيش كل تجربة بالطريقة التي تحب.", destination:"الوجهة", destinationPlaceholder:"المدينة أو الحي أو السكن", stayType:"نوع الإقامة", allTypes:"جميع الإيجارات", search:"بحث", trust:"إيجارات تناسب خططك أينما كنت.", exploreTitle:"إقامة على ذوقك", exploreText:"مساحات تناسب كل لحظة في حياتك.", seeAll:"عرض جميع الإيجارات", listings:"أماكن لاكتشافها", emptyTitle:"لا توجد إعلانات مطابقة", emptyText:"جرّب وجهة أو فئة أخرى.", reset:"إعادة ضبط البحث", hostTitle:"مسكنك يستحق أن يكتشفه الجميع.", hostText:"اعرض عقارك وتواصل بسهولة مع الضيوف.", hostButton:"اكتشف فضاء المضيف", footer:"تحكّم في إقامتك." }
+  ar: { explore:"استكشف", how:"كيف تعمل المنصة", hotels:"فنادق", trips:"رحلات", host:"كن مضيفاً", login:"تسجيل الدخول", signup:"إنشاء حساب", eyebrow:"إقامتك القادمة تبدأ من هنا", intro:"إقامات مختارة بعناية لتعيش كل تجربة بالطريقة التي تحب.", destination:"الوجهة", destinationPlaceholder:"المدينة أو الحي أو السكن", stayType:"نوع الإقامة", allTypes:"جميع الإيجارات", search:"بحث", trust:"إيجارات تناسب خططك أينما كنت.", exploreTitle:"إقامة على ذوقك", exploreText:"مساحات تناسب كل لحظة في حياتك.", seeAll:"عرض جميع الإيجارات", listings:"أماكن لاكتشافها", emptyTitle:"لا توجد إعلانات مطابقة", emptyText:"جرّب وجهة أو فئة أخرى.", reset:"إعادة ضبط البحث", hostTitle:"مسكنك يستحق أن يكتشفه الجميع.", hostText:"اعرض عقارك وتواصل بسهولة مع الضيوف.", hostButton:"اكتشف فضاء المضيف", footer:"تحكّم في إقامتك." },
+
+  de: { explore:"Entdecken", how:"So funktioniert es", hotels:"Hotels", trips:"Reisen", host:"Gastgeber werden", login:"Anmelden", signup:"Konto erstellen", eyebrow:"IHR NÄCHSTER AUFENTHALT BEGINNT HIER", intro:"Sorgfältig ausgewählte Mietunterkünfte für Aufenthalte ganz nach Ihrem Geschmack.", destination:"Reiseziel", destinationPlaceholder:"Stadt, Viertel oder Unterkunft", stayType:"Aufenthaltsart", allTypes:"Alle Mietunterkünfte", search:"Suchen", trust:"Mietunterkünfte für jeden Plan – überall.", exploreTitle:"Ein Aufenthalt ganz nach Ihrem Geschmack", exploreText:"Räume für jeden Moment des Lebens.", seeAll:"Alle Mietunterkünfte", listings:"Orte zum Entdecken", emptyTitle:"Keine passenden Angebote gefunden", emptyText:"Versuchen Sie ein anderes Reiseziel oder eine andere Kategorie.", reset:"Suche zurücksetzen", hostTitle:"Ihre Unterkunft verdient es, entdeckt zu werden.", hostText:"Präsentieren Sie Ihre Unterkunft und treten Sie ganz einfach mit Gästen in Kontakt.", hostButton:"Gastgeberbereich entdecken", footer:"Gestalten Sie Ihren Aufenthalt." },
+  es: { explore:"Explorar", how:"Cómo funciona", hotels:"Hoteles", trips:"Viajes", host:"Ser anfitrión", login:"Iniciar sesión", signup:"Crear cuenta", eyebrow:"TU PRÓXIMA ESTANCIA EMPIEZA AQUÍ", intro:"Alojamientos seleccionados con cuidado para disfrutar cada estancia a tu manera.", destination:"Destino", destinationPlaceholder:"Ciudad, barrio o alojamiento", stayType:"Tipo de estancia", allTypes:"Todos los alquileres", search:"Buscar", trust:"Alquileres para cada plan, en cualquier lugar.", exploreTitle:"Una estancia a tu medida", exploreText:"Espacios para cada momento de la vida.", seeAll:"Ver todos los alquileres", listings:"Lugares por descubrir", emptyTitle:"No hay alojamientos para esta búsqueda", emptyText:"Prueba otro destino o categoría.", reset:"Restablecer búsqueda", hostTitle:"Tu alojamiento merece ser descubierto.", hostText:"Presenta tu propiedad y conecta fácilmente con los huéspedes.", hostButton:"Descubrir el espacio para anfitriones", footer:"Disfruta de tu estancia a tu manera." },
+  it: { explore:"Esplora", how:"Come funziona", hotels:"Hotel", trips:"Viaggi", host:"Diventa host", login:"Accedi", signup:"Crea un account", eyebrow:"IL TUO PROSSIMO SOGGIORNO INIZIA QUI", intro:"Alloggi selezionati con cura per soggiorni in linea con il tuo stile.", destination:"Destinazione", destinationPlaceholder:"Città, quartiere o alloggio", stayType:"Tipo di soggiorno", allTypes:"Tutti gli affitti", search:"Cerca", trust:"Affitti per ogni esigenza, ovunque.", exploreTitle:"Un soggiorno su misura", exploreText:"Spazi per ogni momento della vita.", seeAll:"Vedi tutti gli affitti", listings:"Luoghi da scoprire", emptyTitle:"Nessun alloggio trovato", emptyText:"Prova un'altra destinazione o categoria.", reset:"Reimposta la ricerca", hostTitle:"Il tuo alloggio merita di essere scoperto.", hostText:"Presenta la tua proprietà e contatta facilmente gli ospiti.", hostButton:"Scopri lo spazio host", footer:"Vivi il soggiorno a modo tuo." }
 };
 
 const categoryTranslations = {
   en: { all:"All", Apartment:"Apartments", House:"Houses", Villa:"Villas", Studio:"Studios", "Student accommodation":"Student stays", "Holiday rental":"Holiday rentals", "Serviced apartment":"Serviced apartments", Commercial:"Commercial", Office:"Offices", Coworking:"Coworking", "Flexible space":"Flexible spaces", Other:"Other" },
-  ar: { all:"الكل", Apartment:"شقق", House:"منازل", Villa:"فيلات", Studio:"استوديوهات", "Student accommodation":"سكن الطلبة", "Holiday rental":"إيجارات العطلات", "Serviced apartment":"شقق فندقية", Commercial:"تجاري", Office:"مكاتب", Coworking:"مساحات عمل مشتركة", "Flexible space":"مساحات مرنة", Other:"أخرى" }
+  ar: { all:"الكل", Apartment:"شقق", House:"منازل", Villa:"فيلات", Studio:"استوديوهات", "Student accommodation":"سكن الطلبة", "Holiday rental":"إيجارات العطلات", "Serviced apartment":"شقق فندقية", Commercial:"تجاري", Office:"مكاتب", Coworking:"مساحات عمل مشتركة", "Flexible space":"مساحات مرنة", Other:"أخرى" },
+
+  de: { all:"Alle", Apartment:"Wohnungen", House:"Häuser", Villa:"Villen", Studio:"Studios", "Student accommodation":"Studentenunterkünfte", "Holiday rental":"Ferienunterkünfte", "Serviced apartment":"Serviced Apartments", Commercial:"Gewerbe", Office:"Büros", Coworking:"Coworking", "Flexible space":"Flexible Räume", Other:"Andere" },
+  es: { all:"Todos", Apartment:"Apartamentos", House:"Casas", Villa:"Villas", Studio:"Estudios", "Student accommodation":"Alojamiento para estudiantes", "Holiday rental":"Alquiler vacacional", "Serviced apartment":"Apartamentos con servicios", Commercial:"Comercial", Office:"Oficinas", Coworking:"Coworking", "Flexible space":"Espacios flexibles", Other:"Otros" },
+  it: { all:"Tutti", Apartment:"Appartamenti", House:"Case", Villa:"Ville", Studio:"Monolocali", "Student accommodation":"Alloggi per studenti", "Holiday rental":"Case vacanza", "Serviced apartment":"Appartamenti con servizi", Commercial:"Commerciale", Office:"Uffici", Coworking:"Coworking", "Flexible space":"Spazi flessibili", Other:"Altro" }
 };
 
 const howCopy = {
   fr: { eyebrow:"SIMPLE, DU DÉBUT À LA FIN", title:"Louer n’a jamais été aussi simple", intro:"Quelques étapes pour préparer votre prochain séjour.", steps:[["01","Explorez","Trouvez le logement qui correspond à votre projet."],["02","Envoyez votre demande","Choisissez vos dates et échangez avec le propriétaire."],["03","Profitez de votre séjour","Votre réservation est confirmée par le propriétaire."]] },
   en: { eyebrow:"SIMPLE FROM START TO FINISH", title:"Renting made simple", intro:"Just a few steps to plan your next stay.", steps:[["01","Explore","Find a rental that fits your plans."],["02","Send your request","Choose your dates and connect with the host."],["03","Enjoy your stay","Your booking is confirmed by the host."]] },
-  ar: { eyebrow:"بسهولة من البداية إلى النهاية", title:"الكراء أصبح أسهل", intro:"خطوات بسيطة لتحضير إقامتك القادمة.", steps:[["01","اكتشف","اعثر على السكن الذي يناسب خططك."],["02","أرسل طلبك","اختر التواريخ وتواصل مع المضيف."],["03","استمتع بإقامتك","يؤكد المضيف طلب الحجز."]] }
+  ar: { eyebrow:"بسهولة من البداية إلى النهاية", title:"الكراء أصبح أسهل", intro:"خطوات بسيطة لتحضير إقامتك القادمة.", steps:[["01","اكتشف","اعثر على السكن الذي يناسب خططك."],["02","أرسل طلبك","اختر التواريخ وتواصل مع المضيف."],["03","استمتع بإقامتك","يؤكد المضيف طلب الحجز."]] },
+
+  de: { eyebrow:"EINFACH VON ANFANG BIS ENDE", title:"Mieten leicht gemacht", intro:"Nur wenige Schritte bis zu Ihrem nächsten Aufenthalt.", steps:[["01","Entdecken","Finden Sie eine Unterkunft, die zu Ihren Plänen passt."],["02","Anfrage senden","Wählen Sie Ihre Daten und kontaktieren Sie den Gastgeber."],["03","Aufenthalt genießen","Ihre Buchung wird vom Gastgeber bestätigt."]] },
+  es: { eyebrow:"SENCILLO DE PRINCIPIO A FIN", title:"Alquilar nunca fue tan fácil", intro:"Solo unos pasos para preparar tu próxima estancia.", steps:[["01","Explora","Encuentra un alojamiento que se adapte a tus planes."],["02","Envía tu solicitud","Elige las fechas y contacta con el anfitrión."],["03","Disfruta tu estancia","El anfitrión confirma tu reserva."]] },
+  it: { eyebrow:"SEMPLICE DALL'INIZIO ALLA FINE", title:"Affittare è più semplice", intro:"Pochi passaggi per organizzare il tuo prossimo soggiorno.", steps:[["01","Esplora","Trova un alloggio adatto ai tuoi programmi."],["02","Invia la richiesta","Scegli le date e contatta l'host."],["03","Goditi il soggiorno","La prenotazione viene confermata dall'host."]] }
 };
 
-function money(value, currency = "MAD") {
-  return new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 0 }).format(Number(value || 0)) + " " + currency;
+function money(value, currency = "MAD", language = "fr") {
+  const locale = ({fr:"fr-FR",en:"en-US",ar:"ar-MA",de:"de-DE",es:"es-ES",it:"it-IT"})[language] || "fr-FR";
+  return new Intl.NumberFormat(locale, { maximumFractionDigits: 0 }).format(Number(value || 0)) + " " + currency;
 }
+
+const cardCopy = {
+  fr:{verified:"Vérifié",fallback:"Logement à découvrir",location:"Emplacement à confirmer",bedrooms:"chambres",details:"Détails disponibles",view:"Découvrir le logement",period:"mois",remove:"Retirer des favoris",add:"Ajouter aux favoris"},
+  en:{verified:"Verified",fallback:"Rental to discover",location:"Location to be confirmed",bedrooms:"bedrooms",details:"Details available",view:"View rental",period:"month",remove:"Remove from favourites",add:"Add to favourites"},
+  ar:{verified:"موثّق",fallback:"سكن لاكتشافه",location:"الموقع قيد التأكيد",bedrooms:"غرف",details:"التفاصيل متاحة",view:"عرض السكن",period:"شهر",remove:"إزالة من المفضلة",add:"إضافة إلى المفضلة"},
+  de:{verified:"Verifiziert",fallback:"Unterkunft entdecken",location:"Standort wird bestätigt",bedrooms:"Schlafzimmer",details:"Details verfügbar",view:"Unterkunft ansehen",period:"Monat",remove:"Aus Favoriten entfernen",add:"Zu Favoriten hinzufügen"},
+  es:{verified:"Verificado",fallback:"Alojamiento por descubrir",location:"Ubicación por confirmar",bedrooms:"dormitorios",details:"Detalles disponibles",view:"Ver alojamiento",period:"mes",remove:"Quitar de favoritos",add:"Añadir a favoritos"},
+  it:{verified:"Verificato",fallback:"Alloggio da scoprire",location:"Posizione da confermare",bedrooms:"camere",details:"Dettagli disponibili",view:"Scopri l'alloggio",period:"mese",remove:"Rimuovi dai preferiti",add:"Aggiungi ai preferiti"}
+};
 
 function PropertyCard({ property, onOpen, isFavorite, onToggleFavorite, language }) {
   const image = property.image || property.images?.[0];
+  const copy = cardCopy[language] || cardCopy.fr;
   return <article className="property-card">
     <div className="property-photo" onClick={onOpen} role="button" tabIndex={0} onKeyDown={(event) => { if (event.target === event.currentTarget && (event.key === "Enter" || event.key === " ")) onOpen(); }}>
-      <button className={isFavorite?"favorite-button active":"favorite-button"} aria-label={isFavorite?"Retirer des favoris":"Ajouter aux favoris"} onClick={(event)=>{event.stopPropagation();onToggleFavorite();}}>{isFavorite?"♥":"♡"}</button>
+      <button className={isFavorite?"favorite-button active":"favorite-button"} aria-label={isFavorite?copy.remove:copy.add} onClick={(event)=>{event.stopPropagation();onToggleFavorite();}}>{isFavorite?"♥":"♡"}</button>
       {image ? <img src={image} alt={property.title || "Logement à louer"} loading="lazy" /> : <div className="photo-placeholder">LocaHome</div>}
 
-      {property.is_verified && <span className="verified-tag">✓ {language==="en"?"Verified":language==="ar"?"موثّق":"Vérifié"}</span>}
+      {property.is_verified && <span className="verified-tag">✓ {copy.verified}</span>}
     </div>
     <div className="property-info">
-      <div className="property-heading"><h3>{property.title || (language==="en"?"Rental to discover":language==="ar"?"سكن لاكتشافه":"Logement à découvrir")}</h3></div>
-      <p>{[property.city, property.country].filter(Boolean).join(", ") || "Emplacement à confirmer"}</p>
-      <p className="property-meta">{property.bedrooms ? property.bedrooms + (language==="en"?" bedrooms · ":language==="ar"?" غرف · ":" chambres · ") : ""}{property.area ? property.area + " m²" : (language==="en"?"Details available":language==="ar"?"التفاصيل متاحة":"Détails disponibles")}</p>
-      <strong>{money(property.price, property.currency)} <small>/ {property.rental_period || "mois"}</small></strong>
-      <button className="property-open-button" onClick={onOpen}>{language==="en"?"View rental":language==="ar"?"عرض السكن":"Découvrir le logement"}</button>
+      <div className="property-heading"><h3><a href={"/?rental="+encodeURIComponent(property.id)} onClick={(event)=>{event.preventDefault();onOpen();}}>{property.title || copy.fallback}</a></h3></div>
+      <p>{[property.city, property.country].filter(Boolean).join(", ") || copy.location}</p>
+      <p className="property-meta">{property.bedrooms ? property.bedrooms + (" "+copy.bedrooms+" · ") : ""}{property.area ? property.area + " m²" : copy.details}</p>
+      <strong>{money(property.price, property.currency, language)} <small>/ {property.rental_period || copy.period}</small></strong>
+      <button className="property-open-button" onClick={onOpen}>{copy.view}</button>
     </div>
   </article>;
 }
@@ -76,7 +99,7 @@ export default function App() {
   const [user, setUser] = useState(null);
   const [selectedProperty, setSelectedProperty] = useState(null);
   const [favoriteIds, setFavoriteIds] = useState([]);
-  const [language, setLanguage] = useState(() => { try { const saved = window.localStorage.getItem("locahome_language"); return saved === "en" || saved === "ar" ? saved : "fr"; } catch { return "fr"; } });
+  const [language, setLanguage] = useState(() => { try { const saved = window.localStorage.getItem("locahome_language"); return ["en","ar","de","es","it"].includes(saved) ? saved : "fr"; } catch { return "fr"; } });
   const t = languageCopy[language];
   const how = howCopy[language];
 
@@ -115,6 +138,57 @@ export default function App() {
   }
 
   useEffect(() => {
+    const rentalId = new URLSearchParams(window.location.search).get("rental");
+    if (!rentalId || !supabase) return;
+    let active = true;
+    supabase.from("properties")
+      .select("id,title,description,city,country,type,property_type,price,currency,area,bedrooms,bathrooms,max_guests,amenities,image,images,rental_period,is_verified,moderation_status,availability_status")
+      .eq("id", rentalId).eq("type","Rent").eq("moderation_status","published")
+      .maybeSingle()
+      .then(({data}) => { if(active && data) setSelectedProperty(data); });
+    return () => { active = false; };
+  }, []);
+
+  useEffect(() => {
+    const canonical = document.querySelector('link[rel="canonical"]');
+    const description = document.querySelector('meta[name="description"]');
+    const ogTitle = document.querySelector('meta[property="og:title"]');
+    const ogDescription = document.querySelector('meta[property="og:description"]');
+    const base = window.location.origin + window.location.pathname;
+    if (!selectedProperty) {
+      document.title = "LocaHome — " + (language==="en"?"Find your stay, anywhere":language==="ar"?"اعثر على إقامتك أينما كنت":language==="de"?"Finden Sie Ihre Unterkunft überall":language==="es"?"Encuentra tu estancia en cualquier lugar":language==="it"?"Trova il tuo soggiorno ovunque":"Trouvez votre séjour, partout");
+      if(canonical) canonical.href = base;
+      if(description) description.content = language==="en"?"Find rental homes, apartments, holiday stays and hotels worldwide with LocaHome.":language==="ar"?"اكتشف مساكن وشققاً للإيجار حول العالم مع LocaHome.":"Découvrez des logements à louer partout dans le monde avec LocaHome.";
+      if(ogTitle) ogTitle.content = document.title;
+      if(ogDescription && description) ogDescription.content = description.content;
+      document.getElementById("locahome-rental-schema")?.remove();
+      return;
+    }
+    const rentalUrl = base + "?rental=" + encodeURIComponent(selectedProperty.id);
+    window.history.replaceState({}, "", rentalUrl);
+    const place = [selectedProperty.city,selectedProperty.country].filter(Boolean).join(", ");
+    const title = selectedProperty.title + (place ? " — " + place : "") + " | LocaHome";
+    const summary = (selectedProperty.description || "Rental accommodation on LocaHome.").replace(/\s+/g," ").slice(0,280);
+    document.title = title;
+    if(canonical) canonical.href = rentalUrl;
+    if(description) description.content = summary;
+    if(ogTitle) ogTitle.content = title;
+    if(ogDescription) ogDescription.content = summary;
+    const schema = document.createElement("script");
+    schema.id = "locahome-rental-schema";
+    schema.type = "application/ld+json";
+    schema.textContent = JSON.stringify({
+      "@context":"https://schema.org","@type":"Accommodation","name":selectedProperty.title,
+      "description":summary,"url":rentalUrl,"address":{"@type":"PostalAddress","addressLocality":selectedProperty.city||undefined,"addressCountry":selectedProperty.country||undefined},
+      "image":selectedProperty.images?.length?selectedProperty.images:(selectedProperty.image?[selectedProperty.image]:undefined),
+      "offers":{"@type":"Offer","price":Number(selectedProperty.price||0),"priceCurrency":selectedProperty.currency||"MAD","availability":"https://schema.org/InStock"}
+    });
+    document.getElementById("locahome-rental-schema")?.remove();
+    document.head.appendChild(schema);
+    return () => schema.remove();
+  }, [selectedProperty,language]);
+
+  useEffect(() => {
     let active = true;
     async function load() {
       if (!supabase) {
@@ -124,7 +198,7 @@ export default function App() {
       }
       const { data, error: requestError } = await supabase
         .from("properties")
-        .select("id,title,description,city,country,type,property_type,created_at,price,currency,area,bedrooms,bathrooms,max_guests,amenities,image,images,rental_period,is_verified,moderation_status,availability_status,availability_start,availability_end,owner_archived_at")
+        .select("id,title,description,city,country,type,property_type,price,currency,area,bedrooms,bathrooms,max_guests,amenities,image,images,rental_period,is_verified,moderation_status,availability_status,availability_start,availability_end,owner_archived_at")
         .is("owner_archived_at", null)
         .eq("moderation_status", "published")
         .eq("availability_status", "available")
@@ -141,31 +215,31 @@ export default function App() {
   }, []);
 
   const visibleProperties = useMemo(() => {
-    const needle = query.trim().toLocaleLowerCase(language === "ar" ? "ar" : language === "fr" ? "fr" : "en");
+    const needle = query.trim().toLocaleLowerCase(language);
     const filtered = properties.filter((item) => {
       const matchesCategory = category === "all" || String(item.property_type || "").toLowerCase() === category.toLowerCase();
-      const haystack = [item.title, item.description, item.city, item.country, item.property_type, item.type].filter(Boolean).join(" ").toLocaleLowerCase(language === "ar" ? "ar" : language === "fr" ? "fr" : "en");
+      const haystack = [item.title, item.description, item.city, item.country, item.property_type, item.type].filter(Boolean).join(" ").toLocaleLowerCase(language);
       return matchesCategory && (!needle || haystack.includes(needle));
     });
-    return [...filtered].sort((a, b) => {
-      if (sortBy === "price-asc") return Number(a.price || 0) - Number(b.price || 0);
-      if (sortBy === "price-desc") return Number(b.price || 0) - Number(a.price || 0);
-      return new Date(b.created_at || 0).getTime() - new Date(a.created_at || 0).getTime();
+    return [...filtered].sort((a,b) => {
+      if (sortBy === "price-asc") return Number(a.price||0)-Number(b.price||0);
+      if (sortBy === "price-desc") return Number(b.price||0)-Number(a.price||0);
+      return new Date(b.created_at||0).getTime()-new Date(a.created_at||0).getTime();
     });
-  }, [properties, category, query, sortBy, language]);
+  }, [properties,category,query,sortBy,language]);
 
   return <div className="app-shell">
     <header className="site-header">
       <a className="brand" href="/" aria-label="LocaHome accueil"><img src="/locahome-mark.svg" alt="" /><span>Loca<span className="brand-accent">Home</span></span></a>
       <nav className="desktop-nav"><a className="active" href="#explore">{t.explore}</a><a href="#how">{t.how}</a><a href="#hotels">{t.hotels}</a><a href="#trips">{t.trips}</a><a href="#host">{t.host}</a></nav>
-      <div className="header-actions"><select className="language-button" aria-label="Language" value={language} onChange={e=>setLanguage(e.target.value)}><option value="fr">FR</option><option value="en">EN</option><option value="ar">AR</option></select>{user ? <button className="signup-button" onClick={() => setAccountOpen(true)}>Mon espace</button> : <><button className="login-button" onClick={() => setAuthOpen(true)}>{t.login}</button><button className="signup-button" onClick={() => setAuthOpen(true)}>{t.signup}</button></>}</div>
+      <div className="header-actions"><select className="language-button" aria-label="Language" value={language} onChange={e=>setLanguage(e.target.value)}><option value="fr">FR</option><option value="en">EN</option><option value="ar">AR</option><option value="de">DE</option><option value="es">ES</option><option value="it">IT</option></select>{user ? <button className="signup-button" onClick={() => setAccountOpen(true)}>Mon espace</button> : <><button className="login-button" onClick={() => setAuthOpen(true)}>{t.login}</button><button className="signup-button" onClick={() => setAuthOpen(true)}>{t.signup}</button></>}</div>
     </header>
 
     <main>
       <section className="hero">
         <div className="hero-copy">
           <span className="eyebrow"><i /> {t.eyebrow}</span>
-          <h1>{language==="fr"?<>Trouvez un lieu<br/>qui vous <em>ressemble.</em></>:language==="en"?<>Find a place<br/>that feels like <em>you.</em></>:<>اعثر على مكان<br/>يناسب <em>ذوقك.</em></>}</h1>
+          <h1>{language==="fr"?<>Trouvez un lieu<br/>qui vous <em>ressemble.</em></>:language==="en"?<>Find a place<br/>that feels like <em>you.</em></>:language==="ar"?<>اعثر على مكان<br/>يناسب <em>ذوقك.</em></>:language==="de"?<>Finden Sie einen Ort,<br/>der zu <em>Ihnen passt.</em></>:language==="es"?<>Encuentra un lugar<br/>que vaya <em>contigo.</em></>:language==="it"?<>Trova un luogo<br/>che ti <em>rappresenti.</em></>:<>Trouvez un lieu<br/>qui vous <em>ressemble.</em></>}</h1>
           <p>{t.intro}</p>
           <div className="search-panel">
             <label className="search-field"><span className="search-icon">⌕</span><span><small>{t.destination}</small><input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t.destinationPlaceholder} /></span></label>
@@ -186,13 +260,13 @@ export default function App() {
       <section className="explore-section" id="explore">
         <div className="section-top"><div><span className="eyebrow">EXPLOREZ SELON VOS ENVIES</span><h2>{t.exploreTitle}</h2><p>{t.exploreText}</p></div><button className="see-all" onClick={()=>{setQuery("");setCategory("all");}}>{t.seeAll} <span>↗</span></button></div>
         <div className="category-row">{categories.map(c => <button key={c.id} className={category === c.id ? "category-chip selected" : "category-chip"} onClick={() => setCategory(c.id)}><span>{c.icon}</span>{categoryTranslations[language]?.[c.id]||c.label}</button>)}</div>
-        <div className="listing-heading"><h3>{t.listings}</h3><div className="listing-tools"><span>{loading ? "Chargement…" : visibleProperties.length + " annonces"}</span><label className="sort-control"><span>{language === "ar" ? "ترتيب" : language === "en" ? "Sort" : "Trier"}</span><select value={sortBy} onChange={event => setSortBy(event.target.value)} aria-label={language === "ar" ? "ترتيب النتائج" : language === "en" ? "Sort results" : "Trier les résultats"}><option value="newest">{language === "ar" ? "الأحدث" : language === "en" ? "Newest" : "Plus récentes"}</option><option value="price-asc">{language === "ar" ? "الأقل سعراً" : language === "en" ? "Lowest price" : "Prix croissant"}</option><option value="price-desc">{language === "ar" ? "الأعلى سعراً" : language === "en" ? "Highest price" : "Prix décroissant"}</option></select></label></div></div>
+        <div className="listing-heading"><h3>{t.listings}</h3><div className="listing-tools"><span>{loading ? (language==="en"?"Loading…":language==="ar"?"جارٍ التحميل…":language==="de"?"Lädt…":language==="es"?"Cargando…":language==="it"?"Caricamento…":"Chargement…") : visibleProperties.length + " " + (language==="en"?"rentals":language==="ar"?"إعلاناً":language==="de"?"Unterkünfte":language==="es"?"alojamientos":language==="it"?"alloggi":"annonces")}</span><label className="sort-control"><span>{language==="ar"?"ترتيب":language==="en"?"Sort":language==="de"?"Sortieren":language==="es"?"Ordenar":language==="it"?"Ordina":"Trier"}</span><select value={sortBy} onChange={event=>setSortBy(event.target.value)} aria-label={language==="ar"?"ترتيب النتائج":"Sort results"}><option value="newest">{language==="ar"?"الأحدث":language==="en"?"Newest":language==="de"?"Neueste":language==="es"?"Más recientes":language==="it"?"Più recenti":"Plus récentes"}</option><option value="price-asc">{language==="ar"?"الأقل سعراً":language==="en"?"Lowest price":language==="de"?"Niedrigster Preis":language==="es"?"Precio más bajo":language==="it"?"Prezzo più basso":"Prix croissant"}</option><option value="price-desc">{language==="ar"?"الأعلى سعراً":language==="en"?"Highest price":language==="de"?"Höchster Preis":language==="es"?"Precio más alto":language==="it"?"Prezzo più alto":"Prix décroissant"}</option></select></label></div></div>
         {error && <div className="notice">{error}</div>}
         {!loading && !error && visibleProperties.length === 0 && <div className="empty-state"><span>⌂</span><h3>{t.emptyTitle}</h3><p>{t.emptyText}</p><button onClick={() => { setQuery(""); setCategory("all"); }}>{t.reset}</button></div>}
         <div className="listings-map-layout">
           <div className="listings-column">
             {loading && <div className="loading-grid">{[1,2,3,4].map(n => <div className="skeleton" key={n} />)}</div>}
-            <div className="property-grid">{visibleProperties.map(item => <PropertyCard key={item.id} property={item} onOpen={() => setSelectedProperty(item)} isFavorite={favoriteIds.includes(String(item.id))} onToggleFavorite={() => toggleFavorite(item)} language={language} />)}</div>
+            <div className="property-grid">{visibleProperties.map(item => <PropertyCard key={item.id} property={item} onOpen={() => { window.history.replaceState({}, "", window.location.pathname + "?rental=" + encodeURIComponent(item.id)); setSelectedProperty(item); }} isFavorite={favoriteIds.includes(String(item.id))} onToggleFavorite={() => toggleFavorite(item)} language={language} />)}</div>
           </div>
           <PropertyMap language={language} properties={visibleProperties} onSelect={setSelectedProperty} />
         </div>
@@ -204,7 +278,7 @@ export default function App() {
     </main>
 
     <footer><a className="brand footer-brand" href="/"><img src="/locahome-mark.svg" alt="" /><span>Loca<span className="brand-accent">Home</span></span></a><p>{t.footer}</p><div><a href="mailto:locahome.app@gmail.com">Contact</a><a href="https://wa.me/212723223495">WhatsApp</a><span>© {new Date().getFullYear()} LocaHome</span></div></footer>
-    {selectedProperty && <PropertyDetailModal language={language} property={selectedProperty} user={user} onClose={() => setSelectedProperty(null)} onLogin={() => { setSelectedProperty(null); setAuthOpen(true); }} />}
+    {selectedProperty && <PropertyDetailModal language={language} property={selectedProperty} user={user} onClose={() => { window.history.replaceState({}, "", window.location.pathname); setSelectedProperty(null); }} onLogin={() => { setSelectedProperty(null); setAuthOpen(true); }} />}
     {authOpen && <AuthModal language={language} onClose={() => setAuthOpen(false)} onAuthenticated={() => { setAuthOpen(false); setAccountOpen(true); }} />}
     {accountOpen && user && <AccountDashboard language={language} user={user} onClose={() => setAccountOpen(false)} onSignOut={async () => { await supabase.auth.signOut(); setAccountOpen(false); }} />}
   </div>;

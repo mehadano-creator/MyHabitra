@@ -113,7 +113,7 @@ test("hotel favorites are stored in the same account favorites collection", () =
 
 test("rental listings use the correct market currency for Morocco and France", () => {
   assert.match(dashboard, /newCountry/);
-  assert.match(dashboard, /newCountry\s*===\s*"France"\s*\?\s*"EUR"\s*:\s*"MAD"/);
+  assert.match(dashboard, /getCurrencyForCountry\(newCountry\)/);
 });
 
 test("homepage Morocco map uses satellite imagery without a drawn border overlay", () => {
