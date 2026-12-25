@@ -15876,3 +15876,77 @@ button:disabled { cursor: not-allowed; }
   .app .profile-privacy-card { align-items:stretch; flex-direction:column; gap:14px; }
   .app .profile-privacy-toggle { width:100%; justify-content:flex-start; }
 }
+
+
+/* LocaHome amenities layout repair: keep categories stacked, options in a responsive grid. */
+.listing-amenities-fieldset,
+.listing-amenities-fieldset * {
+  box-sizing: border-box;
+}
+.listing-amenities-fieldset {
+  width: 100%;
+  max-width: 100%;
+  overflow: hidden;
+}
+.listing-amenity-groups {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  gap: 16px;
+}
+.listing-amenity-group {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+}
+.listing-amenity-group h4 {
+  display: block;
+  width: 100%;
+  margin: 0 0 10px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.listing-amenity-group .listing-amenities-options {
+  display: grid;
+  width: 100%;
+  min-width: 0;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+}
+.listing-amenity-group .listing-amenity-option {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  width: 100%;
+  min-width: 0;
+  min-height: 48px;
+  gap: 9px;
+  padding: 10px 12px;
+  line-height: 1.45;
+  text-align: start;
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+.listing-amenity-group .listing-amenity-option span {
+  display: block;
+  min-width: 0;
+  flex: 1 1 auto;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+.listing-amenity-group .listing-amenity-option input {
+  flex: 0 0 18px;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+}
+@media (max-width: 420px) {
+  .listing-amenities-fieldset { padding: 14px 10px; }
+  .listing-amenity-group .listing-amenities-options {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
