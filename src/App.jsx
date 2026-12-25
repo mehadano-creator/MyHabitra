@@ -7699,9 +7699,9 @@ function App() {
 
 
                 </details>
-                <details className="profile-accordion">
-                  <summary className="profile-accordion-summary"><span className="profile-category-icon" aria-hidden="true">◉</span><span><strong>{isArabic ? "الخصوصية" : lang === "fr" ? "Confidentialité" : "Privacy"}</strong><small>{isArabic ? "التحكم في ظهور ملفك العام" : lang === "fr" ? "Visibilité du profil public" : "Public profile visibility"}</small></span><span className="profile-accordion-chevron" aria-hidden="true">⌄</span></summary>
                 {profile?.roles?.includes("owner") && (
+                  <details className="profile-accordion">
+                    <summary className="profile-accordion-summary"><span className="profile-category-icon" aria-hidden="true">◉</span><span><strong>{isArabic ? "الخصوصية" : lang === "fr" ? "Confidentialité" : "Privacy"}</strong><small>{isArabic ? "التحكم في ظهور ملفك العام" : lang === "fr" ? "Visibilité du profil public" : "Public profile visibility"}</small></span><span className="profile-accordion-chevron" aria-hidden="true">⌄</span></summary>
                   <section className="profile-privacy-card" aria-labelledby="profile-privacy-title">
                     <div className="profile-privacy-copy">
                       <span className="profile-completion-eyebrow">{isArabic ? "الخصوصية" : lang === "fr" ? "CONFIDENTIALITÉ" : "PRIVACY"}</span>
@@ -7718,8 +7718,7 @@ function App() {
                       <span>{privacySaving ? (isArabic ? "كيحفظ..." : lang === "fr" ? "Enregistrement..." : "Saving...") : publicProfileEnabled ? (isArabic ? "الملف ظاهر للعموم" : lang === "fr" ? "Profil public activé" : "Public profile on") : (isArabic ? "الملف مخفي" : lang === "fr" ? "Profil masqué" : "Profile hidden")}</span>
                     </label>
                   </section>
-
-                </details>
+                  </details>
                 )}
 
                 <details className="profile-accordion">
