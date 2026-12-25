@@ -61,6 +61,7 @@ test("profile editor updates only the signed-in profile and uses the owned media
 const hotels = readFileSync(new URL("./components/HotelMarketplace.jsx", import.meta.url), "utf8");
 const activeHotelMarketplace = readFileSync(new URL("./HotelMarketplace.jsx", import.meta.url), "utf8");
 const hotelComponents = readFileSync(new URL("./HotelComponents.jsx", import.meta.url), "utf8");
+const hotelBookingMigration = readFileSync(new URL("../supabase/migrations/20261222113132_hotel_booking_workflows_secure.sql", import.meta.url), "utf8");
 const hotelOwner = readFileSync(new URL("./components/HotelOwnerPanel.jsx", import.meta.url), "utf8");
 
 test("verified hotel bookings use the server-side booking RPC", () => {
@@ -146,4 +147,21 @@ test("active hotel discovery cards render the main image or uploaded gallery and
   assert.match(activeHotelMarketplace, /rooms\.flatMap/);
   assert.match(hotelComponents, /hotel\.main_image_url/);
   assert.match(hotelComponents, /<img src=\{image\}/);
+});
+
+test("hotel booking submission validates identity and delegates inventory checks to the database", () => {
+  assert.match(activeHotelMarketplace, /identity_verified_at/);
+  assert.match(activeHotelMarketplace, /rpc\("create_hotel_booking"/);
+  assert.match(activeHotelMarketplace, /rpc\("join_hotel_waitlist"/);
+  assert.match(activeHotelMarketplace, /selectedHotel\.owner_id === user\.id/);
+  assert.match(hotelBookingMigration, /FROM public\.hotels WHERE id=p_hotel_id FOR UPDATE/);
+  assert.match(hotelBookingMigration, /b\.check_in<p_check_out AND b\.check_out>p_check_in/);
+  assert.match(hotelBookingMigration, /b\.status IN \('accepted','checked_in'\)/);
+  assert.match(hotelBookingMigration, /b\.status='pending' AND b\.created_at>now\(\)-interval '48 hours'/);
+});
+
+test("hotel owner booking actions use protected server-side workflows", () => {
+  assert.match(hotelOwnerDashboard, /rpc\("respond_to_hotel_booking"/);
+  assert.match(hotelOwnerDashboard, /rpc\("cancel_hotel_booking"/);
+  assert.match(hotelOwnerDashboard, /rpc\("update_hotel_booking_stay_status"/);
 });
