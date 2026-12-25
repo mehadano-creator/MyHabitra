@@ -5305,6 +5305,10 @@ function App() {
   const [profileMessage, setProfileMessage] = useState("");
   const [publicProfileEnabled, setPublicProfileEnabled] = useState(true);
   const [privacySaving, setPrivacySaving] = useState(false);
+  const [notificationPreferences, setNotificationPreferences] = useState({ in_app_messages: true, in_app_bookings: true });
+  const [notificationPreferencesLoading, setNotificationPreferencesLoading] = useState(false);
+  const [notificationPreferenceSaving, setNotificationPreferenceSaving] = useState("");
+  const [notificationPreferencesMessage, setNotificationPreferencesMessage] = useState("");
   const [emailEditorOpen, setEmailEditorOpen] = useState(false);
   const [emailDraft, setEmailDraft] = useState("");
   const [emailChanging, setEmailChanging] = useState(false);
@@ -5780,6 +5784,33 @@ function App() {
       active = false;
     };
   }, [userId, t.profileLoadError]);
+
+  useEffect(() => {
+    let active = true;
+    async function loadNotificationPreferences() {
+      if (!userId || !supabase) return;
+      setNotificationPreferencesLoading(true);
+      const { data, error } = await supabase
+        .from("user_notification_preferences")
+        .select("in_app_messages,in_app_bookings")
+        .eq("user_id", userId)
+        .maybeSingle();
+      if (!active) return;
+      if (error) {
+        setNotificationPreferencesMessage(
+          isArabic ? "تعذر تحميل إعدادات الإشعارات." : lang === "fr" ? "Impossible de charger les préférences." : "Could not load notification preferences."
+        );
+      } else if (data) {
+        setNotificationPreferences({
+          in_app_messages: data.in_app_messages !== false,
+          in_app_bookings: data.in_app_bookings !== false
+        });
+      }
+      setNotificationPreferencesLoading(false);
+    }
+    loadNotificationPreferences();
+    return () => { active = false; };
+  }, [userId, supabase, isArabic, lang]);
 
   useEffect(() => {
     let active = true;
@@ -7156,6 +7187,34 @@ function App() {
     }
   }
 
+  async function saveNotificationPreference(key, nextValue) {
+    if (!user?.id || !supabase || !["in_app_messages", "in_app_bookings"].includes(key)) return;
+    const previousValue = notificationPreferences[key];
+    setNotificationPreferences((current) => ({ ...current, [key]: Boolean(nextValue) }));
+    setNotificationPreferenceSaving(key);
+    setNotificationPreferencesMessage("");
+    const { error } = await supabase.from("user_notification_preferences").upsert(
+      {
+        user_id: user.id,
+        [key]: Boolean(nextValue),
+        updated_at: new Date().toISOString()
+      },
+      { onConflict: "user_id" }
+    );
+    if (error) {
+      setNotificationPreferences((current) => ({ ...current, [key]: previousValue }));
+      setNotificationPreferencesMessage(
+        (isArabic ? "تعذر حفظ الإعداد: " : lang === "fr" ? "Impossible d’enregistrer : " : "Could not save setting: ")
+        + error.message
+      );
+    } else {
+      setNotificationPreferencesMessage(
+        isArabic ? "تم حفظ إعدادات الإشعارات." : lang === "fr" ? "Préférences enregistrées." : "Notification preferences saved."
+      );
+    }
+    setNotificationPreferenceSaving("");
+  }
+
   async function savePublicProfileVisibility(nextValue) {
     if (!user?.id || !supabase) {
       setProfileMessage(isArabic
@@ -7385,6 +7444,36 @@ function App() {
                       </small>
                     </form>
                   )}
+                </section>
+
+                <section className="profile-privacy-card profile-notification-preferences" aria-labelledby="profile-notification-preferences-title">
+                  <div className="profile-privacy-copy">
+                    <span className="profile-completion-eyebrow">{isArabic ? "التنبيهات" : lang === "fr" ? "NOTIFICATIONS" : "NOTIFICATIONS"}</span>
+                    <h4 id="profile-notification-preferences-title">{isArabic ? "تحكم فإشعارات الحساب" : lang === "fr" ? "Gérer les notifications du compte" : "Manage account notifications"}</h4>
+                    <p>{isArabic ? "اختار واش بغيتي توصلك تنبيهات الرسائل وطلبات الحجز داخل LocaHome." : lang === "fr" ? "Choisissez les notifications à recevoir dans LocaHome pour les messages et les réservations." : "Choose which message and booking alerts you receive inside LocaHome."}</p>
+                  </div>
+                  <div className="profile-notification-options">
+                    <label className="profile-privacy-toggle">
+                      <span>{isArabic ? "إشعارات الرسائل" : lang === "fr" ? "Notifications des messages" : "Message notifications"}</span>
+                      <input
+                        type="checkbox"
+                        checked={notificationPreferences.in_app_messages}
+                        disabled={notificationPreferencesLoading || notificationPreferenceSaving === "in_app_messages"}
+                        onChange={(event) => saveNotificationPreference("in_app_messages", event.target.checked)}
+                      />
+                    </label>
+                    <label className="profile-privacy-toggle">
+                      <span>{isArabic ? "إشعارات الحجوزات" : lang === "fr" ? "Notifications des réservations" : "Booking notifications"}</span>
+                      <input
+                        type="checkbox"
+                        checked={notificationPreferences.in_app_bookings}
+                        disabled={notificationPreferencesLoading || notificationPreferenceSaving === "in_app_bookings"}
+                        onChange={(event) => saveNotificationPreference("in_app_bookings", event.target.checked)}
+                      />
+                    </label>
+                  </div>
+                  {notificationPreferencesLoading && <p className="profile-role-hint" role="status">{isArabic ? "كيتم تحميل الإعدادات..." : lang === "fr" ? "Chargement des préférences..." : "Loading preferences..."}</p>}
+                  {notificationPreferencesMessage && <p className="profile-message" role="status">{notificationPreferencesMessage}</p>}
                 </section>
 
                 <section className="profile-privacy-card profile-delete-account-card" aria-labelledby="profile-delete-account-title">
