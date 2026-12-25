@@ -4540,7 +4540,6 @@ async function attachPublicMapCoordinates(supabase, properties = []) {
 }
 
 function getVerifiedCoordinates(property) {
-  if (property?.location_verified !== true) return null;
   if (
     property.latitude === null
     || property.latitude === undefined
