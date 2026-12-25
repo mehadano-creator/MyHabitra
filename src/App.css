@@ -123,3 +123,43 @@
 .trip-empty { margin-top: 24px; padding: 30px; border: 1px dashed #ccd9d5; border-radius: 16px; color: #72808b; text-align: center; }
 @media (max-width: 900px) { .trip-grid { grid-template-columns: repeat(2,minmax(0,1fr)); } }
 @media (max-width: 600px) { .trips-section { padding: 55px 5%; } .trip-grid, .trip-form-grid { grid-template-columns: 1fr; } .section-top { align-items: flex-start; flex-direction: column; } }
+
+
+/* LocaHome Hotels discovery and booking */
+.hotel-section { padding: 76px 7.5%; background: #fff; }
+.hotel-search { display: grid; gap: 6px; min-width: 240px; color: #52616e; font-size: 12px; font-weight: 700; }
+.hotel-search input { padding: 12px 14px; border: 1px solid #dce5e5; border-radius: 11px; font: inherit; }
+.hotel-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 18px; margin-top: 28px; }
+.hotel-card { overflow: hidden; border: 1px solid #e4ecea; border-radius: 18px; background: white; box-shadow: 0 8px 24px rgba(16,29,44,.04); }
+.hotel-card-art { display: flex; height: 130px; align-items: flex-start; justify-content: space-between; flex-direction: column; padding: 15px; background: linear-gradient(135deg,#142c3b,#286d67 70%,#a3c8b9); color: white; }
+.hotel-card-art span { font-size: 10px; letter-spacing: .14em; }
+.hotel-card-art b { padding: 5px 9px; border-radius: 999px; background: rgba(255,255,255,.18); font-size: 11px; font-weight: 600; text-transform: capitalize; }
+.hotel-card-body { display: grid; gap: 10px; padding: 18px; }
+.hotel-card-body h3, .hotel-card-body p { margin: 0; }
+.hotel-card-body h3 { font-size: 19px; }
+.hotel-card-body p { color: #6d7a85; font-size: 12px; line-height: 1.6; }
+.hotel-card-bottom { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 6px; }
+.hotel-card-bottom strong { font-size: 16px; }
+.hotel-card-bottom small { color: #7b8993; font-size: 11px; font-weight: 500; }
+.hotel-card-bottom button { padding: 9px 12px; border: 0; border-radius: 9px; background: #101d2c; color: white; font-size: 11px; font-weight: 700; cursor: pointer; }
+.hotel-empty { margin-top: 22px; padding: 25px; border: 1px dashed #ccd9d5; border-radius: 16px; color: #72808b; text-align: center; }
+.hotel-modal-backdrop { position: fixed; inset: 0; z-index: 1100; display: flex; align-items: center; justify-content: center; padding: 18px; background: rgba(8,19,31,.62); }
+.hotel-booking-panel { position: relative; width: min(560px,100%); max-height: 92vh; overflow-y: auto; padding: 28px; border-radius: 20px; background: white; color: #101d2c; }
+.hotel-booking-panel h2 { margin: 8px 0; }
+.hotel-booking-panel > p { color: #667581; font-size: 13px; }
+.hotel-booking-form { display: grid; gap: 13px; margin-top: 20px; }
+.hotel-booking-form > label, .hotel-date-grid label { display: grid; gap: 6px; color: #52616e; font-size: 12px; font-weight: 650; }
+.hotel-booking-form input, .hotel-booking-form select { width: 100%; min-width: 0; padding: 11px; border: 1px solid #dce5e5; border-radius: 9px; background: white; color: #101d2c; font: inherit; }
+.hotel-date-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.hotel-room-picker { display: grid; gap: 8px; padding: 12px; border: 1px solid #dce5e5; border-radius: 10px; }
+.hotel-room-picker legend { color: #52616e; font-size: 12px; font-weight: 700; }
+.hotel-room-picker label { display: flex; align-items: center; gap: 8px; font-size: 12px; }
+.hotel-room-picker input { width: auto; }
+.hotel-price-total { display: flex; align-items: center; justify-content: space-between; padding: 13px 0; border-top: 1px solid #e8eeec; color: #65737e; font-size: 12px; }
+.hotel-price-total strong { color: #101d2c; font-size: 20px; }
+.hotel-booking-form > button { padding: 13px; border: 0; border-radius: 11px; background: #101d2c; color: white; font-weight: 700; cursor: pointer; }
+.hotel-booking-form > button:disabled { opacity: .5; }
+.hotel-booking-form small { color: #7b8993; font-size: 11px; line-height: 1.5; }
+.hotel-notice { color: #176d5c; font-size: 12px; }
+@media (max-width: 900px) { .hotel-grid { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+@media (max-width: 600px) { .hotel-section { padding: 55px 5%; } .hotel-grid { grid-template-columns: 1fr; } .hotel-date-grid { grid-template-columns: 1fr; } .hotel-booking-panel { padding: 22px 16px; } }
