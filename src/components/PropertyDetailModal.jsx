@@ -59,6 +59,8 @@ export default function PropertyDetailModal({ property, user, onClose, onLogin, 
           {property.bedrooms != null && <span>{property.bedrooms} {t.bedrooms}</span>}
           {property.bathrooms != null && <span>{property.bathrooms} {t.bathrooms}</span>}
           {property.area != null && <span>{property.area} m²</span>}
+          {property.max_guests != null && <span>{property.max_guests} voyageurs</span>}
+          {property.amenities?.length > 0 && <span>{property.amenities.slice(0,4).join(" · ")}</span>}
           {property.is_verified && <span>✓ {t.verified}</span>}
         </div>
         <div className="detail-price"><strong>{new Intl.NumberFormat("fr-FR").format(property.price || 0)} {currency}</strong><span>/ {property.rental_period || "période"}</span></div>
