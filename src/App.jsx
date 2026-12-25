@@ -2439,6 +2439,86 @@ function AvailabilityCalendar({
   );
 }
 
+function OwnerBookingCalendar({ bookings, lang, t }) {
+  const [month, setMonth] = useState(initialAvailabilityCalendarMonth);
+  const [selectedDate, setSelectedDate] = useState(getCurrentDateKey());
+  const locale = ({ fr: "fr-FR", en: "en-US", ar: "ar-MA", de: "de-DE", es: "es-ES", it: "it-IT", pt: "pt-PT", nl: "nl-NL" })[lang] || "fr-FR";
+  const monthName = new Intl.DateTimeFormat(locale, { month: "long", year: "numeric" }).format(month);
+  const weekdayNames = Array.from({ length: 7 }, (_, index) =>
+    new Intl.DateTimeFormat(locale, { weekday: "short", timeZone: "UTC" }).format(new Date(Date.UTC(2026, 0, 5 + index)))
+  );
+  const offset = (month.getDay() + 6) % 7;
+  const cells = Array.from({ length: 42 }, (_, index) =>
+    new Date(month.getFullYear(), month.getMonth(), 1 - offset + index, 12)
+  );
+  const today = getCurrentDateKey();
+  const activeBookings = bookings.filter((booking) =>
+    ["pending", "accepted"].includes(booking.status) && booking.check_in && booking.check_out
+  );
+  const selectedBookings = activeBookings.filter((booking) =>
+    booking.check_in <= selectedDate && booking.check_out > selectedDate
+  );
+  const selectedDateLabel = new Intl.DateTimeFormat(locale, { dateStyle: "full" }).format(
+    new Date(`${selectedDate}T12:00:00`)
+  );
+
+  return (
+    <section className="owner-booking-calendar" aria-label={t.reservations}>
+      <div className="owner-booking-calendar-heading">
+        <div>
+          <h4>{t.availabilityCalendar}</h4>
+          <p>{t.stayManagementIntro}</p>
+        </div>
+        <div className="availability-calendar-nav">
+          <button type="button" aria-label={t.previousMonth} onClick={() => setMonth((current) => new Date(current.getFullYear(), current.getMonth() - 1, 1))}>
+            {lang === "ar" ? "›" : "‹"}
+          </button>
+          <strong aria-live="polite">{monthName}</strong>
+          <button type="button" aria-label={t.nextMonth} onClick={() => setMonth((current) => new Date(current.getFullYear(), current.getMonth() + 1, 1))}>
+            {lang === "ar" ? "‹" : "›"}
+          </button>
+        </div>
+      </div>
+      <div className="availability-calendar-grid owner-booking-calendar-grid" role="grid">
+        {weekdayNames.map((weekday, index) => (
+          <span className="availability-weekday" role="columnheader" key={`${weekday}-${index}`}>{weekday}</span>
+        ))}
+        {cells.map((date) => {
+          const dateKey = toLocalDateKey(date);
+          const count = activeBookings.filter((booking) => booking.check_in <= dateKey && booking.check_out > dateKey).length;
+          return (
+            <button
+              className={["availability-calendar-day", "owner-booking-calendar-day", date.getMonth() === month.getMonth() ? "" : "outside-month", dateKey === today ? "today" : "", dateKey === selectedDate ? "selected" : "", count ? "has-bookings" : ""].filter(Boolean).join(" ")}
+              type="button"
+              role="gridcell"
+              aria-pressed={dateKey === selectedDate}
+              aria-label={`${new Intl.DateTimeFormat(locale, { dateStyle: "full" }).format(date)}: ${count}`}
+              key={dateKey}
+              onClick={() => setSelectedDate(dateKey)}
+            >
+              <span>{date.getDate()}</span>
+              {count > 0 && <small>{count}</small>}
+            </button>
+          );
+        })}
+      </div>
+      <div className="owner-booking-calendar-agenda">
+        <strong>{selectedDateLabel}</strong>
+        {selectedBookings.length > 0 ? selectedBookings.map((booking) => (
+          <div className="owner-booking-calendar-agenda-item" key={booking.id}>
+            <span className={`owner-booking-calendar-dot ${booking.status}`} aria-hidden="true" />
+            <div>
+              <b>{booking.property_title || t.reservations}</b>
+              <span>{booking.tenant_full_name || ""}</span>
+            </div>
+            <small>{t.bookingFilterLabels?.[booking.status] || booking.status}</small>
+          </div>
+        )) : <p>{t.noReservationsFound}</p>}
+      </div>
+    </section>
+  );
+}
+
 function BookingDatePicker({
   property,
   periods,
@@ -11709,6 +11789,8 @@ function App() {
                       <div><strong>{upcomingReservationCount}</strong><span>{t.upcomingStays}</span></div>
                     </article>
                   </div>
+
+                  <OwnerBookingCalendar bookings={ownerBookings} lang={lang} t={t} />
 
                   <div className="dashboard-reservations-toolbar">
                     <label className="dashboard-reservations-search">
