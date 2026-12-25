@@ -50,6 +50,7 @@ Deno.serve(async (req: Request) => {
       },
       body: JSON.stringify({
         recipients: [phone],
+        deviceId: "6b2e4ac783e596f64575ff6e",
         message: `LocaHome verification code: ${otp}. Do not share this code.`,
       }),
     });
