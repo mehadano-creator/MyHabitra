@@ -530,7 +530,7 @@ export default function HotelOwnerDashboard({ supabase, user, lang = "fr", baseT
     }
     const values = {
       description: roomEditDraft.description.trim() || null,
-      capacity, beds, price_per_night: price
+      capacity, beds, price_per_night: price,
       amenities: String(roomEditDraft.amenities_text || "").split(",").map((item) => item.trim()).filter(Boolean).slice(0, 40)
     };
     if (table === "hotel_room_types") {
