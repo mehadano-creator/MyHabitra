@@ -11,7 +11,9 @@ ALTER TABLE public.profiles
   ADD CONSTRAINT profiles_gender_allowed
   CHECK (gender IS NULL OR gender IN ('male','female','other'));
 
-CREATE OR REPLACE FUNCTION public.get_public_profile(p_user_id uuid)
+DROP FUNCTION IF EXISTS public.get_public_profile(uuid);
+
+CREATE FUNCTION public.get_public_profile(p_user_id uuid)
 RETURNS TABLE (
   id uuid,
   full_name text,
