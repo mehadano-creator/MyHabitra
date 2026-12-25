@@ -11592,8 +11592,10 @@ function App() {
                       <div>
                         <h3>{bookingsLoading || bookingsError
                           ? "—"
-                          : pendingRequestEntries.length}</h3>
-                        <p>{t.bookingRequests}</p>
+                          : canManageListings
+                            ? pendingRequestEntries.length
+                            : tenantBookings.filter((booking) => booking.status === "pending").length}</h3>
+                        <p>{canManageListings ? t.bookingRequests : t.myBookings}</p>
                       </div>
                     </div>
                   </div>
