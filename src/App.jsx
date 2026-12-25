@@ -5252,6 +5252,10 @@ function App() {
     hasPasswordRecoveryError || hasPasswordRecoveryLink
   );
   const [authEmail, setAuthEmail] = useState("");
+  const [authPhone, setAuthPhone] = useState("+212");
+  const [authPhoneOtp, setAuthPhoneOtp] = useState("");
+  const [authPhoneMode, setAuthPhoneMode] = useState(false);
+  const [phoneOtpSent, setPhoneOtpSent] = useState(false);
   const [authPassword, setAuthPassword] = useState("");
   const [authPasswordConfirm, setAuthPasswordConfirm] = useState("");
   const [authMessage, setAuthMessage] = useState(() =>
@@ -6706,6 +6710,104 @@ function App() {
     });
     if (error) throw error;
     return true;
+  }
+
+  async function handlePhoneOtp(e) {
+    e.preventDefault();
+    if (authLoading) return;
+    if (!supabase) {
+      setAuthMessage(t.authUnavailable);
+      return;
+    }
+
+    const phone = authPhone.trim().replace(/[\\s()-]/g, "");
+    if (!/^\\+[1-9]\\d{7,14}$/.test(phone)) {
+      setAuthMessage(lang === "ar"
+        ? "أدخل رقم هاتف دولياً صحيحاً مع رمز الدولة، مثال +212600000000."
+        : lang === "fr"
+          ? "Saisissez un numéro international valide avec l’indicatif du pays, par exemple +212600000000."
+          : "Enter a valid international phone number including country code, e.g. +212600000000.");
+      return;
+    }
+
+    setAuthLoading(true);
+    setAuthMessage("");
+    try {
+      if (!phoneOtpSent) {
+        const { error } = await supabase.auth.signInWithOtp({
+          phone,
+          options: { shouldCreateUser: true }
+        });
+        if (error) throw error;
+        setAuthPhone(phone);
+        setPhoneOtpSent(true);
+        setAuthMessage(lang === "ar"
+          ? "تم إرسال رمز التحقق عبر SMS. أدخل الرمز المكوّن من 6 أرقام."
+          : lang === "fr"
+            ? "Code SMS envoyé. Saisissez le code à 6 chiffres."
+            : "SMS code sent. Enter the 6-digit verification code.");
+      } else {
+        const token = authPhoneOtp.replace(/\\D/g, "");
+        if (!/^\\d{6}$/.test(token)) {
+          setAuthMessage(lang === "ar"
+            ? "رمز التحقق يجب أن يتكون من 6 أرقام."
+            : lang === "fr"
+              ? "Le code de vérification doit contenir 6 chiffres."
+              : "The verification code must contain 6 digits.");
+          return;
+        }
+        const { data, error } = await supabase.auth.verifyOtp({
+          phone,
+          token,
+          type: "sms"
+        });
+        if (error) throw error;
+        if (!data?.session || !data?.user) {
+          throw new Error("Phone verification did not return an authenticated session.");
+        }
+        setUser(data.user);
+        setShowAuth(false);
+        setAuthPhoneOtp("");
+        setPhoneOtpSent(false);
+        setAuthPhoneMode(false);
+      }
+    } catch (error) {
+      const errorText = String(error?.message || "");
+      if (/rate limit|too many requests|over_sms_send_rate_limit/i.test(errorText)) {
+        setAuthMessage(lang === "ar"
+          ? "تم طلب رموز كثيرة. انتظر قليلاً ثم حاول مجدداً."
+          : lang === "fr"
+            ? "Trop de demandes. Attendez un peu avant de réessayer."
+            : "Too many code requests. Please wait before trying again.");
+      } else {
+        setAuthMessage(t.authError + errorText);
+      }
+    } finally {
+      setAuthLoading(false);
+    }
+  }
+
+  async function resendPhoneOtp() {
+    if (authLoading || !supabase || !phoneOtpSent) return;
+    setAuthLoading(true);
+    setAuthMessage("");
+    try {
+      const { error } = await supabase.auth.signInWithOtp({
+        phone: authPhone.trim().replace(/[\\s()-]/g, ""),
+        options: { shouldCreateUser: true }
+      });
+      if (error) throw error;
+      setAuthPhoneOtp("");
+      setAuthMessage(lang === "ar"
+        ? "تم إرسال رمز جديد."
+        : lang === "fr"
+          ? "Un nouveau code a été envoyé."
+          : "A new code has been sent.");
+    } catch (error) {
+      setAuthMessage(t.authError + String(error?.message || error));
+    } finally {
+      setAuthLoading(false);
+    }
   }
 
   async function handleAuth(e) {
@@ -12144,6 +12246,67 @@ function App() {
                     : t.resetPasswordTitle}
               </h2>
 
+              {authMode === "login" && authPhoneMode && (
+                <form className="property-form" onSubmit={handlePhoneOtp}>
+                  <label htmlFor="auth-phone">
+                    {lang === "ar" ? "رقم الهاتف مع رمز الدولة" : lang === "fr" ? "Numéro de téléphone avec indicatif" : "Phone number with country code"}
+                  </label>
+                  <input
+                    id="auth-phone"
+                    type="tel"
+                    required
+                    autoComplete="tel"
+                    inputMode="tel"
+                    value={authPhone}
+                    onChange={(e) => setAuthPhone(e.target.value)}
+                    placeholder="+212600000000"
+                    aria-describedby="auth-phone-help"
+                  />
+                  <small id="auth-phone-help">
+                    {lang === "ar" ? "استعمل الصيغة الدولية، مثال +212600000000." : lang === "fr" ? "Format international, par exemple +212600000000." : "Use international format, e.g. +212600000000."}
+                  </small>
+                  {phoneOtpSent && (
+                    <>
+                      <label htmlFor="auth-phone-otp">
+                        {lang === "ar" ? "رمز التحقق المكوّن من 6 أرقام" : lang === "fr" ? "Code de vérification à 6 chiffres" : "6-digit verification code"}
+                      </label>
+                      <input
+                        id="auth-phone-otp"
+                        type="text"
+                        required
+                        inputMode="numeric"
+                        autoComplete="one-time-code"
+                        pattern="[0-9]{6}"
+                        maxLength={6}
+                        value={authPhoneOtp}
+                        onChange={(e) => setAuthPhoneOtp(e.target.value.replace(/\\D/g, "").slice(0, 6))}
+                        placeholder="••••••"
+                      />
+                    </>
+                  )}
+                  {authMessage && <p role="status" aria-live="polite">{authMessage}</p>}
+                  <button className="primary full-btn" type="submit" disabled={authLoading || !authReady}>
+                    {authLoading ? "..." : phoneOtpSent
+                      ? (lang === "ar" ? "تحقق ودخول" : lang === "fr" ? "Vérifier et se connecter" : "Verify and sign in")
+                      : (lang === "ar" ? "إرسال رمز SMS" : lang === "fr" ? "Envoyer le code SMS" : "Send SMS code")}
+                  </button>
+                  {phoneOtpSent && (
+                    <button className="view-btn" type="button" onClick={resendPhoneOtp} disabled={authLoading}>
+                      {lang === "ar" ? "إعادة إرسال الرمز" : lang === "fr" ? "Renvoyer le code" : "Resend code"}
+                    </button>
+                  )}
+                  <button className="view-btn" type="button" onClick={() => {
+                    setAuthPhoneMode(false);
+                    setPhoneOtpSent(false);
+                    setAuthPhoneOtp("");
+                    setAuthMessage("");
+                  }}>
+                    {lang === "ar" ? "العودة للدخول بالبريد الإلكتروني" : lang === "fr" ? "Utiliser l’e-mail à la place" : "Use email instead"}
+                  </button>
+                </form>
+              )}
+
+              {!(authMode === "login" && authPhoneMode) && (
               <form className="property-form" onSubmit={handleAuth}>
                 {authMode !== "update-password" && (
                   <>
@@ -12212,8 +12375,22 @@ function App() {
                           : t.updatePassword}
                 </button>
               </form>
+              )}
 
-              {authMode === "login" && (
+              {authMode === "login" && !authPhoneMode && (
+                <p className="auth-mode-switch">
+                  <button className="view-btn" type="button" onClick={() => {
+                    setAuthPhoneMode(true);
+                    setPhoneOtpSent(false);
+                    setAuthPhoneOtp("");
+                    setAuthMessage("");
+                  }}>
+                    {lang === "ar" ? "الدخول برقم الهاتف (OTP)" : lang === "fr" ? "Se connecter par téléphone (OTP)" : "Continue with phone (OTP)"}
+                  </button>
+                </p>
+              )}
+
+              {authMode === "login" && !authPhoneMode && (
                 <>
                   <p className="auth-mode-switch">
                     <button
