@@ -116,7 +116,7 @@ export default function App() {
       }
       const { data, error: requestError } = await supabase
         .from("properties")
-        .select("id,title,description,city,country,type,property_type,price,currency,area,bedrooms,bathrooms,image,images,rental_period,is_verified,moderation_status,availability_status,availability_start,availability_end,owner_archived_at")
+        .select("id,title,description,city,country,type,property_type,price,currency,area,bedrooms,bathrooms,max_guests,amenities,image,images,rental_period,is_verified,moderation_status,availability_status,availability_start,availability_end,owner_archived_at")
         .is("owner_archived_at", null)
         .eq("moderation_status", "published")
         .eq("availability_status", "available")
