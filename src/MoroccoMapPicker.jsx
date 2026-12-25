@@ -135,9 +135,11 @@ export default function MoroccoMapPicker({ value, onChange, lang = "fr", country
     if (!city || !mapRef.current || !window.L) return;
     const [, lat, lng] = city;
     mapRef.current.setView([lat, lng], 11);
-    if (markerRef.current) markerRef.current.setLatLng([lat, lng]);
-    else markerRef.current = window.L.marker([lat, lng]).addTo(mapRef.current);
-    onChange({ latitude: lat, longitude: lng, city: city[0] });
+    if (markerRef.current) {
+      mapRef.current.removeLayer(markerRef.current);
+      markerRef.current = null;
+    }
+    onChange({ latitude: null, longitude: null, city: city[0] });
   }
 
   return (
