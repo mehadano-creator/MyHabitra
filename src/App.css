@@ -273,3 +273,29 @@ html[dir="rtl"] .header-actions { direction: rtl; }
 .property-open-button{margin-top:12px;width:100%;border:1px solid #dcebe5;border-radius:9px;background:#f5faf7;color:#176d5c;padding:10px;font-size:10px;font-weight:800;cursor:pointer}
 @media(max-width:1050px){.listings-map-layout{grid-template-columns:1fr}.listings-map-layout .property-map{height:420px}}
 @media(max-width:700px){.listings-map-layout{gap:24px}.listings-map-layout .property-map{height:390px}.property-info{padding:9px}.property-open-button{padding:9px 6px;font-size:9px}}
+
+
+/* LocaHome interactive map — premium Airbnb-inspired experience */
+.property-map-section{min-width:0}
+.lh-map-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;margin-bottom:16px}
+.lh-map-heading h2{margin:9px 0 8px;color:var(--navy,#101d2c);font-size:clamp(22px,2.2vw,31px);letter-spacing:-.7px}
+.lh-map-heading p{max-width:560px;margin:0;color:#68777b;font-size:12px;line-height:1.7}
+.lh-map-cities{display:flex;gap:8px;overflow-x:auto;padding:2px 0 14px;scrollbar-width:none}
+.lh-map-cities::-webkit-scrollbar{display:none}
+.lh-map-cities button{flex:0 0 auto;border:1px solid #dce7e3;border-radius:999px;background:#fff;color:#53636a;padding:8px 13px;font-size:11px;font-weight:750;cursor:pointer;transition:all .18s ease}
+.lh-map-cities button:hover,.lh-map-cities button.active{border-color:#101d2c;background:#101d2c;color:#fff}
+.lh-map-shell{position:relative;height:560px;min-height:390px;overflow:hidden;border:1px solid #dce7e3;border-radius:22px;background:#eaf1ee;box-shadow:0 16px 40px rgba(16,29,44,.10);isolation:isolate}
+.lh-map-canvas{position:absolute;inset:0;width:100%;height:100%;z-index:1;background:#eaf1ee}
+.lh-map-canvas .leaflet-tile{filter:saturate(.82) contrast(.98)}
+.lh-map-canvas .leaflet-control-attribution{font-size:9px}
+.lh-map-canvas .leaflet-control-zoom{border:0!important;box-shadow:0 4px 18px #101d2c1a!important}
+.lh-map-canvas .leaflet-control-zoom a{width:34px!important;height:34px!important;line-height:34px!important;border:0!important;color:#101d2c!important}
+.lh-map-icon{background:transparent;border:0}
+.lh-map-price{display:inline-flex;align-items:center;justify-content:center;min-height:35px;padding:0 12px;border:1px solid #e3e9e6;border-radius:999px;background:#fff;color:#101d2c;box-shadow:0 3px 12px rgba(16,29,44,.19);font-size:11px;font-weight:850;white-space:nowrap;transition:transform .16s ease,background .16s ease,color .16s ease}
+.leaflet-marker-icon:hover .lh-map-price{transform:scale(1.08);background:#101d2c;color:#fff;border-color:#101d2c;z-index:1000}
+.lh-map-cluster{display:flex;width:42px;height:42px;align-items:center;justify-content:center;border:3px solid #fff;border-radius:50%;background:#101d2c;color:#fff;box-shadow:0 4px 16px #101d2c45;font-size:13px;font-weight:850}
+.lh-map-hint{position:absolute;z-index:400;top:14px;left:50%;transform:translateX(-50%);max-width:calc(100% - 150px);padding:9px 14px;border:1px solid #e6ece9;border-radius:999px;background:rgba(255,255,255,.94);color:#53636a;font-size:10px;font-weight:700;white-space:nowrap;box-shadow:0 3px 12px #101d2c12;pointer-events:none}
+.lh-map-reset{position:absolute;z-index:450;top:14px;right:14px;display:flex;align-items:center;gap:7px;border:1px solid #e4ebe7;border-radius:999px;background:#fff;color:#101d2c;padding:9px 13px;font-size:11px;font-weight:800;box-shadow:0 3px 12px #101d2c18;cursor:pointer}
+.lh-map-empty{position:absolute;z-index:420;left:50%;bottom:18px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);padding:11px 15px;border:1px solid #e4ebe7;border-radius:12px;background:rgba(255,255,255,.96);color:#53636a;font-size:11px;text-align:center;box-shadow:0 4px 16px #101d2c18;pointer-events:none}
+@media(max-width:1050px){.lh-map-shell{height:460px}}
+@media(max-width:700px){.lh-map-heading{display:block}.lh-map-heading .map-count{display:inline-block;margin-top:12px}.lh-map-shell{height:420px;min-height:360px;border-radius:17px}.lh-map-hint{top:12px;font-size:9px;padding:8px 10px}.lh-map-reset{top:auto;right:12px;bottom:12px;padding:9px 11px}.lh-map-cities button{padding:8px 12px}}
