@@ -196,3 +196,6 @@
 .notification-preferences strong { margin-right: 4px; }
 .notification-preferences label { display: flex; align-items: center; gap: 7px; color: #52616e; font-size: 12px; }
 .notification-preferences input { accent-color: #16836d; }
+
+.listing-row-actions { display: flex; align-items: center; gap: 10px; }
+.listing-row-actions button { padding: 7px 9px; border: 1px solid #eadcda; border-radius: 8px; background: #fff; color: #9a443b; font-size: 10px; font-weight: 700; cursor: pointer; }
