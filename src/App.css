@@ -515,3 +515,9 @@ footer{background:#fff}
 .rental-offer-fields label{display:grid;gap:6px;color:#344b57;font-size:11px;font-weight:750}
 .rental-offer-fields input{width:100%;min-height:42px;border:1px solid #dce7e2;border-radius:9px;padding:9px 11px;background:#fff;color:#101d2c;font:inherit}
 .rental-offer-fields small{color:#657780;font-size:10px;line-height:1.5}
+
+
+/* Booking guest count and request details */
+.booking-guest-count{display:grid;gap:6px;margin:10px 0;color:#344b57;font-size:12px;font-weight:750}
+.booking-guest-count select{width:100%;min-height:42px;border:1px solid #dce7e2;border-radius:9px;padding:9px 11px;background:#fff;color:#101d2c;font:inherit}
+.booking-request-details{margin:8px 0 0;padding:10px 12px;border-left:3px solid #31c6a0;border-radius:7px;background:#f2faf6;color:#425761;font-size:12px;line-height:1.6;white-space:pre-line;overflow-wrap:anywhere}
