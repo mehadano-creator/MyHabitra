@@ -98,3 +98,10 @@ test("hotel, rental, profile and account screens remain connected", () => {
   assert.match(dashboard, /archiveListing/);
   assert.match(dashboard, /uploadListingImage/);
 });
+
+test("rental-only categories include student, holiday, serviced, office and flexible spaces", () => {
+  for (const category of ["Student accommodation","Holiday rental","Serviced apartment","Office","Coworking","Flexible space"]) {
+    assert.ok(app.includes(category));
+  }
+  assert.ok(!app.includes('id: "Land"'));
+});
