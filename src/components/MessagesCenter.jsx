@@ -17,7 +17,7 @@ export default function MessagesCenter({ user }) {
     ]);
     if(!live)return;
     if(convError){setError("Impossible de charger les conversations.");return;}
-    const map={};(people||[]).forEach(p=>{map[p.conversation_id]=p;});
+    const map={};(people||[]).filter(p=>p.user_id!==user.id).forEach(p=>{map[p.conversation_id]=p;});
     setProfiles(map);setConversations(rows||[]);
     if(rows?.length)setSelected(rows[0].id);
   })();return()=>{live=false}},[user.id]);
