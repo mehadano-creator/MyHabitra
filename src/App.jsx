@@ -17,7 +17,7 @@ import LegalCenter from "./LegalCenter.jsx";
 import dashboardHero from "./assets/hero.png";
 import "./App.css";
 
-const PROPERTY_SELECT_FIELDS = "id, title, city, type, price, area, bedrooms, bathrooms, image, description, created_at, owner_id, currency, country, property_type, images, rental_period, availability_start, availability_end, check_in_time, check_out_time, availability_status, moderation_status, is_verified, amenities, updated_at, owner_archived_at, location_verified, latitude, longitude";
+const PROPERTY_SELECT_FIELDS = "id, title, city, type, price, area, bedrooms, bathrooms, image, description, created_at, owner_id, currency, country, property_type, images, rental_period, availability_start, availability_end, check_in_time, check_out_time, availability_status, moderation_status, is_verified, amenities, updated_at, owner_archived_at, location_verified";
 const SUPPORTED_CURRENCIES = [
   "AED", "AFN", "AMD", "ARS", "AUD", "AZN", "BDT", "BGN", "BHD", "BIF",
   "BOB", "BRL", "BWP", "BYN", "CAD", "CDF", "CHF", "CLP", "CNY", "COP",
@@ -4528,7 +4528,7 @@ function getPropertyImageUrls(property) {
 
 async function attachPublicMapCoordinates(supabase, properties = []) {
   const rows = Array.isArray(properties) ? properties : [];
-  const ids = rows.map((item) => Number(item.id)).filter((id) => Number.isSafeInteger(id) && id > 0);
+  const ids = rows.map((item) => item?.id).filter((id) => typeof id === "string" && id.trim());
   if (!supabase || ids.length === 0) return rows.map((item) => ({ ...item, latitude: null, longitude: null }));
   const { data, error } = await supabase.rpc("get_public_property_map_points", { p_property_ids: ids });
   if (error) throw error;
