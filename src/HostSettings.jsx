@@ -13,7 +13,7 @@ const defaults = {
   public_profile: true,
 };
 
-export default function HostSettings({ supabase, user, lang = "fr" }) {
+export default function HostSettings({ supabase, user, lang = "fr", bankOnly = false }) {
   const ar = lang === "ar";
   const wordsByLanguage = {
     ar: {
@@ -237,8 +237,8 @@ export default function HostSettings({ supabase, user, lang = "fr" }) {
 
   return (
     <section className="dashboard-role-section host-settings-section" id="host-settings">
-      <div className="dashboard-heading"><h3>{words.title}</h3></div>
-      <p className="host-settings-intro">{words.intro}</p>
+      {!bankOnly && <><div className="dashboard-heading"><h3>{words.title}</h3></div>
+      <p className="host-settings-intro">{words.intro}</p></>}
       <form className="host-bank-card" onSubmit={saveBankDetails}>
         <div className="host-bank-heading">
           <h4>{words.payoutsTitle}</h4>
@@ -258,7 +258,7 @@ export default function HostSettings({ supabase, user, lang = "fr" }) {
         {bankNotice && <p className="host-settings-success" role="status">{bankNotice}</p>}
         <button className="primary" type="submit" disabled={bankSaving || bankLoading}>{bankSaving ? words.savingBank : words.saveBank}</button>
       </form>
-      {loading ? <p role="status">{words.loading}</p> : (
+      {!bankOnly && (loading ? <p role="status">{words.loading}</p> : (
         <form className="host-settings-card" onSubmit={save}>
           <label>{words.booking}
             <select value={settings.booking_mode} onChange={(e) => change("booking_mode", e.target.value)}>
@@ -291,7 +291,7 @@ export default function HostSettings({ supabase, user, lang = "fr" }) {
           {notice && <p className="host-settings-success" role="status">{notice}</p>}
           <button className="primary" type="submit" disabled={saving}>{saving ? words.saving : words.save}</button>
         </form>
-      )}
+      ))}
     </section>
   );
 }
