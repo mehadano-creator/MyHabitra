@@ -156,6 +156,8 @@ export default function App() {
   const [category, setCategory] = useState("all");
   const [query, setQuery] = useState("");
   const [sortBy, setSortBy] = useState("newest");
+  const [budgetLimit, setBudgetLimit] = useState("5000");
+  const [budgetCurrency, setBudgetCurrency] = useState("MAD");
   const [error, setError] = useState("");
   const [authOpen, setAuthOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
@@ -333,6 +335,16 @@ export default function App() {
       .slice(0,3).map(entry=>entry.item);
   }, [properties, favoriteIds, recentIds]);
 
+  const budgetRadarResults = useMemo(() => {
+    const limit = Number(budgetLimit);
+    if (!Number.isFinite(limit) || limit <= 0) return [];
+    return properties.filter(item =>
+      String(item.currency || "MAD").toUpperCase() === budgetCurrency &&
+      Number(item.price || 0) > 0 &&
+      Number(item.price) <= limit
+    ).sort((a,b) => Number(a.price)-Number(b.price)).slice(0,3);
+  }, [properties, budgetLimit, budgetCurrency]);
+
   if (publicProfileId) return <PublicProfilePage supabase={supabase} profileId={publicProfileId} lang={language} onBack={() => { window.history.replaceState({}, "", window.location.pathname); setPublicProfileId(null); }} />;
 
   return <div className="app-shell">
@@ -367,6 +379,20 @@ export default function App() {
         <div className="section-top"><div><span className="eyebrow">{language==="ar"?"اكتشاف ذكي":language==="en"?"SMART DISCOVERY":language==="de"?"INTELLIGENTE ENTDECKUNGEN":language==="es"?"DESCUBRIMIENTO INTELIGENTE":language==="it"?"SCOPERTA INTELLIGENTE":"DÉCOUVERTE INTELLIGENTE"}</span><h2>{language==="ar"?"اقتراحات تستحق اكتشافك":language==="en"?"Stays worth discovering":language==="de"?"Unterkünfte zum Entdecken":language==="es"?"Estancias que merece la pena descubrir":language==="it"?"Soggiorni da scoprire":"Des séjours à découvrir"}</h2><p>{language==="ar"?"ترتيب ذكي يعتمد على جودة تفاصيل الإعلان وتفضيلاتك المحفوظة.":language==="en"?"Ranked using listing quality and the places you have saved or viewed.":language==="de"?"Sortiert nach Angebotsqualität und Ihren gespeicherten oder angesehenen Unterkünften.":language==="es"?"Ordenados según la calidad del anuncio y tus alojamientos guardados o vistos.":language==="it"?"Ordinati in base alla qualità dell'annuncio e agli alloggi salvati o visualizzati.":"Une sélection classée selon la qualité des annonces et vos favoris ou consultations."}</p></div><span className="smart-picks-mark">✦ LocaHome</span></div>
         <div className="property-grid">{smartRecommendations.map(item=><PropertyCard key={"smart-"+item.id} property={item} onOpen={()=>{window.history.replaceState({},"",window.location.pathname+"?rental="+encodeURIComponent(item.id));setSelectedProperty(item);}} isFavorite={favoriteIds.includes(String(item.id))} onToggleFavorite={()=>toggleFavorite(item)} isCompared={compareIds.includes(String(item.id))} onToggleCompare={()=>toggleCompare(item)} compareDisabled={compareIds.length>=3} language={language}/>)}</div>
       </section>}
+
+      <section className="budget-radar-section" aria-label="Smart rental budget planner">
+        <div className="budget-radar-copy">
+          <span className="eyebrow">{language==="ar"?"رادار الميزانية الذكي":language==="en"?"SMART BUDGET RADAR":language==="de"?"INTELLIGENTER BUDGET-RADAR":language==="es"?"RADAR DE PRESUPUESTO INTELIGENTE":language==="it"?"RADAR BUDGET INTELLIGENTE":"RADAR BUDGET INTELLIGENT"}</span>
+          <h2>{language==="ar"?"شنو تقدر تكري بميزانيتك؟":language==="en"?"What can you rent within your budget?":language==="de"?"Was können Sie mit Ihrem Budget mieten?":language==="es"?"¿Qué puedes alquilar con tu presupuesto?":language==="it"?"Cosa puoi affittare con il tuo budget?":"Que pouvez-vous louer avec votre budget ?"}</h2>
+          <p>{language==="ar"?"حدد ميزانيتك وشوف الإعلانات المتاحة فعلياً بنفس العملة، مرتبة من الأرخص.":language==="en"?"Set your budget to see real available listings in the same currency, ranked from lowest price.":language==="de"?"Legen Sie Ihr Budget fest und sehen Sie verfügbare Angebote in derselben Währung, nach Preis sortiert.":language==="es"?"Indica tu presupuesto y descubre anuncios disponibles en la misma moneda, ordenados por precio.":language==="it"?"Imposta il budget e scopri gli annunci disponibili nella stessa valuta, ordinati per prezzo.":"Indiquez votre budget pour découvrir les annonces disponibles dans la même devise, classées du prix le plus bas."}</p>
+          <div className="budget-radar-controls">
+            <label><span>{language==="ar"?"الميزانية القصوى":language==="en"?"Your maximum budget":language==="de"?"Ihr maximales Budget":language==="es"?"Tu presupuesto máximo":language==="it"?"Budget massimo":"Votre budget maximum"}</span><input type="number" min="1" step="100" value={budgetLimit} onChange={event=>setBudgetLimit(event.target.value)} /></label>
+            <label><span>{language==="ar"?"العملة":language==="en"?"Currency":language==="de"?"Währung":language==="es"?"Moneda":language==="it"?"Valuta":"Devise"}</span><select value={budgetCurrency} onChange={event=>setBudgetCurrency(event.target.value)}><option value="MAD">MAD</option><option value="EUR">EUR</option><option value="USD">USD</option></select></label>
+          </div>
+          <div className="budget-radar-count">{budgetRadarResults.length ? (language==="ar"?"أفضل "+budgetRadarResults.length+" اختيارات ضمن ميزانيتك":language==="en"?budgetRadarResults.length+" best matches within budget":language==="de"?budgetRadarResults.length+" passende Angebote im Budget":language==="es"?budgetRadarResults.length+" opciones dentro de tu presupuesto":language==="it"?budgetRadarResults.length+" soluzioni nel tuo budget":budgetRadarResults.length+" correspondance(s) dans votre budget") : (language==="ar"?"ما لقيناش إعلاناً مطابقاً حالياً. جرّب ميزانية أخرى.":language==="en"?"No matching listing right now. Try another budget.":language==="de"?"Derzeit keine passenden Angebote. Versuchen Sie ein anderes Budget.":language==="es"?"No hay anuncios coincidentes. Prueba otro presupuesto.":language==="it"?"Nessun annuncio corrispondente. Prova un altro budget.":"Aucune annonce correspondante pour le moment. Essayez un autre budget.")}</div>
+        </div>
+        <div className="budget-radar-results">{budgetRadarResults.length ? <div className="property-grid">{budgetRadarResults.map(item=><PropertyCard key={"budget-"+item.id} property={item} onOpen={()=>{window.history.replaceState({},"",window.location.pathname+"?rental="+encodeURIComponent(item.id));setSelectedProperty(item);}} isFavorite={favoriteIds.includes(String(item.id))} onToggleFavorite={()=>toggleFavorite(item)} isCompared={compareIds.includes(String(item.id))} onToggleCompare={()=>toggleCompare(item)} compareDisabled={compareIds.length>=3} language={language}/>)}</div> : <div className="budget-radar-empty">✦ <span>{language==="ar"?"الميزانية كتتبدل والاقتراحات كتتحدث مباشرة.":language==="en"?"Change your budget and results update instantly.":language==="de"?"Ändern Sie Ihr Budget – die Ergebnisse aktualisieren sich sofort.":language==="es"?"Cambia tu presupuesto y los resultados se actualizan al instante.":language==="it"?"Modifica il budget: i risultati si aggiornano subito.":"Modifiez votre budget : les résultats se mettent à jour instantanément."}</span></div>}</div>
+      </section>
 
       <section className="explore-section" id="explore">
         <div className="section-top"><div><span className="eyebrow">EXPLOREZ SELON VOS ENVIES</span><h2>{t.exploreTitle}</h2><p>{t.exploreText}</p></div><button className="see-all" onClick={()=>{setQuery("");setCategory("all");}}>{t.seeAll} <span>↗</span></button></div>
