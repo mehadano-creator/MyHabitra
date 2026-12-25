@@ -11308,6 +11308,7 @@ function App() {
               formatPrice={formatPrice}
               favorites={favorites}
               onToggleFavorite={(propertyId) => toggleFavorite(propertyId)}
+              reviewSummaries={propertyReviewSummaries}
               lang={lang}
               onClose={() => setSearchMapOpen(false)}
             />
