@@ -4,6 +4,7 @@ import AuthModal from "./components/AuthModal.jsx";
 import AccountDashboard from "./components/AccountDashboard.jsx";
 import PropertyDetailModal from "./components/PropertyDetailModal.jsx";
 import TripsMarketplace from "./components/TripsMarketplace.jsx";
+import HotelMarketplace from "./components/HotelMarketplace.jsx";
 import "./App.css";
 
 const categories = [
@@ -89,7 +90,7 @@ export default function App() {
   return <div className="app-shell">
     <header className="site-header">
       <a className="brand" href="/" aria-label="LocaHome accueil"><img src="/locahome-mark.svg" alt="" /><span>Loca<span className="brand-accent">Home</span></span></a>
-      <nav className="desktop-nav"><a className="active" href="#explore">Explorer</a><a href="#how">Comment ça marche</a><a href="#trips">Trips</a><a href="#host">Devenir hôte</a></nav>
+      <nav className="desktop-nav"><a className="active" href="#explore">Explorer</a><a href="#how">Comment ça marche</a><a href="#hotels">Hôtels</a><a href="#trips">Trips</a><a href="#host">Devenir hôte</a></nav>
       <div className="header-actions"><button className="language-button">FR <span>⌄</span></button>{user ? <button className="signup-button" onClick={() => setAccountOpen(true)}>Mon espace</button> : <><button className="login-button" onClick={() => setAuthOpen(true)}>Connexion</button><button className="signup-button" onClick={() => setAuthOpen(true)}>Créer un compte</button></>}</div>
     </header>
 
@@ -125,6 +126,7 @@ export default function App() {
         <div className="property-grid">{visibleProperties.map(item => <PropertyCard key={item.id} property={item} onOpen={() => setSelectedProperty(item)} />)}</div>
       </section>
 
+      <HotelMarketplace user={user} onLogin={() => setAuthOpen(true)} />
       <TripsMarketplace user={user} onLogin={() => setAuthOpen(true)} />
 
       <section className="host-banner" id="host"><div><span className="eyebrow">VOUS AVEZ UN ESPACE À LOUER ?</span><h2>Votre logement mérite<br />d'être découvert.</h2><p>Présentez votre bien et échangez avec des voyageurs en toute simplicité.</p><button>Découvrir l'espace hôte <span>↗</span></button></div><div className="host-art">L<span>H</span><i>+</i></div></section>
