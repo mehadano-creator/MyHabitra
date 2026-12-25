@@ -15775,3 +15775,52 @@ button:disabled { cursor: not-allowed; }
     background: #fff !important;
   }
 }
+
+
+/* Profile account security card */
+.app .profile-account-security {
+  display:flex;
+  align-items:flex-end;
+  justify-content:space-between;
+  gap:22px;
+  margin:18px 0 22px;
+  padding:clamp(18px,2.5vw,26px);
+  border:1px solid var(--lh-line,#e3ece7);
+  border-radius:18px;
+  background:linear-gradient(135deg,#ffffff 0%,#f4faf7 100%);
+}
+.app .profile-account-security-copy { min-width:0; flex:1; }
+.app .profile-account-security h4 {
+  margin:5px 0 14px;
+  color:var(--lh-ink,#18312d);
+  font-size:17px;
+  font-weight:750;
+}
+.app .profile-account-meta {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:12px;
+}
+.app .profile-account-meta p {
+  display:grid;
+  gap:5px;
+  min-width:0;
+  margin:0;
+}
+.app .profile-account-meta span {
+  color:var(--lh-muted,#687a75);
+  font-size:12px;
+}
+.app .profile-account-meta strong {
+  overflow-wrap:anywhere;
+  color:var(--lh-ink,#18312d);
+  font-size:13px;
+}
+.app .profile-account-meta .profile-security-confirmed { color:#16866f; }
+.app .profile-account-meta .profile-security-pending { color:#a66b16; }
+.app .profile-security-action { flex:0 0 auto; min-height:44px; }
+@media(max-width:760px) {
+  .app .profile-account-security { align-items:stretch; flex-direction:column; gap:16px; }
+  .app .profile-account-meta { grid-template-columns:1fr; gap:10px; }
+  .app .profile-security-action { width:100%; }
+}
