@@ -348,3 +348,38 @@
   .app .dashboard-tenant-quick-actions { grid-template-columns: 1fr; gap: 10px; }
   .app .dashboard-tenant-quick-actions > button { min-height: 72px; }
 }
+
+
+/* Tenant booking reference and request date */
+.app .booking-reference-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 18px;
+  margin: 12px 17px 0;
+  padding: 10px 12px;
+  border: 1px solid #e8efeb;
+  border-radius: 11px;
+  background: #fbfdfc;
+}
+.app .booking-reference-meta > span {
+  display: grid;
+  min-width: 0;
+  gap: 3px;
+}
+.app .booking-reference-meta small {
+  color: #84918b;
+  font-size: 10px;
+  font-weight: 700;
+}
+.app .booking-reference-meta strong {
+  color: #24483d;
+  font-size: 11px;
+  font-weight: 850;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 600px) {
+  .app .booking-reference-meta { margin-inline: 12px; }
+  .app .booking-reference-meta > span { flex: 1 1 120px; }
+}
