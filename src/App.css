@@ -7,3 +7,38 @@
 .modal-backdrop,.account-overlay{position:fixed;inset:0;z-index:1000;background:#081725a8;display:grid;place-items:center;padding:18px;backdrop-filter:blur(5px)}.auth-modal{position:relative;width:min(100%,430px);background:white;border-radius:22px;padding:34px;box-shadow:0 25px 90px #07172555}.auth-modal>img{width:43px;height:43px;margin-bottom:24px}.modal-close{position:absolute;right:18px;top:15px;border:0;background:#f1f5f3;border-radius:50%;width:34px;height:34px;font-size:23px;color:#41525b}.auth-modal h2{font:800 28px Manrope;color:var(--navy);margin:12px 0 8px}.auth-modal>p{font-size:12px;color:#7b898e;line-height:1.6;margin:0 0 22px}.auth-modal form{display:grid;gap:14px}.auth-modal label{display:grid;gap:7px;font-size:11px;font-weight:800;color:var(--navy)}.auth-modal input{width:100%;border:1px solid #e2ebe6;border-radius:9px;padding:13px;font-size:12px;outline:none}.auth-modal input:focus{border-color:var(--mint);box-shadow:0 0 0 3px #31c6a01c}.auth-submit{border:0;border-radius:9px;background:var(--navy);color:white;padding:14px;font-size:12px;font-weight:800}.auth-submit:disabled{opacity:.6}.auth-message{background:#fff5e9;color:#8b5a2c;padding:10px;border-radius:8px;font-size:11px;line-height:1.5}.auth-switch{text-align:center;margin-top:20px;font-size:11px;color:#7c898f}.auth-switch button{border:0;background:none;color:#168d70;font-weight:800}.account-overlay{place-items:stretch end;padding:0}.account-panel{height:100%;width:min(100%,680px);overflow:auto;background:#f8faf9;padding:25px 30px;position:relative}.account-panel>header{display:flex;align-items:center;justify-content:space-between}.account-brand{display:flex;align-items:center;gap:10px;font:700 16px Manrope;color:var(--navy)}.account-brand img{width:34px}.account-panel .modal-close{position:static}.account-welcome{padding:38px 0 24px}.account-welcome h2{font:800 30px Manrope;color:var(--navy);margin:10px 0 5px}.account-welcome p{font-size:12px;color:#7d898e}.account-tabs{display:flex;gap:8px;border-bottom:1px solid var(--line);overflow:auto}.account-tabs button{border:0;background:none;padding:13px 12px;color:#7d898e;font-size:11px;white-space:nowrap}.account-tabs button.on{color:#168d70;border-bottom:2px solid var(--mint);font-weight:800}.account-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:24px 0}.account-cards>article,.account-profile,.account-list article{background:white;border:1px solid var(--line);border-radius:12px;padding:17px}.account-cards small{display:block;font-size:10px;color:#84918d}.account-cards>article strong{display:block;font:800 25px Manrope;color:var(--navy);margin-top:9px}.account-cards .account-status{font-size:15px;color:#168d70}.account-profile{grid-column:1/-1}.account-profile h3{font:700 15px Manrope;color:var(--navy);margin:0 0 13px}.account-profile p{font-size:11px;color:#75828a}.account-list{display:grid;gap:10px;padding:22px 0}.account-list article{display:flex;align-items:center;justify-content:space-between;gap:12px}.account-list article div{display:grid;gap:6px}.account-list article strong{font-size:12px;color:var(--navy)}.account-list article small{font-size:10px;color:#83908e}.account-list article>b{font-size:11px;color:#168d70;white-space:nowrap}.account-list>p,.account-loading,.account-error{font-size:12px;color:#78868d;padding:22px}.account-error{color:#a14c35}.signout-button{border:1px solid #e4ebe7;background:white;border-radius:9px;padding:12px 16px;color:#8a4e43;font-size:11px;font-weight:800;margin:18px 0 35px}@media(max-width:600px){.auth-modal{padding:27px 22px}.account-panel{padding:20px 18px}.account-cards{grid-template-columns:1fr 1fr}.account-profile{grid-column:1/-1}.account-welcome h2{font-size:25px}}
 
 .account-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:22px 0 10px}.account-toolbar strong{font:700 13px Manrope;color:var(--navy)}.account-toolbar button,.new-listing-form button{border:0;border-radius:8px;background:var(--mint);color:var(--navy);font-size:10px;font-weight:800;padding:11px 13px}.new-listing-form{display:grid;grid-template-columns:1fr 1fr;gap:9px;padding:14px;background:white;border:1px solid var(--line);border-radius:12px}.new-listing-form input,.new-listing-form select{min-width:0;border:1px solid #e2ebe6;border-radius:8px;padding:11px;font-size:11px;background:white;color:var(--navy)}.new-listing-form button{grid-column:1/-1;background:var(--navy);color:white}.booking-actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:7px}.booking-actions button{border:0;border-radius:7px;background:#e3f7ef;color:#167d60;padding:8px 10px;font-size:10px;font-weight:800}.booking-actions button.reject-booking{background:#fff0ed;color:#a34d3e}.booking-actions button:disabled{opacity:.5}@media(max-width:480px){.new-listing-form{grid-template-columns:1fr}.new-listing-form button{grid-column:auto}.account-toolbar{align-items:flex-start;flex-direction:column}.booking-actions{justify-content:flex-start}}
+
+
+/* LocaHome 2.0 rental details and booking */
+.property-card[role="button"] { cursor: pointer; }
+.property-card[role="button"]:focus-visible { outline: 3px solid #31c6a0; outline-offset: 4px; }
+.detail-overlay { position: fixed; inset: 0; z-index: 1000; display: flex; justify-content: flex-end; background: rgba(8, 19, 31, .62); backdrop-filter: blur(5px); }
+.detail-panel { position: relative; width: min(620px, 100%); height: 100%; overflow-y: auto; background: #fff; color: #101d2c; box-shadow: -20px 0 60px rgba(0,0,0,.18); }
+.detail-close { position: absolute; top: 16px; right: 16px; z-index: 2; background: rgba(255,255,255,.94); }
+.detail-cover { display: block; width: 100%; height: 290px; object-fit: cover; background: #e9eff2; }
+.detail-empty { display: grid; place-items: center; color: #31a98e; font-size: 28px; font-weight: 800; }
+.detail-content { padding: 28px; }
+.detail-content h2 { margin: 8px 0 10px; font-size: clamp(25px, 4vw, 34px); }
+.detail-description { color: #627080; line-height: 1.7; white-space: pre-wrap; }
+.detail-facts { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0; }
+.detail-facts span { padding: 8px 11px; border-radius: 999px; background: #f1f6f5; color: #304b52; font-size: 13px; }
+.detail-price { display: flex; align-items: baseline; gap: 7px; margin: 20px 0; }
+.detail-price strong { font-size: 25px; }
+.detail-price span { color: #71808d; }
+.booking-form { display: grid; gap: 14px; padding: 20px; border: 1px solid #e4ecea; border-radius: 18px; background: #fbfdfc; }
+.booking-form h3 { margin: 0; font-size: 19px; }
+.booking-date-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.booking-form label { display: grid; gap: 7px; color: #52616e; font-size: 13px; font-weight: 650; }
+.booking-form input, .booking-form textarea { width: 100%; padding: 12px; border: 1px solid #dce5e5; border-radius: 10px; background: white; color: #101d2c; font: inherit; }
+.booking-total { display: flex; justify-content: space-between; padding-top: 12px; border-top: 1px solid #e4ecea; color: #52616e; }
+.booking-total strong { color: #101d2c; }
+.booking-submit { padding: 14px 18px; border: 0; border-radius: 12px; background: #101d2c; color: white; font-weight: 700; cursor: pointer; }
+.booking-submit:disabled { opacity: .6; cursor: wait; }
+.booking-form small { color: #7a8792; line-height: 1.5; }
+.booking-notice { margin: 0; color: #176d5c; font-size: 13px; line-height: 1.5; }
+@media (max-width: 600px) {
+  .detail-panel { width: 100%; }
+  .detail-cover { height: 230px; }
+  .detail-content { padding: 20px 16px 28px; }
+  .booking-date-grid { grid-template-columns: 1fr; }
+}
