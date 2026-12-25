@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 let leafletPromise;
 function loadLeaflet() {
@@ -129,14 +129,14 @@ export default function SearchResultsMap({
     );
   }
 
-  const mapped = properties.filter((property) => {
+  const mapped = useMemo(() => properties.filter((property) => {
     if (property.latitude === null || property.latitude === undefined ||
         property.longitude === null || property.longitude === undefined) return false;
     const latitude = Number(property.latitude);
     const longitude = Number(property.longitude);
     return Number.isFinite(latitude) && Number.isFinite(longitude) &&
       latitude >= -90 && latitude <= 90 && longitude >= -180 && longitude <= 180;
-  });
+  }), [properties]);
 
   useEffect(() => {
     let active = true;
@@ -179,7 +179,7 @@ export default function SearchResultsMap({
     };
   }, []);
 
-  const availableCategories = [...new Set(mapped.map((property) => property.property_type || property.type).filter(Boolean))];
+  const availableCategories = useMemo(() => [...new Set(mapped.map((property) => property.property_type).filter(Boolean))].sort(), [mapped]);
   const categoryNames = {
     Apartment: lang === "ar" ? "شقق" : lang === "fr" ? "Appartements" : "Apartments",
     House: lang === "ar" ? "منازل" : lang === "fr" ? "Maisons" : "Houses",
@@ -190,20 +190,33 @@ export default function SearchResultsMap({
     "Student accommodation": lang === "ar" ? "سكن الطلبة" : lang === "fr" ? "Étudiants" : "Student stays",
     Rent: lang === "ar" ? "كراء" : lang === "fr" ? "Locations" : "Rentals"
   };
-  const visibleMapped = selectedCategory === "All" ? mapped : mapped.filter((property) => (property.property_type || property.type) === selectedCategory);
-  const cityGroups = visibleMapped.reduce((groups, property) => {
+  const visibleMapped = useMemo(() => selectedCategory === "All" ? mapped : mapped.filter((property) => property.property_type === selectedCategory), [mapped, selectedCategory]);
+  const cityGroups = useMemo(() => visibleMapped.reduce((groups, property) => {
     const city = String(property.city || property.location || "").trim();
     if (!city) return groups;
     if (!groups[city]) groups[city] = [];
     groups[city].push(property);
     return groups;
-  }, {});
+  }, {}), [visibleMapped]);
   const cities = Object.entries(cityGroups).sort((a, b) => b[1].length - a[1].length);
   const cityProperties = selectedCity ? (cityGroups[selectedCity] || []) : [];
   const selectedPhoto = selectedProperty
     ? [selectedProperty.image, ...(Array.isArray(selectedProperty.images) ? selectedProperty.images : [])]
         .find((candidate) => typeof candidate === "string" && /^https?:\/\//i.test(candidate))
     : null;
+
+  function selectCategory(category) {
+    setSelectedCategory(category);
+    setSelectedCity("");
+    setSelectedProperty(null);
+    setSheetExpanded(true);
+    const items = category === "All" ? mapped : mapped.filter((property) => property.property_type === category);
+    const L = window.L;
+    if (mapRef.current && L && items.length) {
+      const bounds = L.latLngBounds(items.map((property) => [Number(property.latitude), Number(property.longitude)]));
+      mapRef.current.flyToBounds(bounds.pad(0.18), { duration: 0.8, maxZoom: 12 });
+    }
+  }
 
   function selectCity(city) {
     setSelectedCity(city);
@@ -312,11 +325,11 @@ export default function SearchResultsMap({
       {mapped.length === 0 && !error && <p className="locahome-map-empty">{copy.empty}</p>}
       {availableCategories.length > 0 && (
         <div className="locahome-map-category-strip" role="group" aria-label={copy.legend}>
-          <button type="button" className={`locahome-map-category-chip ${selectedCategory === "All" ? "is-active" : ""}`} onClick={() => { setSelectedCategory("All"); setSelectedCity(""); setSelectedProperty(null); }}>
+          <button type="button" className={`locahome-map-category-chip ${selectedCategory === "All" ? "is-active" : ""}`} onClick={() => selectCategory("All") }>
             <span className="locahome-map-category-icon"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span>{copy.allTypes}
           </button>
           {availableCategories.map((category) => (
-            <button type="button" key={category} className={`locahome-map-category-chip ${selectedCategory === category ? "is-active" : ""}`} onClick={() => { setSelectedCategory(category); setSelectedCity(""); setSelectedProperty(null); }}>
+            <button type="button" key={category} className={`locahome-map-category-chip ${selectedCategory === category ? "is-active" : ""}`} onClick={() => selectCategory(category)}>
               <span className="locahome-map-category-icon"><svg viewBox="0 0 24 24" dangerouslySetInnerHTML={{ __html: TYPE_ICONS[category] || TYPE_ICONS.House }} /></span>
               {categoryNames[category] || category}
             </button>
