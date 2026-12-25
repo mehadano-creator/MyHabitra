@@ -180,11 +180,14 @@ export default function App() {
         <div className="listing-heading"><h3>{t.listings}</h3><span>{loading ? "Chargement…" : visibleProperties.length + " annonces"}</span></div>
         {error && <div className="notice">{error}</div>}
         {!loading && !error && visibleProperties.length === 0 && <div className="empty-state"><span>⌂</span><h3>{t.emptyTitle}</h3><p>{t.emptyText}</p><button onClick={() => { setQuery(""); setCategory("all"); }}>{t.reset}</button></div>}
-        {loading && <div className="loading-grid">{[1,2,3,4].map(n => <div className="skeleton" key={n} />)}</div>}
-        <div className="property-grid">{visibleProperties.map(item => <PropertyCard key={item.id} property={item} onOpen={() => setSelectedProperty(item)} isFavorite={favoriteIds.includes(String(item.id))} onToggleFavorite={() => toggleFavorite(item)} language={language} />)}</div>
+        <div className="listings-map-layout">
+          <div className="listings-column">
+            {loading && <div className="loading-grid">{[1,2,3,4].map(n => <div className="skeleton" key={n} />)}</div>}
+            <div className="property-grid">{visibleProperties.map(item => <PropertyCard key={item.id} property={item} onOpen={() => setSelectedProperty(item)} isFavorite={favoriteIds.includes(String(item.id))} onToggleFavorite={() => toggleFavorite(item)} language={language} />)}</div>
+          </div>
+          <PropertyMap language={language} properties={visibleProperties} onSelect={setSelectedProperty} />
+        </div>
       </section>
-
-      <PropertyMap language={language} properties={visibleProperties} onSelect={setSelectedProperty} />
       <HotelMarketplace language={language} user={user} onLogin={() => setAuthOpen(true)} />
       <TripsMarketplace language={language} user={user} onLogin={() => setAuthOpen(true)} />
 
