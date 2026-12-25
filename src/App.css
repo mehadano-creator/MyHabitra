@@ -20354,3 +20354,129 @@ html,body,#root,.app { background:#f4f6fa !important; color:#182235; }
  .app .message-compose { padding:10px; }
  .app .support-email-card,.app .support-phone-card { align-items:flex-start; }
 }
+
+
+/* LocaHome compact mobile finish — elegant spacing, less vertical scrolling */
+@media (max-width: 760px) {
+  .app .footer {
+    display:grid !important;
+    grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+    align-items:start !important;
+    gap:18px 16px !important;
+    margin-top:22px !important;
+    padding:25px 18px 18px !important;
+    background:#0d1530 !important;
+    border-top:1px solid rgba(199,166,106,.2) !important;
+  }
+  .app .footer-brand {
+    grid-column:1 / -1 !important;
+    display:grid !important;
+    grid-template-columns:auto 1fr !important;
+    align-items:center !important;
+    justify-items:start !important;
+    column-gap:13px !important;
+    row-gap:3px !important;
+    padding-bottom:13px !important;
+    border-bottom:1px solid rgba(255,255,255,.12) !important;
+  }
+  .app .footer-brand .logo { grid-row:1 / span 2 !important; margin:0 !important; }
+  .app .footer .brand-logo-image { width:128px !important;height:auto !important;max-height:43px !important; }
+  .app .footer-brand p { margin:0 !important;font-size:11px !important;line-height:1.35 !important;color:#c9c3d7 !important; }
+  .app .footer-brand small { grid-column:2 !important;margin:2px 0 0 !important;font-size:9px !important;color:#918ba7 !important; }
+  .app .footer-column {
+    display:grid !important;
+    align-content:start !important;
+    justify-items:start !important;
+    gap:5px !important;
+    min-width:0 !important;
+  }
+  .app .footer-column h2 {
+    margin:0 0 4px !important;
+    font-size:11px !important;
+    line-height:1.35 !important;
+    letter-spacing:.01em !important;
+    color:#f7f3ff !important;
+  }
+  .app .footer-column a,
+  .app .footer-column button {
+    display:block !important;
+    width:fit-content !important;
+    max-width:100% !important;
+    margin:0 !important;
+    padding:3px 0 !important;
+    font-size:10px !important;
+    line-height:1.4 !important;
+    color:#c6c1d2 !important;
+    text-align:start !important;
+  }
+  .app .footer-contact p {
+    margin:0 0 3px !important;
+    font-size:10px !important;
+    line-height:1.45 !important;
+  }
+  .app .footer-language {
+    display:flex !important;
+    align-items:center !important;
+    justify-content:space-between !important;
+    gap:10px !important;
+    grid-column:1 / -1 !important;
+    padding:10px 0 0 !important;
+    border-top:1px solid rgba(255,255,255,.12) !important;
+  }
+  .app .footer-language label { font-size:10px !important;color:#e8e2f2 !important; }
+  .app .footer-language .language-picker { min-height:32px !important; }
+  .app .footer-language select {
+    min-height:32px !important;
+    padding:0 9px !important;
+    border-radius:9px !important;
+    font-size:10px !important;
+  }
+  .app .footer-social-bottom {
+    grid-column:1 / -1 !important;
+    display:flex !important;
+    flex-direction:row !important;
+    align-items:center !important;
+    justify-content:space-between !important;
+    flex-wrap:wrap !important;
+    gap:9px !important;
+    padding-top:11px !important;
+    border-top:1px solid rgba(255,255,255,.12) !important;
+  }
+  .app .footer-social-bottom-heading { display:grid !important;gap:2px !important; }
+  .app .footer-social-bottom-heading strong { font-size:10px !important;color:#f5f0ff !important; }
+  .app .footer-social-bottom-heading span { font-size:9px !important;color:#a9a2bc !important; }
+  .app .footer-social-links {
+    display:flex !important;
+    flex-wrap:wrap !important;
+    justify-content:flex-start !important;
+    gap:5px !important;
+    width:auto !important;
+    margin:0 !important;
+  }
+  .app .footer-social-link {
+    min-height:29px !important;
+    gap:5px !important;
+    padding:5px 8px !important;
+    border-radius:999px !important;
+    font-size:9px !important;
+  }
+  .app .footer-social-link svg { width:13px !important;height:13px !important;flex-basis:13px !important; }
+  .app .footer-social-link span { font-size:9px !important; }
+  .app .footer-social-link b { font-size:10px !important; }
+  .app .footer .footer-legal { grid-column:auto !important; }
+  .app .footer .footer-contact { grid-column:auto !important; }
+
+  .app .support-section,
+  .app .support-container,
+  .app .support-card {
+    border-radius:15px !important;
+  }
+  .app .support-section { margin:18px 12px 22px !important;padding:18px !important; }
+  .app .support-section h2 { font-size:19px !important;line-height:1.25 !important; }
+  .app .support-section p { font-size:11px !important;line-height:1.55 !important; }
+}
+@media (max-width:390px) {
+  .app .footer { padding-inline:14px !important;gap:15px 11px !important; }
+  .app .footer .brand-logo-image { width:112px !important; }
+  .app .footer-social-link { padding:5px 6px !important; }
+}
