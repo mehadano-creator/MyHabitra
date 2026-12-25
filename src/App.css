@@ -19013,3 +19013,181 @@ body { color: var(--lh-text); background: var(--lh-page); }
     transition-duration: .01ms !important;
   }
 }
+
+
+/* LocaHome product polish: navigation, listing cards, profile and booking flows */
+.app .nav-links,
+.app .nav-actions {
+  align-items: center;
+  gap: 10px;
+}
+.app .nav-links a,
+.app .nav-actions > a,
+.app .nav-actions > button {
+  border-radius: 999px;
+  transition: background-color .18s ease, color .18s ease, transform .18s ease;
+}
+.app .nav-links a:hover,
+.app .nav-actions > a:hover,
+.app .nav-actions > button:hover {
+  background: rgba(49,198,160,.10);
+}
+.app .nav-links a:active,
+.app .nav-actions > a:active,
+.app .nav-actions > button:active {
+  transform: translateY(1px);
+}
+.app .property-card {
+  overflow: clip;
+  border: 1px solid var(--lh-border, #e1e9e6);
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 5px 22px rgba(16,29,44,.055);
+  transition: box-shadow .2s ease, transform .2s ease, border-color .2s ease;
+}
+.app .property-card:hover {
+  border-color: rgba(49,198,160,.48);
+  box-shadow: 0 14px 34px rgba(16,29,44,.11);
+  transform: translateY(-3px);
+}
+.app .property-card img {
+  display: block;
+}
+.app .property-card-rating {
+  color: #9a6b18;
+  font-weight: 750;
+}
+.app .profile-accordion {
+  overflow: hidden;
+  border: 1px solid var(--lh-border, #e1e9e6);
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 5px 20px rgba(16,29,44,.045);
+}
+.app .profile-accordion-summary {
+  min-height: 60px;
+  padding: 14px 18px;
+  transition: background-color .18s ease;
+}
+.app .profile-accordion-summary:hover {
+  background: #f4faf7;
+}
+.app .profile-category-icon {
+  display: inline-grid;
+  width: 40px;
+  height: 40px;
+  flex: 0 0 40px;
+  place-items: center;
+  border: 1px solid rgba(49,198,160,.24);
+  border-radius: 13px;
+  color: #16876b;
+  background: #effaf5;
+}
+.app .profile-card {
+  overflow: hidden;
+  border-radius: 22px;
+  background: linear-gradient(145deg,#fff,#f7fbf9);
+}
+.app .profile-avatar,
+.app .profile-avatar-photo {
+  border: 3px solid #fff;
+  box-shadow: 0 5px 18px rgba(16,29,44,.14);
+}
+.app .profile-completion-track {
+  overflow: hidden;
+  border-radius: 999px;
+  background: #e8f0ec;
+}
+.app .profile-completion-track > span {
+  border-radius: inherit;
+  background: linear-gradient(90deg,#31c6a0,#16876b);
+}
+.app .rental-booking-card,
+.app .booking-dashboard-group {
+  border: 1px solid var(--lh-border, #e1e9e6);
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 7px 24px rgba(16,29,44,.05);
+}
+.app .rental-booking-item {
+  border-color: #edf2ef;
+}
+.app .rental-booking-item-heading {
+  gap: 12px;
+}
+.app .rental-booking-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+.app .rental-booking-actions button {
+  min-height: 42px;
+  border-radius: 12px;
+}
+.app .booking-progress-marker {
+  box-shadow: 0 0 0 4px rgba(49,198,160,.12);
+}
+.app .booking-progress-steps {
+  gap: 8px;
+}
+.app .dashboard-heading {
+  margin-bottom: 22px;
+}
+.app .dashboard-role-section {
+  border-radius: 22px;
+}
+.app .stat-card {
+  border-radius: 18px;
+  background: linear-gradient(145deg,#fff,#f4faf7);
+}
+.app :is(.profile-privacy-card,.profile-completion-card,.profile-bank-details,.profile-account-security) {
+  border: 1px solid var(--lh-border, #e1e9e6);
+  border-radius: 18px;
+  background: #fff;
+}
+.app :is(.primary,.secondary,button) {
+  transition: transform .16s ease, box-shadow .16s ease, background-color .16s ease;
+}
+.app button:disabled {
+  cursor: not-allowed;
+  opacity: .58;
+  transform: none;
+}
+@media (min-width: 761px) {
+  .app .profile-page-heading,
+  .app .dashboard-heading {
+    max-width: 1180px;
+  }
+  .app .profile-accordion-summary {
+    padding-inline: 20px;
+  }
+}
+@media (max-width: 760px) {
+  .app .property-card {
+    border-radius: 17px;
+  }
+  .app .profile-card,
+  .app .dashboard-role-section,
+  .app .rental-booking-card,
+  .app .booking-dashboard-group {
+    border-radius: 17px;
+  }
+  .app .profile-accordion-summary {
+    min-height: 56px;
+    padding: 12px 14px;
+  }
+  .app .rental-booking-actions {
+    display: grid;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+  }
+  .app .rental-booking-actions button {
+    width: 100%;
+    min-width: 0;
+  }
+}
+@media (hover: none) {
+  .app .property-card:hover {
+    transform: none;
+    box-shadow: 0 5px 22px rgba(16,29,44,.055);
+  }
+}
