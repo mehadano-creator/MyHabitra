@@ -12793,7 +12793,7 @@ function App() {
 
       <a
         className="locahome-whatsapp-float"
-        href="https://wa.me/212773237753"
+        href="https://wa.me/212723223495"
         target="_blank"
         rel="noopener noreferrer"
         aria-label="Contacter LocaHome sur WhatsApp"
@@ -12846,7 +12846,7 @@ function App() {
           <h2>{t.footerContact}</h2>
           <p>{t.footerContactDesc}</p>
           <a href="#support">{t.supportNav} <span aria-hidden="true">→</span></a>
-          <a href="https://wa.me/212773237753" target="_blank" rel="noopener noreferrer" dir="ltr" aria-label="Contacter LocaHome sur WhatsApp">WhatsApp · +212 773 237 753</a>
+          <a href="https://wa.me/212723223495" target="_blank" rel="noopener noreferrer" dir="ltr" aria-label="Contacter LocaHome sur WhatsApp">WhatsApp · +212 723 223 495</a>
           <a href="tel:+212773237753" dir="ltr">0773237753</a>
           <a href="mailto:locahome.app@gmail.com" dir="ltr">locahome.app@gmail.com</a>
         </div>
