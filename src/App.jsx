@@ -7544,15 +7544,15 @@ function App() {
 
     const approvedHost = Boolean(profile?.verified_at && profile?.roles?.includes("owner"));
     const selectedRoles = approvedHost ? ["owner"] : profileDraft.roles;
-    const normalizedFullName = profileDraft.full_name.trim().replace(/\\s+/g, " ");
+    const normalizedFullName = profileDraft.full_name.trim().replace(/\s+/g, " ");
     if (normalizedFullName.length < 2 || normalizedFullName.length > 120) {
       setProfileMessage(t.profileSaveError + (isArabic ? "الاسم الكامل مطلوب (من حرفين إلى 120)." : lang === "fr" ? "Le nom complet est obligatoire (2 à 120 caractères)." : "Full name is required (2–120 characters)."));
       return;
     }
     const normalizedPhone = profileDraft.phone.trim();
     if (normalizedPhone) {
-      const phoneDigits = normalizedPhone.replace(/[\\s().-]/g, "");
-      if (!/^\\+?[0-9]{7,15}$/.test(phoneDigits)) {
+      const phoneDigits = normalizedPhone.replace(/[\s().-]/g, "");
+      if (!/^\+?[0-9]{7,15}$/.test(phoneDigits)) {
         setProfileMessage(t.profileSaveError + (isArabic ? "رقم الهاتف غير صالح. استعمل رمز الدولة." : lang === "fr" ? "Numéro invalide. Utilisez l’indicatif du pays." : "Invalid phone number. Include the country calling code."));
         return;
       }
