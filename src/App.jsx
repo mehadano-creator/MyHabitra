@@ -7175,18 +7175,38 @@ function App() {
                       </p>
                     </div>
                   </div>
-                  <button
-                    className="secondary profile-security-action"
-                    type="button"
-                    onClick={() => {
-                      setAuthEmail(user.email || "");
-                      setAuthMode("reset-request");
-                      setAuthMessage("");
-                      setShowAuth(true);
-                    }}
-                  >
-                    {isArabic ? "تغيير كلمة المرور" : lang === "fr" ? "Réinitialiser le mot de passe" : "Reset password"}
-                  </button>
+                  <div className="profile-security-actions">
+                    {!user.phone_confirmed_at && (
+                      <button
+                        className="secondary profile-security-action"
+                        type="button"
+                        onClick={() => {
+                          setAuthMode("login");
+                          setAuthPhone(profile?.phone || "+212");
+                          setAuthPhoneOtp("");
+                          setAuthPhoneMode(true);
+                          setPhoneOtpSent(false);
+                          setAuthMessage("");
+                          setShowAuth(true);
+                        }}
+                      >
+                        {isArabic ? "تأكيد رقم الهاتف" : lang === "fr" ? "Vérifier le téléphone" : "Verify phone"}
+                      </button>
+                    )}
+                    <button
+                      className="secondary profile-security-action"
+                      type="button"
+                      onClick={() => {
+                        setAuthPhoneMode(false);
+                        setAuthEmail(user.email || "");
+                        setAuthMode("reset-request");
+                        setAuthMessage("");
+                        setShowAuth(true);
+                      }}
+                    >
+                      {isArabic ? "تغيير كلمة المرور" : lang === "fr" ? "Réinitialiser le mot de passe" : "Reset password"}
+                    </button>
+                  </div>
                 </section>
 
                 {profile?.roles?.includes("owner") && (
