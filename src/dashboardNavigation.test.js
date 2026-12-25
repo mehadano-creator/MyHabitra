@@ -70,7 +70,7 @@ test("dashboard destination panels are isolated inside the loaded App.css conten
 });
 
 test("hotel management panel is rendered inside the dashboard content wrapper", () => {
-  assert.match(app, /<section\\s+className="dashboard-role-section dashboard-hotel-management-page"\\s+id="my-hotel"/);
+  assert.match(app, /<section\s+className="dashboard-role-section dashboard-hotel-management-page"\s+id="my-hotel"/);
   assert.match(app, /appView === "manage-hotels"/);
 });
 
