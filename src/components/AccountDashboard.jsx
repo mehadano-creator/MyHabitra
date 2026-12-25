@@ -146,6 +146,27 @@ export default function AccountDashboard({ user, onClose, onSignOut, language = 
     if(err)setError(err.message);else setBookings(bookings.map(b=>b.id===id?{...b,status:action==="accept"?"accepted":action==="reject"?"rejected":action==="cancel"?"cancelled":"completed"}:b));
     setActionBusy("");
   }
+  const listingQuality = [
+    Boolean(newTitle.trim()), Boolean(newCity.trim()), Boolean(newPrice && Number(newPrice)>0),
+    Boolean(newArea), Boolean(newBedrooms), Boolean(newBathrooms), Boolean(newGuests),
+    Boolean(newDescription.trim()), Boolean(newImage), newLocation.latitude!==null && newLocation.longitude!==null,
+    newAmenities.length>=3
+  ];
+  const listingScore = Math.round(listingQuality.filter(Boolean).length / listingQuality.length * 100);
+  function generateListingCopy(){
+    const ar=language==="ar", en=language==="en";
+    const typeName = ({Apartment:ar?"شقة":en?"apartment":"appartement",House:ar?"منزل":en?"house":"maison",Villa:ar?"فيلا":en?"villa":"villa",Studio:ar?"استوديو":en?"studio":"studio", "Student accommodation":ar?"سكن طلابي":en?"student accommodation":"logement étudiant","Holiday rental":ar?"إقامة للعطلات":en?"holiday rental":"location de vacances","Serviced apartment":ar?"شقة مخدومة":en?"serviced apartment":"appartement avec services",Commercial:ar?"محل تجاري":en?"commercial space":"local commercial",Office:ar?"مكتب":en?"office":"bureau",Coworking:ar?"مساحة عمل مشتركة":en?"coworking space":"espace de coworking","Flexible space":ar?"مساحة مرنة":en?"flexible space":"espace flexible"})[newType]||newType;
+    const city=newCity.trim()||(ar?"موقع مميز":en?"a convenient location":"un emplacement pratique");
+    const price=newPrice?new Intl.NumberFormat(language==="ar"?"ar-MA":"fr-FR").format(Number(newPrice))+" "+getCurrencyForCountry(newCountry):"";
+    const period=({daily:ar?"لليوم":en?"per day":"par jour",weekly:ar?"للأسبوع":en?"per week":"par semaine",monthly:ar?"للشهر":en?"per month":"par mois",yearly:ar?"للسنة":en?"per year":"par an"})[newPeriod];
+    const features=[newArea&&(ar?newArea+" متر مربع":en?newArea+" m²":" "+newArea+" m²"),newBedrooms&&(ar?newBedrooms+" غرف نوم":en?newBedrooms+" bedrooms":newBedrooms+" chambres"),newBathrooms&&(ar?newBathrooms+" حمامات":en?newBathrooms+" bathrooms":newBathrooms+" salles de bain"),newGuests&&(ar?"حتى "+newGuests+" ضيوف":en?"up to "+newGuests+" guests":"jusqu’à "+newGuests+" voyageurs"),...newAmenities].filter(Boolean);
+    const intro=ar?"اكتشفوا "+typeName+" في "+city+"، مناسبة لإقامة مريحة وعملية.":en?"Discover this "+typeName+" in "+city+", designed for a comfortable and convenient stay.":"Découvrez ce "+typeName+" à "+city+", pensé pour un séjour confortable et pratique.";
+    const detail=features.length?(ar?"\n\nالمميزات: "+features.join("، "):en?"\n\nHighlights: "+features.join(", "):"\n\nAtouts : "+features.join(", ")):"";
+    const pricing=price?(ar?"\n\nالسعر: "+price+" "+period+".":en?"\n\nPrice: "+price+" "+period+".":"\n\nTarif : "+price+" "+period+"."):"";
+    const ending=ar?"تواصلوا مع المضيف عبر LocaHome للاستفسار عن التوفر والتفاصيل.":en?"Contact the host through LocaHome to ask about availability and details.":"Contactez l’hôte via LocaHome pour vérifier les disponibilités et obtenir plus d’informations.";
+    setNewDescription(intro+detail+pricing+"\n\n"+ending);
+    if(!newTitle.trim())setNewTitle((ar?typeName+" في "+city:en?typeName+" in "+city:typeName+" à "+city));
+  }
   return <div className="account-overlay"><section className="account-panel">
     <header><div className="account-brand"><img src="/locahome-mark.svg" alt=""/> <strong>{audience==="customer"?t.clientSpace:t.hostSpace}</strong></div><div className="account-header-actions"><button className="account-mode-switch" onClick={()=>{setAudience(audience==="customer"?"host":"customer");setTab("overview");}}>{audience==="customer"?t.hostSpace:t.clientSpace}</button><button className="modal-close" onClick={onClose}>×</button></div></header>
     <div className="account-welcome"><span className="eyebrow">{(audience==="customer"?t.clientWelcome:t.host).toUpperCase()}</span><h2>{t.greeting}, {label?.split(" ")[0] || "welcome"}.</h2><p>{user.email}</p></div>
@@ -197,6 +218,13 @@ export default function AccountDashboard({ user, onClose, onSignOut, language = 
   <select value={newType} onChange={e=>setNewType(e.target.value)}>{["Apartment","House","Villa","Studio","Student accommodation","Holiday rental","Serviced apartment","Commercial","Office","Coworking","Flexible space","Other"].map(type=><option key={type} value={type}>{type}</option>)}</select>
   <MoroccoMapPicker value={newLocation} country={newCountry} lang={language} onChange={point=>{setNewLocation({latitude:point.latitude,longitude:point.longitude});if(point.city)setNewCity(point.city);}}/>
   <input required value={newCity} onChange={e=>setNewCity(e.target.value)} placeholder="Ville"/><select value={newCountry} onChange={e=>setNewCountry(e.target.value)}>{COUNTRY_MARKETS.map(({country,currency})=><option key={country} value={country}>{country} · {currency}</option>)}</select>
+  <section className="listing-ai-coach" style={{padding:"14px",margin:"12px 0",border:"1px solid #31c6a0",borderRadius:"14px",background:"rgba(49,198,160,.07)"}}>
+    <div style={{display:"flex",justifyContent:"space-between",gap:"12px",alignItems:"center",flexWrap:"wrap"}}><strong>✦ Assistant intelligent LocaHome</strong><b>{listingScore}%</b></div>
+    <div style={{height:"7px",background:"#dce8e5",borderRadius:"9px",overflow:"hidden",margin:"9px 0"}}><div style={{height:"100%",width:listingScore+"%",background:"#31c6a0",transition:"width .2s"}}/></div>
+    <small>{language==="ar"?"يقيم اكتمال إعلانك ويقترح وصفاً اعتماداً على المعلومات التي أدخلتها.":language==="en"?"Checks your listing and writes a description using only the details you entered.":"Évalue votre annonce et rédige une description à partir des informations saisies."}</small>
+    <p style={{fontSize:"13px",margin:"8px 0"}}>{language==="ar"?"لتحسين الإعلان: أضف 3 تجهيزات على الأقل، المساحة، عدد الغرف، صورة وموقعاً دقيقاً.":language==="en"?"Improve it: add at least 3 amenities, area, bedrooms, a photo and an exact map pin.":"Pour l’améliorer : ajoutez au moins 3 équipements, la surface, les chambres, une photo et le point exact sur la carte."}</p>
+    <button type="button" onClick={generateListingCopy} style={{background:"#101d2c",color:"#fff",border:0,borderRadius:"9px",padding:"10px 14px",cursor:"pointer"}}>✦ {language==="ar"?"إنشاء وصف ذكي":language==="en"?"Generate smart description":"Générer une description intelligente"}</button>
+  </section>
   <textarea rows="3" maxLength="3000" value={newDescription} onChange={e=>setNewDescription(e.target.value)} placeholder="Description du logement"/>
   <div className="profile-form-grid"><input required type="number" min="1" step="0.01" value={newPrice} onChange={e=>setNewPrice(e.target.value)} placeholder={"Prix / "+getCurrencyForCountry(newCountry)}/><select value={newPeriod} onChange={e=>setNewPeriod(e.target.value)}><option value="daily">Par jour</option><option value="weekly">Par semaine</option><option value="monthly">Par mois</option><option value="yearly">Par an</option></select></div>
   <div className="profile-form-grid"><input type="number" min="1" value={newArea} onChange={e=>setNewArea(e.target.value)} placeholder="Surface (m²)"/><input type="number" min="0" value={newBedrooms} onChange={e=>setNewBedrooms(e.target.value)} placeholder="Chambres"/></div>
