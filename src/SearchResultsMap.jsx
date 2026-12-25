@@ -513,6 +513,26 @@ export default function SearchResultsMap({
       <div className="locahome-map-count" aria-live="polite">
         <strong>{visibleMapped.length}</strong><span>{copy.count}</span>
       </div>
+      <button type="button" className="locahome-map-filter-trigger" onClick={() => setShowFilters((value) => !value)} aria-expanded={showFilters}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10m-7 6h4"/><circle cx="8" cy="6" r="1.5"/><circle cx="15" cy="12" r="1.5"/><circle cx="12" cy="18" r="1.5"/></svg>{copy.filters}
+      </button>
+      {showFilters && (
+        <div className="locahome-map-filter-panel" role="dialog" aria-label={copy.filters}>
+          <div className="locahome-map-filter-heading"><strong>{copy.filters}</strong><button type="button" onClick={() => setShowFilters(false)} aria-label={copy.close}>×</button></div>
+          <div className="locahome-map-filter-grid">
+            <label>{copy.minPrice}<input type="number" min="0" inputMode="numeric" value={minimumPrice} onChange={(event) => setMinimumPrice(event.target.value)} placeholder="0" /></label>
+            <label>{copy.maxPrice}<input type="number" min="0" inputMode="numeric" value={maximumPrice} onChange={(event) => setMaximumPrice(event.target.value)} placeholder={String(priceCeiling)} /></label>
+            <label>{copy.minBeds}<select value={minimumBedrooms} onChange={(event) => setMinimumBedrooms(event.target.value)}><option value="0">0+</option><option value="1">1+</option><option value="2">2+</option><option value="3">3+</option><option value="4">4+</option></select></label>
+            <label>{copy.checkIn}<input type="date" value={checkIn} min={new Date().toISOString().slice(0, 10)} onChange={(event) => setCheckIn(event.target.value)} /></label>
+            <label>{copy.checkOut}<input type="date" value={checkOut} min={checkIn || new Date().toISOString().slice(0, 10)} onChange={(event) => setCheckOut(event.target.value)} /></label>
+          </div>
+          <div className="locahome-map-filter-actions"><button type="button" onClick={clearMapFilters}>{copy.clear}</button><button type="button" onClick={() => setShowFilters(false)}>{copy.apply} · {visibleMapped.length}</button></div>
+          <p className="locahome-map-filter-note">{copy.approximate}</p>
+        </div>
+      )}
+      {pendingBounds && (
+        <button type="button" className="locahome-map-search-area" onClick={applyAreaSearch}>{copy.searchArea}</button>
+      )}
       {mapped.length === 0 && !error && <p className="locahome-map-empty">{copy.empty}</p>}
       {availableCategories.length > 0 && (
         <div className="locahome-map-category-strip" role="group" aria-label={copy.legend}>
@@ -544,14 +564,28 @@ export default function SearchResultsMap({
       </div>
       <button className={`locahome-map-locate ${locating ? "is-loading" : ""}`} type="button" onClick={locateMe} aria-label={copy.locate} title={copy.locate} disabled={locating}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="2.5"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/></svg></button>
       {locationMessage && <div className="locahome-map-location-message" role="status">{locationMessage}</div>}
-      <div className={`locahome-map-sheet ${sheetExpanded ? "is-expanded" : "is-collapsed"}`}>
+      <div className={`locahome-map-sheet ${sheetExpanded ? "is-expanded" : "is-collapsed"} ${sheetMode === "full" ? "is-full" : ""}`}>
         <button
           type="button"
           className="locahome-map-sheet-handle"
-          onClick={() => setSheetExpanded((value) => !value)}
+          onClick={() => { setSheetExpanded((value) => !value); setSheetMode((value) => value === "full" ? "peek" : "full"); }}
           aria-label={sheetExpanded ? "Réduire le panneau" : "Développer le panneau"}
         ><span /></button>
         <div className="locahome-map-sheet-content">
+          <div className="locahome-map-sheet-toolbar">
+            <strong>{visibleMapped.length} {copy.listings}</strong>
+            <button type="button" className={showComparison ? "is-active" : ""} onClick={() => setShowComparison((value) => !value)}>{copy.compare} ({comparisonIds.length}/3)</button>
+          </div>
+          {showComparison && (
+            <div className="locahome-map-comparison">
+              <div className="locahome-map-comparison-heading"><strong>{copy.compareSelected}</strong><button type="button" onClick={() => setShowComparison(false)}>{copy.close}</button></div>
+              {comparisonProperties.length < 2 ? <p>{copy.noCompare}</p> : (
+                <div className="locahome-map-comparison-grid">
+                  {comparisonProperties.map((property) => <div key={property.id}><strong>{property.title || copy.stay}</strong><b>{priceLabel(property)}</b><small>{property.bedrooms || "—"} {copy.bedrooms}</small><button type="button" onClick={() => toggleComparison(property)}>{copy.remove}</button></div>)}
+                </div>
+              )}
+            </div>
+          )}
           {selectedProperty ? (
             <div className="locahome-map-selected-listing">
               {selectedPhoto && <img src={selectedPhoto} alt={selectedProperty.title || copy.stay} />}
@@ -559,7 +593,7 @@ export default function SearchResultsMap({
                 <span className="locahome-map-sheet-eyebrow">{selectedProperty.city || copy.stay}</span>
                 <h2>{selectedProperty.title || copy.stay}</h2>
                 <p>{[selectedProperty.city, selectedProperty.country].filter(Boolean).join(", ")}</p>
-                <strong>{formatPrice ? formatPrice(selectedProperty) : selectedProperty.price || ""}</strong>
+                <strong>{priceLabel(selectedProperty)}</strong>
               </div>
               <button type="button" className="locahome-map-selected-open" onClick={() => onSelect?.(selectedProperty)} aria-label={copy.details}><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>
             </div>
@@ -575,7 +609,7 @@ export default function SearchResultsMap({
                   return (
                     <button type="button" className="locahome-map-listing-card" key={property.id || property.title} onClick={() => setSelectedProperty(property)}>
                       {photo ? <img src={photo} alt="" loading="lazy" /> : <span className="locahome-map-listing-placeholder"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10h-6v-6H9v6H3V10Z"/></svg></span>}
-                      <span className="locahome-map-listing-info"><strong>{property.title || copy.stay}</strong><small>{[property.city, property.bedrooms ? `${property.bedrooms} ${copy.bedrooms}` : ""].filter(Boolean).join(" · ")}</small><b>{formatPrice ? formatPrice(property) : property.price || ""}</b></span>
+                      <span className="locahome-map-listing-info"><strong>{property.title || copy.stay}</strong><small>{[property.city, property.bedrooms ? `${property.bedrooms} ${copy.bedrooms}` : ""].filter(Boolean).join(" · ")}</small><b>{priceLabel(property)}</b></span>
                     </button>
                   );
                 })}
@@ -590,6 +624,24 @@ export default function SearchResultsMap({
               <button type="button" className="locahome-map-sheet-action" onClick={onClose}>{copy.explore}<span aria-hidden="true"> →</span></button>
             </>
           )}
+          <div className="locahome-map-results-grid">
+            {visibleMapped.slice(0, 30).map((property) => {
+              const photo = [property.image, ...(Array.isArray(property.images) ? property.images : [])].find((candidate) => typeof candidate === "string" && /^https?:\/\//i.test(candidate));
+              const selected = comparisonIds.includes(String(property.id));
+              return (
+                <article className="locahome-map-result-card" key={property.id}>
+                  <button type="button" className="locahome-map-result-main" onClick={() => { setSelectedProperty(property); setSheetExpanded(true); setSheetMode("peek"); mapRef.current?.flyTo([Number(property.latitude), Number(property.longitude)], Math.max(mapRef.current.getZoom(), 13), { duration: .7 }); }}>
+                    {photo ? <img src={photo} alt={property.title || copy.stay} loading="lazy" /> : <span className="locahome-map-result-placeholder"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10h-6v-6H9v6H3V10Z"/></svg></span>}
+                    <span className="locahome-map-result-info"><strong>{property.title || copy.stay}</strong><small>{[property.city, property.bedrooms ? `${property.bedrooms} ${copy.bedrooms}` : ""].filter(Boolean).join(" · ")}</small><b>{priceLabel(property)}</b>{distanceLabel(property) && <small>{copy.distance}: {distanceLabel(property)}</small>}</span>
+                  </button>
+                  <div className="locahome-map-result-actions">
+                    <button type="button" className={isFavorite(property) ? "is-favorite" : ""} onClick={() => onToggleFavorite?.(property.id)} aria-label={isFavorite(property) ? copy.remove : copy.saved} aria-pressed={isFavorite(property)}>{isFavorite(property) ? "♥" : "♡"}</button>
+                    <button type="button" className={selected ? "is-active" : ""} onClick={() => toggleComparison(property)} aria-pressed={selected}>{selected ? "✓" : "+"} {copy.compare}</button>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
         </div>
       </div>
       <div className="locahome-map-attribution">© OpenStreetMap contributors</div>
