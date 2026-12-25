@@ -33,9 +33,13 @@ export default function PropertyDetailModal({ property, user, onClose, onLogin, 
   };
   const t = copy[language] || copy.fr;
   const offer = offerCopy[language] || offerCopy.fr;
+  const guestLabels = {fr:"Nombre de voyageurs",en:"Number of guests",ar:"عدد المسافرين",de:"Anzahl der Gäste",es:"Número de huéspedes",it:"Numero di ospiti"};
+  const guestLabel = guestLabels[language] || guestLabels.fr;
+  const maxGuests = Math.max(1, Math.min(20, Number(property.max_guests) || 20));
   const [checkIn, setCheckIn] = useState("");
   const [checkOut, setCheckOut] = useState("");
   const [message, setMessage] = useState("");
+  const [guestCount, setGuestCount] = useState(1);
   const [offerOpen, setOfferOpen] = useState(false);
   const [offerPrice, setOfferPrice] = useState("");
   const [busy, setBusy] = useState(false);
@@ -65,9 +69,10 @@ export default function PropertyDetailModal({ property, user, onClose, onLogin, 
     setNotice("");
     if (!user) { onLogin(); return; }
     if (!units) { setNotice(t.invalid); return; }
+    if (!Number.isInteger(Number(guestCount)) || Number(guestCount) < 1 || Number(guestCount) > maxGuests) { setNotice(guestLabel + ": 1–" + maxGuests); return; }
     if (offerOpen && (!Number.isFinite(Number(offerPrice)) || Number(offerPrice) <= 0)) { setNotice(offer.invalid); return; }
     setBusy(true);
-    const requestMessage = [message.trim(), offerOpen ? offer.prefix + ": " + new Intl.NumberFormat("fr-FR").format(Number(offerPrice)) + " " + currency + " / " + (property.rental_period || "période") : ""].filter(Boolean).join("\\n\\n");
+    const requestMessage = [guestLabel + ": " + guestCount, message.trim(), offerOpen ? offer.prefix + ": " + new Intl.NumberFormat("fr-FR").format(Number(offerPrice)) + " " + currency + " / " + (property.rental_period || "période") : ""].filter(Boolean).join("\\n\\n");
     const { error } = await supabase.rpc("request_rental_booking", {
       p_property_id: property.id,
       p_check_in: checkIn,
@@ -103,6 +108,7 @@ export default function PropertyDetailModal({ property, user, onClose, onLogin, 
             <label>{t.arrival}<input type="date" min={today} value={checkIn} onChange={(e) => setCheckIn(e.target.value)} required /></label>
             <label>{t.departure}<input type="date" min={checkIn || today} value={checkOut} onChange={(e) => setCheckOut(e.target.value)} required /></label>
           </div>
+          <label className="booking-guest-count">{guestLabel}<select value={guestCount} onChange={event=>setGuestCount(Number(event.target.value))}>{Array.from({length:maxGuests},(_,index)=>index+1).map(count=><option key={count} value={count}>{count}</option>)}</select></label>
           <div className="rental-offer-box">
             <button type="button" className={offerOpen?"rental-offer-toggle active":"rental-offer-toggle"} onClick={()=>{setOfferOpen(value=>!value);setNotice("");}}>{offerOpen?"− ":"＋ "}{offer.toggle}</button>
             {offerOpen && <div className="rental-offer-fields"><label>{offer.label} ({currency} / {property.rental_period || "période"})<input type="number" min="1" step="0.01" value={offerPrice} onChange={event=>setOfferPrice(event.target.value)} placeholder={String(property.price||"")} required /></label><small>{offer.hint}</small></div>}
