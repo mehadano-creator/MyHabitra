@@ -222,3 +222,40 @@
   .app .rental-booking-item *::before,
   .app .rental-booking-item *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
+/* My Bookings page — dedicated responsive summary and filters */
+.app .dashboard-my-bookings-page { min-width: 0; }
+.app .dashboard-my-bookings-heading { align-items: center; gap: 16px; }
+.app .dashboard-my-bookings-heading > div { min-width: 0; }
+.app .dashboard-my-bookings-stats { margin: 18px 0 22px; }
+.app .dashboard-my-bookings-page .dashboard-reservations-toolbar { margin-bottom: 20px; }
+.app .dashboard-my-bookings-page .rental-booking-list { margin-top: 4px; }
+@media (max-width: 700px) {
+  .app .dashboard-my-bookings-heading { align-items: flex-start; }
+  .app .dashboard-my-bookings-heading .dashboard-refresh { flex: 0 0 auto; }
+  .app .dashboard-my-bookings-stats { grid-template-columns: 1fr; }
+}
+
+/* Owner reservation calendar */
+.app .owner-booking-calendar { margin: 20px 0 24px; padding: 20px; border: 1px solid var(--border, #e6eaf0); border-radius: 18px; background: var(--surface, #fff); }
+.app .owner-booking-calendar-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
+.app .owner-booking-calendar-heading h4 { margin: 0 0 4px; font-size: 1rem; }
+.app .owner-booking-calendar-heading p { margin: 0; color: var(--muted, #687386); font-size: .86rem; }
+.app .owner-booking-calendar-grid { gap: 6px; }
+.app .owner-booking-calendar-day { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 48px; border: 1px solid transparent; background: transparent; color: inherit; cursor: pointer; }
+.app .owner-booking-calendar-day small { min-width: 16px; height: 16px; padding: 0 4px; border-radius: 99px; background: #dff7ef; color: #087c5b; font-size: 10px; line-height: 16px; }
+.app .owner-booking-calendar-day.has-bookings { background: rgba(49, 198, 160, .08); }
+.app .owner-booking-calendar-day.selected { border-color: #31c6a0; background: rgba(49, 198, 160, .15); }
+.app .owner-booking-calendar-agenda { display: grid; gap: 9px; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--border, #e6eaf0); }
+.app .owner-booking-calendar-agenda > strong { font-size: .9rem; }
+.app .owner-booking-calendar-agenda > p { margin: 0; color: var(--muted, #687386); font-size: .86rem; }
+.app .owner-booking-calendar-agenda-item { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 10px 12px; border-radius: 12px; background: var(--surface-muted, #f7f9fb); }
+.app .owner-booking-calendar-agenda-item > div { display: grid; min-width: 0; flex: 1; gap: 2px; }
+.app .owner-booking-calendar-agenda-item b, .app .owner-booking-calendar-agenda-item span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.app .owner-booking-calendar-agenda-item > div span, .app .owner-booking-calendar-agenda-item small { color: var(--muted, #687386); font-size: .78rem; }
+.app .owner-booking-calendar-dot { width: 9px; height: 9px; flex: 0 0 9px; border-radius: 50%; background: #31c6a0; }
+.app .owner-booking-calendar-dot.pending { background: #e4a43b; }
+@media (max-width: 700px) {
+  .app .owner-booking-calendar { padding: 14px; }
+  .app .owner-booking-calendar-heading { align-items: flex-start; flex-direction: column; }
+  .app .owner-booking-calendar-day { min-height: 40px; }
+}

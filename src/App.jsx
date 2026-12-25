@@ -16,6 +16,7 @@ import SearchResultsMap from "./SearchResultsMap.jsx";
 import LegalCenter from "./LegalCenter.jsx";
 import dashboardHero from "./assets/hero.png";
 import "./App.css";
+import "./locahome-booking-journey.css";
 
 const PROPERTY_SELECT_FIELDS = "id, title, city, type, price, area, bedrooms, bathrooms, image, description, created_at, owner_id, currency, country, property_type, images, rental_period, availability_start, availability_end, check_in_time, check_out_time, availability_status, moderation_status, is_verified, amenities, updated_at, owner_archived_at, location_verified";
 const SUPPORTED_CURRENCIES = [
@@ -2433,6 +2434,86 @@ function AvailabilityCalendar({
         {temporarilyUnavailable && (
           <span><i className="unknown" aria-hidden="true" />{t.unknownAvailability}</span>
         )}
+      </div>
+    </section>
+  );
+}
+
+function OwnerBookingCalendar({ bookings, lang, t }) {
+  const [month, setMonth] = useState(initialAvailabilityCalendarMonth);
+  const [selectedDate, setSelectedDate] = useState(getCurrentDateKey());
+  const locale = ({ fr: "fr-FR", en: "en-US", ar: "ar-MA", de: "de-DE", es: "es-ES", it: "it-IT", pt: "pt-PT", nl: "nl-NL" })[lang] || "fr-FR";
+  const monthName = new Intl.DateTimeFormat(locale, { month: "long", year: "numeric" }).format(month);
+  const weekdayNames = Array.from({ length: 7 }, (_, index) =>
+    new Intl.DateTimeFormat(locale, { weekday: "short", timeZone: "UTC" }).format(new Date(Date.UTC(2026, 0, 5 + index)))
+  );
+  const offset = (month.getDay() + 6) % 7;
+  const cells = Array.from({ length: 42 }, (_, index) =>
+    new Date(month.getFullYear(), month.getMonth(), 1 - offset + index, 12)
+  );
+  const today = getCurrentDateKey();
+  const activeBookings = bookings.filter((booking) =>
+    ["pending", "accepted"].includes(booking.status) && booking.check_in && booking.check_out
+  );
+  const selectedBookings = activeBookings.filter((booking) =>
+    booking.check_in <= selectedDate && booking.check_out > selectedDate
+  );
+  const selectedDateLabel = new Intl.DateTimeFormat(locale, { dateStyle: "full" }).format(
+    new Date(`${selectedDate}T12:00:00`)
+  );
+
+  return (
+    <section className="owner-booking-calendar" aria-label={t.reservations}>
+      <div className="owner-booking-calendar-heading">
+        <div>
+          <h4>{t.availabilityCalendar}</h4>
+          <p>{t.stayManagementIntro}</p>
+        </div>
+        <div className="availability-calendar-nav">
+          <button type="button" aria-label={t.previousMonth} onClick={() => setMonth((current) => new Date(current.getFullYear(), current.getMonth() - 1, 1))}>
+            {lang === "ar" ? "›" : "‹"}
+          </button>
+          <strong aria-live="polite">{monthName}</strong>
+          <button type="button" aria-label={t.nextMonth} onClick={() => setMonth((current) => new Date(current.getFullYear(), current.getMonth() + 1, 1))}>
+            {lang === "ar" ? "‹" : "›"}
+          </button>
+        </div>
+      </div>
+      <div className="availability-calendar-grid owner-booking-calendar-grid" role="grid">
+        {weekdayNames.map((weekday, index) => (
+          <span className="availability-weekday" role="columnheader" key={`${weekday}-${index}`}>{weekday}</span>
+        ))}
+        {cells.map((date) => {
+          const dateKey = toLocalDateKey(date);
+          const count = activeBookings.filter((booking) => booking.check_in <= dateKey && booking.check_out > dateKey).length;
+          return (
+            <button
+              className={["availability-calendar-day", "owner-booking-calendar-day", date.getMonth() === month.getMonth() ? "" : "outside-month", dateKey === today ? "today" : "", dateKey === selectedDate ? "selected" : "", count ? "has-bookings" : ""].filter(Boolean).join(" ")}
+              type="button"
+              role="gridcell"
+              aria-pressed={dateKey === selectedDate}
+              aria-label={`${new Intl.DateTimeFormat(locale, { dateStyle: "full" }).format(date)}: ${count}`}
+              key={dateKey}
+              onClick={() => setSelectedDate(dateKey)}
+            >
+              <span>{date.getDate()}</span>
+              {count > 0 && <small>{count}</small>}
+            </button>
+          );
+        })}
+      </div>
+      <div className="owner-booking-calendar-agenda">
+        <strong>{selectedDateLabel}</strong>
+        {selectedBookings.length > 0 ? selectedBookings.map((booking) => (
+          <div className="owner-booking-calendar-agenda-item" key={booking.id}>
+            <span className={`owner-booking-calendar-dot ${booking.status}`} aria-hidden="true" />
+            <div>
+              <b>{booking.property_title || t.reservations}</b>
+              <span>{booking.tenant_full_name || ""}</span>
+            </div>
+            <small>{t.bookingFilterLabels?.[booking.status] || booking.status}</small>
+          </div>
+        )) : <p>{t.noReservationsFound}</p>}
       </div>
     </section>
   );
@@ -11709,6 +11790,8 @@ function App() {
                     </article>
                   </div>
 
+                  <OwnerBookingCalendar bookings={ownerBookings} lang={lang} t={t} />
+
                   <div className="dashboard-reservations-toolbar">
                     <label className="dashboard-reservations-search">
                       <span aria-hidden="true">⌕</span>
@@ -11781,20 +11864,77 @@ function App() {
               )}
 
               {appView === "manage-bookings" && (
-                <section className="dashboard-role-section dashboard-bookings-page" id="bookings">
-                  <div className="dashboard-heading">
+                <section className="dashboard-role-section dashboard-bookings-page dashboard-my-bookings-page" id="bookings">
+                  <div className="dashboard-heading dashboard-my-bookings-heading">
                     <div>
+                      <p className="dashboard-reservations-eyebrow">{t.stayManagementEyebrow}</p>
                       <h3>{t.myBookings}</h3>
                       <p>{t.sentRequestsDesc}</p>
                     </div>
-                    <button className="secondary dashboard-refresh" type="button" disabled={bookingsLoading} onClick={() => setBookingRefreshTick((current) => current + 1)}>{t.tryAgain}</button>
+                    <button className="secondary dashboard-refresh" type="button" disabled={bookingsLoading} onClick={() => setBookingRefreshTick((current) => current + 1)}>
+                      <span aria-hidden="true">↻</span> {t.refresh}
+                    </button>
                   </div>
+
+                  <div className="dashboard-reservations-stats dashboard-my-bookings-stats">
+                    <article className="dashboard-reservation-stat">
+                      <span className="dashboard-reservation-stat-icon">▣</span>
+                      <div><strong>{tenantBookings.length}</strong><span>{t.totalReservations}</span></div>
+                    </article>
+                    <article className="dashboard-reservation-stat is-pending">
+                      <span className="dashboard-reservation-stat-icon">◷</span>
+                      <div><strong>{tenantBookings.filter((booking) => booking.status === "pending").length}</strong><span>{t.awaitingResponse}</span></div>
+                    </article>
+                    <article className="dashboard-reservation-stat is-upcoming">
+                      <span className="dashboard-reservation-stat-icon">⌂</span>
+                      <div><strong>{tenantBookings.filter((booking) => booking.status === "accepted" && booking.check_out >= getCurrentDateKey()).length}</strong><span>{t.upcomingStays}</span></div>
+                    </article>
+                  </div>
+
+                  <div className="dashboard-reservations-toolbar">
+                    <label className="dashboard-reservations-search">
+                      <span aria-hidden="true">⌕</span>
+                      <input
+                        type="search"
+                        value={reservationSearch}
+                        onChange={(event) => setReservationSearch(event.target.value)}
+                        placeholder={t.searchBookingsPlaceholder}
+                      />
+                    </label>
+                    <div className="dashboard-reservations-filters" role="group" aria-label={t.filterReservationsByStatus}>
+                      {reservationFilters.map((filterOption) => (
+                        <button
+                          key={filterOption.value}
+                          type="button"
+                          className={reservationStatusFilter === filterOption.value ? "is-active" : ""}
+                          aria-pressed={reservationStatusFilter === filterOption.value}
+                          onClick={() => setReservationStatusFilter(filterOption.value)}
+                        >
+                          {filterOption.label}
+                          {filterOption.value === "all" && <span>{tenantBookings.length}</span>}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
                   {bookingsError && <p className="availability-error" role="alert">{bookingsError}</p>}
                   {trustDataError && <p className="availability-error" role="alert">{trustDataError}</p>}
-                  {bookingsLoading ? <p className="availability-state" role="status">{t.loading}</p> :
-                    tenantBookings.length > 0
-                      ? renderBookingCards(tenantBookings.map((booking) => ({ booking, ownerView: false })))
-                      : <p className="dashboard-empty">{t.noBookings}</p>}
+                  {bookingsLoading ? (
+                    <p className="availability-state" role="status">{t.loading}</p>
+                  ) : filteredTenantReservations.length > 0 ? (
+                    renderBookingCards(filteredTenantReservations)
+                  ) : (
+                    <div className="dashboard-reservations-empty">
+                      <span aria-hidden="true">▣</span>
+                      <h4>{tenantBookings.length === 0 ? t.noBookings : t.noReservationsFound}</h4>
+                      <p>{tenantBookings.length === 0 ? t.newRequestsAppear : t.tryChangingSearch}</p>
+                      {(reservationSearch || reservationStatusFilter !== "all") && (
+                        <button type="button" className="secondary" onClick={() => { setReservationSearch(""); setReservationStatusFilter("all"); }}>
+                          {t.clearFilters}
+                        </button>
+                      )}
+                    </div>
+                  )}
                   <HotelGuestBookings supabase={supabase} user={user} lang={lang} compact />
                 </section>
               )}
