@@ -122,3 +122,11 @@ test("homepage Morocco map uses satellite imagery without a drawn border overlay
   assert.doesNotMatch(propertyMap, /tile\.openstreetmap\.org/);
   assert.match(propertyMap, /© Esri, Maxar, Earthstar Geographics/);
 });
+
+
+test("hotel discovery cards display uploaded hotel or room photos when available", () => {
+  assert.match(hotels, /metadata\\?\.main_image_url/);
+  assert.match(hotels, /metadata\\?\.photos/);
+  assert.match(hotels, /className="hotel-card-cover"/);
+  assert.match(hotels, /loading="lazy"/);
+});
