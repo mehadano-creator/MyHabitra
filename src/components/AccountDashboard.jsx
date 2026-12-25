@@ -66,7 +66,12 @@ export default function AccountDashboard({ user, onClose, onSignOut }) {
     if(err)setError(err.message);else{setProperties([data,...properties]);setShowNew(false);setNewTitle("");setNewCity("");setNewPrice("");}
     setSaving(false);
   }
-  async function archiveListing(id){\n    if(!window.confirm("Archiver cette annonce ? Elle ne sera plus visible dans les résultats."))return;\n    const {error:archiveError}=await supabase.from("properties").update({owner_archived_at:new Date().toISOString()}).eq("id",id).eq("owner_id",user.id);\n    if(archiveError)setError(archiveError.message);else setProperties(old=>old.filter(item=>item.id!==id));\n  }\n  async function manageBooking(id,action){
+  async function archiveListing(id){
+    if(!window.confirm("Archiver cette annonce ? Elle ne sera plus visible dans les résultats."))return;
+    const {error:archiveError}=await supabase.from("properties").update({owner_archived_at:new Date().toISOString()}).eq("id",id).eq("owner_id",user.id);
+    if(archiveError)setError(archiveError.message);else setProperties(old=>old.filter(item=>item.id!==id));
+  }
+  async function manageBooking(id,action){
     setActionBusy(id);setError("");
     const {error:err}=await supabase.rpc("manage_rental_booking",{p_booking_id:id,p_action:action});
     if(err)setError(err.message);else setBookings(bookings.map(b=>b.id===id?{...b,status:action==="accept"?"accepted":"rejected"}:b));
