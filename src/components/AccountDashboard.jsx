@@ -37,6 +37,32 @@ export default function AccountDashboard({ user, onClose, onSignOut, language = 
     setBookings([...ownerRows,...tenantRows].filter((x,i,a)=>a.findIndex(y=>y.id===x.id)===i).sort((x,y)=>new Date(y.created_at)-new Date(x.created_at)));
     setBusy(false);
   })();return()=>{live=false}},[user.id]);
+
+  const publicProfileUrl = typeof window !== "undefined" ? window.location.origin + "/?profile=" + encodeURIComponent(user.id) : "";
+  async function signOutOtherSessions(){
+    setActionBusy("sessions");setError("");
+    const {error:sessionError}=await supabase.auth.signOut({scope:"others"});
+    if(sessionError)setError(sessionError.message);
+    else setError("Les autres sessions ont été déconnectées. Cette session reste active.");
+    setActionBusy("");
+  }
+  function exportAccountPdf(){
+    const safe=value=>String(value??"—").replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
+    const rows=[["Nom",profile?.full_name],["E-mail",user.email],["Téléphone",profile?.phone],["Ville",profile?.city],["Pays",profile?.country],["Profession",profile?.occupation],["Date de naissance","Donnée privée"],["Langues",(profile?.languages||[]).join(", ")],["À propos",profile?.about_me]];
+    const win=window.open("","_blank","noopener,noreferrer");
+    if(!win){setError("Autorisez les fenêtres contextuelles pour exporter le PDF.");return;}
+    win.document.write("<!doctype html><html lang='fr'><meta charset='utf-8'><title>LocaHome - Mes données</title><style>body{font:15px Arial,sans-serif;color:#101d2c;padding:36px}h1{color:#101d2c}p{padding:10px 0;border-bottom:1px solid #ddd}b{display:inline-block;min-width:150px}@media print{button{display:none}}</style><h1>LocaHome — Mes données personnelles</h1><p>Document exporté à votre demande.</p>"+rows.map(([k,v])=>"<p><b>"+safe(k)+"</b>"+safe(v)+"</p>").join("")+"<button onclick='window.print()'>Enregistrer en PDF</button></html>");
+    win.document.close();win.focus();win.print();
+  }
+  async function requestLifecycle(type){
+    const label=type==="delete"?"suppression définitive":"désactivation";
+    if(!window.confirm("Envoyer une demande de "+label+" de votre compte ? Cette action ne supprime pas immédiatement vos données."))return;
+    setActionBusy("lifecycle");setError("");
+    const {error:requestError}=await supabase.rpc("submit_my_account_lifecycle_request",{p_request_type:type});
+    if(requestError)setError(requestError.message);else setError("Votre demande de "+label+" a été enregistrée. L’équipe LocaHome doit la traiter après vérification.");
+    setActionBusy("");
+  }
+
   const label=profile?.full_name||user.user_metadata?.full_name||user.email;
   async function saveProfile(e){
     e.preventDefault();setProfileSaving(true);setError("");
@@ -123,7 +149,23 @@ export default function AccountDashboard({ user, onClose, onSignOut, language = 
           ["full_name","Nom complet"],["avatar_url","Photo de profil"],["cover_url","Photo de couverture"],
           ["city","Ville"],["occupation","Profession"],["about_me","À propos"],["gender","Sexe"]
         ].map(([key,label])=><label className="profile-visibility-row" key={key}><span>{label}</span><select value={profile?.profile_visibility?.[key]===false?"private":"public"} onChange={e=>setProfile({...profile,profile_visibility:{...(profile?.profile_visibility||{}),[key]:e.target.value==="public"}})}><option value="public">Visible publiquement</option><option value="private">Privé</option></select></label>)}
-      </section><label>{t.languages}<input value={(profile?.languages||[]).join(", ")} onChange={e=>setProfile({...profile,languages:e.target.value.split(",").map(x=>x.trim()).filter(Boolean)})} placeholder="Français, Arabe, English"/></label><label>{t.about}<textarea rows="4" maxLength="500" value={profile?.about_me||""} onChange={e=>setProfile({...profile,about_me:e.target.value})} placeholder="Présentez-vous en quelques mots…"/></label><button disabled={profileSaving}>{profileSaving?t.saving:t.save}</button></form><HostSettings supabase={supabase} user={user} lang={language} bankOnly/></>}
+      </section><label>{t.languages}<input value={(profile?.languages||[]).join(", ")} onChange={e=>setProfile({...profile,languages:e.target.value.split(",").map(x=>x.trim()).filter(Boolean)})} placeholder="Français, Arabe, English"/></label><label>{t.about}<textarea rows="4" maxLength="500" value={profile?.about_me||""} onChange={e=>setProfile({...profile,about_me:e.target.value})} placeholder="Présentez-vous en quelques mots…"/></label><button disabled={profileSaving}>{profileSaving?t.saving:t.save}</button></form>
+      <section className="account-security-tools">
+        <h3>Partage et sécurité du compte</h3>
+        <p>Votre lien public affiche uniquement les informations que vous avez autorisées dans les réglages de confidentialité.</p>
+        <div className="account-security-actions">
+          <button type="button" onClick={()=>{if(navigator.share)navigator.share({title:"Mon profil LocaHome",url:publicProfileUrl}).catch(()=>{});else if(navigator.clipboard)navigator.clipboard.writeText(publicProfileUrl).then(()=>setError("Lien du profil copié."));}}>Partager mon profil</button>
+          <button type="button" onClick={()=>navigator.clipboard?.writeText(publicProfileUrl).then(()=>setError("Lien du profil copié."))}>Copier le lien</button>
+          <button type="button" onClick={exportAccountPdf}>Exporter mes données en PDF</button>
+        </div>
+        <div className="account-qr-panel"><img src={"https://api.qrserver.com/v1/create-qr-code/?size=180x180&data="+encodeURIComponent(publicProfileUrl)} alt="QR code vers votre profil public"/><span>Scannez pour ouvrir votre profil LocaHome.</span></div>
+        <h4>Sessions et appareils</h4>
+        <p>Cette session est active sur هذا الجهاز. Vous pouvez fermer les autres sessions connectées à votre compte.</p>
+        <button type="button" disabled={actionBusy==="sessions"} onClick={signOutOtherSessions}>{actionBusy==="sessions"?"Déconnexion…":"Déconnecter les autres appareils"}</button>
+        <h4>Gestion du compte</h4>
+        <p>Les demandes de désactivation ou de suppression sont transmises à l’équipe pour vérification. Aucune donnée n’est effacée automatiquement.</p>
+        <div className="account-security-actions"><button type="button" disabled={actionBusy==="lifecycle"} onClick={()=>requestLifecycle("deactivate")}>Demander la désactivation</button><button type="button" className="account-danger-action" disabled={actionBusy==="lifecycle"} onClick={()=>requestLifecycle("delete")}>Demander la suppression du compte</button></div>
+      </section><HostSettings supabase={supabase} user={user} lang={language} bankOnly/></>}
       {audience==="host"&&tab==="listings"&&<><div className="account-toolbar"><strong>Vos espaces en location</strong><button onClick={()=>setShowNew(!showNew)}>+ Nouvelle annonce</button></div>{showNew&&<form className="new-listing-form" onSubmit={createListing}>
   <input required maxLength="100" value={newTitle} onChange={e=>setNewTitle(e.target.value)} placeholder="Titre de l'annonce"/>
   <select value={newType} onChange={e=>setNewType(e.target.value)}>{["Apartment","House","Villa","Studio","Student accommodation","Holiday rental","Serviced apartment","Commercial","Office","Coworking","Flexible space","Other"].map(type=><option key={type} value={type}>{type}</option>)}</select>
