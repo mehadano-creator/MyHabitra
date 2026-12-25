@@ -11,3 +11,19 @@
 .host-settings-error { color: #b42336; font-size: 13px; }
 .host-settings-success { color: #087a58; font-size: 13px; }
 @media (max-width: 560px) { .host-settings-card { padding: 16px; } .host-settings-fields { grid-template-columns: 1fr; } }
+
+
+.host-payouts-card { display:grid; gap:16px; margin:20px 0 24px; padding:22px; border:1px solid #dce9e5; border-radius:18px; background:linear-gradient(135deg,#f8fcfa 0%,#fff 70%); color:#101d2c; box-shadow:0 12px 32px #101d2c0a; }
+.host-payouts-heading { display:flex; align-items:center; gap:13px; }
+.host-payouts-icon { display:grid; place-items:center; flex:0 0 44px; height:44px; border-radius:13px; background:#e5f7f1; color:#168b70; font-size:23px; }
+.host-payouts-heading h4 { margin:0 0 5px; font-size:17px; }
+.host-payouts-heading p { margin:0; color:#64748b; font-size:13px; line-height:1.55; }
+.host-payouts-status { display:flex; align-items:center; gap:11px; padding:13px 15px; border:1px solid #f1dfb9; border-radius:12px; background:#fffaf0; }
+.host-payouts-status-dot { width:9px; height:9px; flex:0 0 9px; border-radius:50%; background:#d69a2d; }
+.host-payouts-status div { display:grid; gap:3px; }
+.host-payouts-status strong { font-size:13px; }
+.host-payouts-status span:last-child { color:#8a6726; font-size:12px; }
+.host-payouts-secure { margin:0; color:#435161; font-size:13px; line-height:1.7; }
+.host-payouts-note { margin:0; padding-top:12px; border-top:1px solid #e8efec; color:#64748b; font-size:12px; line-height:1.65; }
+[dir="rtl"] .host-payouts-card { text-align:right; }
+@media (max-width:600px) { .host-payouts-card { padding:17px; border-radius:15px; } }
