@@ -1,21 +1,271 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { supabase } from "../supabase";
 
-const bounds={west:-17.5,east:-0.5,south:20.5,north:36.5};
-function price(value,currency){return new Intl.NumberFormat("fr-FR",{maximumFractionDigits:0}).format(Number(value||0))+" "+(currency||"MAD");}
-export default function PropertyMap({properties,onSelect,language="fr"}){
- const copy={fr:{eyebrow:"EXPLOREZ LA CARTE",title:"Les locations, en un coup d’œil",description:"Les marqueurs affichent uniquement les emplacements validés, avec une précision réduite pour protéger la vie privée.",count:"emplacements vérifiés",mapTitle:"Carte des locations LocaHome au Maroc",empty:"Les logements avec emplacement vérifié apparaîtront ici.",error:"La carte des emplacements vérifiés est indisponible."},en:{eyebrow:"EXPLORE THE MAP",title:"Rentals at a glance",description:"Markers show verified locations only, with reduced precision to protect privacy.",count:"verified locations",mapTitle:"LocaHome rental map in Morocco",empty:"Rentals with verified locations will appear here.",error:"The verified locations map is unavailable."},ar:{eyebrow:"استكشف الخريطة",title:"الإيجارات بنظرة واحدة",description:"تعرض العلامات المواقع التي تم التحقق منها فقط مع تقليل الدقة لحماية الخصوصية.",count:"مواقع موثّقة",mapTitle:"خريطة إيجارات لوكا هوم في المغرب",empty:"ستظهر هنا المساكن ذات المواقع الموثّقة.",error:"خريطة المواقع الموثّقة غير متاحة."}};
- const t=copy[language]||copy.fr;
- const [points,setPoints]=useState([]),[error,setError]=useState("");
- useEffect(()=>{let live=true;(async()=>{
-  if(!supabase||!properties.length){setPoints([]);return;}
-  const ids=properties.map(x=>Number(x.id)).filter(Number.isSafeInteger);
-  if(!ids.length){setPoints([]);return;}
-  const {data,error:mapError}=await supabase.rpc("get_public_property_map_points",{p_property_ids:ids});
-  if(!live)return;
-  if(mapError){setError(t.error);return;}
-  const byId=new Map(properties.map(p=>[String(p.id),p]));
-  setPoints((data||[]).map(point=>({...point,property:byId.get(String(point.property_id))})).filter(p=>p.property));
- })();return()=>{live=false}},[properties]);
- return <section className="property-map-section"><div className="section-top"><div><span className="eyebrow">{t.eyebrow}</span><h2>{t.title}</h2><p>{t.description}</p></div><span className="map-count">{points.length} {t.count}</span></div><div className="property-map"><iframe title={t.mapTitle} src="https://www.openstreetmap.org/export/embed.html?bbox=-17.5%2C20.5%2C-0.5%2C36.5&layer=mapnik" loading="lazy" referrerPolicy="no-referrer" /><div className="map-markers">{points.map(point=>{const x=(point.longitude-bounds.west)/(bounds.east-bounds.west)*100;const y=(bounds.north-point.latitude)/(bounds.north-bounds.south)*100;return <button key={point.property_id} className="map-price-marker" style={{left:x+"%",top:y+"%"}} onClick={()=>onSelect(point.property)}>{price(point.property.price,point.property.currency)}</button>})}</div>{!points.length&&<div className="map-empty-note">{t.empty}</div>}</div>{error&&<p className="map-error">{error}</p>}</section>;
+const MOROCCO_BOUNDS = [[20.2, -17.8], [36.8, -0.4]];
+const MOROCCO_CENTER = [31.7917, -7.0926];
+
+function formatPrice(value, currency = "MAD") {
+  return new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 0 }).format(Number(value || 0)) + " " + currency;
+}
+
+function escapeHtml(value) {
+  return String(value ?? "").replace(/[&<>"']/g, character => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  })[character]);
+}
+
+function markerIcon(L, label, clustered = false) {
+  const html = clustered
+    ? `<span class="lh-map-cluster">${escapeHtml(label)}</span>`
+    : `<span class="lh-map-price">${escapeHtml(label)}</span>`;
+  return L.divIcon({
+    className: "lh-map-icon",
+    html,
+    iconSize: clustered ? [42, 42] : [null, null],
+    iconAnchor: clustered ? [21, 21] : [0, 18]
+  });
+}
+
+export default function PropertyMap({ properties, onSelect, language = "fr" }) {
+  const copy = {
+    fr: {
+      eyebrow: "EXPLOREZ LA CARTE", title: "Trouvez votre séjour sur la carte",
+      description: "Explorez les locations autour de vous, comparez les prix et ouvrez chaque annonce en un instant.",
+      count: "locations vérifiées", empty: "Aucune location géolocalisée pour cette sélection.",
+      error: "La carte est momentanément indisponible.", all: "Toutes les villes",
+      reset: "Recentrer", zoom: "Utilisez la carte pour explorer les environs",
+      attribution: "© OpenStreetMap"
+    },
+    en: {
+      eyebrow: "EXPLORE THE MAP", title: "Find your stay on the map",
+      description: "Explore nearby rentals, compare prices and open any listing in a tap.",
+      count: "verified rentals", empty: "No mapped rentals for this selection.",
+      error: "The map is temporarily unavailable.", all: "All cities",
+      reset: "Reset map", zoom: "Move the map to explore nearby places",
+      attribution: "© OpenStreetMap"
+    },
+    ar: {
+      eyebrow: "استكشف الخريطة", title: "اعثر على إقامتك عبر الخريطة",
+      description: "اكتشف أماكن الإقامة القريبة، وقارن الأسعار، وافتح أي إعلان بسهولة.",
+      count: "إيجارات موثّقة", empty: "لا توجد إعلانات محددة الموقع لهذا الاختيار.",
+      error: "الخريطة غير متاحة مؤقتاً.", all: "جميع المدن",
+      reset: "إعادة ضبط الخريطة", zoom: "حرّك الخريطة لاكتشاف الأماكن القريبة",
+      attribution: "© OpenStreetMap"
+    }
+  };
+  const t = copy[language] || copy.fr;
+  const mapElement = useRef(null);
+  const mapInstance = useRef(null);
+  const markerLayer = useRef(null);
+  const selectRef = useRef(onSelect);
+  const [points, setPoints] = useState([]);
+  const [selectedCity, setSelectedCity] = useState("");
+  const [error, setError] = useState("");
+  const [mapReady, setMapReady] = useState(false);
+
+  useEffect(() => { selectRef.current = onSelect; }, [onSelect]);
+
+  useEffect(() => {
+    let active = true;
+    async function loadPoints() {
+      setError("");
+      if (!supabase || !properties?.length) {
+        setPoints([]);
+        return;
+      }
+      const ids = properties.map(item => Number(item.id)).filter(Number.isSafeInteger);
+      if (!ids.length) {
+        setPoints([]);
+        return;
+      }
+      const { data, error: requestError } = await supabase.rpc(
+        "get_public_property_map_points",
+        { p_property_ids: ids }
+      );
+      if (!active) return;
+      if (requestError) {
+        setError(t.error);
+        setPoints([]);
+        return;
+      }
+      const byId = new Map(properties.map(property => [String(property.id), property]));
+      const safePoints = (data || [])
+        .map(point => ({
+          ...point,
+          latitude: Number(point.latitude),
+          longitude: Number(point.longitude),
+          property: byId.get(String(point.property_id))
+        }))
+        .filter(point => point.property
+          && Number.isFinite(point.latitude)
+          && Number.isFinite(point.longitude)
+          && point.latitude >= MOROCCO_BOUNDS[0][0]
+          && point.latitude <= MOROCCO_BOUNDS[1][0]
+          && point.longitude >= MOROCCO_BOUNDS[0][1]
+          && point.longitude <= MOROCCO_BOUNDS[1][1]);
+      setPoints(safePoints);
+    }
+    loadPoints();
+    return () => { active = false; };
+  }, [properties, language, t.error]);
+
+  useEffect(() => {
+    const L = window.L;
+    if (!mapElement.current || !L || mapInstance.current) return undefined;
+
+    const map = L.map(mapElement.current, {
+      zoomControl: false,
+      scrollWheelZoom: true,
+      minZoom: 4,
+      maxZoom: 18,
+      maxBounds: MOROCCO_BOUNDS,
+      maxBoundsViscosity: 0.72
+    }).setView(MOROCCO_CENTER, 5);
+
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      maxZoom: 19,
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+    }).addTo(map);
+
+    L.control.zoom({ position: "bottomright" }).addTo(map);
+    markerLayer.current = L.layerGroup().addTo(map);
+    mapInstance.current = map;
+    setMapReady(true);
+    window.setTimeout(() => map.invalidateSize(), 120);
+
+    return () => {
+      map.remove();
+      mapInstance.current = null;
+      markerLayer.current = null;
+    };
+  }, []);
+
+  const cities = useMemo(() => [...new Set(
+    points.map(point => String(point.property.city || "").trim()).filter(Boolean)
+  )].sort((a, b) => a.localeCompare(b, language)), [points, language]);
+
+  const visiblePoints = useMemo(() => selectedCity
+    ? points.filter(point => String(point.property.city || "").trim() === selectedCity)
+    : points, [points, selectedCity]);
+
+  useEffect(() => {
+    const map = mapInstance.current;
+    const L = window.L;
+    const layer = markerLayer.current;
+    if (!map || !L || !layer) return;
+
+    layer.clearLayers();
+    if (!visiblePoints.length) return;
+
+    // Group close markers at the current zoom, like Airbnb's map clusters.
+    const buckets = new Map();
+    for (const point of visiblePoints) {
+      const pixel = map.latLngToContainerPoint([point.latitude, point.longitude]);
+      const key = `${Math.floor(pixel.x / 54)}:${Math.floor(pixel.y / 54)}`;
+      if (!buckets.has(key)) buckets.set(key, []);
+      buckets.get(key).push(point);
+    }
+
+    for (const group of buckets.values()) {
+      if (group.length > 1) {
+        const center = L.latLng(
+          group.reduce((sum, point) => sum + point.latitude, 0) / group.length,
+          group.reduce((sum, point) => sum + point.longitude, 0) / group.length
+        );
+        const cluster = L.marker(center, { icon: markerIcon(L, group.length, true), keyboard: true });
+        cluster.on("click", () => {
+          const bounds = L.latLngBounds(group.map(point => [point.latitude, point.longitude]));
+          map.fitBounds(bounds.pad(0.55), { maxZoom: 15, animate: true });
+        });
+        cluster.addTo(layer);
+      } else {
+        const point = group[0];
+        const marker = L.marker([point.latitude, point.longitude], {
+          icon: markerIcon(L, formatPrice(point.property.price, point.property.currency)),
+          keyboard: true,
+          title: point.property.title || "LocaHome rental"
+        });
+        marker.on("click", () => selectRef.current?.(point.property));
+        marker.addTo(layer);
+      }
+    }
+  }, [visiblePoints, mapReady]);
+
+  useEffect(() => {
+    const map = mapInstance.current;
+    if (!map) return undefined;
+    const refresh = () => {
+      const L = window.L;
+      const layer = markerLayer.current;
+      if (!L || !layer) return;
+      layer.clearLayers();
+      if (!visiblePoints.length) return;
+      const buckets = new Map();
+      visiblePoints.forEach(point => {
+        const pixel = map.latLngToContainerPoint([point.latitude, point.longitude]);
+        const key = `${Math.floor(pixel.x / 54)}:${Math.floor(pixel.y / 54)}`;
+        if (!buckets.has(key)) buckets.set(key, []);
+        buckets.get(key).push(point);
+      });
+      buckets.forEach(group => {
+        if (group.length > 1) {
+          const center = L.latLng(
+            group.reduce((sum, point) => sum + point.latitude, 0) / group.length,
+            group.reduce((sum, point) => sum + point.longitude, 0) / group.length
+          );
+          L.marker(center, { icon: markerIcon(L, group.length, true) })
+            .on("click", () => map.fitBounds(L.latLngBounds(group.map(point => [point.latitude, point.longitude])).pad(0.55), { maxZoom: 15 }))
+            .addTo(layer);
+        } else {
+          const point = group[0];
+          L.marker([point.latitude, point.longitude], {
+            icon: markerIcon(L, formatPrice(point.property.price, point.property.currency))
+          }).on("click", () => selectRef.current?.(point.property)).addTo(layer);
+        }
+      });
+    };
+    map.on("moveend zoomend", refresh);
+    return () => map.off("moveend zoomend", refresh);
+  }, [visiblePoints, mapReady]);
+
+  function resetMap() {
+    if (!mapInstance.current) return;
+    if (visiblePoints.length) {
+      const L = window.L;
+      mapInstance.current.fitBounds(
+        L.latLngBounds(visiblePoints.map(point => [point.latitude, point.longitude])).pad(0.2),
+        { maxZoom: 11, animate: true }
+      );
+    } else {
+      mapInstance.current.setView(MOROCCO_CENTER, 5, { animate: true });
+    }
+  }
+
+  return (
+    <section className="property-map-section">
+      <div className="lh-map-heading">
+        <div>
+          <span className="eyebrow">{t.eyebrow}</span>
+          <h2>{t.title}</h2>
+          <p>{t.description}</p>
+        </div>
+        <span className="map-count">{visiblePoints.length} {t.count}</span>
+      </div>
+      {cities.length > 0 && (
+        <div className="lh-map-cities" aria-label={t.all}>
+          <button type="button" className={!selectedCity ? "active" : ""} onClick={() => setSelectedCity("")}>{t.all}</button>
+          {cities.map(city => (
+            <button type="button" key={city} className={selectedCity === city ? "active" : ""} onClick={() => setSelectedCity(city)}>{city}</button>
+          ))}
+        </div>
+      )}
+      <div className="lh-map-shell">
+        <div ref={mapElement} className="lh-map-canvas" role="application" aria-label={t.title} />
+        <div className="lh-map-hint">{t.zoom}</div>
+        <button type="button" className="lh-map-reset" onClick={resetMap}>◎ <span>{t.reset}</span></button>
+        {!visiblePoints.length && <div className="lh-map-empty">{t.empty}</div>}
+      </div>
+      {error && <p className="map-error" role="status">{error}</p>}
+    </section>
+  );
 }
