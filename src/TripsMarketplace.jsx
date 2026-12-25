@@ -20,7 +20,7 @@ const copy = {
     requests: "Demandes reçues", pending: "En attente", accepted: "Acceptée",
     rejected: "Refusée", cancelled: "Annulée", participants: "Participants",
     message: "Message pour l’organisateur (facultatif)", send: "Envoyer la demande",
-    noRequests: "Aucune demande reçue.", currency: "Devise", required: "Veuillez remplir les champs obligatoires.",
+    noRequests: "Aucune demande reçue.", myRequests: "Mes demandes", cancelRequest: "Annuler la demande", currency: "Devise", required: "Veuillez remplir les champs obligatoires.",
     signIn: "Se connecter", organizerProfile: "Profil de l’organisateur", viewProfile: "Voir le profil", tripsHosted: "Expériences proposées", noHostedTrips: "Aucune expérience publiée.", verified: "Profil LocaHome", about: "À propos"
   },
   en: {
@@ -41,7 +41,7 @@ const copy = {
     requests: "Booking requests", pending: "Pending", accepted: "Accepted",
     rejected: "Rejected", cancelled: "Cancelled", participants: "Participants",
     message: "Message to organizer (optional)", send: "Send request",
-    noRequests: "No requests yet.", currency: "Currency", required: "Please complete the required fields.",
+    noRequests: "No requests yet.", myRequests: "My requests", cancelRequest: "Cancel request", currency: "Currency", required: "Please complete the required fields.",
     signIn: "Sign in", organizerProfile: "Organizer profile", viewProfile: "View profile", tripsHosted: "Experiences hosted", noHostedTrips: "No published experiences yet.", verified: "LocaHome profile", about: "About"
   },
   ar: {
@@ -62,7 +62,7 @@ const copy = {
     requests: "طلبات الحجز", pending: "قيد الانتظار", accepted: "مقبول",
     rejected: "مرفوض", cancelled: "ملغى", participants: "المشاركون",
     message: "رسالة للمنظم (اختياري)", send: "إرسال طلب الحجز",
-    noRequests: "لا توجد طلبات بعد.", currency: "العملة", required: "يرجى ملء الحقول المطلوبة.",
+    noRequests: "لا توجد طلبات بعد.", myRequests: "طلباتي", cancelRequest: "إلغاء الطلب", currency: "العملة", required: "يرجى ملء الحقول المطلوبة.",
     signIn: "تسجيل الدخول", organizerProfile: "ملف منظم الرحلات", viewProfile: "عرض الملف الشخصي", tripsHosted: "الرحلات التي ينظمها", noHostedTrips: "لا توجد رحلات منشورة حالياً.", verified: "ملف LocaHome", about: "نبذة"
   }
 };
@@ -87,6 +87,8 @@ export default function TripsMarketplace({ supabase, user, lang = "fr", onRequir
   const [trips, setTrips] = useState([]);
   const [mine, setMine] = useState([]);
   const [requests, setRequests] = useState([]);
+  const [myRequests, setMyRequests] = useState([]);
+  const [cancellingRequestId, setCancellingRequestId] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
@@ -122,9 +124,13 @@ export default function TripsMarketplace({ supabase, user, lang = "fr", onRequir
           .in("trip_id", ownedTripIds)
           .order("created_at", { ascending: false })
         : { data: [] };
+      const { data: guestRequests } = await supabase.from("trip_bookings")
+        .select("id, trip_id, participants, message, status, created_at, trips(title, destination, start_date)")
+        .eq("user_id", user.id).order("created_at", { ascending: false });
       setMine(ownTrips || []);
       setRequests(ownRequests || []);
-    } else { setMine([]); setRequests([]); }
+      setMyRequests(guestRequests || []);
+    } else { setMine([]); setRequests([]); setMyRequests([]); }
     setLoading(false);
   }, [supabase, user?.id]);
 
@@ -194,6 +200,15 @@ export default function TripsMarketplace({ supabase, user, lang = "fr", onRequir
     else await load();
   }
 
+  async function cancelMyRequest(id) {
+    setCancellingRequestId(id);
+    setError("");
+    const { error: cancelError } = await supabase.rpc("cancel_my_trip_booking", { p_booking_id: id });
+    if (cancelError) setError(cancelError.message);
+    else { setNotice(t.cancelled); await load(); }
+    setCancellingRequestId("");
+  }
+
   const field = (key, label, type = "text", required = false) => (
     <label className="trips-field" key={key}><span>{label}</span>
       <input type={type} value={form[key]} required={required}
@@ -247,6 +262,15 @@ export default function TripsMarketplace({ supabase, user, lang = "fr", onRequir
           <div><strong>{request.trips?.title || "Trip"}</strong><span>{request.participants} · {t.participants}</span><small>{request.message}</small></div>
           <span>{t[request.status] || request.status}</span>
           {request.status === "pending" && <div className="trips-request-actions"><button type="button" onClick={() => updateRequest(request.id, "accepted")}>{t.accepted}</button><button type="button" onClick={() => updateRequest(request.id, "rejected")}>{t.rejected}</button></div>}
+        </div>) : <p className="trips-empty">{t.noRequests}</p>}
+      </section>}
+
+      {user && <section className="trips-organizer-area trips-guest-requests">
+        <h2>{t.myRequests}</h2>
+        {myRequests.length ? myRequests.map((request) => <div className="trips-request-row" key={request.id}>
+          <div><strong>{request.trips?.title || "Trip"}</strong><span>{request.trips?.destination || "—"} · {request.trips?.start_date ? formatDate(request.trips.start_date, locale) : "—"}</span><small>{request.participants} · {t.participants}</small></div>
+          <span>{t[request.status] || request.status}</span>
+          {request.status === "pending" && <button type="button" disabled={cancellingRequestId === request.id} onClick={() => { if (window.confirm(t.cancelRequest + "?")) cancelMyRequest(request.id); }}>{cancellingRequestId === request.id ? "…" : t.cancelRequest}</button>}
         </div>) : <p className="trips-empty">{t.noRequests}</p>}
       </section>}
 
