@@ -17267,3 +17267,49 @@ button:disabled { cursor: not-allowed; }
   font-weight: 800;
   cursor: pointer;
 }
+
+
+/* Rental map search summary */
+.search-results-map-summary {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 0 10px;
+  padding: 9px 13px;
+  border: 1px solid #dceee7;
+  border-radius: 999px;
+  background: #f3fbf7;
+  color: #49645a;
+  font-size: 12px;
+}
+.search-results-map-summary strong {
+  display: inline-grid;
+  place-items: center;
+  min-width: 25px;
+  height: 25px;
+  padding: 0 6px;
+  border-radius: 50%;
+  background: #31c6a0;
+  color: #092c25;
+  font-size: 12px;
+}
+.search-results-map-summary span {
+  line-height: 1.4;
+}
+.search-results-map-wrap {
+  min-width: 0;
+  width: 100%;
+}
+.search-results-map {
+  width: 100%;
+  min-height: 360px;
+  overflow: hidden;
+  border-radius: 18px;
+}
+@media (max-width: 640px) {
+  .search-results-map { min-height: 300px; border-radius: 14px; }
+  .search-results-map-summary { border-radius: 14px; }
+}
+[dir="rtl"] .search-results-map-summary { direction: rtl; }
