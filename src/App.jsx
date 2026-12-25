@@ -10,6 +10,7 @@ import HotelOwnerDashboard from "./HotelOwnerDashboard.jsx";
 import HotelGuestBookings from "./HotelGuestBookings.jsx";
 import BookingPaymentButton from "./BookingPaymentButton.jsx";
 import PaymentReturnNotice from "./PaymentReturnNotice.jsx";
+import { BookingSummaryButton, OwnerEarningsPanel } from "./BookingFinanceTools.jsx";
 import PublicProfilePage from "./PublicProfilePage.jsx";
 import MoroccoMapPicker from "./MoroccoMapPicker.jsx";
 import SearchResultsMap from "./SearchResultsMap.jsx";
@@ -3303,6 +3304,14 @@ function RentalBookingCard({
         >
           {t.bookingProperty}
         </button>
+        {(booking.status === "accepted" || booking.status === "completed") && (
+          <BookingSummaryButton
+            booking={booking}
+            propertyTitle={propertyTitle}
+            guestName={booking.tenant_full_name || ""}
+            lang={lang}
+          />
+        )}
         <button
           className="secondary"
           type="button"
@@ -11789,6 +11798,8 @@ function App() {
                       <div><strong>{upcomingReservationCount}</strong><span>{t.upcomingStays}</span></div>
                     </article>
                   </div>
+
+                  <OwnerEarningsPanel bookings={ownerBookings} lang={lang} />
 
                   <OwnerBookingCalendar bookings={ownerBookings} lang={lang} t={t} />
 
