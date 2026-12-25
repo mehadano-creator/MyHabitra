@@ -184,8 +184,8 @@ export default function App() {
     </main>
 
     <footer id="how"><a className="brand footer-brand" href="/"><img src="/locahome-mark.svg" alt="" /><span>Loca<span className="brand-accent">Home</span></span></a><p>{t.footer}</p><div><a href="mailto:locahome.app@gmail.com">Contact</a><a href="https://wa.me/212723223495">WhatsApp</a><span>© {new Date().getFullYear()} LocaHome</span></div></footer>
-    {selectedProperty && <PropertyDetailModal property={selectedProperty} user={user} onClose={() => setSelectedProperty(null)} onLogin={() => { setSelectedProperty(null); setAuthOpen(true); }} />}
-    {authOpen && <AuthModal onClose={() => setAuthOpen(false)} onAuthenticated={() => { setAuthOpen(false); setAccountOpen(true); }} />}
-    {accountOpen && user && <AccountDashboard user={user} onClose={() => setAccountOpen(false)} onSignOut={async () => { await supabase.auth.signOut(); setAccountOpen(false); }} />}
+    {selectedProperty && <PropertyDetailModal language={language} property={selectedProperty} user={user} onClose={() => setSelectedProperty(null)} onLogin={() => { setSelectedProperty(null); setAuthOpen(true); }} />}
+    {authOpen && <AuthModal language={language} onClose={() => setAuthOpen(false)} onAuthenticated={() => { setAuthOpen(false); setAccountOpen(true); }} />}
+    {accountOpen && user && <AccountDashboard language={language} user={user} onClose={() => setAccountOpen(false)} onSignOut={async () => { await supabase.auth.signOut(); setAccountOpen(false); }} />}
   </div>;
 }
