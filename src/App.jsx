@@ -5308,6 +5308,10 @@ function App() {
   const [emailEditorOpen, setEmailEditorOpen] = useState(false);
   const [emailDraft, setEmailDraft] = useState("");
   const [emailChanging, setEmailChanging] = useState(false);
+  const [accountDeletionOpen, setAccountDeletionOpen] = useState(false);
+  const [accountDeletionPhrase, setAccountDeletionPhrase] = useState("");
+  const [accountDeletionLoading, setAccountDeletionLoading] = useState(false);
+  const [accountDeletionMessage, setAccountDeletionMessage] = useState("");
 
   const calculatedProfileAge = privateProfileDraft.birth_year
     ? new Date().getFullYear() - Number(privateProfileDraft.birth_year)
@@ -7116,6 +7120,42 @@ function App() {
     }
   }
 
+  async function submitAccountDeletionRequest(event) {
+    event.preventDefault();
+    if (!user?.id || !supabase || accountDeletionPhrase.trim() !== "DELETE") return;
+    setAccountDeletionLoading(true);
+    setAccountDeletionMessage("");
+    try {
+      const subject = "Account deletion request";
+      const message = [
+        "I request permanent deletion of my LocaHome account and associated personal data.",
+        "Please review active and historical bookings, listings, payments, refunds, verification records and legal retention requirements before processing.",
+        "I understand this is a request for review and my account remains active until the request is approved and processed."
+      ].join("\\n");
+      const { data, error } = await supabase.rpc("submit_support_ticket", {
+        p_category: "account",
+        p_subject: subject,
+        p_message: message
+      });
+      if (error) throw error;
+      if (!data) throw new Error("The deletion request could not be confirmed.");
+      setAccountDeletionPhrase("");
+      setAccountDeletionOpen(false);
+      setAccountDeletionMessage(isArabic
+        ? "تسجل طلب حذف الحساب بنجاح. الحساب باقي فعال حتى يراجع فريق الدعم الحجوزات والمدفوعات والالتزامات القانونية ويتواصل معك."
+        : lang === "fr"
+          ? "Votre demande de suppression est enregistrée. Le compte reste actif pendant la vérification des réservations, paiements et obligations légales par le support."
+          : "Your deletion request has been submitted. Your account stays active while support reviews bookings, payments and legal retention requirements.");
+    } catch (error) {
+      setAccountDeletionMessage(
+        (isArabic ? "تعذر إرسال الطلب: " : lang === "fr" ? "Impossible d’envoyer la demande : " : "Could not submit the request: ")
+        + (error?.message || String(error))
+      );
+    } finally {
+      setAccountDeletionLoading(false);
+    }
+  }
+
   async function savePublicProfileVisibility(nextValue) {
     if (!user?.id || !supabase) {
       setProfileMessage(isArabic
@@ -7345,6 +7385,48 @@ function App() {
                       </small>
                     </form>
                   )}
+                </section>
+
+                <section className="profile-privacy-card profile-delete-account-card" aria-labelledby="profile-delete-account-title">
+                  <div className="profile-privacy-copy">
+                    <span className="profile-completion-eyebrow">{isArabic ? "إدارة الحساب" : lang === "fr" ? "GESTION DU COMPTE" : "ACCOUNT MANAGEMENT"}</span>
+                    <h4 id="profile-delete-account-title">{isArabic ? "طلب حذف الحساب" : lang === "fr" ? "Demander la suppression du compte" : "Request account deletion"}</h4>
+                    <p>{isArabic
+                      ? "طلب الحذف نهائي. قبل المعالجة، فريق الدعم خاصو يراجع الحجوزات الجارية والمدفوعات والمبالغ المستحقة والوثائق اللي خاص الاحتفاظ بها قانونياً. الحساب ما غاديش يتحذف مباشرة."
+                      : lang === "fr"
+                        ? "La suppression est définitive. Avant traitement, le support doit vérifier les réservations en cours, paiements, montants dus et documents soumis à conservation légale. Le compte ne sera pas supprimé immédiatement."
+                        : "Deletion is permanent. Before processing, support must review active bookings, payments, outstanding balances and records that must be retained by law. Your account will not be deleted immediately."}</p>
+                  </div>
+                  <button className="secondary profile-security-action" type="button" onClick={() => {
+                    setAccountDeletionOpen((open) => !open);
+                    setAccountDeletionPhrase("");
+                    setAccountDeletionMessage("");
+                  }}>
+                    {accountDeletionOpen
+                      ? t.close
+                      : (isArabic ? "متابعة طلب الحذف" : lang === "fr" ? "Continuer la demande" : "Continue deletion request")}
+                  </button>
+                  {accountDeletionOpen && (
+                    <form className="profile-email-change" onSubmit={submitAccountDeletionRequest}>
+                      <label htmlFor="profile-delete-confirm">{isArabic ? "اكتب DELETE للتأكيد" : lang === "fr" ? "Saisissez DELETE pour confirmer" : "Type DELETE to confirm"}</label>
+                      <input
+                        id="profile-delete-confirm"
+                        type="text"
+                        autoComplete="off"
+                        maxLength="6"
+                        value={accountDeletionPhrase}
+                        disabled={accountDeletionLoading}
+                        onChange={(event) => setAccountDeletionPhrase(event.target.value)}
+                        required
+                      />
+                      <button className="secondary profile-security-action" type="submit" disabled={accountDeletionLoading || accountDeletionPhrase.trim() !== "DELETE"}>
+                        {accountDeletionLoading
+                          ? (isArabic ? "جارٍ إرسال الطلب..." : lang === "fr" ? "Envoi..." : "Submitting...")
+                          : (isArabic ? "إرسال طلب الحذف للدعم" : lang === "fr" ? "Envoyer la demande au support" : "Submit deletion request")}
+                      </button>
+                    </form>
+                  )}
+                  {accountDeletionMessage && <p className="profile-message" role="status">{accountDeletionMessage}</p>}
                 </section>
 
                 {profile?.roles?.includes("owner") && (
