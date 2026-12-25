@@ -16162,3 +16162,47 @@ button:disabled { cursor: not-allowed; }
   height: 20px;
   accent-color: #31c6a0;
 }
+
+
+/* Profile cover editor */
+.app .profile-cover-editor {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid var(--border-color, #dce7e5);
+  border-radius: 18px;
+  background: var(--surface-soft, #f7faf9);
+}
+.app .profile-cover-preview {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-height: 150px;
+  border-radius: 14px;
+  background-color: #e8f1ef;
+  background-position: center;
+  background-size: cover;
+  color: #526273;
+  font-weight: 700;
+  text-align: center;
+}
+.app .profile-cover-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.app .profile-cover-controls label { font-weight: 750; }
+.app .profile-cover-controls input { min-width: 0; max-width: 100%; }
+.public-profile-hero { position: relative; overflow: hidden; flex-wrap: wrap; }
+.public-profile-cover {
+  flex: 0 0 100%;
+  width: 100%;
+  height: clamp(130px, 22vw, 230px);
+  margin: calc(clamp(22px,4vw,42px) * -1) calc(clamp(22px,4vw,42px) * -1) 4px;
+  background-position: center;
+  background-size: cover;
+  border-radius: 25px 25px 0 0;
+}
+.public-profile-meta { margin: 5px 0 !important; font-size: 14px; }
+@media (max-width: 600px) {
+  .app .profile-cover-preview { min-height: 115px; }
+  .app .profile-cover-controls { display: grid; }
+  .app .profile-cover-controls input { width: 100%; }
+}
