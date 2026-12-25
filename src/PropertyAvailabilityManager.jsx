@@ -122,11 +122,7 @@ export default function PropertyAvailabilityManager({ supabase, user, lang = "fr
   }
 
   useEffect(() => {
-    let active = true;
-    (async () => {
-      await loadCalendar();
-    })();
-    return () => { active = false; };
+    loadCalendar();
   }, [supabase, user?.id]);
 
   const visiblePeriods = useMemo(
