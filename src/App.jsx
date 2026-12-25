@@ -69,9 +69,10 @@ const cardCopy = {
   it:{verified:"Verificato",fallback:"Alloggio da scoprire",location:"Posizione da confermare",bedrooms:"camere",details:"Dettagli disponibili",view:"Scopri l'alloggio",period:"mese",remove:"Rimuovi dai preferiti",add:"Aggiungi ai preferiti"}
 };
 
-function PropertyCard({ property, onOpen, isFavorite, onToggleFavorite, language }) {
+function PropertyCard({ property, onOpen, isFavorite, onToggleFavorite, isCompared, onToggleCompare, compareDisabled, language }) {
   const image = property.image || property.images?.[0];
   const copy = cardCopy[language] || cardCopy.fr;
+  const compareLabel = ({fr:"Comparer",en:"Compare",ar:"قارن",de:"Vergleichen",es:"Comparar",it:"Confronta"})[language] || "Comparer";
   return <article className="property-card">
     <div className="property-photo" onClick={onOpen} role="button" tabIndex={0} onKeyDown={(event) => { if (event.target === event.currentTarget && (event.key === "Enter" || event.key === " ")) onOpen(); }}>
       <button className={isFavorite?"favorite-button active":"favorite-button"} aria-label={isFavorite?copy.remove:copy.add} onClick={(event)=>{event.stopPropagation();onToggleFavorite();}}>{isFavorite?"♥":"♡"}</button>
@@ -85,8 +86,40 @@ function PropertyCard({ property, onOpen, isFavorite, onToggleFavorite, language
       <p className="property-meta">{property.bedrooms ? property.bedrooms + (" "+copy.bedrooms+" · ") : ""}{property.area ? property.area + " m²" : copy.details}</p>
       <strong>{money(property.price, property.currency, language)} <small>/ {property.rental_period || copy.period}</small></strong>
       <button className="property-open-button" onClick={onOpen}>{copy.view}</button>
+      <button className={isCompared?"compare-listing-button selected":"compare-listing-button"} disabled={compareDisabled&&!isCompared} onClick={onToggleCompare}>{isCompared?"✓ ":"＋ "}{compareLabel}</button>
     </div>
   </article>;
+}
+
+function CompareRentalsModal({ properties, language, onClose, onRemove }) {
+  const labels = {
+    fr:{title:"Comparer les logements",price:"Prix",period:"Période",location:"Emplacement",type:"Type",area:"Surface",bedrooms:"Chambres",bathrooms:"Salles de bain",guests:"Capacité",amenities:"Équipements",verified:"Annonce vérifiée",remove:"Retirer",close:"Fermer",empty:"Non précisé"},
+    en:{title:"Compare rentals",price:"Price",period:"Billing period",location:"Location",type:"Type",area:"Area",bedrooms:"Bedrooms",bathrooms:"Bathrooms",guests:"Guest capacity",amenities:"Amenities",verified:"Verified listing",remove:"Remove",close:"Close",empty:"Not specified"},
+    ar:{title:"مقارنة أماكن الإقامة",price:"السعر",period:"الفترة",location:"الموقع",type:"النوع",area:"المساحة",bedrooms:"غرف النوم",bathrooms:"الحمامات",guests:"عدد الضيوف",amenities:"التجهيزات",verified:"إعلان موثّق",remove:"إزالة",close:"إغلاق",empty:"غير محدد"},
+    de:{title:"Unterkünfte vergleichen",price:"Preis",period:"Zeitraum",location:"Standort",type:"Typ",area:"Fläche",bedrooms:"Schlafzimmer",bathrooms:"Badezimmer",guests:"Gäste",amenities:"Ausstattung",verified:"Verifiziertes Angebot",remove:"Entfernen",close:"Schließen",empty:"Nicht angegeben"},
+    es:{title:"Comparar alojamientos",price:"Precio",period:"Periodo",location:"Ubicación",type:"Tipo",area:"Superficie",bedrooms:"Dormitorios",bathrooms:"Baños",guests:"Huéspedes",amenities:"Servicios",verified:"Anuncio verificado",remove:"Quitar",close:"Cerrar",empty:"Sin especificar"},
+    it:{title:"Confronta alloggi",price:"Prezzo",period:"Periodo",location:"Posizione",type:"Tipo",area:"Superficie",bedrooms:"Camere",bathrooms:"Bagni",guests:"Ospiti",amenities:"Servizi",verified:"Annuncio verificato",remove:"Rimuovi",close:"Chiudi",empty:"Non specificato"}
+  };
+  const t=labels[language]||labels.fr;
+  const rows=[
+    [t.price,p=>money(p.price,p.currency,language)],
+    [t.period,p=>p.rental_period||t.empty],
+    [t.location,p=>[p.city,p.country].filter(Boolean).join(", ")||t.empty],
+    [t.type,p=>p.property_type||p.type||t.empty],
+    [t.area,p=>p.area?String(p.area)+" m²":t.empty],
+    [t.bedrooms,p=>p.bedrooms??t.empty],
+    [t.bathrooms,p=>p.bathrooms??t.empty],
+    [t.guests,p=>p.max_guests??t.empty],
+    [t.verified,p=>p.is_verified?"✓":"—"],
+    [t.amenities,p=>Array.isArray(p.amenities)&&p.amenities.length?p.amenities.join(", "):t.empty]
+  ];
+  return <div className="compare-modal-backdrop" role="presentation" onClick={onClose}>
+    <section className="compare-modal" role="dialog" aria-modal="true" aria-label={t.title} onClick={event=>event.stopPropagation()}>
+      <div className="compare-modal-heading"><h2>{t.title}</h2><button onClick={onClose} aria-label={t.close}>×</button></div>
+      <div className="compare-table-scroll"><table className="compare-table"><thead><tr><th></th>{properties.map(p=><th key={p.id}><span>{p.title||"LocaHome"}</span><button onClick={()=>onRemove(p.id)}>{t.remove}</button></th>)}</tr></thead><tbody>{rows.map(([label,value])=><tr key={label}><th>{label}</th>{properties.map(p=><td key={p.id}>{value(p)}</td>)}</tr>)}</tbody></table></div>
+      <button className="compare-close-button" onClick={onClose}>{t.close}</button>
+    </section>
+  </div>;
 }
 
 export default function App() {
@@ -102,6 +135,8 @@ export default function App() {
   const [selectedProperty, setSelectedProperty] = useState(null);
   const [publicProfileId, setPublicProfileId] = useState(() => new URLSearchParams(window.location.search).get("profile"));
   const [favoriteIds, setFavoriteIds] = useState([]);
+  const [compareIds, setCompareIds] = useState([]);
+  const [compareOpen, setCompareOpen] = useState(false);
   const [language, setLanguage] = useState(() => { try { const saved = window.localStorage.getItem("locahome_language"); return ["en","ar","de","es","it"].includes(saved) ? saved : "fr"; } catch { return "fr"; } });
   const t = languageCopy[language];
   const how = howCopy[language];
@@ -126,6 +161,11 @@ export default function App() {
       .then(({ data }) => { if (active) setFavoriteIds((data || []).map(item => String(item.entity_id))); });
     return () => { active = false; };
   }, [user?.id]);
+
+  function toggleCompare(property) {
+    const id=String(property.id);
+    setCompareIds(current=>current.includes(id)?current.filter(value=>value!==id):current.length<3?[...current,id]:current);
+  }
 
   async function toggleFavorite(property) {
     if (!user) { setAuthOpen(true); return; }
@@ -272,7 +312,7 @@ export default function App() {
         <div className="listings-map-layout">
           <div className="listings-column">
             {loading && <div className="loading-grid">{[1,2,3,4].map(n => <div className="skeleton" key={n} />)}</div>}
-            <div className="property-grid">{visibleProperties.map(item => <PropertyCard key={item.id} property={item} onOpen={() => { window.history.replaceState({}, "", window.location.pathname + "?rental=" + encodeURIComponent(item.id)); setSelectedProperty(item); }} isFavorite={favoriteIds.includes(String(item.id))} onToggleFavorite={() => toggleFavorite(item)} language={language} />)}</div>
+            <div className="property-grid">{visibleProperties.map(item => <PropertyCard key={item.id} property={item} onOpen={() => { window.history.replaceState({}, "", window.location.pathname + "?rental=" + encodeURIComponent(item.id)); setSelectedProperty(item); }} isFavorite={favoriteIds.includes(String(item.id))} onToggleFavorite={() => toggleFavorite(item)} isCompared={compareIds.includes(String(item.id))} onToggleCompare={() => toggleCompare(item)} compareDisabled={compareIds.length>=3} language={language} />)}</div>
           </div>
           <PropertyMap language={language} properties={visibleProperties} onSelect={setSelectedProperty} />
         </div>
@@ -283,6 +323,8 @@ export default function App() {
       <section className="host-banner" id="host"><div><span className="eyebrow">VOUS AVEZ UN ESPACE À LOUER ?</span><h2>{t.hostTitle}</h2><p>{t.hostText}</p><button onClick={()=>user?setAccountOpen(true):setAuthOpen(true)}>{t.hostButton} <span>↗</span></button></div><div className="host-art">L<span>H</span><i>+</i></div></section>
     </main>
 
+    {compareIds.length>0 && <div className="compare-floating-bar"><span>{compareIds.length}/3 {language==="ar"?"أماكن للمقارنة":language==="en"?"rentals selected":language==="de"?"Unterkünfte ausgewählt":language==="es"?"alojamientos seleccionados":language==="it"?"alloggi selezionati":"logements sélectionnés"}</span><button disabled={compareIds.length<2} onClick={()=>setCompareOpen(true)}>{language==="ar"?"قارن الآن":language==="en"?"Compare now":language==="de"?"Jetzt vergleichen":language==="es"?"Comparar ahora":language==="it"?"Confronta ora":"Comparer maintenant"}</button><button className="compare-clear-button" onClick={()=>setCompareIds([])} aria-label="Clear comparison">×</button></div>}
+    {compareOpen && <CompareRentalsModal properties={compareIds.map(id=>properties.find(p=>String(p.id)===id)).filter(Boolean)} language={language} onClose={()=>setCompareOpen(false)} onRemove={id=>setCompareIds(current=>current.filter(value=>value!==String(id)))} />}
     <footer><a className="brand footer-brand" href="/"><img src="/locahome-mark.svg" alt="" /><span>Loca<span className="brand-accent">Home</span></span></a><p>{t.footer}</p><div><a href="mailto:locahome.app@gmail.com">Contact</a><a href="https://wa.me/212723223495">WhatsApp</a><span>© {new Date().getFullYear()} LocaHome</span></div></footer>
     {selectedProperty && <PropertyDetailModal language={language} property={selectedProperty} user={user} onClose={() => { window.history.replaceState({}, "", window.location.pathname); setSelectedProperty(null); }} onLogin={() => { setSelectedProperty(null); setAuthOpen(true); }} />}
     {authOpen && <AuthModal language={language} onClose={() => setAuthOpen(false)} onAuthenticated={() => { setAuthOpen(false); setAccountOpen(true); }} />}
