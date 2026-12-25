@@ -39,7 +39,7 @@ const COPY = {
     error: "تعذر تحميل الخريطة. تحقق من الاتصال بالإنترنت.", stay: "سكن",
     details: "عرض السكن", title: "خطط لإقامتك القادمة", subtitle: "اكتشف أماكن الإقامة المتاحة حولك",
     close: "إغلاق الخريطة", count: "إعلان بموقع محدد", explore: "استكشف الإعلانات",
-    location: "المغرب وشبه الجزيرة الإيبيرية", locate: "موقعي", legend: "أنواع الإقامات", cities: "المدن المتاحة", citySelected: "إقامات متاحة في", availableListings: "إعلانات متاحة", backToMap: "العودة إلى الخريطة", allTypes: "الكل", noCityResults: "لا توجد إعلانات في هذه المدينة", bedrooms: "غرف"
+    location: "المغرب وشبه الجزيرة الإيبيرية", locate: "موقعي", legend: "أنواع الإقامات", cities: "المدن المتاحة", citySelected: "إقامات متاحة في", availableListings: "إعلانات متاحة", backToMap: "العودة إلى الخريطة", allTypes: "الكل", noCityResults: "لا توجد إعلانات في هذه المدينة", bedrooms: "غرف", filters: "تصفية", apply: "تطبيق", clear: "مسح", minPrice: "أقل ثمن", maxPrice: "أقصى ثمن", minBeds: "عدد الغرف", checkIn: "تاريخ الدخول", checkOut: "تاريخ الخروج", searchArea: "ابحث في هذه المنطقة", saved: "المفضلة", compare: "قارن", compareSelected: "مقارنة العقارات", remove: "إزالة", distance: "المسافة", listings: "إقامات", close: "إغلاق", noCompare: "اختر عقارين على الأقل", approximate: "الموقع المعروض تقريبي لحماية خصوصية المضيف"
   },
   fr: {
     loading: "Chargement de la carte...", empty: "Aucune annonce avec coordonnées réelles à afficher.",
@@ -47,7 +47,7 @@ const COPY = {
     details: "Voir le logement", title: "Planifiez votre prochain séjour",
     subtitle: "Explorez les locations disponibles sur la carte", close: "Fermer la carte",
     count: "annonce(s) géolocalisée(s)", explore: "Explorer les logements",
-    location: "Maroc et péninsule Ibérique", locate: "Ma position", legend: "Types de logements", cities: "Villes disponibles", citySelected: "Locations disponibles à", availableListings: "logement(s) disponible(s)", backToMap: "Retour à la carte", allTypes: "Tout", noCityResults: "Aucun logement dans cette ville", bedrooms: "chambres"
+    location: "Maroc et péninsule Ibérique", locate: "Ma position", legend: "Types de logements", cities: "Villes disponibles", citySelected: "Locations disponibles à", availableListings: "logement(s) disponible(s)", backToMap: "Retour à la carte", allTypes: "Tout", noCityResults: "Aucun logement dans cette ville", bedrooms: "chambres", filters: "Filtres", apply: "Appliquer", clear: "Effacer", minPrice: "Prix min.", maxPrice: "Prix max.", minBeds: "Chambres min.", checkIn: "Arrivée", checkOut: "Départ", searchArea: "Rechercher dans cette zone", saved: "Favoris", compare: "Comparer", compareSelected: "Comparer les logements", remove: "Retirer", distance: "Distance", listings: "logements", close: "Fermer", noCompare: "Sélectionnez au moins deux logements", approximate: "Emplacement affiché approximatif pour protéger l’hôte"
   },
   en: {
     loading: "Loading map...", empty: "No listings with real coordinates are available.",
@@ -55,7 +55,7 @@ const COPY = {
     details: "View listing", title: "Plan your next stay",
     subtitle: "Explore available rentals on the map", close: "Close map",
     count: "mapped listing(s)", explore: "Explore rentals",
-    location: "Morocco and the Iberian Peninsula", locate: "My location", legend: "Rental types", cities: "Available cities", citySelected: "Available rentals in", availableListings: "available listing(s)", backToMap: "Back to map", allTypes: "All", noCityResults: "No rentals in this city", bedrooms: "beds"
+    location: "Morocco and the Iberian Peninsula", locate: "My location", legend: "Rental types", cities: "Available cities", citySelected: "Available rentals in", availableListings: "available listing(s)", backToMap: "Back to map", allTypes: "All", noCityResults: "No rentals in this city", bedrooms: "beds", filters: "Filters", apply: "Apply", clear: "Clear", minPrice: "Min price", maxPrice: "Max price", minBeds: "Min bedrooms", checkIn: "Check-in", checkOut: "Check-out", searchArea: "Search this area", saved: "Saved", compare: "Compare", compareSelected: "Compare rentals", remove: "Remove", distance: "Distance", listings: "rentals", close: "Close", noCompare: "Choose at least two rentals", approximate: "Displayed location is approximate to protect the host"
   }
 };
 
@@ -245,7 +245,27 @@ export default function SearchResultsMap({
     };
   }, []);
 
+  const boundsMapped = useMemo(() => {
+    if (!appliedBounds) return mapped;
+    return mapped.filter((property) => {
+      const latitude = Number(property.latitude);
+      const longitude = Number(property.longitude);
+      return latitude >= appliedBounds.south && latitude <= appliedBounds.north &&
+        longitude >= appliedBounds.west && longitude <= appliedBounds.east;
+    });
+  }, [mapped, appliedBounds]);
   const availableCategories = useMemo(() => [...new Set(mapped.map((property) => property.property_type).filter(Boolean))].sort(), [mapped]);
+  const priceValues = mapped.map((property) => Number(property.price)).filter((value) => Number.isFinite(value) && value > 0);
+  const priceCeiling = priceValues.length ? Math.max(...priceValues) : 10000;
+  const filteredMapped = useMemo(() => boundsMapped.filter((property) => {
+    const price = Number(property.price);
+    if (minimumPrice !== "" && Number.isFinite(price) && price < Number(minimumPrice)) return false;
+    if (maximumPrice !== "" && Number.isFinite(price) && price > Number(maximumPrice)) return false;
+    if (minimumBedrooms !== "0" && Number(property.bedrooms || 0) < Number(minimumBedrooms)) return false;
+    if (checkIn && property.availability_end && property.availability_end < checkIn) return false;
+    if (checkOut && property.availability_start && property.availability_start > checkOut) return false;
+    return true;
+  }), [boundsMapped, minimumPrice, maximumPrice, minimumBedrooms, checkIn, checkOut]);
   const categoryNames = {
     Apartment: lang === "ar" ? "شقق" : lang === "fr" ? "Appartements" : "Apartments",
     House: lang === "ar" ? "منازل" : lang === "fr" ? "Maisons" : "Houses",
@@ -256,7 +276,7 @@ export default function SearchResultsMap({
     "Student accommodation": lang === "ar" ? "سكن الطلبة" : lang === "fr" ? "Étudiants" : "Student stays",
     Rent: lang === "ar" ? "كراء" : lang === "fr" ? "Locations" : "Rentals"
   };
-  const visibleMapped = useMemo(() => selectedCategory === "All" ? mapped : mapped.filter((property) => property.property_type === selectedCategory), [mapped, selectedCategory]);
+  const visibleMapped = useMemo(() => selectedCategory === "All" ? filteredMapped : filteredMapped.filter((property) => property.property_type === selectedCategory), [filteredMapped, selectedCategory]);
   const cityGroups = useMemo(() => visibleMapped.reduce((groups, property) => {
     const city = String(property.city || property.location || "").trim();
     if (!city) return groups;
@@ -270,6 +290,41 @@ export default function SearchResultsMap({
     ? [selectedProperty.image, ...(Array.isArray(selectedProperty.images) ? selectedProperty.images : [])]
         .find((candidate) => typeof candidate === "string" && /^https?:\/\//i.test(candidate))
     : null;
+  const comparisonProperties = visibleMapped.filter((property) => comparisonIds.includes(String(property.id)));
+  const isFavorite = (property) => favorites.map(String).includes(String(property.id));
+  const priceLabel = (property) => formatPrice
+    ? formatPrice(property.price, property.currency)
+    : property.price || "";
+  const distanceLabel = (property) => userLocation
+    ? formatDistance(haversineKm(userLocation, [Number(property.latitude), Number(property.longitude)]), lang)
+    : "";
+
+  function applyAreaSearch() {
+    if (!pendingBounds) return;
+    setAppliedBounds(pendingBounds);
+    onBoundsChange?.(pendingBounds);
+    setSelectedCity("");
+    setSelectedProperty(null);
+  }
+
+  function clearMapFilters() {
+    setMinimumPrice("");
+    setMaximumPrice("");
+    setMinimumBedrooms("0");
+    setCheckIn("");
+    setCheckOut("");
+    setSelectedCategory("All");
+    setAppliedBounds(null);
+    setPendingBounds(null);
+    onBoundsChange?.(null);
+  }
+
+  function toggleComparison(property) {
+    const id = String(property.id);
+    setComparisonIds((current) => current.includes(id)
+      ? current.filter((value) => value !== id)
+      : current.length < 3 ? [...current, id] : current);
+  }
 
   function selectCategory(category) {
     setSelectedCategory(category);
