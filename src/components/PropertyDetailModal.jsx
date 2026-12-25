@@ -72,7 +72,7 @@ export default function PropertyDetailModal({ property, user, onClose, onLogin, 
     if (!Number.isInteger(Number(guestCount)) || Number(guestCount) < 1 || Number(guestCount) > maxGuests) { setNotice(guestLabel + ": 1–" + maxGuests); return; }
     if (offerOpen && (!Number.isFinite(Number(offerPrice)) || Number(offerPrice) <= 0)) { setNotice(offer.invalid); return; }
     setBusy(true);
-    const requestMessage = [guestLabel + ": " + guestCount, message.trim(), offerOpen ? offer.prefix + ": " + new Intl.NumberFormat("fr-FR").format(Number(offerPrice)) + " " + currency + " / " + (property.rental_period || "période") : ""].filter(Boolean).join("\\n\\n");
+    const requestMessage = [guestLabel + ": " + guestCount, message.trim(), offerOpen ? offer.prefix + ": " + new Intl.NumberFormat("fr-FR").format(Number(offerPrice)) + " " + currency + " / " + (property.rental_period || "période") : ""].filter(Boolean).join("\n\n");
     const { error } = await supabase.rpc("request_rental_booking", {
       p_property_id: property.id,
       p_check_in: checkIn,
@@ -113,7 +113,7 @@ export default function PropertyDetailModal({ property, user, onClose, onLogin, 
             <button type="button" className={offerOpen?"rental-offer-toggle active":"rental-offer-toggle"} onClick={()=>{setOfferOpen(value=>!value);setNotice("");}}>{offerOpen?"− ":"＋ "}{offer.toggle}</button>
             {offerOpen && <div className="rental-offer-fields"><label>{offer.label} ({currency} / {property.rental_period || "période"})<input type="number" min="1" step="0.01" value={offerPrice} onChange={event=>setOfferPrice(event.target.value)} placeholder={String(property.price||"")} required /></label><small>{offer.hint}</small></div>}
           </div>
-          <label>{t.ownerMessage}<textarea rows="3" maxLength="2000" value={message} onChange={(e) => setMessage(e.target.value)} placeholder={t.placeholder} /></label>
+          <label>{t.ownerMessage}<textarea rows="3" maxLength="1500" value={message} onChange={(e) => setMessage(e.target.value)} placeholder={t.placeholder} /></label>
           {units > 0 && <div className="booking-total"><span>{units} × {new Intl.NumberFormat("fr-FR").format(property.price || 0)} {currency}</span><strong>{new Intl.NumberFormat("fr-FR").format(total)} {currency}</strong></div>}
           {notice && <p className="booking-notice" role="status">{notice}</p>}
           <button className="booking-submit" disabled={busy}>{busy ? t.sending : user ? t.send : t.login}</button>
