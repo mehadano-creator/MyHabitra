@@ -9501,10 +9501,16 @@ function App() {
   );
   const canRequestRentalBookings = userRoles.includes("tenant");
   const today = getCurrentDateKey();
-  const dashboardBookingEntries = [
-    ...ownerBookings.map((booking) => ({ booking, ownerView: true })),
-    ...tenantBookings.map((booking) => ({ booking, ownerView: false }))
-  ].sort((first, second) =>
+  // Keep tenant-facing dashboard figures scoped to the signed-in tenant.
+  // Owners retain the combined view for their reservation-management workspace.
+  const dashboardBookingEntries = (
+    canManageListings
+      ? [
+        ...ownerBookings.map((booking) => ({ booking, ownerView: true })),
+        ...tenantBookings.map((booking) => ({ booking, ownerView: false }))
+      ]
+      : tenantBookings.map((booking) => ({ booking, ownerView: false }))
+  ).sort((first, second) =>
     first.booking.check_in.localeCompare(second.booking.check_in)
   );
   const activeStayEntries = dashboardBookingEntries.filter(({ booking }) =>
@@ -9515,9 +9521,9 @@ function App() {
   const upcomingStayEntries = dashboardBookingEntries.filter(({ booking }) =>
     booking.status === "accepted" && booking.check_in > today
   );
-  const pendingRequestEntries = ownerBookings
+  const pendingRequestEntries = (canManageListings ? ownerBookings : tenantBookings)
     .filter((booking) => booking.status === "pending")
-    .map((booking) => ({ booking, ownerView: true }));
+    .map((booking) => ({ booking, ownerView: canManageListings }));
   const bookingHistoryEntries = dashboardBookingEntries.filter(({ booking }) =>
     booking.status !== "pending"
     && !(booking.status === "accepted" && booking.check_out > today)
