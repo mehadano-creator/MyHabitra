@@ -20657,3 +20657,44 @@ html,body,#root,.app { background:#f4f6fa !important; color:#182235; }
     gap: 14px;
   }
 }
+
+
+/* LocaHome WhatsApp contact shortcut */
+.app .locahome-whatsapp-float {
+  position: fixed;
+  right: max(22px, env(safe-area-inset-right));
+  bottom: max(22px, env(safe-area-inset-bottom));
+  z-index: 1200;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 54px;
+  padding: 0 18px;
+  border: 1px solid rgba(255,255,255,.24);
+  border-radius: 999px;
+  background: #20bd67;
+  color: #fff;
+  box-shadow: 0 10px 28px rgba(12, 112, 63, .28);
+  font-size: 13px;
+  font-weight: 800;
+  text-decoration: none;
+  transition: transform .18s ease, box-shadow .18s ease, background .18s ease;
+}
+.app .locahome-whatsapp-float:hover {
+  transform: translateY(-2px);
+  background: #18a957;
+  box-shadow: 0 14px 32px rgba(12, 112, 63, .34);
+}
+.app .locahome-whatsapp-float svg { width: 25px; height: 25px; fill: currentColor; flex: 0 0 auto; }
+.app .locahome-whatsapp-float:focus-visible { outline: 3px solid #101d2c; outline-offset: 3px; }
+@media (max-width: 760px) {
+  .app .locahome-whatsapp-float {
+    right: max(14px, env(safe-area-inset-right));
+    bottom: calc(82px + env(safe-area-inset-bottom));
+    min-height: 48px;
+    padding: 0 15px;
+    font-size: 12px;
+  }
+  .app .locahome-whatsapp-float svg { width: 22px; height: 22px; }
+}
