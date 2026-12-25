@@ -19,7 +19,7 @@ import dashboardHero from "./assets/hero.png";
 import "./App.css";
 import "./locahome-booking-journey.css";
 
-const PROPERTY_SELECT_FIELDS = "id, title, city, type, price, area, bedrooms, bathrooms, image, description, created_at, owner_id, currency, country, property_type, images, rental_period, availability_start, availability_end, check_in_time, check_out_time, availability_status, moderation_status, is_verified, amenities, updated_at, owner_archived_at, location_verified";
+const PROPERTY_SELECT_FIELDS = "id, title, city, type, price, area, bedrooms, bathrooms, max_guests, image, description, created_at, owner_id, currency, country, property_type, images, rental_period, availability_start, availability_end, check_in_time, check_out_time, availability_status, moderation_status, is_verified, amenities, updated_at, owner_archived_at, location_verified";
 const SUPPORTED_CURRENCIES = [
   "AED", "AFN", "AMD", "ARS", "AUD", "AZN", "BDT", "BGN", "BHD", "BIF",
   "BOB", "BRL", "BWP", "BYN", "CAD", "CDF", "CHF", "CLP", "CNY", "COP",
@@ -2102,6 +2102,7 @@ const emptyPropertyForm = {
   area: "",
   bedrooms: "1",
   bathrooms: "1",
+  max_guests: "2",
   amenities: [],
   description: ""
 };
@@ -6254,7 +6255,7 @@ function App() {
         let query = supabase
           .from("properties")
           .select(
-            "id, title, city, country, location_verified, property_type, type, rental_period, availability_status, availability_start, availability_end, check_in_time, check_out_time, price, area, bedrooms, bathrooms, currency, image, description, owner_id, created_at",
+            "id, title, city, country, location_verified, property_type, type, rental_period, availability_status, availability_start, availability_end, check_in_time, check_out_time, price, area, bedrooms, bathrooms, max_guests, currency, image, description, owner_id, created_at",
             { count: "exact" }
           )
           .is("owner_archived_at", null);
@@ -9941,6 +9942,7 @@ function App() {
       area: property.area ?? "",
       bedrooms: property.bedrooms ?? "1",
       bathrooms: property.bathrooms ?? "1",
+      max_guests: property.max_guests ?? "",
       amenities: Array.isArray(property.amenities) ? property.amenities : [],
       description: property.description || ""
     });
@@ -10213,6 +10215,7 @@ function App() {
         longitude: mapLocation.longitude === null ? null : Number(mapLocation.longitude),
         bedrooms: Number(form.bedrooms),
         bathrooms: Number(form.bathrooms),
+        max_guests: form.max_guests === "" ? null : Number(form.max_guests),
         amenities: Array.isArray(form.amenities) ? form.amenities : [],
         currency: form.currency || getCurrencyForCountry(form.country),
         image: photoUrls[0] || "",
@@ -13049,6 +13052,8 @@ function App() {
                     <input type="number" min="0" value={form.bathrooms} onChange={(e) => setForm({ ...form, bathrooms: e.target.value })} />
                   </div>
                 </div>
+                <label htmlFor="listing-max-guests">{lang === "ar" ? "الحد الأقصى للضيوف" : lang === "fr" ? "Capacité maximale" : "Maximum guests"}</label>
+                <input id="listing-max-guests" type="number" min="1" max="50" step="1" value={form.max_guests} onChange={(e) => setForm({ ...form, max_guests: e.target.value })} placeholder="2" />
 
                 <fieldset className="listing-amenities-fieldset">
                   <legend>{t.availableAmenities}</legend>
