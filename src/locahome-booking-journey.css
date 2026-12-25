@@ -222,3 +222,15 @@
   .app .rental-booking-item *::before,
   .app .rental-booking-item *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
+/* My Bookings page — dedicated responsive summary and filters */
+.app .dashboard-my-bookings-page { min-width: 0; }
+.app .dashboard-my-bookings-heading { align-items: center; gap: 16px; }
+.app .dashboard-my-bookings-heading > div { min-width: 0; }
+.app .dashboard-my-bookings-stats { margin: 18px 0 22px; }
+.app .dashboard-my-bookings-page .dashboard-reservations-toolbar { margin-bottom: 20px; }
+.app .dashboard-my-bookings-page .rental-booking-list { margin-top: 4px; }
+@media (max-width: 700px) {
+  .app .dashboard-my-bookings-heading { align-items: flex-start; }
+  .app .dashboard-my-bookings-heading .dashboard-refresh { flex: 0 0 auto; }
+  .app .dashboard-my-bookings-stats { grid-template-columns: 1fr; }
+}
