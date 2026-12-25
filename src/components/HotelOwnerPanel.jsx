@@ -16,7 +16,7 @@ export default function HotelOwnerPanel({user}){
  useEffect(()=>{if(supabase)load();else setNotice("Service indisponible.");},[user.id]);
  async function createHotel(e){
   e.preventDefault();setBusy(true);setNotice("");
-  const {data,error}=await supabase.from("hotels").insert({owner_id:user.id,name:form.name.trim(),address:form.address.trim(),city:form.city.trim(),description:form.description.trim(),category:form.category,room_management_mode:"room_types",booking_mode:form.booking_mode,currency:"MAD"}).select("id").single();
+  const {error}=await supabase.from("hotels").insert({owner_id:user.id,name:form.name.trim(),address:form.address.trim(),city:form.city.trim(),description:form.description.trim(),category:form.category,room_management_mode:"room_types",booking_mode:form.booking_mode,currency:"MAD"}).select("id").single();
   if(error)setNotice(error.message);else{setNotice("Établissement créé. Il sera visible après validation par LocaHome.");setForm(initial);setShowHotel(false);await load();}
   setBusy(false);
  }
