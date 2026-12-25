@@ -105,3 +105,8 @@ test("rental-only categories include student, holiday, serviced, office and flex
   }
   assert.ok(!app.includes('id: "Land"'));
 });
+
+test("hotel favorites are stored in the same account favorites collection", () => {
+  assert.match(hotels, /entity_type:"hotel"/);
+  assert.match(hotels, /favoriteHotelIds/);
+});
