@@ -19805,3 +19805,150 @@ html,body,#root,.app { background:#f4f6fa !important; color:#182235; }
  .app[data-view="home"] .property-grid.featured-grid { grid-template-columns:1fr;gap:14px; }
  .app[data-view="home"] .home-trust-strip { width:calc(100% - 28px);grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:15px 10px; }
 }
+
+
+/* LocaHome system-wide finish — dashboards, search, listings and account pages */
+.app:not([data-view="home"]) {
+  --lh-brand-ink:#11112f;
+  --lh-brand-mint:#8b20f2;
+  --lh-brand-mint-strong:#7016d4;
+  --lh-page:#f7f6fc;
+  --lh-surface:#fff;
+  --lh-border:#e9e5f1;
+  --lh-text:#211d38;
+  color:#211d38;
+  background:#f7f6fc;
+}
+.app:not([data-view="home"]) .navbar {
+  background:#090b2b;
+  color:#fff;
+  border-bottom:1px solid rgba(255,255,255,.1);
+  box-shadow:0 4px 18px rgba(12,9,45,.13);
+}
+.app:not([data-view="home"]) .navbar .logo,
+.app:not([data-view="home"]) .nav-links a,
+.app:not([data-view="home"]) .favorite-nav { color:#f5f1ff; }
+.app:not([data-view="home"]) .nav-links a:hover,
+.app:not([data-view="home"]) .favorite-nav:hover { color:#d4aaff; }
+.app:not([data-view="home"]) .nav-actions .profile-nav {
+  color:#fff;background:transparent;border:1px solid rgba(211,190,255,.6);
+}
+.app:not([data-view="home"]) .nav-actions :is(.add-nav,.host-publish-nav) {
+  background:linear-gradient(135deg,#8119df,#ad2df3) !important;color:#fff !important;border-radius:11px !important;
+}
+.app:not([data-view="home"]) .dashboard-main-content,
+.app:not([data-view="home"]) .dashboard-content,
+.app:not([data-view="home"]) .my-profile-page { color:#211d38; }
+.app:not([data-view="home"]) .dashboard-sidebar {
+  border:1px solid #e9e4f1;border-radius:20px;background:#fff;
+  box-shadow:0 8px 28px rgba(30,18,66,.055);
+}
+.app:not([data-view="home"]) .dashboard-sidebar :is(button,a) {
+  border-radius:11px;transition:background .18s ease,color .18s ease;
+}
+.app:not([data-view="home"]) .dashboard-sidebar :is(button,a):hover,
+.app:not([data-view="home"]) .dashboard-sidebar :is(button,a).active {
+  background:#f3eaff;color:#761bd0;
+}
+.app:not([data-view="home"]) .dashboard-role-section,
+.app:not([data-view="home"]) .dashboard-overview,
+.app:not([data-view="home"]) .dashboard-reservations-page,
+.app:not([data-view="home"]) .dashboard-property-group,
+.app:not([data-view="home"]) .profile-card,
+.app:not([data-view="home"]) .profile-section,
+.app:not([data-view="home"]) .rental-booking-card,
+.app:not([data-view="home"]) .booking-dashboard-group {
+  border:1px solid #e9e5f1;border-radius:19px;background:#fff;
+  box-shadow:0 8px 25px rgba(28,18,61,.045);
+}
+.app:not([data-view="home"]) .dashboard-heading h1,
+.app:not([data-view="home"]) .dashboard-heading h2,
+.app:not([data-view="home"]) .dashboard-heading h3,
+.app:not([data-view="home"]) .profile-card h2,
+.app:not([data-view="home"]) .profile-card h3 { color:#171532;font-weight:850;letter-spacing:-.03em; }
+.app:not([data-view="home"]) .stat-card {
+  border:1px solid #ebe6f3;border-radius:15px;
+  background:linear-gradient(145deg,#fff,#faf7ff);
+  box-shadow:0 5px 17px rgba(32,18,68,.035);
+}
+.app:not([data-view="home"]) .stat-card :is(strong,b) { color:#741bd0; }
+.app:not([data-view="home"]) .profile-accordion,
+.app:not([data-view="home"]) .profile-category-card {
+  border:1px solid #eae5f2;border-radius:15px;background:#fff;
+}
+.app:not([data-view="home"]) .profile-category-icon {
+  background:#f2eaff;border-color:#e6d4fb;color:#8520df;
+}
+.app:not([data-view="home"]) :is(.primary,button.primary,.dashboard-primary-action) {
+  border:0 !important;border-radius:11px !important;
+  background:linear-gradient(135deg,#8119df,#a92af0) !important;
+  color:#fff !important;box-shadow:0 7px 17px rgba(129,25,223,.17);
+}
+.app:not([data-view="home"]) :is(.primary,button.primary,.dashboard-primary-action):hover {
+  background:linear-gradient(135deg,#7016d4,#8c1de7) !important;transform:translateY(-1px);
+}
+.app:not([data-view="home"]) :is(.secondary,button.secondary) {
+  border:1px solid #e5dced !important;border-radius:11px !important;
+  background:#fff !important;color:#542080 !important;
+}
+.app:not([data-view="home"]) :is(input,select,textarea) {
+  border:1px solid #e6e1ed;border-radius:10px;background:#fff;color:#211d38;
+}
+.app:not([data-view="home"]) :is(input,select,textarea):focus {
+  border-color:#a65be9;outline:0;box-shadow:0 0 0 3px rgba(139,32,242,.11);
+}
+.app:not([data-view="home"]) .search-bar,
+.app:not([data-view="home"]) .advanced-filter-panel,
+.app:not([data-view="home"]) .search-results-summary {
+  border:1px solid #e9e4f1;border-radius:17px;background:#fff;
+  box-shadow:0 7px 22px rgba(30,18,66,.04);
+}
+.app:not([data-view="home"]) .property-card {
+  border:1px solid #e9e4f1;border-radius:16px;background:#fff;
+  box-shadow:0 6px 20px rgba(30,18,66,.055);overflow:hidden;
+}
+.app:not([data-view="home"]) .property-card:hover {
+  border-color:#cda7ef;box-shadow:0 14px 32px rgba(43,19,79,.11);transform:translateY(-3px);
+}
+.app:not([data-view="home"]) .property-type,
+.app:not([data-view="home"]) .property-category {
+  border-radius:999px;background:#30dfc0;color:#10223c;font-weight:850;
+}
+.app:not([data-view="home"]) .property-detail-page {
+  max-width:1320px;margin-inline:auto;padding:30px clamp(16px,4vw,54px) 70px;
+}
+.app:not([data-view="home"]) .property-detail-heading h1 { color:#171532;font-weight:850;letter-spacing:-.04em; }
+.app:not([data-view="home"]) .property-detail-layout > :is(section,aside) {
+  border-radius:18px;
+}
+.app:not([data-view="home"]) .property-review,
+.app:not([data-view="home"]) .contact-preview-property {
+  border:1px solid #ebe6f2;border-radius:14px;background:#fff;
+}
+.app:not([data-view="home"]) :is(.modal-card,.auth-card,.modal-content) {
+  border:1px solid #e9e3f1;border-radius:20px;background:#fff;
+  box-shadow:0 28px 90px rgba(13,9,39,.25);
+}
+.app:not([data-view="home"]) .footer { background:#090b2b;color:#f0edff; }
+.app:not([data-view="home"]) .footer :is(h2,strong) { color:#fff; }
+.app:not([data-view="home"]) .footer a,
+.app:not([data-view="home"]) .footer p { color:#c9c2df; }
+.app .mobile-nav-toggle {
+  border:1px solid rgba(190,157,232,.45);
+  border-radius:10px;background:rgba(255,255,255,.08);color:#fff;
+}
+.app .locahome-mobile-menu-root .mobile-nav-panel,
+.app .locahome-mobile-menu-root .mobile-navigation {
+  border:1px solid #e8e0f2;border-radius:0 0 18px 18px;
+  background:#0b0d30;color:#fff;box-shadow:0 22px 50px rgba(10,7,35,.25);
+}
+.app .locahome-mobile-menu-root :is(a,button) { color:inherit; }
+@media(max-width:760px) {
+ .app:not([data-view="home"]) .dashboard-main-content { padding-inline:12px; }
+ .app:not([data-view="home"]) .dashboard-role-section,
+ .app:not([data-view="home"]) .dashboard-overview,
+ .app:not([data-view="home"]) .dashboard-reservations-page,
+ .app:not([data-view="home"]) .profile-card,
+ .app:not([data-view="home"]) .rental-booking-card { border-radius:15px; }
+ .app:not([data-view="home"]) .property-detail-page { padding:18px 14px 45px; }
+}
