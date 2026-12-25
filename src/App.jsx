@@ -7193,26 +7193,28 @@ function App() {
     setNotificationPreferences((current) => ({ ...current, [key]: Boolean(nextValue) }));
     setNotificationPreferenceSaving(key);
     setNotificationPreferencesMessage("");
-    const { error } = await supabase.from("user_notification_preferences").upsert(
-      {
-        user_id: user.id,
-        [key]: Boolean(nextValue),
-        updated_at: new Date().toISOString()
-      },
-      { onConflict: "user_id" }
-    );
-    if (error) {
-      setNotificationPreferences((current) => ({ ...current, [key]: previousValue }));
-      setNotificationPreferencesMessage(
-        (isArabic ? "تعذر حفظ الإعداد: " : lang === "fr" ? "Impossible d’enregistrer : " : "Could not save setting: ")
-        + error.message
+    try {
+      const { error } = await supabase.from("user_notification_preferences").upsert(
+        {
+          user_id: user.id,
+          [key]: Boolean(nextValue),
+          updated_at: new Date().toISOString()
+        },
+        { onConflict: "user_id" }
       );
-    } else {
+      if (error) throw error;
       setNotificationPreferencesMessage(
         isArabic ? "تم حفظ إعدادات الإشعارات." : lang === "fr" ? "Préférences enregistrées." : "Notification preferences saved."
       );
+    } catch (error) {
+      setNotificationPreferences((current) => ({ ...current, [key]: previousValue }));
+      setNotificationPreferencesMessage(
+        (isArabic ? "تعذر حفظ الإعداد: " : lang === "fr" ? "Impossible d’enregistrer : " : "Could not save setting: ")
+        + (error?.message || String(error))
+      );
+    } finally {
+      setNotificationPreferenceSaving("");
     }
-    setNotificationPreferenceSaving("");
   }
 
   async function savePublicProfileVisibility(nextValue) {
