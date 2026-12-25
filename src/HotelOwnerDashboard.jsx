@@ -88,6 +88,9 @@ function detailsToMetadata(details, existing = {}) {
 
 export default function HotelOwnerDashboard({ supabase, user, lang = "fr", baseT = {}, bookingsOnly = false, preferredHotelId = null }) {
   const t = { ...(hotelTranslations[lang] || hotelTranslations.fr), ...baseT };
+  const normalizedLang = String(lang || "fr").toLowerCase();
+  const isArabic = normalizedLang === "ar" || normalizedLang.startsWith("ar-");
+  const isEnglish = normalizedLang === "en" || normalizedLang.startsWith("en-");
   const [hotel, setHotel] = useState(null);
   const [hotels, setHotels] = useState([]);
   const [selectedHotelId, setSelectedHotelId] = useState("");
