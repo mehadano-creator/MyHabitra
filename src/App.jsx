@@ -69,7 +69,7 @@ export default function App() {
   const [user, setUser] = useState(null);
   const [selectedProperty, setSelectedProperty] = useState(null);
   const [favoriteIds, setFavoriteIds] = useState([]);
-  const [language, setLanguage] = useState("fr");
+  const [language, setLanguage] = useState(() => { const saved = window.localStorage.getItem("locahome_language"); return saved === "en" || saved === "ar" ? saved : "fr"; });
   const t = languageCopy[language];
 
   useEffect(() => {
