@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { supabase } from "./supabase";
+import AuthModal from "./components/AuthModal.jsx";
+import AccountDashboard from "./components/AccountDashboard.jsx";
 import "./App.css";
 
 const categories = [
@@ -38,6 +40,16 @@ export default function App() {
   const [category, setCategory] = useState("all");
   const [query, setQuery] = useState("");
   const [error, setError] = useState("");
+  const [authOpen, setAuthOpen] = useState(false);
+  const [accountOpen, setAccountOpen] = useState(false);
+  const [user, setUser] = useState(null);
+
+  useEffect(() => {
+    if (!supabase) return;
+    supabase.auth.getSession().then(({ data }) => setUser(data.session?.user || null));
+    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => setUser(session?.user || null));
+    return () => listener.subscription.unsubscribe();
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -72,7 +84,7 @@ export default function App() {
     <header className="site-header">
       <a className="brand" href="/" aria-label="LocaHome accueil"><img src="/locahome-mark.svg" alt="" /><span>Loca<span className="brand-accent">Home</span></span></a>
       <nav className="desktop-nav"><a className="active" href="#explore">Explorer</a><a href="#how">Comment ça marche</a><a href="#host">Devenir hôte</a></nav>
-      <div className="header-actions"><button className="language-button">FR <span>⌄</span></button><button className="login-button">Connexion</button><button className="signup-button">Créer un compte</button></div>
+      <div className="header-actions"><button className="language-button">FR <span>⌄</span></button>{user ? <button className="signup-button" onClick={() => setAccountOpen(true)}>Mon espace</button> : <><button className="login-button" onClick={() => setAuthOpen(true)}>Connexion</button><button className="signup-button" onClick={() => setAuthOpen(true)}>Créer un compte</button></>}</div>
     </header>
 
     <main>
@@ -111,5 +123,7 @@ export default function App() {
     </main>
 
     <footer id="how"><a className="brand footer-brand" href="/"><img src="/locahome-mark.svg" alt="" /><span>Loca<span className="brand-accent">Home</span></span></a><p>Contrôlez votre séjour.</p><div><a href="mailto:locahome.app@gmail.com">Contact</a><a href="https://wa.me/212723223495">WhatsApp</a><span>© {new Date().getFullYear()} LocaHome</span></div></footer>
+    {authOpen && <AuthModal onClose={() => setAuthOpen(false)} onAuthenticated={() => { setAuthOpen(false); setAccountOpen(true); }} />}
+    {accountOpen && user && <AccountDashboard user={user} onClose={() => setAccountOpen(false)} onSignOut={async () => { await supabase.auth.signOut(); setAccountOpen(false); }} />}
   </div>;
 }
