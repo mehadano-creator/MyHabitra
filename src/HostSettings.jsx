@@ -226,7 +226,7 @@ export default function HostSettings({ supabase, user, lang = "fr" }) {
             <label>{words.bankName}<input value={bankDetails.bank_name} onChange={(e) => setBankDetails((v) => ({ ...v, bank_name:e.target.value }))} required /></label>
             <label className="host-bank-rib">{words.rib}<input autoComplete="off" value={bankDetails.rib} onChange={(e) => setBankDetails((v) => ({ ...v, rib:e.target.value.replace(/\\s/g, "").toUpperCase() }))} required /></label>
             <label>{words.swift}<input autoComplete="off" value={bankDetails.swift_bic} onChange={(e) => setBankDetails((v) => ({ ...v, swift_bic:e.target.value.toUpperCase() }))} /></label>
-            <label>{words.country}<select value={bankDetails.country_code} onChange={(e) => setBankDetails((v) => ({ ...v, country_code:e.target.value, currency:e.target.value === "MA" ? "MAD" : v.currency }))}><option value="MA">Maroc</option><option value="FR">France</option><option value="ES">Espagne</option><option value="BE">Belgique</option><option value="OTHER">Autre</option></select></label>
+            <label>{words.country}<select value={bankDetails.country_code} onChange={(e) => setBankDetails((v) => ({ ...v, country_code:e.target.value, currency:e.target.value === "MA" ? "MAD" : v.currency }))}><option value="MA">Maroc</option><option value="FR">France</option><option value="ES">Espagne</option><option value="BE">Belgique</option><option value="OT">Autre</option></select></label>
             <label>{words.currency}<select value={bankDetails.currency} onChange={(e) => setBankDetails((v) => ({ ...v, currency:e.target.value }))}><option value="MAD">MAD</option><option value="EUR">EUR</option><option value="USD">USD</option></select></label>
           </div>
         )}
