@@ -1959,12 +1959,12 @@ const appScreenTranslations = {
 Object.entries(appScreenTranslations).forEach(([language, values]) => Object.assign(translations[language], values));
 
 const appVisualTranslations = {
-  fr:{ heroTitleFirst:"Contrôlez votre", heroTitleSecond:"séjour.", heroImageAlt:"Maison contemporaine entourée de verdure", bookingReferenceLabel:"Référence de réservation", bookingRequestedAtLabel:"Demande envoyée", bookingFilterLabels:{all:"Tout",pending:"En attente",accepted:"Acceptées",rejected:"Refusées",cancelled:"Annulées",completed:"Terminées",expired:"Expirées"} },
-  en:{ heroTitleFirst:"Control your", heroTitleSecond:"stay.", heroImageAlt:"Modern home surrounded by greenery", bookingReferenceLabel:"Booking reference", bookingRequestedAtLabel:"Request sent", bookingFilterLabels:{all:"All",pending:"Pending",accepted:"Accepted",rejected:"Rejected",cancelled:"Cancelled",completed:"Completed",expired:"Expired"} },
-  ar:{ heroTitleFirst:"تحكّم في", heroTitleSecond:"إقامتك.", heroImageAlt:"منزل عصري وسط مساحة خضراء", bookingReferenceLabel:"رقم الحجز", bookingRequestedAtLabel:"تاريخ إرسال الطلب", bookingFilterLabels:{all:"الكل",pending:"في الانتظار",accepted:"مقبولة",rejected:"مرفوضة",cancelled:"ملغاة",completed:"مكتملة",expired:"منتهية الصلاحية"} },
-  de:{ heroTitleFirst:"Gestalten Sie Ihren", heroTitleSecond:"Aufenthalt.", heroImageAlt:"Modernes Haus inmitten von Grün", bookingReferenceLabel:"Buchungsreferenz", bookingRequestedAtLabel:"Anfrage gesendet", bookingFilterLabels:{all:"Alle",pending:"Ausstehend",accepted:"Angenommen",rejected:"Abgelehnt",cancelled:"Storniert",completed:"Abgeschlossen",expired:"Abgelaufen"} },
-  es:{ heroTitleFirst:"Controla tu", heroTitleSecond:"estancia.", heroImageAlt:"Casa moderna rodeada de vegetación", bookingReferenceLabel:"Referencia de reserva", bookingRequestedAtLabel:"Solicitud enviada", bookingFilterLabels:{all:"Todas",pending:"Pendientes",accepted:"Aceptadas",rejected:"Rechazadas",cancelled:"Canceladas",completed:"Completadas",expired:"Caducadas"} },
-  it:{ heroTitleFirst:"Gestisci il tuo", heroTitleSecond:"soggiorno.", heroImageAlt:"Casa moderna immersa nel verde", bookingReferenceLabel:"Riferimento prenotazione", bookingRequestedAtLabel:"Richiesta inviata", bookingFilterLabels:{all:"Tutte",pending:"In attesa",accepted:"Accettate",rejected:"Rifiutate",cancelled:"Annullate",completed:"Completate",expired:"Scadute"} }
+  fr:{ heroTitleFirst:"Contrôlez votre", heroTitleSecond:"séjour.", heroImageAlt:"Maison contemporaine entourée de verdure", bookingReferenceLabel:"Référence de réservation", bookingRequestedAtLabel:"Demande envoyée", showStayMap:"Voir mes logements sur la carte", hideStayMap:"Fermer la carte", bookingFilterLabels:{all:"Tout",pending:"En attente",accepted:"Acceptées",rejected:"Refusées",cancelled:"Annulées",completed:"Terminées",expired:"Expirées"} },
+  en:{ heroTitleFirst:"Control your", heroTitleSecond:"stay.", heroImageAlt:"Modern home surrounded by greenery", bookingReferenceLabel:"Booking reference", bookingRequestedAtLabel:"Request sent", showStayMap:"View my stays on map", hideStayMap:"Close map", bookingFilterLabels:{all:"All",pending:"Pending",accepted:"Accepted",rejected:"Rejected",cancelled:"Cancelled",completed:"Completed",expired:"Expired"} },
+  ar:{ heroTitleFirst:"تحكّم في", heroTitleSecond:"إقامتك.", heroImageAlt:"منزل عصري وسط مساحة خضراء", bookingReferenceLabel:"رقم الحجز", bookingRequestedAtLabel:"تاريخ إرسال الطلب", showStayMap:"شوف إقامتي فالخريطة", hideStayMap:"سد الخريطة", bookingFilterLabels:{all:"الكل",pending:"في الانتظار",accepted:"مقبولة",rejected:"مرفوضة",cancelled:"ملغاة",completed:"مكتملة",expired:"منتهية الصلاحية"} },
+  de:{ heroTitleFirst:"Gestalten Sie Ihren", heroTitleSecond:"Aufenthalt.", heroImageAlt:"Modernes Haus inmitten von Grün", bookingReferenceLabel:"Buchungsreferenz", bookingRequestedAtLabel:"Anfrage gesendet", showStayMap:"Meine Aufenthalte auf der Karte", hideStayMap:"Karte schließen", bookingFilterLabels:{all:"Alle",pending:"Ausstehend",accepted:"Angenommen",rejected:"Abgelehnt",cancelled:"Storniert",completed:"Abgeschlossen",expired:"Abgelaufen"} },
+  es:{ heroTitleFirst:"Controla tu", heroTitleSecond:"estancia.", heroImageAlt:"Casa moderna rodeada de vegetación", bookingReferenceLabel:"Referencia de reserva", bookingRequestedAtLabel:"Solicitud enviada", showStayMap:"Ver mis estancias en el mapa", hideStayMap:"Cerrar mapa", bookingFilterLabels:{all:"Todas",pending:"Pendientes",accepted:"Aceptadas",rejected:"Rechazadas",cancelled:"Canceladas",completed:"Completadas",expired:"Caducadas"} },
+  it:{ heroTitleFirst:"Gestisci il tuo", heroTitleSecond:"soggiorno.", heroImageAlt:"Casa moderna immersa nel verde", bookingReferenceLabel:"Riferimento prenotazione", bookingRequestedAtLabel:"Richiesta inviata", showStayMap:"Vedi i miei soggiorni sulla mappa", hideStayMap:"Chiudi mappa", bookingFilterLabels:{all:"Tutte",pending:"In attesa",accepted:"Accettate",rejected:"Rifiutate",cancelled:"Annullate",completed:"Completate",expired:"Scadute"} }
 };
 Object.entries(appVisualTranslations).forEach(([language, values]) => Object.assign(translations[language], values));
 
@@ -5622,6 +5622,7 @@ function App() {
   const [advancedFilters, setAdvancedFilters] = useState(defaultSearchFilters);
   const [advancedFiltersOpen, setAdvancedFiltersOpen] = useState(false);
   const [searchMapOpen, setSearchMapOpen] = useState(false);
+  const [tenantStayMapOpen, setTenantStayMapOpen] = useState(false);
   const [mapSearchBounds, setMapSearchBounds] = useState(null);
   const [showFavorites, setShowFavorites] = useState(false);
   const [propertyRouteId, setPropertyRouteId] = useState(getPropertyIdFromPath);
@@ -9525,6 +9526,13 @@ function App() {
   const upcomingStayEntries = dashboardBookingEntries.filter(({ booking }) =>
     booking.status === "accepted" && booking.check_in > today
   );
+  const tenantStayMapProperties = tenantBookings
+    .filter((booking) => booking.status === "accepted" && booking.check_out > today)
+    .map((booking) => {
+      const property = liveProperties.find((item) => String(item.id) === String(booking.property_id));
+      return property ? { ...property, tenant_booking_id: booking.id } : null;
+    })
+    .filter((property) => property && Number.isFinite(Number(property.latitude)) && Number.isFinite(Number(property.longitude)));
   const pendingRequestEntries = (canManageListings ? ownerBookings : tenantBookings)
     .filter((booking) => booking.status === "pending")
     .map((booking) => ({ booking, ownerView: canManageListings }));
@@ -11934,9 +11942,34 @@ function App() {
                     className="dashboard-role-section dashboard-stays-section"
                     id="stays"
                   >
-                    <div className="dashboard-heading">
-                      <h3>{t.upcomingAndActive}</h3>
+                    <div className="dashboard-heading dashboard-stays-heading">
+                      <div><h3>{t.upcomingAndActive}</h3><p className="dashboard-stays-map-hint">{lang === "ar" ? "تبع مواقع الإقامات المقبولة ديالك" : lang === "en" ? "See the locations of your accepted stays." : "Retrouvez sur la carte les logements de vos séjours acceptés."}</p></div>
+                      <button className="secondary dashboard-stay-map-toggle" type="button" onClick={() => setTenantStayMapOpen((open) => !open)} aria-expanded={tenantStayMapOpen}>
+                        <span aria-hidden="true">⌖</span> {tenantStayMapOpen ? (appVisualTranslations[lang]?.hideStayMap || "Close map") : (appVisualTranslations[lang]?.showStayMap || "View my stays on map")}
+                      </button>
                     </div>
+                    {tenantStayMapOpen && (
+                      <div className="dashboard-tenant-stay-map" role="region" aria-label={t.upcomingAndActive}>
+                        {tenantStayMapProperties.length > 0 ? (
+                          <SearchResultsMap
+                            properties={tenantStayMapProperties}
+                            onSelect={navigateToProperty}
+                            onBoundsChange={() => {}}
+                            formatPrice={formatPrice}
+                            favorites={favorites}
+                            onToggleFavorite={(propertyId) => toggleFavorite(propertyId)}
+                            reviewSummaries={propertyReviewSummaries}
+                            occupancyPeriods={[...occupancyPeriods, ...acceptedBookingDates]}
+                            availabilityLoading={availabilityLoadingForCurrentProperties}
+                            availabilityError={occupancyError}
+                            lang={lang}
+                            onClose={() => setTenantStayMapOpen(false)}
+                          />
+                        ) : (
+                          <p className="dashboard-empty">{lang === "ar" ? "ما كايناش إقامات مقبولة بموقع متاح فالخريطة دابا." : lang === "en" ? "No accepted stays with a mapped location are available yet." : "Aucun séjour accepté avec un emplacement cartographié pour le moment."}</p>
+                        )}
+                      </div>
+                    )}
                     {renderBookingStatusGroup(t.activeStays, activeStayEntries)}
                     {renderBookingStatusGroup(t.upcomingStays, upcomingStayEntries)}
                     {activeStayEntries.length + upcomingStayEntries.length === 0
