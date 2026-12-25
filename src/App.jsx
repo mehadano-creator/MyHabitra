@@ -24,6 +24,12 @@ const categories = [
   { id: "Other", label: "Autres", icon: "✧" },
 ];
 
+const languageCopy = {
+  fr: { explore:"Explorer", how:"Comment ça marche", hotels:"Hôtels", trips:"Trips", host:"Devenir hôte", login:"Connexion", signup:"Créer un compte", eyebrow:"VOTRE PROCHAIN SÉJOUR COMMENCE ICI", intro:"Des locations choisies avec soin, pour vivre chaque séjour à votre façon.", destination:"Destination", destinationPlaceholder:"Ville, quartier ou logement", stayType:"Type de séjour", allTypes:"Tous les logements", search:"Rechercher", trust:"Des locations pour vos envies, partout.", exploreTitle:"Un séjour à votre image", exploreText:"Des espaces pour chaque moment de vie.", seeAll:"Voir toutes les locations", listings:"Des lieux à découvrir", emptyTitle:"Aucune annonce pour cette recherche", emptyText:"Essayez une autre destination ou une autre catégorie.", reset:"Réinitialiser la recherche", hostTitle:"Votre logement mérite d’être découvert.", hostText:"Présentez votre bien et échangez avec des voyageurs en toute simplicité.", hostButton:"Découvrir l’espace hôte", footer:"Contrôlez votre séjour." },
+  en: { explore:"Explore", how:"How it works", hotels:"Hotels", trips:"Trips", host:"Become a host", login:"Log in", signup:"Create account", eyebrow:"YOUR NEXT STAY STARTS HERE", intro:"Thoughtfully selected rentals for stays that match your way of life.", destination:"Destination", destinationPlaceholder:"City, neighbourhood or property", stayType:"Stay type", allTypes:"All rentals", search:"Search", trust:"Rentals for every plan, everywhere.", exploreTitle:"A stay that feels like you", exploreText:"Spaces for every moment in life.", seeAll:"See all rentals", listings:"Places to discover", emptyTitle:"No rentals match this search", emptyText:"Try another destination or category.", reset:"Reset search", hostTitle:"Your property deserves to be discovered.", hostText:"Showcase your property and connect with guests with ease.", hostButton:"Explore the host space", footer:"Make your stay yours." },
+  ar: { explore:"استكشف", how:"كيف تعمل المنصة", hotels:"فنادق", trips:"رحلات", host:"كن مضيفاً", login:"تسجيل الدخول", signup:"إنشاء حساب", eyebrow:"إقامتك القادمة تبدأ من هنا", intro:"إقامات مختارة بعناية لتعيش كل تجربة بالطريقة التي تحب.", destination:"الوجهة", destinationPlaceholder:"المدينة أو الحي أو السكن", stayType:"نوع الإقامة", allTypes:"جميع الإيجارات", search:"بحث", trust:"إيجارات تناسب خططك أينما كنت.", exploreTitle:"إقامة على ذوقك", exploreText:"مساحات تناسب كل لحظة في حياتك.", seeAll:"عرض جميع الإيجارات", listings:"أماكن لاكتشافها", emptyTitle:"لا توجد إعلانات مطابقة", emptyText:"جرّب وجهة أو فئة أخرى.", reset:"إعادة ضبط البحث", hostTitle:"مسكنك يستحق أن يكتشفه الجميع.", hostText:"اعرض عقارك وتواصل بسهولة مع الضيوف.", hostButton:"اكتشف فضاء المضيف", footer:"تحكّم في إقامتك." }
+};
+
 function money(value, currency = "MAD") {
   return new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 0 }).format(Number(value || 0)) + " " + currency;
 }
@@ -57,7 +63,7 @@ export default function App() {
   const [accountOpen, setAccountOpen] = useState(false);
   const [user, setUser] = useState(null);
   const [selectedProperty, setSelectedProperty] = useState(null);
-  const [favoriteIds, setFavoriteIds] = useState([]);
+  const [favoriteIds, setFavoriteIds] = useState([]);\n  const [language, setLanguage] = useState("fr");\n  const t = languageCopy[language];
 
   useEffect(() => {
     if (!supabase) return;
@@ -122,21 +128,21 @@ export default function App() {
   return <div className="app-shell">
     <header className="site-header">
       <a className="brand" href="/" aria-label="LocaHome accueil"><img src="/locahome-mark.svg" alt="" /><span>Loca<span className="brand-accent">Home</span></span></a>
-      <nav className="desktop-nav"><a className="active" href="#explore">Explorer</a><a href="#how">Comment ça marche</a><a href="#hotels">Hôtels</a><a href="#trips">Trips</a><a href="#host">Devenir hôte</a></nav>
-      <div className="header-actions"><button className="language-button">FR <span>⌄</span></button>{user ? <button className="signup-button" onClick={() => setAccountOpen(true)}>Mon espace</button> : <><button className="login-button" onClick={() => setAuthOpen(true)}>Connexion</button><button className="signup-button" onClick={() => setAuthOpen(true)}>Créer un compte</button></>}</div>
+      <nav className="desktop-nav"><a className="active" href="#explore">{t.explore}</a><a href="#how">{t.how}</a><a href="#hotels">{t.hotels}</a><a href="#trips">{t.trips}</a><a href="#host">{t.host}</a></nav>
+      <div className="header-actions"><select className="language-button" aria-label="Language" value={language} onChange={e=>setLanguage(e.target.value)}><option value="fr">FR</option><option value="en">EN</option><option value="ar">AR</option></select>{user ? <button className="signup-button" onClick={() => setAccountOpen(true)}>Mon espace</button> : <><button className="login-button" onClick={() => setAuthOpen(true)}>{t.login}</button><button className="signup-button" onClick={() => setAuthOpen(true)}>{t.signup}</button></>}</div>
     </header>
 
     <main>
       <section className="hero">
         <div className="hero-copy">
-          <span className="eyebrow"><i /> VOTRE PROCHAIN SÉJOUR COMMENCE ICI</span>
+          <span className="eyebrow"><i /> {t.eyebrow}</span>
           <h1>Trouvez un lieu<br />qui vous <em>ressemble.</em></h1>
-          <p>Des locations choisies avec soin, pour vivre chaque séjour à votre façon.</p>
+          <p>{t.intro}</p>
           <div className="search-panel">
-            <label className="search-field"><span className="search-icon">⌕</span><span><small>Destination</small><input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Ville, quartier ou logement" /></span></label>
+            <label className="search-field"><span className="search-icon">⌕</span><span><small>{t.destination}</small><input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t.destinationPlaceholder} /></span></label>
             <span className="search-divider" />
-            <label className="search-field compact"><span className="search-icon">⌑</span><span><small>Type de séjour</small><select value={category} onChange={(e) => setCategory(e.target.value)}><option value="all">Tous les logements</option>{categories.slice(1).map(c => <option key={c.id} value={c.id}>{c.label}</option>)}</select></span></label>
-            <button className="search-submit" onClick={() => document.getElementById("explore")?.scrollIntoView({ behavior: "smooth" })}><span>⌕</span> Rechercher</button>
+            <label className="search-field compact"><span className="search-icon">⌑</span><span><small>{t.stayType}</small><select value={category} onChange={(e) => setCategory(e.target.value)}><option value="all">{t.allTypes}</option>{categories.slice(1).map(c => <option key={c.id} value={c.id}>{c.label}</option>)}</select></span></label>
+            <button className="search-submit" onClick={() => document.getElementById("explore")?.scrollIntoView({ behavior: "smooth" })}><span>⌕</span> {t.search}</button>
           </div>
           <div className="hero-trust"><span>✦</span> Des locations pour vos envies, partout.</div>
         </div>
@@ -149,11 +155,11 @@ export default function App() {
       </section>
 
       <section className="explore-section" id="explore">
-        <div className="section-top"><div><span className="eyebrow">EXPLOREZ SELON VOS ENVIES</span><h2>Un séjour à votre image</h2><p>Des espaces pour chaque moment de vie.</p></div><a className="see-all" href="#explore">Voir toutes les locations <span>↗</span></a></div>
+        <div className="section-top"><div><span className="eyebrow">EXPLOREZ SELON VOS ENVIES</span><h2>{t.exploreTitle}</h2><p>{t.exploreText}</p></div><button className="see-all" onClick={()=>{setQuery("");setCategory("all");}}>{t.seeAll} <span>↗</span></button></div>
         <div className="category-row">{categories.map(c => <button key={c.id} className={category === c.id ? "category-chip selected" : "category-chip"} onClick={() => setCategory(c.id)}><span>{c.icon}</span>{c.label}</button>)}</div>
-        <div className="listing-heading"><h3>Des lieux à découvrir</h3><span>{loading ? "Chargement…" : visibleProperties.length + " annonces"}</span></div>
+        <div className="listing-heading"><h3>{t.listings}</h3><span>{loading ? "Chargement…" : visibleProperties.length + " annonces"}</span></div>
         {error && <div className="notice">{error}</div>}
-        {!loading && !error && visibleProperties.length === 0 && <div className="empty-state"><span>⌂</span><h3>Aucune annonce pour cette recherche</h3><p>Essayez une autre destination ou une autre catégorie.</p><button onClick={() => { setQuery(""); setCategory("all"); }}>Réinitialiser la recherche</button></div>}
+        {!loading && !error && visibleProperties.length === 0 && <div className="empty-state"><span>⌂</span><h3>{t.emptyTitle}</h3><p>{t.emptyText}</p><button onClick={() => { setQuery(""); setCategory("all"); }}>{t.reset}</button></div>}
         {loading && <div className="loading-grid">{[1,2,3,4].map(n => <div className="skeleton" key={n} />)}</div>}
         <div className="property-grid">{visibleProperties.map(item => <PropertyCard key={item.id} property={item} onOpen={() => setSelectedProperty(item)} isFavorite={favoriteIds.includes(String(item.id))} onToggleFavorite={() => toggleFavorite(item)} />)}</div>
       </section>
@@ -165,7 +171,7 @@ export default function App() {
       <section className="host-banner" id="host"><div><span className="eyebrow">VOUS AVEZ UN ESPACE À LOUER ?</span><h2>Votre logement mérite<br />d'être découvert.</h2><p>Présentez votre bien et échangez avec des voyageurs en toute simplicité.</p><button>Découvrir l'espace hôte <span>↗</span></button></div><div className="host-art">L<span>H</span><i>+</i></div></section>
     </main>
 
-    <footer id="how"><a className="brand footer-brand" href="/"><img src="/locahome-mark.svg" alt="" /><span>Loca<span className="brand-accent">Home</span></span></a><p>Contrôlez votre séjour.</p><div><a href="mailto:locahome.app@gmail.com">Contact</a><a href="https://wa.me/212723223495">WhatsApp</a><span>© {new Date().getFullYear()} LocaHome</span></div></footer>
+    <footer id="how"><a className="brand footer-brand" href="/"><img src="/locahome-mark.svg" alt="" /><span>Loca<span className="brand-accent">Home</span></span></a><p>{t.footer}</p><div><a href="mailto:locahome.app@gmail.com">Contact</a><a href="https://wa.me/212723223495">WhatsApp</a><span>© {new Date().getFullYear()} LocaHome</span></div></footer>
     {selectedProperty && <PropertyDetailModal property={selectedProperty} user={user} onClose={() => setSelectedProperty(null)} onLogin={() => { setSelectedProperty(null); setAuthOpen(true); }} />}
     {authOpen && <AuthModal onClose={() => setAuthOpen(false)} onAuthenticated={() => { setAuthOpen(false); setAccountOpen(true); }} />}
     {accountOpen && user && <AccountDashboard user={user} onClose={() => setAccountOpen(false)} onSignOut={async () => { await supabase.auth.signOut(); setAccountOpen(false); }} />}
