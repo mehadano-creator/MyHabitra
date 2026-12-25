@@ -39,7 +39,7 @@ const COPY = {
     error: "تعذر تحميل الخريطة. تحقق من الاتصال بالإنترنت.", stay: "سكن",
     details: "عرض السكن", title: "خطط لإقامتك القادمة", subtitle: "اكتشف أماكن الإقامة المتاحة حولك",
     close: "إغلاق الخريطة", count: "إعلان بموقع محدد", explore: "استكشف الإعلانات",
-    location: "المغرب وشبه الجزيرة الإيبيرية", locate: "موقعي", legend: "أنواع الإقامات", cities: "المدن المتاحة", citySelected: "إقامات متاحة في", availableListings: "إعلانات متاحة", backToMap: "العودة إلى الخريطة", allTypes: "الكل", noCityResults: "لا توجد إعلانات في هذه المدينة", bedrooms: "غرف", guests: "الأشخاص", rating: "التقييم", period: "مدة الكراء", filters: "تصفية", apply: "تطبيق", clear: "مسح", minPrice: "أقل ثمن", maxPrice: "أقصى ثمن", minBeds: "عدد الغرف", checkIn: "تاريخ الدخول", checkOut: "تاريخ الخروج", searchArea: "ابحث في هذه المنطقة", saved: "المفضلة", compare: "قارن", compareSelected: "مقارنة العقارات", remove: "إزالة", distance: "المسافة", listings: "إقامات", close: "إغلاق", noCompare: "اختر عقارين على الأقل", approximate: "الموقع المعروض تقريبي لحماية خصوصية المضيف"
+    location: "المغرب وشبه الجزيرة الإيبيرية", locate: "موقعي", legend: "أنواع الإقامات", cities: "المدن المتاحة", citySelected: "إقامات متاحة في", availableListings: "إعلانات متاحة", backToMap: "العودة إلى الخريطة", allTypes: "الكل", noCityResults: "لا توجد إعلانات في هذه المدينة", bedrooms: "غرف", guests: "الأشخاص", rating: "التقييم", period: "مدة الكراء", showMore: "عرض المزيد", noFilteredResults: "ما لقيناش إقامات بهاد المواصفات. جرّب تبدّل الفلاتر.", filters: "تصفية", apply: "تطبيق", clear: "مسح", minPrice: "أقل ثمن", maxPrice: "أقصى ثمن", minBeds: "عدد الغرف", checkIn: "تاريخ الدخول", checkOut: "تاريخ الخروج", searchArea: "ابحث في هذه المنطقة", saved: "المفضلة", compare: "قارن", compareSelected: "مقارنة العقارات", remove: "إزالة", distance: "المسافة", listings: "إقامات", close: "إغلاق", noCompare: "اختر عقارين على الأقل", approximate: "الموقع المعروض تقريبي لحماية خصوصية المضيف"
   },
   fr: {
     loading: "Chargement de la carte...", empty: "Aucune annonce avec coordonnées réelles à afficher.",
@@ -47,7 +47,7 @@ const COPY = {
     details: "Voir le logement", title: "Planifiez votre prochain séjour",
     subtitle: "Explorez les locations disponibles sur la carte", close: "Fermer la carte",
     count: "annonce(s) géolocalisée(s)", explore: "Explorer les logements",
-    location: "Maroc et péninsule Ibérique", locate: "Ma position", legend: "Types de logements", cities: "Villes disponibles", citySelected: "Locations disponibles à", availableListings: "logement(s) disponible(s)", backToMap: "Retour à la carte", allTypes: "Tout", noCityResults: "Aucun logement dans cette ville", bedrooms: "chambres", guests: "voyageurs", rating: "Note", period: "Durée", filters: "Filtres", apply: "Appliquer", clear: "Effacer", minPrice: "Prix min.", maxPrice: "Prix max.", minBeds: "Chambres min.", checkIn: "Arrivée", checkOut: "Départ", searchArea: "Rechercher dans cette zone", saved: "Favoris", compare: "Comparer", compareSelected: "Comparer les logements", remove: "Retirer", distance: "Distance", listings: "logements", close: "Fermer", noCompare: "Sélectionnez au moins deux logements", approximate: "Emplacement affiché approximatif pour protéger l’hôte"
+    location: "Maroc et péninsule Ibérique", locate: "Ma position", legend: "Types de logements", cities: "Villes disponibles", citySelected: "Locations disponibles à", availableListings: "logement(s) disponible(s)", backToMap: "Retour à la carte", allTypes: "Tout", noCityResults: "Aucun logement dans cette ville", bedrooms: "chambres", guests: "voyageurs", rating: "Note", period: "Durée", showMore: "Afficher plus", noFilteredResults: "Aucun logement ne correspond. Modifiez les filtres.", filters: "Filtres", apply: "Appliquer", clear: "Effacer", minPrice: "Prix min.", maxPrice: "Prix max.", minBeds: "Chambres min.", checkIn: "Arrivée", checkOut: "Départ", searchArea: "Rechercher dans cette zone", saved: "Favoris", compare: "Comparer", compareSelected: "Comparer les logements", remove: "Retirer", distance: "Distance", listings: "logements", close: "Fermer", noCompare: "Sélectionnez au moins deux logements", approximate: "Emplacement affiché approximatif pour protéger l’hôte"
   },
   en: {
     loading: "Loading map...", empty: "No listings with real coordinates are available.",
@@ -55,7 +55,7 @@ const COPY = {
     details: "View listing", title: "Plan your next stay",
     subtitle: "Explore available rentals on the map", close: "Close map",
     count: "mapped listing(s)", explore: "Explore rentals",
-    location: "Morocco and the Iberian Peninsula", locate: "My location", legend: "Rental types", cities: "Available cities", citySelected: "Available rentals in", availableListings: "available listing(s)", backToMap: "Back to map", allTypes: "All", noCityResults: "No rentals in this city", bedrooms: "beds", guests: "guests", rating: "Rating", period: "Rental period", filters: "Filters", apply: "Apply", clear: "Clear", minPrice: "Min price", maxPrice: "Max price", minBeds: "Min bedrooms", checkIn: "Check-in", checkOut: "Check-out", searchArea: "Search this area", saved: "Saved", compare: "Compare", compareSelected: "Compare rentals", remove: "Remove", distance: "Distance", listings: "rentals", close: "Close", noCompare: "Choose at least two rentals", approximate: "Displayed location is approximate to protect the host"
+    location: "Morocco and the Iberian Peninsula", locate: "My location", legend: "Rental types", cities: "Available cities", citySelected: "Available rentals in", availableListings: "available listing(s)", backToMap: "Back to map", allTypes: "All", noCityResults: "No rentals in this city", bedrooms: "beds", guests: "guests", rating: "Rating", period: "Rental period", showMore: "Show more", noFilteredResults: "No rentals match these filters. Try changing them.", filters: "Filters", apply: "Apply", clear: "Clear", minPrice: "Min price", maxPrice: "Max price", minBeds: "Min bedrooms", checkIn: "Check-in", checkOut: "Check-out", searchArea: "Search this area", saved: "Saved", compare: "Compare", compareSelected: "Compare rentals", remove: "Remove", distance: "Distance", listings: "rentals", close: "Close", noCompare: "Choose at least two rentals", approximate: "Displayed location is approximate to protect the host"
   }
 };
 
@@ -184,6 +184,7 @@ export default function SearchResultsMap({
   const [comparisonIds, setComparisonIds] = useState([]);
   const [showComparison, setShowComparison] = useState(false);
   const [sheetMode, setSheetMode] = useState("peek");
+  const [resultsLimit, setResultsLimit] = useState(12);
   const copy = COPY[lang] || COPY.fr;
 
   function locateMe() {
@@ -677,7 +678,7 @@ export default function SearchResultsMap({
             </>
           )}
           <div className="locahome-map-results-grid">
-            {visibleMapped.slice(0, 30).map((property) => {
+            {visibleMapped.slice(0, resultsLimit).map((property) => {
               const photo = [property.image, ...(Array.isArray(property.images) ? property.images : [])].find((candidate) => typeof candidate === "string" && /^https?:\/\//i.test(candidate));
               const selected = comparisonIds.includes(String(property.id));
               return (
@@ -694,6 +695,8 @@ export default function SearchResultsMap({
               );
             })}
           </div>
+          {visibleMapped.length === 0 && <p className="locahome-map-no-city-results">{copy.noFilteredResults}</p>}
+          {visibleMapped.length > resultsLimit && <button type="button" className="locahome-map-sheet-action locahome-map-show-more" onClick={() => setResultsLimit((value) => value + 12)}>{copy.showMore}</button>}
         </div>
       </div>
       <div className="locahome-map-attribution">© OpenStreetMap contributors</div>
