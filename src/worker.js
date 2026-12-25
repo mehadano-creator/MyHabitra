@@ -13,6 +13,8 @@ export default {
     const headers = new Headers(upstream.headers);
 
     headers.set("X-Content-Type-Options", "nosniff");
+    headers.set("X-Permitted-Cross-Domain-Policies", "none");
+    headers.set("X-Download-Options", "noopen");
     headers.set("X-Frame-Options", "DENY");
     headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
     headers.set("Permissions-Policy", "camera=(self), microphone=(), geolocation=(self)");
