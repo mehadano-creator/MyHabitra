@@ -695,7 +695,7 @@ export default function SearchResultsMap({
               );
             })}
           </div>
-          {visibleMapped.length === 0 && <p className="locahome-map-no-city-results">{copy.noFilteredResults}</p>}
+          {mapped.length > 0 && visibleMapped.length === 0 && <p className="locahome-map-no-city-results">{copy.noFilteredResults}</p>}
           {visibleMapped.length > resultsLimit && <button type="button" className="locahome-map-sheet-action locahome-map-show-more" onClick={() => setResultsLimit((value) => value + 12)}>{copy.showMore}</button>}
         </div>
       </div>
