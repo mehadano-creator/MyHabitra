@@ -8,7 +8,7 @@ export default function AccountDashboard({ user, onClose, onSignOut }) {
   const [profileSaving,setProfileSaving]=useState(false),[avatarSaving,setAvatarSaving]=useState(false);\n  const [showNew,setShowNew]=useState(false),[newTitle,setNewTitle]=useState(""),[newCity,setNewCity]=useState(""),[newPrice,setNewPrice]=useState(""),[newPeriod,setNewPeriod]=useState("monthly"),[saving,setSaving]=useState(false),[actionBusy,setActionBusy]=useState("");
   useEffect(()=>{let live=true;(async()=>{
     const [p,l,b,o]=await Promise.all([
-      supabase.from("profiles").select("full_name,phone,country,city,avatar_url,roles").eq("id",user.id).maybeSingle(),
+      supabase.from("profiles").select("full_name,phone,country,city,avatar_url,roles,about_me,occupation,languages,cover_url").eq("id",user.id).maybeSingle(),
       supabase.from("properties").select("id,title,city,price,currency,moderation_status,created_at").eq("owner_id",user.id).is("owner_archived_at",null).order("created_at",{ascending:false}).limit(30),
       supabase.from("rental_bookings").select("id,property_id,tenant_id,check_in,check_out,status,total_price,currency,created_at").eq("tenant_id",user.id).order("created_at",{ascending:false}).limit(30),
       supabase.rpc("get_owner_rental_bookings")
