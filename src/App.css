@@ -18914,3 +18914,8 @@ html { scroll-behavior: smooth; }
   [dir="rtl"] .locahome-map-filter-trigger { left: 10px; }
   [dir="rtl"] .locahome-map-filter-panel { left: 10px; }
 }
+
+.locahome-map-result-rating { color: #b87919 !important; font-size: 10px !important; font-weight: 850; }
+.locahome-map-sheet-handle { touch-action: pan-y; }
+.locahome-map-sheet.is-full { border-radius: 22px 22px 0 0; }
+.locahome-map-filter-panel { max-height: min(68vh, 560px); overflow-y: auto; overscroll-behavior: contain; }
