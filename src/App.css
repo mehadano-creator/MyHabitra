@@ -505,3 +505,13 @@ footer{background:#fff}
 .compare-table thead th button{border:0;background:transparent;color:#9b4750;text-decoration:underline;font-size:10px;cursor:pointer;padding:0}
 .compare-close-button{margin-top:18px}
 @media(max-width:600px){.compare-floating-bar{bottom:10px;gap:8px;padding:9px 10px;font-size:10px}.compare-floating-bar>button:not(.compare-clear-button){padding:9px 10px;font-size:10px}.compare-modal{padding:15px;border-radius:16px}.compare-modal-heading h2{font-size:17px}}
+
+
+/* LocaHome price negotiation */
+.rental-offer-box{margin:12px 0;padding:12px;border:1px solid #cfe9de;border-radius:13px;background:linear-gradient(135deg,#f5fbf8,#fff)}
+.rental-offer-toggle{display:flex;align-items:center;gap:7px;border:0;background:transparent;color:#16745e;font-size:12px;font-weight:850;cursor:pointer;padding:2px}
+.rental-offer-toggle.active{color:#101d2c}
+.rental-offer-fields{display:grid;gap:8px;margin-top:12px}
+.rental-offer-fields label{display:grid;gap:6px;color:#344b57;font-size:11px;font-weight:750}
+.rental-offer-fields input{width:100%;min-height:42px;border:1px solid #dce7e2;border-radius:9px;padding:9px 11px;background:#fff;color:#101d2c;font:inherit}
+.rental-offer-fields small{color:#657780;font-size:10px;line-height:1.5}
