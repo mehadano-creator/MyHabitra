@@ -7314,6 +7314,7 @@ function App() {
                           id="profile-phone"
                           type="tel"
                           autoComplete="tel"
+                          inputMode="tel"
                           maxLength="40"
                           value={profileDraft.phone}
                           onChange={(e) => setProfileDraft({
@@ -7553,7 +7554,7 @@ function App() {
     if (normalizedPhone) {
       const phoneDigits = normalizedPhone.replace(/[\s().-]/g, "");
       if (!/^\+?[0-9]{7,15}$/.test(phoneDigits)) {
-        setProfileMessage(t.profileSaveError + (isArabic ? "رقم الهاتف غير صالح. استعمل رمز الدولة." : lang === "fr" ? "Numéro invalide. Utilisez l’indicatif du pays." : "Invalid phone number. Include the country calling code."));
+        setProfileMessage(t.profileSaveError + (isArabic ? "رقم الهاتف غير صالح. أدخل من 7 إلى 15 رقماً مع رمز الدولة عند الحاجة." : lang === "fr" ? "Numéro invalide. Saisissez 7 à 15 chiffres, avec l’indicatif si nécessaire." : "Invalid phone number. Enter 7–15 digits, with the country code when needed."));
         return;
       }
     }
