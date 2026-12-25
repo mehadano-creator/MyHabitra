@@ -7641,6 +7641,7 @@ function App() {
 
     let uploadedAvatarPath = null;
     let avatarUploadPending = false;
+    let profileCommitted = false;
 
     try {
       let savedAvatarUrl = avatarUrl || null;
@@ -7676,6 +7677,9 @@ function App() {
         .single();
 
       if (error) throw error;
+      // Once the public profile points to the uploaded image, never delete that
+      // object in the catch handler if a later private-details save fails.
+      profileCommitted = true;
 
       const birthYear = privateProfileDraft.birth_year === "" ? null : Number(privateProfileDraft.birth_year);
       const calculatedAge = birthYear === null ? null : new Date().getFullYear() - birthYear;
@@ -7775,7 +7779,7 @@ function App() {
       let message = avatarUploadPending
         ? t.photoUploadError + error.message
         : t.profileSaveError + error.message;
-      if (uploadedAvatarPath) {
+      if (uploadedAvatarPath && !profileCommitted) {
         try {
           const { error: cleanupError } = await supabase.storage
             .from(MEDIA_BUCKET)
