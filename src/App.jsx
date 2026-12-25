@@ -12848,7 +12848,7 @@ function App() {
           <a href="#support">{t.supportNav} <span aria-hidden="true">→</span></a>
           <a href="https://wa.me/212723223495" target="_blank" rel="noopener noreferrer" dir="ltr" aria-label="Contacter LocaHome sur WhatsApp">WhatsApp · +212 723 223 495</a>
           <a href="tel:+212663861353" dir="ltr">0663861353</a>
-          <a href="mailto:mehadano@gmail.com" dir="ltr">mehadano@gmail.com</a>
+          <a href="mailto:locahome.app@gmail.com" dir="ltr">locahome.app@gmail.com</a>
         </div>
         <div className="footer-column footer-legal">
           <h2>{t.legalTitle}</h2>
