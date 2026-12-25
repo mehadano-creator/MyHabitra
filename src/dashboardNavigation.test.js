@@ -115,3 +115,10 @@ test("rental listings use the correct market currency for Morocco and France", (
   assert.match(dashboard, /newCountry/);
   assert.match(dashboard, /newCountry\s*===\s*"France"\s*\?\s*"EUR"\s*:\s*"MAD"/);
 });
+
+test("homepage Morocco map uses satellite imagery without a drawn border overlay", () => {
+  assert.match(propertyMap, /ArcGIS\/rest\/services\/World_Imagery\/MapServer\/tile/);
+  assert.doesNotMatch(propertyMap, /MOROCCO_UNIFIED_OUTLINE/);
+  assert.doesNotMatch(propertyMap, /tile\.openstreetmap\.org/);
+  assert.match(propertyMap, /© Esri, Maxar, Earthstar Geographics/);
+});
