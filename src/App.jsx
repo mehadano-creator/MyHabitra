@@ -5,6 +5,7 @@ import AccountDashboard from "./components/AccountDashboard.jsx";
 import PropertyDetailModal from "./components/PropertyDetailModal.jsx";
 import TripsMarketplace from "./components/TripsMarketplace.jsx";
 import HotelMarketplace from "./components/HotelMarketplace.jsx";
+import PropertyMap from "./components/PropertyMap.jsx";
 import "./App.css";
 
 const categories = [
@@ -23,7 +24,7 @@ function money(value, currency = "MAD") {
 function PropertyCard({ property, onOpen, isFavorite, onToggleFavorite }) {
   const image = property.image || property.images?.[0];
   return <article className="property-card">
-    <div className="property-photo" onClick={onOpen} role="button" tabIndex={0} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") onOpen(); }}>
+    <div className="property-photo" onClick={onOpen} role="button" tabIndex={0} onKeyDown={(event) => { if (event.target === event.currentTarget && (event.key === "Enter" || event.key === " ")) onOpen(); }}>
       <button className={isFavorite?"favorite-button active":"favorite-button"} aria-label={isFavorite?"Retirer des favoris":"Ajouter aux favoris"} onClick={(event)=>{event.stopPropagation();onToggleFavorite();}}>{isFavorite?"♥":"♡"}</button>
       {image ? <img src={image} alt={property.title || "Logement à louer"} loading="lazy" /> : <div className="photo-placeholder">LocaHome</div>}
 
@@ -150,6 +151,7 @@ export default function App() {
         <div className="property-grid">{visibleProperties.map(item => <PropertyCard key={item.id} property={item} onOpen={() => setSelectedProperty(item)} isFavorite={favoriteIds.includes(String(item.id))} onToggleFavorite={() => toggleFavorite(item)} />)}</div>
       </section>
 
+      <PropertyMap properties={visibleProperties} onSelect={setSelectedProperty} />
       <HotelMarketplace user={user} onLogin={() => setAuthOpen(true)} />
       <TripsMarketplace user={user} onLogin={() => setAuthOpen(true)} />
 
