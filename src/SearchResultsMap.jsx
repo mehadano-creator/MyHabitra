@@ -316,15 +316,6 @@ export default function SearchResultsMap({
     const summary = reviewSummaries[String(property.id)];
     return summary && Number(summary.review_count) > 0 ? summary : null;
   };
-  const comparisonProperties = visibleMapped.filter((property) => comparisonIds.includes(String(property.id)));
-  const isFavorite = (property) => favorites.map(String).includes(String(property.id));
-  const priceLabel = (property) => formatPrice
-    ? formatPrice(property.price, property.currency)
-    : property.price || "";
-  const distanceLabel = (property) => userLocation
-    ? formatDistance(haversineKm(userLocation, [Number(property.latitude), Number(property.longitude)]), lang)
-    : "";
-
   function applyAreaSearch() {
     if (!pendingBounds) return;
     setAppliedBounds(pendingBounds);
