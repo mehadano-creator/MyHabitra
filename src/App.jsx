@@ -5622,7 +5622,7 @@ function App() {
   const [filter, setFilter] = useState("All");
   const [advancedFilters, setAdvancedFilters] = useState(defaultSearchFilters);
   const [advancedFiltersOpen, setAdvancedFiltersOpen] = useState(false);
-  const [searchMapOpen, setSearchMapOpen] = useState(false);
+  const [searchMapOpen, setSearchMapOpen] = useState(true);
   const [tenantStayMapOpen, setTenantStayMapOpen] = useState(false);
   const [mapSearchBounds, setMapSearchBounds] = useState(null);
   const [showFavorites, setShowFavorites] = useState(false);
