@@ -16,7 +16,16 @@ export function getCurrencyForCountry(country) {
 }
 
 export function getLocaleForLanguage(language) {
-  return ({fr:"fr-FR",en:"en-US",ar:"ar-MA"})[language]||"fr-FR";
+  return ({fr:"fr-FR",en:"en-US",ar:"ar-MA",de:"de-DE",es:"es-ES",it:"it-IT"})[language]||"fr-FR";
+}
+
+export function compareRentalPrices(a,b,direction="asc") {
+  const groupA=[a.currency||"MAD",a.rental_period||"monthly"].join("|");
+  const groupB=[b.currency||"MAD",b.rental_period||"monthly"].join("|");
+  const groupOrder=groupA.localeCompare(groupB);
+  if(groupOrder!==0)return groupOrder;
+  const priceOrder=Number(a.price||0)-Number(b.price||0);
+  return direction==="desc"?-priceOrder:priceOrder;
 }
 
 export function formatCurrency(amount,currency="MAD",language="fr") {
