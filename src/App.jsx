@@ -7802,7 +7802,7 @@ function App() {
                 </details>
                 <details className="profile-accordion">
                   <summary className="profile-accordion-summary"><span className="profile-category-icon" aria-hidden="true">↗</span><span><strong>{isArabic ? "أرباح المضيف" : lang === "fr" ? "Versements du propriétaire" : "Host payouts"}</strong><small>{isArabic ? "الحساب البنكي واستلام الأرباح" : lang === "fr" ? "Compte bancaire et versements" : "Bank account and payouts"}</small></span><span className="profile-accordion-chevron" aria-hidden="true">⌄</span></summary>
-                {profile?.roles?.includes("owner") && (
+                {profileDraft?.roles?.includes("owner") && (
                   <section className="payout-bank-card" aria-labelledby="payout-bank-card-title">
                     <div className="payout-bank-card-icon" aria-hidden="true">↗</div>
                     <div className="payout-bank-card-content">
@@ -7819,10 +7819,11 @@ function App() {
                             : (isArabic ? "لم تتم الإضافة بعد" : lang === "fr" ? "À compléter" : "Not added yet")}
                         </span>
                         <button className="payout-bank-action" type="button" onClick={() => {
-                          editProfile();
-                          window.requestAnimationFrame(() => window.requestAnimationFrame(() => {
-                            document.getElementById("profile-bank-section")?.scrollIntoView({ behavior: "smooth", block: "center" });
-                          }));
+                          const bankAccordion = document.getElementById("profile-bank-details")?.closest("details");
+                          if (bankAccordion) bankAccordion.open = true;
+                          window.requestAnimationFrame(() => {
+                            document.getElementById("profile-bank-details")?.scrollIntoView({ behavior: "smooth", block: "center" });
+                          });
                         }}>
                           {isArabic ? "إضافة أو تعديل الحساب" : lang === "fr" ? "Ajouter ou modifier" : "Add or manage"}
                           <span aria-hidden="true">→</span>
