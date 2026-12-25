@@ -131,7 +131,7 @@
 .hotel-search input { padding: 12px 14px; border: 1px solid #dce5e5; border-radius: 11px; font: inherit; }
 .hotel-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 18px; margin-top: 28px; }
 .hotel-card { overflow: hidden; border: 1px solid #e4ecea; border-radius: 18px; background: white; box-shadow: 0 8px 24px rgba(16,29,44,.04); }
-.hotel-card-art { display: flex; height: 130px; align-items: flex-start; justify-content: space-between; flex-direction: column; padding: 15px; background: linear-gradient(135deg,#142c3b,#286d67 70%,#a3c8b9); color: white; }
+.hotel-card-art { position: relative; display: flex; height: 130px; align-items: flex-start; justify-content: space-between; flex-direction: column; padding: 15px; background: linear-gradient(135deg,#142c3b,#286d67 70%,#a3c8b9); color: white; }
 .hotel-card-art span { font-size: 10px; letter-spacing: .14em; }
 .hotel-card-art b { padding: 5px 9px; border-radius: 999px; background: rgba(255,255,255,.18); font-size: 11px; font-weight: 600; text-transform: capitalize; }
 .hotel-card-body { display: grid; gap: 10px; padding: 18px; }
