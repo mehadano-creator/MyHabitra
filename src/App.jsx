@@ -7411,7 +7411,7 @@ function App() {
 
                 <details className="profile-accordion">
                   <summary className="profile-accordion-summary"><span className="profile-category-icon" aria-hidden="true">◎</span><span><strong>{isArabic ? "معلوماتك الشخصية" : lang === "fr" ? "Vos informations" : "Your information"}</strong><small>{isArabic ? "الاسم والصور والعنوان والبيانات الشخصية" : lang === "fr" ? "Nom, photos et informations personnelles" : "Name, photos and personal details"}</small></span><span className="profile-accordion-chevron" aria-hidden="true">⌄</span></summary>
-                <div className="profile-section-heading"><span>{isArabic ? "ملفك الشخصي" : lang === "fr" ? "VOTRE ESPACE" : "YOUR SPACE"}</span><h4>{isArabic ? "المعلومات الشخصية" : lang === "fr" ? "Informations personnelles" : "Personal information"}</h4><p>{isArabic ? "الصورة والتعريف والمعلومات الأساسية ديالك." : lang === "fr" ? "Votre identité, vos photos et vos informations essentielles." : "Your identity, photos and essential details."}</p></div>\n                <div className="profile-card" id="profile-personal-info">
+                <div className="profile-card" id="profile-personal-info">
                   <div className="profile-avatar">
                     <UserAvatar
                       url={profile?.avatar_url}
@@ -7463,7 +7463,7 @@ function App() {
                 </details>
                 <details className="profile-accordion">
                   <summary className="profile-accordion-summary"><span className="profile-category-icon" aria-hidden="true">▤</span><span><strong>{isArabic ? "الإحداثيات البنكية" : lang === "fr" ? "Coordonnées bancaires" : "Bank details"}</strong><small>{isArabic ? "RIB وIBAN ومعلومات الحساب البنكي" : lang === "fr" ? "RIB, IBAN et compte bancaire" : "RIB, IBAN and bank account"}</small></span><span className="profile-accordion-chevron" aria-hidden="true">⌄</span></summary>
-                <div className="profile-section-heading"><span>{isArabic ? "المدفوعات" : lang === "fr" ? "PAIEMENTS" : "PAYMENTS"}</span><h4>{isArabic ? "الإحداثيات البنكية" : lang === "fr" ? "Coordonnées bancaires" : "Bank details"}</h4><p>{isArabic ? "معلوماتك البنكية خاصة وتستعمل عند الحاجة للأداء والتحويلات." : lang === "fr" ? "Vos coordonnées bancaires restent privées et servent aux paiements et versements." : "Your bank details stay private and are used for payments and payouts."}</p></div>\n                <div id="profile-bank-details" className="profile-bank-details">
+                <div id="profile-bank-details" className="profile-bank-details">
                   <HostSettings supabase={supabase} user={user} lang={lang} bankOnly />
                 </div>
 
