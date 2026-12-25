@@ -213,7 +213,7 @@ export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = 
     // removing the previous channel. Reusing the topic can return a channel
     // that has already subscribed, making a subsequent .on() throw.
     let active = true;
-    const channelTopic = `locahome-hotel-guest-updates-${user.id}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+    const channelTopic = `locahome-hotel-guest-updates-v2-${user.id}-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
     const channel = supabase.channel(channelTopic);
 
     channel.on("postgres_changes", {
