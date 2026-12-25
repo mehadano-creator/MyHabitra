@@ -69,11 +69,11 @@ export default function App() {
   const [user, setUser] = useState(null);
   const [selectedProperty, setSelectedProperty] = useState(null);
   const [favoriteIds, setFavoriteIds] = useState([]);
-  const [language, setLanguage] = useState(() => { const saved = window.localStorage.getItem("locahome_language"); return saved === "en" || saved === "ar" ? saved : "fr"; });
+  const [language, setLanguage] = useState(() => { try { const saved = window.localStorage.getItem("locahome_language"); return saved === "en" || saved === "ar" ? saved : "fr"; } catch { return "fr"; } });
   const t = languageCopy[language];
 
   useEffect(() => {
-    window.localStorage.setItem("locahome_language", language);
+    try { window.localStorage.setItem("locahome_language", language); } catch { /* Storage may be unavailable. */ }
     document.documentElement.lang = language;
     document.documentElement.dir = language === "ar" ? "rtl" : "ltr";
   }, [language]);
