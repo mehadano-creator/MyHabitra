@@ -73,6 +73,7 @@ export default function App() {
   const t = languageCopy[language];
 
   useEffect(() => {
+    window.localStorage.setItem("locahome_language", language);
     document.documentElement.lang = language;
     document.documentElement.dir = language === "ar" ? "rtl" : "ltr";
   }, [language]);
