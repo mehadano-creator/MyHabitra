@@ -5336,6 +5336,7 @@ function App() {
   const [notificationsError, setNotificationsError] = useState("");
   const [notificationPanelOpen, setNotificationPanelOpen] = useState(false);
   const [notificationRefreshTick, setNotificationRefreshTick] = useState(0);
+  const [globalSignOutLoading, setGlobalSignOutLoading] = useState(false);
   const [tenantBookings, setTenantBookings] = useState([]);
   const [ownerBookings, setOwnerBookings] = useState([]);
   const [bookingStatusHistory, setBookingStatusHistory] = useState({});
@@ -6969,11 +6970,12 @@ function App() {
     }
   }
 
-  async function handleLogout() {
+  async function handleLogout(scope = "local") {
     if (!supabase) return;
+    if (scope === "global") setGlobalSignOutLoading(true);
 
     try {
-      const { error } = await supabase.auth.signOut();
+      const { error } = await supabase.auth.signOut({ scope });
       if (error) throw error;
 
       setUser(null);
@@ -6995,6 +6997,8 @@ function App() {
         t.signOutFailed
       );
       console.error("LocaHome sign-out failed:", error);
+    } finally {
+      if (scope === "global") setGlobalSignOutLoading(false);
     }
   }
 
@@ -7290,6 +7294,25 @@ function App() {
                       }}
                     >
                       {isArabic ? "تغيير كلمة المرور" : lang === "fr" ? "Réinitialiser le mot de passe" : "Reset password"}
+                    </button>
+                    <button
+                      className="secondary profile-security-action"
+                      type="button"
+                      disabled={globalSignOutLoading}
+                      onClick={() => {
+                        const confirmed = window.confirm(
+                          isArabic
+                            ? "غادي تخرج من الحساب فكل الأجهزة. واش متأكد؟"
+                            : lang === "fr"
+                              ? "Vous serez déconnecté de tous les appareils. Continuer ?"
+                              : "This will sign you out on all devices. Continue?"
+                        );
+                        if (confirmed) handleLogout("global");
+                      }}
+                    >
+                      {globalSignOutLoading
+                        ? (isArabic ? "جارٍ تسجيل الخروج..." : lang === "fr" ? "Déconnexion..." : "Signing out...")
+                        : (isArabic ? "الخروج من جميع الأجهزة" : lang === "fr" ? "Déconnecter tous les appareils" : "Sign out all devices")}
                     </button>
                   </div>
                   {emailEditorOpen && (
