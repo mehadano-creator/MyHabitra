@@ -20480,3 +20480,101 @@ html,body,#root,.app { background:#f4f6fa !important; color:#182235; }
   .app .footer .brand-logo-image { width:112px !important; }
   .app .footer-social-link { padding:5px 6px !important; }
 }
+
+
+/* LocaHome — refined map listing preview */
+.listing-map-popup {
+  width: 258px;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid rgba(16, 29, 44, .07);
+  border-radius: 17px;
+  background: #fff;
+  box-shadow: 0 14px 38px rgba(16, 29, 44, .16);
+}
+.listing-map-popup-photo {
+  display: block;
+  width: 100%;
+  height: 142px;
+  object-fit: cover;
+  background: #eef3f1;
+}
+.listing-map-popup-content {
+  display: grid;
+  gap: 10px;
+  padding: 13px;
+}
+.listing-map-popup-heading {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.listing-map-popup-heading strong {
+  overflow: hidden;
+  color: #142b38;
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.35;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.listing-map-popup-location {
+  overflow: hidden;
+  color: #77858a;
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.listing-map-popup-summary {
+  min-height: 15px;
+  color: #68777b;
+  font-size: 10px;
+  line-height: 1.45;
+}
+.listing-map-popup-footer {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  padding-top: 2px;
+}
+.listing-map-popup-footer b {
+  color: #168b72;
+  font-size: 17px;
+  font-weight: 850;
+}
+.listing-map-popup-footer span {
+  color: #7b878a;
+  font-size: 10px;
+}
+.listing-map-popup .listing-map-popup-action {
+  width: 100%;
+  min-height: 39px;
+  margin: 0;
+  border: 0;
+  border-radius: 11px;
+  background: #31c6a0;
+  color: #102b27;
+  font-size: 12px;
+  font-weight: 850;
+  cursor: pointer;
+  transition: transform .18s ease, background .18s ease;
+}
+.listing-map-popup .listing-map-popup-action:hover {
+  background: #25b992;
+  transform: translateY(-1px);
+}
+.leaflet-popup-content {
+  margin: 0 !important;
+}
+.leaflet-popup-content-wrapper {
+  overflow: hidden;
+  padding: 0 !important;
+  border-radius: 17px !important;
+}
+.leaflet-popup-tip {
+  box-shadow: 0 5px 12px rgba(16, 29, 44, .08);
+}
+@media (max-width: 520px) {
+  .listing-map-popup { width: min(258px, calc(100vw - 92px)); }
+  .listing-map-popup-photo { height: 126px; }
+}
