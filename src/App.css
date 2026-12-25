@@ -17356,3 +17356,64 @@ button:disabled { cursor: not-allowed; }
   .app .profile-accordion-summary small { font-size: .86rem; }
   .app .profile-accordion > :not(summary) { margin-left: 12px; margin-right: 12px; }
 }
+
+
+/* Mobile profile polish: readable full-width accordion content and section guidance. */
+.app .dashboard-profile-section .profile-page-heading p {
+  margin: 8px 0 0;
+  color: #75818c;
+  font-size: .95rem;
+  line-height: 1.65;
+  max-width: 68ch;
+}
+.app .dashboard-profile-section .profile-accordion {
+  width: 100%;
+  min-width: 0;
+}
+.app .dashboard-profile-section .profile-accordion > :not(summary) {
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: calc(100% - 40px);
+}
+.app .dashboard-profile-section .profile-accordion .profile-section-heading {
+  padding: 18px 0 8px;
+  overflow-wrap: anywhere;
+}
+.app .dashboard-profile-section .profile-accordion .profile-section-heading h4 {
+  margin: 5px 0 7px;
+  line-height: 1.35;
+}
+.app .dashboard-profile-section .profile-accordion .profile-section-heading p {
+  margin: 0;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+.app .dashboard-profile-section .profile-card-details,
+.app .dashboard-profile-section .profile-account-meta,
+.app .dashboard-profile-section .profile-bank-details,
+.app .dashboard-profile-section .profile-bank-details form,
+.app .dashboard-profile-section .profile-bank-details label,
+.app .dashboard-profile-section .profile-bank-details input,
+.app .dashboard-profile-section .profile-bank-details select {
+  min-width: 0;
+  max-width: 100%;
+  width: 100%;
+  box-sizing: border-box;
+}
+@media (max-width: 640px) {
+  .app .dashboard-profile-section { width: 100%; min-width: 0; }
+  .app .dashboard-profile-section .profile-page-heading { padding: 18px 16px; }
+  .app .dashboard-profile-section .profile-page-heading h3 { font-size: clamp(1.25rem, 5vw, 1.65rem); }
+  .app .dashboard-profile-section .profile-page-heading p { font-size: .9rem; }
+  .app .dashboard-profile-section .profile-accordion { width: 100%; margin-bottom: 13px; }
+  .app .dashboard-profile-section .profile-accordion > .profile-accordion-summary { min-height: 88px; padding: 14px; }
+  .app .dashboard-profile-section .profile-accordion-summary strong { font-size: 1rem; }
+  .app .dashboard-profile-section .profile-accordion-summary small { font-size: .82rem; }
+  .app .dashboard-profile-section .profile-accordion > :not(summary) { max-width: calc(100% - 24px); }
+  .app .dashboard-profile-section .profile-card-details { grid-template-columns: minmax(0, 1fr); }
+  .app .dashboard-profile-section .profile-card-info,
+  .app .dashboard-profile-section .profile-card-info * { overflow-wrap: anywhere; }
+  .app .dashboard-profile-section .profile-security-actions { display: grid; grid-template-columns: minmax(0,1fr); }
+  .app .dashboard-profile-section .profile-security-actions > button { width: 100%; min-width: 0; white-space: normal; }
+  .app .dashboard-profile-section .profile-bank-details button { width: 100%; white-space: normal; }
+}
