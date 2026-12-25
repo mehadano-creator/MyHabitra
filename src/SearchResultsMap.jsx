@@ -12,7 +12,9 @@ function loadLeaflet() {
         link.dataset.locahomeLeaflet = "true";
         document.head.appendChild(link);
       }
+
       let script = document.querySelector("script[data-locahome-leaflet]");
+      if (script && window.L) return resolve(window.L);
       if (!script) {
         script = document.createElement("script");
         script.src = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js";
@@ -20,63 +22,117 @@ function loadLeaflet() {
         script.dataset.locahomeLeaflet = "true";
         document.body.appendChild(script);
       }
-      script.addEventListener("load", () => resolve(window.L), { once: true });
+      script.addEventListener("load", () => window.L ? resolve(window.L) : reject(new Error("Leaflet unavailable")), { once: true });
       script.addEventListener("error", reject, { once: true });
+    }).catch((error) => {
+      leafletPromise = null;
+      throw error;
     });
   }
   return leafletPromise;
 }
 
-export default function SearchResultsMap({ properties = [], onSelect, onBoundsChange, formatPrice, lang = "fr" }) {
+const COPY = {
+  ar: {
+    loading: "جاري تحميل الخريطة...", empty: "لا توجد إعلانات بإحداثيات حقيقية لعرضها هنا.",
+    error: "تعذر تحميل الخريطة. تحقق من الاتصال بالإنترنت.", stay: "سكن",
+    details: "عرض السكن", title: "خطط لإقامتك القادمة", subtitle: "اكتشف أماكن الإقامة المتاحة حولك",
+    close: "إغلاق الخريطة", count: "إعلان بموقع محدد", explore: "استكشف الإعلانات",
+    location: "المغرب وشبه الجزيرة الإيبيرية"
+  },
+  fr: {
+    loading: "Chargement de la carte...", empty: "Aucune annonce avec coordonnées réelles à afficher.",
+    error: "La carte n’a pas pu charger. Vérifiez votre connexion.", stay: "Logement",
+    details: "Voir le logement", title: "Planifiez votre prochain séjour",
+    subtitle: "Explorez les locations disponibles sur la carte", close: "Fermer la carte",
+    count: "annonce(s) géolocalisée(s)", explore: "Explorer les logements",
+    location: "Maroc et péninsule Ibérique"
+  },
+  en: {
+    loading: "Loading map...", empty: "No listings with real coordinates are available.",
+    error: "The map could not load. Check your connection.", stay: "Stay",
+    details: "View listing", title: "Plan your next stay",
+    subtitle: "Explore available rentals on the map", close: "Close map",
+    count: "mapped listing(s)", explore: "Explore rentals",
+    location: "Morocco and the Iberian Peninsula"
+  }
+};
+
+function markerIcon(L, property, price) {
+  const colors = {
+    Apartment: "#315b86", House: "#a27a42", Villa: "#a35c5c",
+    Studio: "#6b8b58", Commercial: "#7b6b9d", Hotel: "#b46d86"
+  };
+  const type = String(property.property_type || property.type || "");
+  const color = colors[type] || "#31a88a";
+  const node = document.createElement("div");
+  node.className = "locahome-map-pin";
+  node.style.setProperty("--pin-accent", color);
+  node.innerHTML = '<span class="locahome-map-pin-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="m3.5 10 8.5-7 8.5 7v10.5h-6v-6h-5v6h-6V10Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M8 10h.01M16 10h.01" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></span>';
+  const label = document.createElement("span");
+  label.className = "locahome-map-pin-price";
+  label.textContent = price === null || price === undefined || price === "" ? "LocaHome" : String(price);
+  node.appendChild(label);
+  return L.divIcon({
+    className: "locahome-map-marker-shell",
+    html: node,
+    iconSize: [76, 64],
+    iconAnchor: [38, 32]
+  });
+}
+
+export default function SearchResultsMap({
+  properties = [], onSelect, onBoundsChange, onClose, formatPrice, lang = "fr"
+}) {
   const nodeRef = useRef(null);
   const mapRef = useRef(null);
   const markersRef = useRef([]);
   const hasInitialFitRef = useRef(false);
   const [error, setError] = useState("");
   const [mapReady, setMapReady] = useState(false);
-  const copy = ({
-    ar: { loading: "جاري تحميل الخريطة...", empty: "لا توجد إعلانات بموقع محدد لعرضها على الخريطة.", error: "تعذر تحميل الخريطة. تحقق من الاتصال.", stay: "إقامة", details: "عرض التفاصيل", map: "خريطة الإعلانات" },
-    en: { loading: "Loading map...", empty: "No listings with mapped locations are available.", error: "The map could not load. Check your connection.", stay: "Stay", details: "View details", map: "Listing map" },
-    fr: { loading: "Chargement de la carte...", empty: "Aucune annonce avec emplacement défini à afficher.", error: "La carte n’a pas pu être chargée. Vérifiez votre connexion.", stay: "Logement", details: "Voir le logement", map: "Carte des annonces" },
-    de: { loading: "Karte wird geladen...", empty: "Keine Angebote mit Kartenstandort verfügbar.", error: "Die Karte konnte nicht geladen werden. Prüfen Sie Ihre Verbindung.", stay: "Unterkunft", details: "Details anzeigen", map: "Angebotskarte" },
-    es: { loading: "Cargando el mapa...", empty: "No hay alojamientos con ubicación disponible en el mapa.", error: "No se pudo cargar el mapa. Comprueba tu conexión.", stay: "Alojamiento", details: "Ver detalles", map: "Mapa de alojamientos" },
-    it: { loading: "Caricamento della mappa...", empty: "Nessun alloggio con posizione disponibile sulla mappa.", error: "Impossibile caricare la mappa. Controlla la connessione.", stay: "Alloggio", details: "Visualizza dettagli", map: "Mappa degli alloggi" }
-  })[lang] || {
-    loading: "Chargement de la carte...", empty: "Aucune annonce avec emplacement défini à afficher.", error: "La carte n’a pas pu être chargée. Vérifiez votre connexion.", stay: "Logement", details: "Voir le logement", map: "Carte des annonces"
-  };
-  const mapped = properties.filter((p) => {
-    if (p.latitude === null || p.latitude === undefined || p.longitude === null || p.longitude === undefined) return false;
-    const latitude = Number(p.latitude);
-    const longitude = Number(p.longitude);
-    return Number.isFinite(latitude) && Number.isFinite(longitude)
-      && latitude >= -90 && latitude <= 90
-      && longitude >= -180 && longitude <= 180
-      ;
+  const [sheetExpanded, setSheetExpanded] = useState(true);
+  const copy = COPY[lang] || COPY.fr;
+
+  const mapped = properties.filter((property) => {
+    if (property.latitude === null || property.latitude === undefined ||
+        property.longitude === null || property.longitude === undefined) return false;
+    const latitude = Number(property.latitude);
+    const longitude = Number(property.longitude);
+    return Number.isFinite(latitude) && Number.isFinite(longitude) &&
+      latitude >= -90 && latitude <= 90 && longitude >= -180 && longitude <= 180;
   });
 
   useEffect(() => {
     let active = true;
     loadLeaflet().then((L) => {
       if (!active || !nodeRef.current) return;
-      const map = L.map(nodeRef.current, { scrollWheelZoom: false, zoomControl: false }).setView([31.9, -6.3], 5.5);
+      const map = L.map(nodeRef.current, {
+        scrollWheelZoom: true,
+        zoomControl: false,
+        preferCanvas: true
+      }).setView([34.1, -7.2], 5.25);
+
       L.control.zoom({ position: "topright" }).addTo(map);
       L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
         attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
-        maxZoom: 18
+        maxZoom: 19,
+        minZoom: 3
       }).addTo(map);
+
       mapRef.current = map;
       setMapReady(true);
       map.on("moveend", () => {
         const bounds = map.getBounds();
         onBoundsChange?.({
-          south: bounds.getSouth(),
-          north: bounds.getNorth(),
-          west: bounds.getWest(),
-          east: bounds.getEast()
+          south: bounds.getSouth(), north: bounds.getNorth(),
+          west: bounds.getWest(), east: bounds.getEast()
         });
       });
-      setTimeout(() => map.invalidateSize(), 80);
-    }).catch(() => { if (active) setError(copy.error); });
+      window.setTimeout(() => map.invalidateSize(), 120);
+    }).catch(() => {
+      if (active) setError(copy.error);
+    });
+
     return () => {
       active = false;
       if (mapRef.current) {
@@ -91,31 +147,23 @@ export default function SearchResultsMap({ properties = [], onSelect, onBoundsCh
     const map = mapRef.current;
     const L = window.L;
     if (!map || !L) return;
+
     markersRef.current.forEach((marker) => marker.remove());
     markersRef.current = mapped.map((property) => {
       const price = formatPrice ? formatPrice(property) : property.price;
-      const markerLabel = document.createElement("span");
-      markerLabel.className = "locahome-map-price-marker";
-      markerLabel.textContent = price === null || price === undefined || price === ""
-        ? copy.stay
-        : String(price);
-      const marker = L.marker([Number(property.latitude), Number(property.longitude)], {
-        icon: L.divIcon({
-          className: "locahome-map-marker-shell",
-          html: markerLabel,
-          iconSize: [1, 1],
-          iconAnchor: [0, 0]
-        }),
-        keyboard: true,
-        title: property.title || copy.stay,
-        alt: property.title || copy.stay
-      }).addTo(map);
+      const marker = L.marker(
+        [Number(property.latitude), Number(property.longitude)],
+        {
+          icon: markerIcon(L, property, price),
+          keyboard: true,
+          title: property.title || copy.stay,
+          alt: property.title || copy.stay
+        }
+      ).addTo(map);
+
       const popup = document.createElement("div");
       popup.className = "listing-map-popup";
-      const photoCandidates = [
-        property.image,
-        ...(Array.isArray(property.images) ? property.images : [])
-      ];
+      const photoCandidates = [property.image, ...(Array.isArray(property.images) ? property.images : [])];
       const photoUrl = photoCandidates.find((candidate) => {
         if (typeof candidate !== "string" || !candidate.trim()) return false;
         try {
@@ -132,6 +180,7 @@ export default function SearchResultsMap({ properties = [], onSelect, onBoundsCh
         photo.className = "listing-map-popup-photo";
         popup.appendChild(photo);
       }
+
       const content = document.createElement("div");
       content.className = "listing-map-popup-content";
       const title = document.createElement("strong");
@@ -148,33 +197,59 @@ export default function SearchResultsMap({ properties = [], onSelect, onBoundsCh
       popup.appendChild(content);
       marker.bindPopup(popup, { closeButton: true, maxWidth: 260 });
       marker.on("click", () => {
-        markersRef.current.forEach((otherMarker) => {
-          const otherElement = otherMarker.getElement()?.querySelector(".locahome-map-price-marker");
-          otherElement?.classList.remove("is-selected");
+        markersRef.current.forEach((other) => {
+          other.getElement()?.querySelector(".locahome-map-pin")?.classList.remove("is-selected");
         });
-        marker.getElement()?.querySelector(".locahome-map-price-marker")?.classList.add("is-selected");
+        marker.getElement()?.querySelector(".locahome-map-pin")?.classList.add("is-selected");
       });
       return marker;
     });
+
     if (mapped.length && !hasInitialFitRef.current) {
-      const bounds = L.latLngBounds(mapped.map((p) => [Number(p.latitude), Number(p.longitude)]));
-      map.fitBounds(bounds.pad(0.16), { maxZoom: 13 });
+      const bounds = L.latLngBounds(mapped.map((property) => [
+        Number(property.latitude), Number(property.longitude)
+      ]));
+      map.fitBounds(bounds.pad(0.18), { maxZoom: 12 });
       hasInitialFitRef.current = true;
     }
   }, [properties, onSelect, formatPrice, lang, mapReady]);
 
   return (
-    <div className="search-results-map-wrap">
-      {error && <p className="search-error" role="alert">{error}</p>}
-      <div className="search-results-map-summary" aria-live="polite">
-        <strong>{mapped.length}</strong>
-        <span>{lang === "ar" ? "عقار ظاهر على الخريطة بموقع تقريبي" : lang === "en" ? "rentals shown with approximate locations" : "logements avec position approximative"}</span>
+    <section className="locahome-map-experience" aria-label={copy.title}>
+      <div className="locahome-map-topbar">
+        <div className="locahome-map-brand">
+          <span className="locahome-map-brand-mark">L</span>
+          <span>LocaHome</span>
+        </div>
+        <div className="locahome-map-region">{copy.location}</div>
+        <button className="locahome-map-close" type="button" onClick={onClose} aria-label={copy.close}>×</button>
       </div>
-      {mapped.length === 0 && <p className="map-empty-note">{copy.empty}</p>}
-      <div className="search-results-map" ref={nodeRef} aria-label={copy.map}>
-        {!error && <span className="map-loading-label">{copy.loading}</span>}
+
+      {error && <p className="search-error locahome-map-error" role="alert">{error}</p>}
+      <div className="locahome-map-count" aria-live="polite">
+        <strong>{mapped.length}</strong><span>{copy.count}</span>
       </div>
-      <p className="map-attribution-note">© OpenStreetMap</p>
-    </div>
+      {mapped.length === 0 && !error && <p className="locahome-map-empty">{copy.empty}</p>}
+      <div className="search-results-map locahome-map-canvas" ref={nodeRef} aria-label={copy.location}>
+        {!mapReady && !error && <span className="map-loading-label">{copy.loading}</span>}
+      </div>
+      <div className={`locahome-map-sheet ${sheetExpanded ? "is-expanded" : "is-collapsed"}`}>
+        <button
+          type="button"
+          className="locahome-map-sheet-handle"
+          onClick={() => setSheetExpanded((value) => !value)}
+          aria-label={sheetExpanded ? "Réduire le panneau" : "Développer le panneau"}
+        ><span /></button>
+        <div className="locahome-map-sheet-content">
+          <p className="locahome-map-sheet-eyebrow">LOCAHOME · LOCATION</p>
+          <h2>{copy.title}</h2>
+          <p>{copy.subtitle}</p>
+          <button type="button" className="locahome-map-sheet-action" onClick={onClose}>
+            {copy.explore}<span aria-hidden="true"> →</span>
+          </button>
+        </div>
+      </div>
+      <div className="locahome-map-attribution">© OpenStreetMap contributors</div>
+    </section>
   );
 }
