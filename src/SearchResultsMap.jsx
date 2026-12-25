@@ -468,17 +468,48 @@ export default function SearchResultsMap({
 
       const content = document.createElement("div");
       content.className = "listing-map-popup-content";
+      const heading = document.createElement("div");
+      heading.className = "listing-map-popup-heading";
       const title = document.createElement("strong");
       title.textContent = property.title || copy.stay;
       const location = document.createElement("span");
+      location.className = "listing-map-popup-location";
       location.textContent = [property.city, property.country].filter(Boolean).join(", ");
+      heading.append(title, location);
+
+      const summary = document.createElement("div");
+      summary.className = "listing-map-popup-summary";
+      const facts = [
+        Number(property.bedrooms) > 0 ? property.bedrooms + " " + copy.bedrooms : "",
+        Number(property.max_guests) > 0 ? property.max_guests + " " + copy.guests : ""
+      ].filter(Boolean);
+      const review = reviewSummaries[String(property.id)];
+      if (review && Number(review.review_count) > 0) {
+        facts.push("★ " + Number(review.average_rating).toFixed(1) + " (" + review.review_count + ")");
+      }
+      summary.textContent = facts.join("  ·  ");
+
+      const footer = document.createElement("div");
+      footer.className = "listing-map-popup-footer";
       const amount = document.createElement("b");
       amount.textContent = String(price ?? "");
+      const period = document.createElement("span");
+      const rentalPeriod = String(property.rental_period || "").toLowerCase();
+      const periodLabels = {
+        daily: lang === "ar" ? "/ ليلة" : lang === "fr" ? "/ nuit" : "/ night",
+        weekly: lang === "ar" ? "/ أسبوع" : lang === "fr" ? "/ semaine" : "/ week",
+        monthly: lang === "ar" ? "/ شهر" : lang === "fr" ? "/ mois" : "/ month",
+        yearly: lang === "ar" ? "/ سنة" : lang === "fr" ? "/ an" : "/ year"
+      };
+      period.textContent = periodLabels[rentalPeriod] || "";
+      footer.append(amount, period);
+
       const action = document.createElement("button");
       action.type = "button";
+      action.className = "listing-map-popup-action";
       action.textContent = copy.details;
       action.addEventListener("click", () => onSelectRef.current?.(property));
-      content.append(title, location, amount, action);
+      content.append(heading, summary, footer, action);
       popup.appendChild(content);
       marker.bindPopup(popup, { closeButton: true, maxWidth: 260 });
       marker.on("click", () => {
