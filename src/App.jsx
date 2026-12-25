@@ -3593,7 +3593,10 @@ function DashboardTrustCenter({ userId, t, lang = "fr", bookingTrustError, onCom
         Array.isArray(value) ? value : [value]
       ).filter((value) => value != null && typeof value !== "object")
         .join(" ").toLocaleLowerCase();
-      const recordStatus = String(record.status || record.moderation_status || record.verification_status || "").toLowerCase();
+      const recordStatus = String(
+        record.status || record.moderation_status || record.verification_status
+        || (key === "users" ? (record.suspended_at ? "suspended" : "active") : "")
+      ).toLowerCase();
       return (!query || searchableText.includes(query))
         && (adminStatusFilter === "all" || recordStatus === adminStatusFilter);
     })])
@@ -3837,6 +3840,7 @@ function DashboardTrustCenter({ userId, t, lang = "fr", bookingTrustError, onCom
                       <option value="accepted">{lang === "fr" ? "Accepté" : isArabic ? "مقبول" : "Accepted"}</option>
                       <option value="rejected">{lang === "fr" ? "Refusé" : isArabic ? "مرفوض" : "Rejected"}</option>
                       <option value="verified">{lang === "fr" ? "Vérifié" : isArabic ? "موثق" : "Verified"}</option>
+                      <option value="active">{lang === "fr" ? "Actif" : isArabic ? "نشط" : "Active"}</option>
                       <option value="suspended">{lang === "fr" ? "Suspendu" : isArabic ? "موقوف" : "Suspended"}</option>
                       <option value="completed">{lang === "fr" ? "Terminé" : isArabic ? "مكتمل" : "Completed"}</option>
                       <option value="cancelled">{lang === "fr" ? "Annulé" : isArabic ? "ملغى" : "Cancelled"}</option>
