@@ -5,7 +5,7 @@
 - New frontend: `locahome-v2-rebuild`
 - Archived previous frontend: `locahome-v1-archive` (snapshot of `main` before replacement)
 - Production branch `main` has not been changed by the rebuild.
-- No production Supabase migration has been applied by this rebuild.
+- The rental property category migration `20261225170000_expand_rental_property_categories.sql` has been applied and verified on the production Supabase project. Existing listings were preserved.
 - Existing Supabase users, listings, bookings, messages and uploaded media are retained.
 
 ## Implemented in the rebuild
@@ -25,7 +25,7 @@
 
 ## Required before production switch
 
-- Review and apply `supabase/migrations/20261225170000_expand_rental_property_categories.sql` to the production Supabase project. This expands the allowed rental property types and removes the obsolete Land value; it does not delete rows. The migration is intentionally not applied automatically.
+- The rental category migration is complete. Its validated constraint allows residential, holiday, student, serviced apartment, office, coworking and flexible-space rentals; existing listings were preserved.
 - Run a real end-to-end test with a tenant and a property owner: sign up, create a listing, upload photos, request dates, accept/reject, message, and verify notifications.
 - Run a real hotel test with an owner and guest, including room availability and instant/request-to-book modes.
 - Run a real Trips organizer/participant test and confirm capacity handling.
