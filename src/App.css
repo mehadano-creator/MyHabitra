@@ -316,3 +316,12 @@ html[dir="rtl"] .header-actions { direction: rtl; }
 .detail-report textarea{min-height:90px;resize:vertical}
 .detail-report form button{justify-self:start;border:0;border-radius:9px;padding:10px 14px;background:#101d2c;color:#fff;font:inherit;cursor:pointer}
 .detail-report form button:disabled{opacity:.55;cursor:not-allowed}
+
+
+.profile-visibility-settings{display:grid;gap:10px;padding:17px;border:1px solid #dcebe7;border-radius:15px;background:#f7fbf9}
+.profile-visibility-settings h4,.profile-visibility-settings p{margin:0}
+.profile-visibility-settings h4{color:#101d2c;font-size:15px}
+.profile-visibility-settings p{color:#647482;font-size:12px;line-height:1.6}
+.profile-visibility-row{display:flex!important;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid #e7efec}
+.profile-visibility-row span{color:#405261;font-size:13px;font-weight:650}
+.profile-visibility-row select{width:auto;max-width:190px}
