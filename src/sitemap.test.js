@@ -4,7 +4,7 @@ import { renderSitemap, escapeXml, fetchPublishedRentals } from "../scripts/gene
 
 test("sitemap includes the homepage and every published rental detail URL",()=>{
  const xml=renderSitemap([{id:"rental 123",created_at:"2026-12-24T10:00:00Z"}],"2026-12-25");
- assert.match(xml,/<loc>https:\/\/applocahome\.mehadano\.workers\.dev\/\?<\/loc>/);
+ assert.match(xml,/<loc>https:\/\/applocahome\.mehadano\.workers\.dev\/<\/loc>/);
  assert.match(xml,/<loc>https:\/\/applocahome\.mehadano\.workers\.dev\/\?rental=rental%20123<\/loc>/);
  assert.match(xml,/<lastmod>2026-12-24<\/lastmod>/);
 });
