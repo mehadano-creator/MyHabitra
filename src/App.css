@@ -20480,3 +20480,221 @@ html,body,#root,.app { background:#f4f6fa !important; color:#182235; }
   .app .footer .brand-logo-image { width:112px !important; }
   .app .footer-social-link { padding:5px 6px !important; }
 }
+
+
+/* LocaHome — refined map listing preview */
+.listing-map-popup {
+  width: 258px;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid rgba(16, 29, 44, .07);
+  border-radius: 17px;
+  background: #fff;
+  box-shadow: 0 14px 38px rgba(16, 29, 44, .16);
+}
+.listing-map-popup-photo {
+  display: block;
+  width: 100%;
+  height: 142px;
+  object-fit: cover;
+  background: #eef3f1;
+}
+.listing-map-popup-content {
+  display: grid;
+  gap: 10px;
+  padding: 13px;
+}
+.listing-map-popup-heading {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.listing-map-popup-heading strong {
+  overflow: hidden;
+  color: #142b38;
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.35;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.listing-map-popup-location {
+  overflow: hidden;
+  color: #77858a;
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.listing-map-popup-summary {
+  min-height: 15px;
+  color: #68777b;
+  font-size: 10px;
+  line-height: 1.45;
+}
+.listing-map-popup-footer {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  padding-top: 2px;
+}
+.listing-map-popup-footer b {
+  color: #168b72;
+  font-size: 17px;
+  font-weight: 850;
+}
+.listing-map-popup-footer span {
+  color: #7b878a;
+  font-size: 10px;
+}
+.listing-map-popup .listing-map-popup-action {
+  width: 100%;
+  min-height: 39px;
+  margin: 0;
+  border: 0;
+  border-radius: 11px;
+  background: #31c6a0;
+  color: #102b27;
+  font-size: 12px;
+  font-weight: 850;
+  cursor: pointer;
+  transition: transform .18s ease, background .18s ease;
+}
+.listing-map-popup .listing-map-popup-action:hover {
+  background: #25b992;
+  transform: translateY(-1px);
+}
+.leaflet-popup-content {
+  margin: 0 !important;
+}
+.leaflet-popup-content-wrapper {
+  overflow: hidden;
+  padding: 0 !important;
+  border-radius: 17px !important;
+}
+.leaflet-popup-tip {
+  box-shadow: 0 5px 12px rgba(16, 29, 44, .08);
+}
+@media (max-width: 520px) {
+  .listing-map-popup { width: min(258px, calc(100vw - 92px)); }
+  .listing-map-popup-photo { height: 126px; }
+}
+
+
+/* LocaHome responsive split discovery: listings + map on desktop, stacked on mobile */
+.search-discovery-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 22px;
+  align-items: start;
+  width: 100%;
+  margin-top: 18px;
+}
+.search-discovery-layout.has-map {
+  grid-template-columns: minmax(0, 1.08fr) minmax(360px, .92fr);
+}
+.search-listings-column {
+  min-width: 0;
+}
+.search-listings-column .search-results-summary {
+  margin-top: 0;
+}
+.search-listings-column .property-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+.search-map-column {
+  position: sticky;
+  top: 18px;
+  min-width: 0;
+  align-self: start;
+}
+.search-map-column .search-results-map-wrap {
+  margin: 0;
+  padding: 8px;
+  border-radius: 20px;
+}
+.search-map-column .search-results-map {
+  height: min(72vh, 760px);
+  min-height: 520px;
+  border-radius: 14px;
+}
+.search-map-column .map-area-search-status {
+  margin-top: 10px;
+}
+@media (max-width: 900px) {
+  .search-discovery-layout.has-map {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .search-map-column {
+    position: relative;
+    top: auto;
+    grid-row: 1;
+  }
+  .search-map-column .search-results-map {
+    height: clamp(320px, 62vh, 520px);
+    min-height: 320px;
+  }
+  .search-listings-column .property-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 560px) {
+  .search-discovery-layout {
+    gap: 14px;
+    margin-top: 14px;
+  }
+  .search-map-column .search-results-map-wrap {
+    padding: 6px;
+    border-radius: 16px;
+  }
+  .search-map-column .search-results-map {
+    height: 360px;
+    min-height: 360px;
+    border-radius: 12px;
+  }
+  .search-listings-column .property-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+}
+
+
+/* LocaHome WhatsApp contact shortcut */
+.app .locahome-whatsapp-float {
+  position: fixed;
+  right: max(22px, env(safe-area-inset-right));
+  bottom: max(22px, env(safe-area-inset-bottom));
+  z-index: 1200;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 54px;
+  padding: 0 18px;
+  border: 1px solid rgba(255,255,255,.24);
+  border-radius: 999px;
+  background: #20bd67;
+  color: #fff;
+  box-shadow: 0 10px 28px rgba(12, 112, 63, .28);
+  font-size: 13px;
+  font-weight: 800;
+  text-decoration: none;
+  transition: transform .18s ease, box-shadow .18s ease, background .18s ease;
+}
+.app .locahome-whatsapp-float:hover {
+  transform: translateY(-2px);
+  background: #18a957;
+  box-shadow: 0 14px 32px rgba(12, 112, 63, .34);
+}
+.app .locahome-whatsapp-float svg { width: 25px; height: 25px; fill: currentColor; flex: 0 0 auto; }
+.app .locahome-whatsapp-float:focus-visible { outline: 3px solid #101d2c; outline-offset: 3px; }
+@media (max-width: 760px) {
+  .app .locahome-whatsapp-float {
+    right: max(14px, env(safe-area-inset-right));
+    bottom: calc(82px + env(safe-area-inset-bottom));
+    min-height: 48px;
+    padding: 0 15px;
+    font-size: 12px;
+  }
+  .app .locahome-whatsapp-float svg { width: 22px; height: 22px; }
+}

@@ -5622,7 +5622,7 @@ function App() {
   const [filter, setFilter] = useState("All");
   const [advancedFilters, setAdvancedFilters] = useState(defaultSearchFilters);
   const [advancedFiltersOpen, setAdvancedFiltersOpen] = useState(false);
-  const [searchMapOpen, setSearchMapOpen] = useState(false);
+  const [searchMapOpen, setSearchMapOpen] = useState(true);
   const [tenantStayMapOpen, setTenantStayMapOpen] = useState(false);
   const [mapSearchBounds, setMapSearchBounds] = useState(null);
   const [showFavorites, setShowFavorites] = useState(false);
@@ -11337,74 +11337,80 @@ function App() {
             </div>
           )}
 
-          {searchMapOpen && (
-            <SearchResultsMap
-              properties={searchResults}
-              onSelect={navigateToProperty}
-              onBoundsChange={setMapSearchBounds}
-              formatPrice={formatPrice}
-              favorites={favorites}
-              onToggleFavorite={(propertyId) => toggleFavorite(propertyId)}
-              reviewSummaries={propertyReviewSummaries}
-              occupancyPeriods={[...occupancyPeriods, ...acceptedBookingDates]}
-              availabilityLoading={availabilityLoadingForCurrentProperties}
-              availabilityError={occupancyError}
-              lang={lang}
-              onClose={() => setSearchMapOpen(false)}
-            />
-          )}
-          {searchMapOpen && mapSearchBounds && (
-            <div className="map-area-search-status" aria-live="polite">
-              <span>{t.visibleMapResults}</span>
-              <button type="button" onClick={() => setMapSearchBounds(null)}>
-                {t.showAllResults}
-              </button>
-            </div>
-          )}
+          <div className={`search-discovery-layout${searchMapOpen ? " has-map" : ""}`}>
+            <div className="search-listings-column">
+              <div className="search-results-summary" aria-live="polite">
+                <strong>{searchResultCount}</strong> {t.matchingProperties}
+                {searchLoading && (
+                  <span className="search-loading">{t.searchingProperties}</span>
+                )}
+              </div>
+              {searchError && <p className="search-error" role="alert">{searchError}</p>}
 
-          <div className="search-results-summary" aria-live="polite">
-            <strong>{searchResultCount}</strong> {t.matchingProperties}
-            {searchLoading && (
-              <span className="search-loading">{t.searchingProperties}</span>
+              {loading && <p>{t.loading}</p>}
+              {message && (
+                <p className="search-error" role="alert">
+                  {t.propertiesLoadError}{message}
+                </p>
+              )}
+
+              {!loading && (
+                <div className="property-grid">
+                  {filtered.map((p) => (
+                    <PropertyCard
+                      key={p.id}
+                      property={p}
+                      reviewSummary={propertyReviewSummaries[String(p.id)]}
+                      favorite={favorites.includes(String(p.id))}
+                      availabilityInfo={getAvailabilityFor(p)}
+                      onToggleFavorite={() => toggleFavorite(p.id)}
+                      onSelect={() => navigateToProperty(p)}
+                      formatPrice={formatPrice}
+                      lang={lang}
+                      t={t}
+                    />
+                  ))}
+                </div>
+              )}
+
+              {!loading && filtered.length === 0 && (
+                <div className="empty-state">
+                  <h3>{t.noProperties}</h3>
+                  <p>{supabase ? t.noPropertiesDesc : t.listingsNotConfigured}</p>
+                  <button className="primary" onClick={clearSearchFilters}>
+                    {t.reset}
+                  </button>
+                </div>
+              )}
+            </div>
+
+            {searchMapOpen && (
+              <aside className="search-map-column" aria-label={t.mapLabel}>
+                <SearchResultsMap
+                  properties={searchResults}
+                  onSelect={navigateToProperty}
+                  onBoundsChange={setMapSearchBounds}
+                  formatPrice={formatPrice}
+                  favorites={favorites}
+                  onToggleFavorite={(propertyId) => toggleFavorite(propertyId)}
+                  reviewSummaries={propertyReviewSummaries}
+                  occupancyPeriods={[...occupancyPeriods, ...acceptedBookingDates]}
+                  availabilityLoading={availabilityLoadingForCurrentProperties}
+                  availabilityError={occupancyError}
+                  lang={lang}
+                  onClose={() => setSearchMapOpen(false)}
+                />
+                {mapSearchBounds && (
+                  <div className="map-area-search-status" aria-live="polite">
+                    <span>{t.visibleMapResults}</span>
+                    <button type="button" onClick={() => setMapSearchBounds(null)}>
+                      {t.showAllResults}
+                    </button>
+                  </div>
+                )}
+              </aside>
             )}
           </div>
-          {searchError && <p className="search-error" role="alert">{searchError}</p>}
-
-          {loading && <p>{t.loading}</p>}
-          {message && (
-            <p className="search-error" role="alert">
-              {t.propertiesLoadError}{message}
-            </p>
-          )}
-
-          {!loading && (
-            <div className="property-grid">
-              {filtered.map((p) => (
-                <PropertyCard
-                  key={p.id}
-                  property={p}
-                  reviewSummary={propertyReviewSummaries[String(p.id)]}
-                  favorite={favorites.includes(String(p.id))}
-                  availabilityInfo={getAvailabilityFor(p)}
-                  onToggleFavorite={() => toggleFavorite(p.id)}
-                  onSelect={() => navigateToProperty(p)}
-                  formatPrice={formatPrice}
-                  lang={lang}
-                  t={t}
-                />
-              ))}
-            </div>
-          )}
-
-          {!loading && filtered.length === 0 && (
-            <div className="empty-state">
-              <h3>{t.noProperties}</h3>
-              <p>{supabase ? t.noPropertiesDesc : t.listingsNotConfigured}</p>
-              <button className="primary" onClick={clearSearchFilters}>
-                {t.reset}
-              </button>
-            </div>
-          )}
         </section>
 
         <section className="why-section">
@@ -11445,14 +11451,14 @@ function App() {
             }, 160);
           }}>{t.supportCenterTitle}</button> : <p className="support-login-note">{t.supportLoginNote}</p>}
           <div className="support-contact-grid">
-            <a className="support-contact-card support-phone-card" href="tel:+212663861353">
+            <a className="support-contact-card support-phone-card" href="tel:+212773237753">
               <span className="support-contact-icon" aria-hidden="true">☎</span>
-              <span className="support-contact-copy"><small>{t.supportPhone}</small><strong dir="ltr">0663861353</strong></span>
+              <span className="support-contact-copy"><small>{t.supportPhone}</small><strong dir="ltr">0773237753</strong></span>
               <span className="support-contact-arrow" aria-hidden="true">↗</span>
             </a>
-            <a className="support-contact-card support-email-card" href="mailto:mehadano@gmail.com">
+            <a className="support-contact-card support-email-card" href="mailto:locahome.app@gmail.com">
               <span className="support-contact-icon" aria-hidden="true">✉</span>
-              <span className="support-contact-copy"><small>{t.supportEmail}</small><strong dir="ltr">mehadano@gmail.com</strong></span>
+              <span className="support-contact-copy"><small>{t.supportEmail}</small><strong dir="ltr">locahome.app@gmail.com</strong></span>
               <span className="support-contact-arrow" aria-hidden="true">↗</span>
             </a>
           </div>
@@ -12785,6 +12791,20 @@ function App() {
         )}
       </main>
 
+      <a
+        className="locahome-whatsapp-float"
+        href="https://wa.me/212773237753"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Contacter LocaHome sur WhatsApp"
+        title="WhatsApp LocaHome"
+      >
+        <svg viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+          <path d="M16 3.2A12.6 12.6 0 0 0 5.2 22.3L3.5 28.5l6.4-1.7A12.8 12.8 0 1 0 16 3.2Zm0 23.1c-2 0-3.9-.5-5.6-1.5l-.4-.2-3.8 1 1-3.7-.2-.4A10.4 10.4 0 1 1 16 26.3Zm5.7-7.8c-.3-.2-1.8-.9-2.1-1s-.5-.2-.7.2-.8 1-1 1.2-.4.2-.7.1a8.5 8.5 0 0 1-2.5-1.5 9.4 9.4 0 0 1-1.7-2.1c-.2-.3 0-.5.1-.7l.5-.6.3-.5c.1-.2 0-.4 0-.6s-.7-1.7-1-2.3c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4s-1.2 1.2-1.2 2.8 1.2 3.2 1.4 3.4a12.4 12.4 0 0 0 4.8 4.2c.7.3 1.2.5 1.6.6.7.2 1.3.2 1.8.1.6-.1 1.8-.7 2.1-1.4.3-.7.3-1.3.2-1.4s-.2-.2-.5-.4Z"/>
+        </svg>
+        <span>WhatsApp</span>
+      </a>
+
       <footer
         className="footer"
         onClick={(event) => {
@@ -12826,8 +12846,9 @@ function App() {
           <h2>{t.footerContact}</h2>
           <p>{t.footerContactDesc}</p>
           <a href="#support">{t.supportNav} <span aria-hidden="true">→</span></a>
-          <a href="tel:+212663861353" dir="ltr">0663861353</a>
-          <a href="mailto:mehadano@gmail.com" dir="ltr">mehadano@gmail.com</a>
+          <a href="https://wa.me/212773237753" target="_blank" rel="noopener noreferrer" dir="ltr" aria-label="Contacter LocaHome sur WhatsApp">WhatsApp · +212 773 237 753</a>
+          <a href="tel:+212773237753" dir="ltr">0773237753</a>
+          <a href="mailto:locahome.app@gmail.com" dir="ltr">locahome.app@gmail.com</a>
         </div>
         <div className="footer-column footer-legal">
           <h2>{t.legalTitle}</h2>

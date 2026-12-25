@@ -39,7 +39,7 @@ const COPY = {
     error: "تعذر تحميل الخريطة. تحقق من الاتصال بالإنترنت.", stay: "سكن",
     details: "عرض السكن", title: "خطط لإقامتك القادمة", subtitle: "اكتشف أماكن الإقامة المتاحة حولك",
     close: "إغلاق الخريطة", count: "إعلان بموقع محدد", explore: "استكشف الإعلانات",
-    location: "المغرب وشبه الجزيرة الإيبيرية", locate: "موقعي", legend: "أنواع الإقامات", cities: "المدن المتاحة", citySelected: "إقامات متاحة في", availableListings: "إعلانات متاحة", backToMap: "العودة إلى الخريطة", allTypes: "الكل", noCityResults: "لا توجد إعلانات في هذه المدينة", bedrooms: "غرف", guests: "الأشخاص", rating: "التقييم", period: "مدة الكراء", showMore: "عرض المزيد", noFilteredResults: "ما لقيناش إقامات بهاد المواصفات. جرّب تبدّل الفلاتر.", filters: "تصفية", apply: "تطبيق", clear: "مسح", minPrice: "أقل ثمن", maxPrice: "أقصى ثمن", minBeds: "عدد الغرف", checkIn: "تاريخ الدخول", checkOut: "تاريخ الخروج", searchArea: "ابحث في هذه المنطقة", saved: "المفضلة", compare: "قارن", compareSelected: "مقارنة العقارات", remove: "إزالة", distance: "المسافة", listings: "إقامات", close: "إغلاق", noCompare: "اختر عقارين على الأقل", approximate: "الموقع المعروض تقريبي لحماية خصوصية المضيف"
+    location: "المغرب", locate: "موقعي", legend: "أنواع الإقامات", cities: "المدن المتاحة", citySelected: "إقامات متاحة في", availableListings: "إعلانات متاحة", backToMap: "العودة إلى الخريطة", allTypes: "الكل", noCityResults: "لا توجد إعلانات في هذه المدينة", bedrooms: "غرف", guests: "الأشخاص", rating: "التقييم", period: "مدة الكراء", showMore: "عرض المزيد", noFilteredResults: "ما لقيناش إقامات بهاد المواصفات. جرّب تبدّل الفلاتر.", filters: "تصفية", apply: "تطبيق", clear: "مسح", minPrice: "أقل ثمن", maxPrice: "أقصى ثمن", minBeds: "عدد الغرف", checkIn: "تاريخ الدخول", checkOut: "تاريخ الخروج", searchArea: "ابحث في هذه المنطقة", saved: "المفضلة", compare: "قارن", compareSelected: "مقارنة العقارات", remove: "إزالة", distance: "المسافة", listings: "إقامات", close: "إغلاق", noCompare: "اختر عقارين على الأقل", approximate: "الموقع المعروض تقريبي لحماية خصوصية المضيف"
   },
   fr: {
     loading: "Chargement de la carte...", empty: "Aucune annonce avec coordonnées réelles à afficher.",
@@ -47,7 +47,7 @@ const COPY = {
     details: "Voir le logement", title: "Planifiez votre prochain séjour",
     subtitle: "Explorez les locations disponibles sur la carte", close: "Fermer la carte",
     count: "annonce(s) géolocalisée(s)", explore: "Explorer les logements",
-    location: "Maroc et péninsule Ibérique", locate: "Ma position", legend: "Types de logements", cities: "Villes disponibles", citySelected: "Locations disponibles à", availableListings: "logement(s) disponible(s)", backToMap: "Retour à la carte", allTypes: "Tout", noCityResults: "Aucun logement dans cette ville", bedrooms: "chambres", guests: "voyageurs", rating: "Note", period: "Durée", showMore: "Afficher plus", noFilteredResults: "Aucun logement ne correspond. Modifiez les filtres.", filters: "Filtres", apply: "Appliquer", clear: "Effacer", minPrice: "Prix min.", maxPrice: "Prix max.", minBeds: "Chambres min.", checkIn: "Arrivée", checkOut: "Départ", searchArea: "Rechercher dans cette zone", saved: "Favoris", compare: "Comparer", compareSelected: "Comparer les logements", remove: "Retirer", distance: "Distance", listings: "logements", close: "Fermer", noCompare: "Sélectionnez au moins deux logements", approximate: "Emplacement affiché approximatif pour protéger l’hôte"
+    location: "Maroc", locate: "Ma position", legend: "Types de logements", cities: "Villes disponibles", citySelected: "Locations disponibles à", availableListings: "logement(s) disponible(s)", backToMap: "Retour à la carte", allTypes: "Tout", noCityResults: "Aucun logement dans cette ville", bedrooms: "chambres", guests: "voyageurs", rating: "Note", period: "Durée", showMore: "Afficher plus", noFilteredResults: "Aucun logement ne correspond. Modifiez les filtres.", filters: "Filtres", apply: "Appliquer", clear: "Effacer", minPrice: "Prix min.", maxPrice: "Prix max.", minBeds: "Chambres min.", checkIn: "Arrivée", checkOut: "Départ", searchArea: "Rechercher dans cette zone", saved: "Favoris", compare: "Comparer", compareSelected: "Comparer les logements", remove: "Retirer", distance: "Distance", listings: "logements", close: "Fermer", noCompare: "Sélectionnez au moins deux logements", approximate: "Emplacement affiché approximatif pour protéger l’hôte"
   },
   en: {
     loading: "Loading map...", empty: "No listings with real coordinates are available.",
@@ -55,7 +55,7 @@ const COPY = {
     details: "View listing", title: "Plan your next stay",
     subtitle: "Explore available rentals on the map", close: "Close map",
     count: "mapped listing(s)", explore: "Explore rentals",
-    location: "Morocco and the Iberian Peninsula", locate: "My location", legend: "Rental types", cities: "Available cities", citySelected: "Available rentals in", availableListings: "available listing(s)", backToMap: "Back to map", allTypes: "All", noCityResults: "No rentals in this city", bedrooms: "beds", guests: "guests", rating: "Rating", period: "Rental period", showMore: "Show more", noFilteredResults: "No rentals match these filters. Try changing them.", filters: "Filters", apply: "Apply", clear: "Clear", minPrice: "Min price", maxPrice: "Max price", minBeds: "Min bedrooms", checkIn: "Check-in", checkOut: "Check-out", searchArea: "Search this area", saved: "Saved", compare: "Compare", compareSelected: "Compare rentals", remove: "Remove", distance: "Distance", listings: "rentals", close: "Close", noCompare: "Choose at least two rentals", approximate: "Displayed location is approximate to protect the host"
+    location: "Morocco", locate: "My location", legend: "Rental types", cities: "Available cities", citySelected: "Available rentals in", availableListings: "available listing(s)", backToMap: "Back to map", allTypes: "All", noCityResults: "No rentals in this city", bedrooms: "beds", guests: "guests", rating: "Rating", period: "Rental period", showMore: "Show more", noFilteredResults: "No rentals match these filters. Try changing them.", filters: "Filters", apply: "Apply", clear: "Clear", minPrice: "Min price", maxPrice: "Max price", minBeds: "Min bedrooms", checkIn: "Check-in", checkOut: "Check-out", searchArea: "Search this area", saved: "Saved", compare: "Compare", compareSelected: "Compare rentals", remove: "Remove", distance: "Distance", listings: "rentals", close: "Close", noCompare: "Choose at least two rentals", approximate: "Displayed location is approximate to protect the host"
   }
 };
 
@@ -226,7 +226,7 @@ export default function SearchResultsMap({
         scrollWheelZoom: true,
         zoomControl: false,
         preferCanvas: true
-      }).setView([34.1, -7.2], 5.25);
+      }).setView([29.2, -9.0], 4.65);
 
       L.control.zoom({ position: "topright" }).addTo(map);
       L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
@@ -468,17 +468,48 @@ export default function SearchResultsMap({
 
       const content = document.createElement("div");
       content.className = "listing-map-popup-content";
+      const heading = document.createElement("div");
+      heading.className = "listing-map-popup-heading";
       const title = document.createElement("strong");
       title.textContent = property.title || copy.stay;
       const location = document.createElement("span");
+      location.className = "listing-map-popup-location";
       location.textContent = [property.city, property.country].filter(Boolean).join(", ");
+      heading.append(title, location);
+
+      const summary = document.createElement("div");
+      summary.className = "listing-map-popup-summary";
+      const facts = [
+        Number(property.bedrooms) > 0 ? property.bedrooms + " " + copy.bedrooms : "",
+        Number(property.max_guests) > 0 ? property.max_guests + " " + copy.guests : ""
+      ].filter(Boolean);
+      const review = reviewSummaries[String(property.id)];
+      if (review && Number(review.review_count) > 0) {
+        facts.push("★ " + Number(review.average_rating).toFixed(1) + " (" + review.review_count + ")");
+      }
+      summary.textContent = facts.join("  ·  ");
+
+      const footer = document.createElement("div");
+      footer.className = "listing-map-popup-footer";
       const amount = document.createElement("b");
       amount.textContent = String(price ?? "");
+      const period = document.createElement("span");
+      const rentalPeriod = String(property.rental_period || "").toLowerCase();
+      const periodLabels = {
+        daily: lang === "ar" ? "/ ليلة" : lang === "fr" ? "/ nuit" : "/ night",
+        weekly: lang === "ar" ? "/ أسبوع" : lang === "fr" ? "/ semaine" : "/ week",
+        monthly: lang === "ar" ? "/ شهر" : lang === "fr" ? "/ mois" : "/ month",
+        yearly: lang === "ar" ? "/ سنة" : lang === "fr" ? "/ an" : "/ year"
+      };
+      period.textContent = periodLabels[rentalPeriod] || "";
+      footer.append(amount, period);
+
       const action = document.createElement("button");
       action.type = "button";
+      action.className = "listing-map-popup-action";
       action.textContent = copy.details;
       action.addEventListener("click", () => onSelectRef.current?.(property));
-      content.append(title, location, amount, action);
+      content.append(heading, summary, footer, action);
       popup.appendChild(content);
       marker.bindPopup(popup, { closeButton: true, maxWidth: 260 });
       marker.on("click", () => {
