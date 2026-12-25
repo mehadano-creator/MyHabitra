@@ -256,8 +256,7 @@ export default function App() {
     if(canonical) canonical.href = rentalUrl;
     if(description) description.content = summary;
     if(ogTitle) ogTitle.content = title;
-    if(ogDescription) ogDescription.content = summary;
-    const schema = document.createElement("script");
+    if(ogDescription) ogDescription.content = summary;    const schema = document.createElement("script");
     schema.id = "locahome-rental-schema";
     schema.type = "application/ld+json";
     schema.textContent = JSON.stringify({
@@ -313,6 +312,27 @@ export default function App() {
     });
   }, [properties,category,query,sortBy,language]);
 
+  const smartRecommendations = useMemo(() => {
+    const interestIds = new Set([...favoriteIds, ...recentIds].map(String));
+    const signals = properties.filter(item => interestIds.has(String(item.id)));
+    const preferredCities = new Set(signals.map(item => String(item.city || "").toLowerCase()).filter(Boolean));
+    const preferredTypes = new Set(signals.map(item => String(item.property_type || "").toLowerCase()).filter(Boolean));
+    return properties.map(item => {
+      const amenities = Array.isArray(item.amenities) ? item.amenities.length : 0;
+      const photos = (Array.isArray(item.images) ? item.images.length : 0) + (item.image ? 1 : 0);
+      let score = (item.is_verified ? 3 : 0) + (item.description && String(item.description).length >= 100 ? 2 : 0);
+      score += photos >= 3 ? 2 : photos > 0 ? 1 : 0;
+      score += amenities >= 5 ? 2 : amenities >= 2 ? 1 : 0;
+      score += item.area ? 1 : 0;
+      score += item.max_guests ? 1 : 0;
+      score += preferredCities.has(String(item.city || "").toLowerCase()) ? 3 : 0;
+      score += preferredTypes.has(String(item.property_type || "").toLowerCase()) ? 2 : 0;
+      score -= interestIds.has(String(item.id)) ? 5 : 0;
+      return { item, score };
+    }).sort((a,b) => b.score-a.score || Number(b.item.is_verified)-Number(a.item.is_verified))
+      .slice(0,3).map(entry=>entry.item);
+  }, [properties, favoriteIds, recentIds]);
+
   if (publicProfileId) return <PublicProfilePage supabase={supabase} profileId={publicProfileId} lang={language} onBack={() => { window.history.replaceState({}, "", window.location.pathname); setPublicProfileId(null); }} />;
 
   return <div className="app-shell">
@@ -331,8 +351,7 @@ export default function App() {
           <div className="search-panel">
             <label className="search-field"><span className="search-icon">⌕</span><span><small>{t.destination}</small><input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t.destinationPlaceholder} /></span></label>
             <span className="search-divider" />
-            <label className="search-field compact"><span className="search-icon">⌑</span><span><small>{t.stayType}</small><select value={category} onChange={(e) => setCategory(e.target.value)}><option value="all">{t.allTypes}</option>{categories.slice(1).map(c => <option key={c.id} value={c.id}>{categoryTranslations[language]?.[c.id]||c.label}</option>)}</select></span></label>
-            <button className="search-submit" onClick={() => document.getElementById("explore")?.scrollIntoView({ behavior: "smooth" })}><span>⌕</span> {t.search}</button>
+            <label className="search-field compact"><span className="search-icon">⌑</span><span><small>{t.stayType}</small><select value={category} onChange={(e) => setCategory(e.target.value)}><option value="all">{t.allTypes}</option>{categories.slice(1).map(c => <option key={c.id} value={c.id}>{categoryTranslations[language]?.[c.id]||c.label}</option>)}</select></span></label>            <button className="search-submit" onClick={() => document.getElementById("explore")?.scrollIntoView({ behavior: "smooth" })}><span>⌕</span> {t.search}</button>
           </div>
           <div className="hero-trust"><span>✦</span> {t.trust}</div>
         </div>
@@ -343,6 +362,11 @@ export default function App() {
           <div className="hero-orbit" />
         </div>
       </section>
+
+      {smartRecommendations.length > 0 && <section className="smart-picks-section" aria-label="Smart rental recommendations">
+        <div className="section-top"><div><span className="eyebrow">{language==="ar"?"اكتشاف ذكي":language==="en"?"SMART DISCOVERY":language==="de"?"INTELLIGENTE ENTDECKUNGEN":language==="es"?"DESCUBRIMIENTO INTELIGENTE":language==="it"?"SCOPERTA INTELLIGENTE":"DÉCOUVERTE INTELLIGENTE"}</span><h2>{language==="ar"?"اقتراحات تستحق اكتشافك":language==="en"?"Stays worth discovering":language==="de"?"Unterkünfte zum Entdecken":language==="es"?"Estancias que merece la pena descubrir":language==="it"?"Soggiorni da scoprire":"Des séjours à découvrir"}</h2><p>{language==="ar"?"ترتيب ذكي يعتمد على جودة تفاصيل الإعلان وتفضيلاتك المحفوظة.":language==="en"?"Ranked using listing quality and the places you have saved or viewed.":language==="de"?"Sortiert nach Angebotsqualität und Ihren gespeicherten oder angesehenen Unterkünften.":language==="es"?"Ordenados según la calidad del anuncio y tus alojamientos guardados o vistos.":language==="it"?"Ordinati in base alla qualità dell'annuncio e agli alloggi salvati o visualizzati.":"Une sélection classée selon la qualité des annonces et vos favoris ou consultations."}</p></div><span className="smart-picks-mark">✦ LocaHome</span></div>
+        <div className="property-grid">{smartRecommendations.map(item=><PropertyCard key={"smart-"+item.id} property={item} onOpen={()=>{window.history.replaceState({},"",window.location.pathname+"?rental="+encodeURIComponent(item.id));setSelectedProperty(item);}} isFavorite={favoriteIds.includes(String(item.id))} onToggleFavorite={()=>toggleFavorite(item)} isCompared={compareIds.includes(String(item.id))} onToggleCompare={()=>toggleCompare(item)} compareDisabled={compareIds.length>=3} language={language}/>)}</div>
+      </section>}
 
       <section className="explore-section" id="explore">
         <div className="section-top"><div><span className="eyebrow">EXPLOREZ SELON VOS ENVIES</span><h2>{t.exploreTitle}</h2><p>{t.exploreText}</p></div><button className="see-all" onClick={()=>{setQuery("");setCategory("all");}}>{t.seeAll} <span>↗</span></button></div>
