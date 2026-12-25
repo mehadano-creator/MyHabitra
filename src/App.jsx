@@ -7698,6 +7698,8 @@ function App() {
 
 
                 </details>
+                <details className="profile-accordion">
+                  <summary className="profile-accordion-summary"><span className="profile-category-icon" aria-hidden="true">◉</span><span><strong>{isArabic ? "الخصوصية" : lang === "fr" ? "Confidentialité" : "Privacy"}</strong><small>{isArabic ? "التحكم في ظهور ملفك العام" : lang === "fr" ? "Visibilité du profil public" : "Public profile visibility"}</small></span><span className="profile-accordion-chevron" aria-hidden="true">⌄</span></summary>
                 {profile?.roles?.includes("owner") && (
                   <section className="profile-privacy-card" aria-labelledby="profile-privacy-title">
                     <div className="profile-privacy-copy">
@@ -7715,6 +7717,8 @@ function App() {
                       <span>{privacySaving ? (isArabic ? "كيحفظ..." : lang === "fr" ? "Enregistrement..." : "Saving...") : publicProfileEnabled ? (isArabic ? "الملف ظاهر للعموم" : lang === "fr" ? "Profil public activé" : "Public profile on") : (isArabic ? "الملف مخفي" : lang === "fr" ? "Profil masqué" : "Profile hidden")}</span>
                     </label>
                   </section>
+
+                </details>
                 )}
 
                 <details className="profile-accordion">
@@ -7749,6 +7753,8 @@ function App() {
 
 
                 </details>
+                <details className="profile-accordion">
+                  <summary className="profile-accordion-summary"><span className="profile-category-icon" aria-hidden="true">↗</span><span><strong>{isArabic ? "أرباح المضيف" : lang === "fr" ? "Versements du propriétaire" : "Host payouts"}</strong><small>{isArabic ? "الحساب البنكي واستلام الأرباح" : lang === "fr" ? "Compte bancaire et versements" : "Bank account and payouts"}</small></span><span className="profile-accordion-chevron" aria-hidden="true">⌄</span></summary>
                 {profile?.roles?.includes("owner") && (
                   <section className="payout-bank-card" aria-labelledby="payout-bank-card-title">
                     <div className="payout-bank-card-icon" aria-hidden="true">↗</div>
@@ -7779,6 +7785,10 @@ function App() {
                   </section>
                 )}
 
+
+                </details>
+                <details className="profile-accordion">
+                  <summary className="profile-accordion-summary"><span className="profile-category-icon" aria-hidden="true">✓</span><span><strong>{isArabic ? "مركز الثقة والتوثيق" : lang === "fr" ? "Centre de confiance" : "Trust and verification center"}</strong><small>{isArabic ? "التوثيق والثقة والتقييمات" : lang === "fr" ? "Vérification, confiance et avis" : "Verification, trust and reviews"}</small></span><span className="profile-accordion-chevron" aria-hidden="true">⌄</span></summary>
                 <DashboardTrustCenter
                   userId={userId}
                   t={t}
@@ -7789,6 +7799,8 @@ function App() {
                   onCompleteProfile={openProfileEditor}
                 />
 
+
+                </details>
                 {profileLoading && <p role="status">{t.loading}</p>}
                 {profileMessage && (
                   <p className="profile-message" role="status">{profileMessage}</p>
