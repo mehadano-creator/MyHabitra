@@ -325,3 +325,15 @@ html[dir="rtl"] .header-actions { direction: rtl; }
 .profile-visibility-row{display:flex!important;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid #e7efec}
 .profile-visibility-row span{color:#405261;font-size:13px;font-weight:650}
 .profile-visibility-row select{width:auto;max-width:190px}
+
+
+.account-security-tools{margin:22px 0;padding:22px;border:1px solid rgba(49,198,160,.28);border-radius:18px;background:var(--card-bg,#fff);display:grid;gap:14px}
+.account-security-tools h3,.account-security-tools h4{margin:0;color:var(--text,#101d2c)}
+.account-security-tools p{margin:0;color:var(--muted,#687386);line-height:1.65;font-size:13px}
+.account-security-actions{display:flex;flex-wrap:wrap;gap:9px}
+.account-security-tools button{border:1px solid rgba(16,29,44,.14);border-radius:10px;padding:10px 14px;background:#101d2c;color:#fff;font-weight:700;cursor:pointer}
+.account-security-tools button:disabled{opacity:.55;cursor:wait}
+.account-security-tools .account-danger-action{background:#fff;color:#a52b38;border-color:#e6b9bf}
+.account-qr-panel{display:flex;align-items:center;gap:16px;padding:12px;border-radius:14px;background:#f4faf8;color:#42536a;font-size:13px}
+.account-qr-panel img{width:120px;height:120px;object-fit:contain;background:#fff;border-radius:8px}
+@media(max-width:600px){.account-security-actions{display:grid;grid-template-columns:1fr}.account-security-tools button{width:100%}.account-qr-panel{align-items:flex-start;flex-direction:column}}
