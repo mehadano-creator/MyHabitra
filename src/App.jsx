@@ -7404,8 +7404,9 @@ function App() {
     const profileCompletionPercent = Math.round((completedProfileItems / profileCompletionItems.length) * 100);
     return (
               <section className="dashboard-role-section dashboard-profile-section" id="profile-settings">
-                <div className="dashboard-heading">
+                <div className="dashboard-heading profile-page-heading">
                   <h3>{t.profileSettings}</h3>
+                  <p>{isArabic ? "نظّم معلوماتك وإعدادات حسابك في أقسام واضحة. اضغط على أي قسم لفتحه وتحديث بياناتك." : lang === "fr" ? "Retrouvez toutes vos informations et préférences dans des rubriques claires. Appuyez sur une rubrique pour l’ouvrir et modifier vos données." : "Manage your personal details and account preferences in clear sections. Select any section to open it and update your information."}</p>
                 </div>
 
                 <details className="profile-accordion">
