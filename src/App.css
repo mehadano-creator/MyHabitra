@@ -225,3 +225,15 @@
 .see-all { border: 0; background: transparent; font: inherit; cursor: pointer; }
 html[dir="rtl"] .desktop-nav { direction: rtl; }
 html[dir="rtl"] .header-actions { direction: rtl; }
+
+
+.how-section { padding: 76px 7.5%; background: #fff; }
+.how-heading { max-width: 620px; margin: 0 auto 30px; text-align: center; }
+.how-heading h2 { margin: 10px 0; color: var(--navy); font-size: clamp(28px,4vw,42px); letter-spacing: -1.5px; }
+.how-heading p { color: #74818a; font-size: 14px; }
+.how-steps { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 18px; }
+.how-steps article { padding: 24px; border: 1px solid #e5ece9; border-radius: 17px; background: #fbfdfc; }
+.how-steps article > span { color: #1ca783; font-size: 12px; font-weight: 800; letter-spacing: .15em; }
+.how-steps h3 { margin: 15px 0 8px; color: var(--navy); font-size: 18px; }
+.how-steps p { margin: 0; color: #71808a; font-size: 13px; line-height: 1.65; }
+@media (max-width: 700px) { .how-section { padding: 54px 5%; } .how-steps { grid-template-columns: 1fr; } }
