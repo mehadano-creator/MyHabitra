@@ -49,7 +49,7 @@ export default function AccountDashboard({ user, onClose, onSignOut, language = 
   function exportAccountPdf(){
     const safe=value=>String(value??"—").replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
     const rows=[["Nom",profile?.full_name],["E-mail",user.email],["Téléphone",profile?.phone],["Ville",profile?.city],["Pays",profile?.country],["Profession",profile?.occupation],["Date de naissance","Donnée privée"],["Langues",(profile?.languages||[]).join(", ")],["À propos",profile?.about_me]];
-    const win=window.open("","_blank","noopener,noreferrer");
+    const win=window.open("","_blank");
     if(!win){setError("Autorisez les fenêtres contextuelles pour exporter le PDF.");return;}
     win.document.write("<!doctype html><html lang='fr'><meta charset='utf-8'><title>LocaHome - Mes données</title><style>body{font:15px Arial,sans-serif;color:#101d2c;padding:36px}h1{color:#101d2c}p{padding:10px 0;border-bottom:1px solid #ddd}b{display:inline-block;min-width:150px}@media print{button{display:none}}</style><h1>LocaHome — Mes données personnelles</h1><p>Document exporté à votre demande.</p>"+rows.map(([k,v])=>"<p><b>"+safe(k)+"</b>"+safe(v)+"</p>").join("")+"<button onclick='window.print()'>Enregistrer en PDF</button></html>");
     win.document.close();win.focus();win.print();
@@ -160,7 +160,7 @@ export default function AccountDashboard({ user, onClose, onSignOut, language = 
         </div>
         <div className="account-qr-panel"><img src={"https://api.qrserver.com/v1/create-qr-code/?size=180x180&data="+encodeURIComponent(publicProfileUrl)} alt="QR code vers votre profil public"/><span>Scannez pour ouvrir votre profil LocaHome.</span></div>
         <h4>Sessions et appareils</h4>
-        <p>Cette session est active sur هذا الجهاز. Vous pouvez fermer les autres sessions connectées à votre compte.</p>
+        <p>Cette session reste active sur cet appareil. Vous pouvez fermer les autres sessions connectées à votre compte.</p>
         <button type="button" disabled={actionBusy==="sessions"} onClick={signOutOtherSessions}>{actionBusy==="sessions"?"Déconnexion…":"Déconnecter les autres appareils"}</button>
         <h4>Gestion du compte</h4>
         <p>Les demandes de désactivation ou de suppression sont transmises à l’équipe pour vérification. Aucune donnée n’est effacée automatiquement.</p>
