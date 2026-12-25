@@ -18521,3 +18521,108 @@ html { scroll-behavior: smooth; }
   [dir="rtl"] .locahome-map-city-strip { left: 10px; right: 10px; }
 }
 [dir="rtl"] .locahome-map-listing-card { text-align: right; }
+
+
+/* Map discovery filters: clean horizontal chips with responsive spacing */
+.locahome-map-category-strip {
+  position: absolute;
+  z-index: 660;
+  top: 116px;
+  left: 18px;
+  right: 18px;
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 3px 2px 9px;
+  scrollbar-width: none;
+  pointer-events: auto;
+}
+.locahome-map-category-strip::-webkit-scrollbar { display: none; }
+.locahome-map-category-chip {
+  display: inline-flex;
+  min-height: 42px;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px 6px 9px;
+  border: 1px solid rgba(16,29,44,.08);
+  border-radius: 999px;
+  background: rgba(255,255,255,.97);
+  box-shadow: 0 3px 13px rgba(16,29,44,.12);
+  color: #263e4a;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 750;
+  cursor: pointer;
+  transition: transform .18s ease, border-color .18s ease, background .18s ease;
+}
+.locahome-map-category-chip:hover { transform: translateY(-2px); }
+.locahome-map-category-chip.is-active {
+  border-color: #31c6a0;
+  background: #101d2c;
+  color: #fff;
+}
+.locahome-map-category-icon {
+  display: grid;
+  width: 27px;
+  height: 27px;
+  place-items: center;
+  border-radius: 50%;
+  background: #eaf8f3;
+  color: #159b80;
+}
+.locahome-map-category-chip.is-active .locahome-map-category-icon {
+  background: rgba(49,198,160,.17);
+  color: #54dfb8;
+}
+.locahome-map-category-icon svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.locahome-map-city-strip { top: 168px; }
+.locahome-map-no-city-results {
+  padding: 15px;
+  border: 1px dashed #d9e5e0;
+  border-radius: 13px;
+  color: #74837e;
+  text-align: center;
+}
+.locahome-map-listing-card:focus-visible,
+.locahome-map-category-chip:focus-visible,
+.locahome-map-city-chip:focus-visible,
+.locahome-map-locate:focus-visible,
+.locahome-map-close:focus-visible {
+  outline: 3px solid rgba(49,198,160,.65);
+  outline-offset: 3px;
+}
+@media (min-width: 900px) {
+  .locahome-map-category-strip {
+    top: 82px;
+    left: 24px;
+    right: auto;
+    max-width: min(68vw, 850px);
+  }
+  .locahome-map-city-strip { top: 137px; }
+}
+@media (max-width: 600px) {
+  .locahome-map-category-strip {
+    top: 101px;
+    left: 10px;
+    right: 10px;
+    gap: 6px;
+  }
+  .locahome-map-category-chip {
+    min-height: 38px;
+    padding: 5px 11px 5px 7px;
+    font-size: 11px;
+  }
+  .locahome-map-category-icon { width: 25px; height: 25px; }
+  .locahome-map-city-strip { top: 151px; }
+}
+[dir="rtl"] .locahome-map-category-strip { direction: rtl; }
+[dir="rtl"] .locahome-map-city-strip { direction: rtl; }
