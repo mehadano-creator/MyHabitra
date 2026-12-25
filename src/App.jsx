@@ -11231,7 +11231,7 @@ function App() {
                 )}
                 <button type="button" onClick={openHotelManagement}><span aria-hidden="true">▤</span>{t.myHotel}</button>
                 <button type="button" onClick={() => openDashboardPage("manage-favorites", "favorites-dashboard")}><span aria-hidden="true">♡</span>{t.myFavorites}</button>
-                {canManageListings && <button type="button" onClick={() => openDashboardPage("manage-settings", "host-settings")}><span aria-hidden="true">⚙</span>{t.hostSettings}</button>}
+                <button type="button" onClick={() => openDashboardPage("manage-settings", "host-settings")}><span aria-hidden="true">⚙</span>{t.hostSettings}</button>
                 <button type="button" onClick={() => openDashboardPage("manage-trust", "trust-center")}><span aria-hidden="true">✓</span>{t.trustCenter}</button>
                 <button type="button" onClick={() => openDashboardPage("manage-support", "support-center")}><span aria-hidden="true">?</span>{t.supportCenterTitle}</button>
               </nav>
@@ -11404,7 +11404,7 @@ function App() {
                 </section>
               )}
 
-              {canManageListings && appView === "manage-settings" && (
+              {appView === "manage-settings" && (
                 <HostSettings supabase={supabase} user={user} lang={lang} />
               )}
 
