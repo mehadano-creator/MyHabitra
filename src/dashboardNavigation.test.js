@@ -74,7 +74,7 @@ test("verified hotel bookings use the server-side booking RPC", () => {
 test("hotel owners manage their dashboard and booking decisions through protected RPCs", () => {
   assert.match(hotelOwner, /rpc\("get_my_hotel_dashboard"\)/);
   assert.match(hotelOwner, /rpc\("respond_to_hotel_booking"/);
-  assert.match(dashboard, /HotelOwnerPanel/);
+  assert.match(dashboard, /HotelOwnerDashboard/);
 });
 
 const favorites = readFileSync(new URL("./components/FavoritesCenter.jsx", import.meta.url), "utf8");
