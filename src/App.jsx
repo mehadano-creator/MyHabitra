@@ -12040,7 +12040,22 @@ function App() {
                 <textarea value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
 
                 {propertyFormError && (
-                  <p className="property-form-error" role="alert">{propertyFormError}</p>
+                  <div className="property-form-error" role="alert">
+                    <p>{propertyFormError}</p>
+                    {propertyFormError.includes(t.hostListingApprovalRequired) && (
+                      <button
+                        className="secondary verification-profile-button"
+                        type="button"
+                        disabled={propertySaving}
+                        onClick={() => {
+                          closePropertyForm();
+                          openIdentityVerification();
+                        }}
+                      >
+                        {t.trustCenter}
+                      </button>
+                    )}
+                  </div>
                 )}
                 <button
                   className="secondary full-btn listing-preview-trigger"
