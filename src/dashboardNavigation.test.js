@@ -57,3 +57,19 @@ test("profile editor updates only the signed-in profile and uses the owned media
   assert.match(dashboard, /from\("profiles"\)\.update\(payload\)\.eq\("id",\s*user\.id\)/);
   assert.match(dashboard, /from\("locahome-media"\)/);
 });
+
+const hotels = readFileSync(new URL("./components/HotelMarketplace.jsx", import.meta.url), "utf8");
+const hotelOwner = readFileSync(new URL("./components/HotelOwnerPanel.jsx", import.meta.url), "utf8");
+
+test("verified hotel bookings use the server-side booking RPC", () => {
+  assert.match(hotels, /eq\("verification_status",\s*"verified"\)/);
+  assert.match(hotels, /rpc\("create_hotel_booking"/);
+  assert.match(hotels, /p_room_type_id/);
+  assert.match(hotels, /p_room_ids/);
+});
+
+test("hotel owners manage their dashboard and booking decisions through protected RPCs", () => {
+  assert.match(hotelOwner, /rpc\("get_my_hotel_dashboard"\)/);
+  assert.match(hotelOwner, /rpc\("respond_to_hotel_booking"/);
+  assert.match(dashboard, /HotelOwnerPanel/);
+});
