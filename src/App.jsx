@@ -16,6 +16,7 @@ import SearchResultsMap from "./SearchResultsMap.jsx";
 import LegalCenter from "./LegalCenter.jsx";
 import dashboardHero from "./assets/hero.png";
 import "./App.css";
+import "./locahome-booking-journey.css";
 
 const PROPERTY_SELECT_FIELDS = "id, title, city, type, price, area, bedrooms, bathrooms, image, description, created_at, owner_id, currency, country, property_type, images, rental_period, availability_start, availability_end, check_in_time, check_out_time, availability_status, moderation_status, is_verified, amenities, updated_at, owner_archived_at, location_verified";
 const SUPPORTED_CURRENCIES = [
