@@ -7194,23 +7194,39 @@ function App() {
     setDataExportLoading(true);
     setDataExportMessage("");
     try {
-      const requests = await Promise.all([
+      const [profileResult, privateResult, propertiesResult, tenantBookingsResult, ownerBookingsResult, guestHotelBookingsResult, ownerHotelBookingsResult, hotelsResult, preferencesResult, notificationsResult, conversationsResult] = await Promise.all([
         supabase.from("profiles").select("*").eq("id", user.id).maybeSingle(),
         supabase.from("profile_private_details").select("*").eq("user_id", user.id).maybeSingle(),
         supabase.from("properties").select("*").eq("owner_id", user.id),
         supabase.from("rental_bookings").select("*").eq("tenant_id", user.id),
-        supabase.from("rental_bookings").select("*, property:properties!inner(id, title, owner_id)").eq("property.owner_id", user.id),
+        supabase.from("rental_bookings").select("*, properties!inner(owner_id)").eq("properties.owner_id", user.id),
         supabase.from("hotel_bookings").select("*").eq("guest_id", user.id),
-        supabase.from("hotel_bookings").select("*, hotel:hotels!inner(id, name, owner_id)").eq("hotel.owner_id", user.id),
-        supabase.from("hotel_waitlist_requests").select("*, hotel:hotels!inner(id, name, owner_id)").eq("hotel.owner_id", user.id),
-        supabase.from("hotel_reviews").select("*").eq("guest_id", user.id),
-        supabase.from("notifications").select("*").eq("recipient_id", user.id),
+        supabase.from("hotel_bookings").select("*, hotels!inner(owner_id)").eq("hotels.owner_id", user.id),
+        supabase.from("hotels").select("*").eq("owner_id", user.id),
         supabase.from("user_notification_preferences").select("*").eq("user_id", user.id).maybeSingle(),
-        supabase.from("messages").select("*").eq("sender_id", user.id).order("created_at", { ascending: true })
+        supabase.from("notifications").select("*").eq("recipient_id", user.id),
+        supabase.from("conversations").select("*").or(`participant_one_id.eq.${user.id},participant_two_id.eq.${user.id}`)
       ]);
-      const failed = requests.find((result) => result.error);
-      if (failed?.error) throw failed.error;
-      const [profileResult, privateResult, propertiesResult, tenantBookingsResult, ownerBookingsResult, hotelGuestBookingsResult, hotelOwnerBookingsResult, hotelWaitlistResult, hotelReviewsResult, notificationsResult, preferencesResult, messagesResult] = requests;
+      const initialResults = [profileResult, privateResult, propertiesResult, tenantBookingsResult, ownerBookingsResult, guestHotelBookingsResult, ownerHotelBookingsResult, hotelsResult, preferencesResult, notificationsResult, conversationsResult];
+      const failedInitial = initialResults.find((result) => result.error);
+      if (failedInitial?.error) throw failedInitial.error;
+
+      const conversationIds = (conversationsResult.data || []).map((conversation) => conversation.id);
+      const rentalBookingIds = [...new Set([
+        ...(tenantBookingsResult.data || []).map((booking) => booking.id),
+        ...(ownerBookingsResult.data || []).map((booking) => booking.id)
+      ])];
+      const [messagesResult, bookingHistoryResult] = await Promise.all([
+        conversationIds.length
+          ? supabase.from("messages").select("*").in("conversation_id", conversationIds).order("created_at", { ascending: true })
+          : Promise.resolve({ data: [], error: null }),
+        rentalBookingIds.length
+          ? supabase.from("rental_booking_status_history").select("*").in("booking_id", rentalBookingIds).order("changed_at", { ascending: true })
+          : Promise.resolve({ data: [], error: null })
+      ]);
+      if (messagesResult.error) throw messagesResult.error;
+      if (bookingHistoryResult.error) throw bookingHistoryResult.error;
+
       const exportPayload = {
         product: "LocaHome",
         export_type: "personal_data",
@@ -7226,14 +7242,15 @@ function App() {
         private_profile_details: privateResult.data || null,
         rental_listings_owned: propertiesResult.data || [],
         rental_bookings_as_tenant: tenantBookingsResult.data || [],
-        rental_bookings_as_owner: ownerBookingsResult.data || [],
-        hotel_bookings_as_guest: hotelGuestBookingsResult.data || [],
-        hotel_bookings_as_owner: hotelOwnerBookingsResult.data || [],
-        hotel_waitlist_requests_as_owner: hotelWaitlistResult.data || [],
-        hotel_reviews_authored: hotelReviewsResult.data || [],
+        rental_bookings_as_property_owner: ownerBookingsResult.data || [],
+        rental_booking_status_history: bookingHistoryResult.data || [],
+        hotels_owned: hotelsResult.data || [],
+        hotel_bookings_as_guest: guestHotelBookingsResult.data || [],
+        hotel_bookings_as_hotel_owner: ownerHotelBookingsResult.data || [],
+        conversations: conversationsResult.data || [],
+        conversation_messages: messagesResult.data || [],
         notifications_received: notificationsResult.data || [],
-        notification_preferences: preferencesResult.data || null,
-        messages_sent: messagesResult.data || []
+        notification_preferences: preferencesResult.data || null
       };
       const json = JSON.stringify(exportPayload, null, 2);
       const blob = new Blob([json], { type: "application/json;charset=utf-8" });
@@ -7244,7 +7261,7 @@ function App() {
       document.body.appendChild(anchor);
       anchor.click();
       anchor.remove();
-      URL.revokeObjectURL(downloadUrl);
+      window.setTimeout(() => URL.revokeObjectURL(downloadUrl), 1000);
       setDataExportMessage(
         isArabic ? "تم تجهيز ملف بياناتك وتنزيله." : lang === "fr" ? "Votre fichier de données a été préparé et téléchargé." : "Your personal data file has been prepared and downloaded."
       );
