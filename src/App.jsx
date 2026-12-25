@@ -135,6 +135,7 @@ export default function App() {
   const [selectedProperty, setSelectedProperty] = useState(null);
   const [publicProfileId, setPublicProfileId] = useState(() => new URLSearchParams(window.location.search).get("profile"));
   const [favoriteIds, setFavoriteIds] = useState([]);
+  const [recentIds, setRecentIds] = useState(() => { try { return JSON.parse(window.localStorage.getItem("locahome_recently_viewed") || "[]").map(String).slice(0,4); } catch { return []; } });
   const [compareIds, setCompareIds] = useState([]);
   const [compareOpen, setCompareOpen] = useState(false);
   const [language, setLanguage] = useState(() => { try { const saved = window.localStorage.getItem("locahome_language"); return ["en","ar","de","es","it"].includes(saved) ? saved : "fr"; } catch { return "fr"; } });
@@ -161,6 +162,16 @@ export default function App() {
       .then(({ data }) => { if (active) setFavoriteIds((data || []).map(item => String(item.entity_id))); });
     return () => { active = false; };
   }, [user?.id]);
+
+  useEffect(() => {
+    try { window.localStorage.setItem("locahome_recently_viewed", JSON.stringify(recentIds.slice(0,4))); } catch { /* Storage may be unavailable. */ }
+  }, [recentIds]);
+
+  useEffect(() => {
+    if (!selectedProperty?.id) return;
+    const id = String(selectedProperty.id);
+    setRecentIds(current => [id, ...current.filter(value => value !== id)].slice(0,4));
+  }, [selectedProperty?.id]);
 
   function toggleCompare(property) {
     const id=String(property.id);
@@ -317,6 +328,7 @@ export default function App() {
           <PropertyMap language={language} properties={visibleProperties} onSelect={setSelectedProperty} />
         </div>
       </section>
+      {recentIds.some(id => properties.some(item => String(item.id) === id)) && <section className="recent-section"><div className="section-top"><div><span className="eyebrow">{language==="ar"?"عدت إليها مؤخراً":language==="en"?"PICK UP WHERE YOU LEFT OFF":language==="de"?"ZULETZT ANGESEHEN":language==="es"?"VISTOS RECIENTEMENTE":language==="it"?"VISTI DI RECENTE":"RETROUVEZ VOS DÉCOUVERTES"}</span><h2>{language==="ar"?"شوهدت مؤخراً":language==="en"?"Recently viewed":language==="de"?"Zuletzt angesehen":language==="es"?"Vistos recientemente":language==="it"?"Visti di recente":"Consultés récemment"}</h2><p>{language==="ar"?"أماكن الإقامة التي فتحتها مؤخراً.":language==="en"?"Your latest rental discoveries, saved on this device.":language==="de"?"Ihre zuletzt geöffneten Unterkünfte.":language==="es"?"Los alojamientos que has abierto recientemente.":language==="it"?"Gli alloggi che hai aperto di recente.":"Retrouvez facilement les logements que vous avez consultés."}</p></div><button className="see-all" onClick={()=>setRecentIds([])}>{language==="ar"?"مسح السجل":language==="en"?"Clear history":language==="de"?"Verlauf löschen":language==="es"?"Borrar historial":language==="it"?"Cancella cronologia":"Effacer l’historique"}</button></div><div className="property-grid">{recentIds.map(id=>properties.find(item=>String(item.id)===id)).filter(Boolean).map(item=><PropertyCard key={"recent-"+item.id} property={item} onOpen={()=>{window.history.replaceState({},"",window.location.pathname+"?rental="+encodeURIComponent(item.id));setSelectedProperty(item);}} isFavorite={favoriteIds.includes(String(item.id))} onToggleFavorite={()=>toggleFavorite(item)} isCompared={compareIds.includes(String(item.id))} onToggleCompare={()=>toggleCompare(item)} compareDisabled={compareIds.length>=3} language={language}/>)}</div></section>}
       <HotelMarketplace supabase={supabase} lang={language} user={user} onRequireLogin={() => setAuthOpen(true)} />
       <TripsMarketplace supabase={supabase} lang={language} user={user} onRequireLogin={() => setAuthOpen(true)} />
 
