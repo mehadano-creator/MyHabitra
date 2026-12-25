@@ -1,0 +1,21 @@
+name: LocaHome 2.0 branch checks
+on:
+  push:
+    branches:
+      - locahome-v2-rebuild
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - run: npm run check:migrations
+      - run: npm run build
