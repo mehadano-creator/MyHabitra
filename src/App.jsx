@@ -11444,52 +11444,30 @@ function App() {
                   <span aria-hidden="true">⌂</span>{t.dashboard}
                 </button>
                 <div className="dashboard-sidebar-caption">{t.dashboardNavigation}</div>
-              <nav className="dashboard-nav" aria-label={t.dashboardNavigation}>
-                <button type="button" className="dashboard-nav-reservations" onClick={() => openDashboardPage("manage-reservations", "reservations")}>
-                  <span aria-hidden="true">▣</span>
-                  {t.reservations}
-                  {(tenantBookings.length + ownerBookings.length) > 0 && <span className="dashboard-nav-count">{tenantBookings.length + ownerBookings.length > 99 ? "99+" : tenantBookings.length + ownerBookings.length}</span>}
-                </button>
-                <button type="button" onClick={() => openDashboardPage("manage-bookings", "bookings")}><span aria-hidden="true">▤</span>{t.myBookings}</button>
-                {canManageListings && <button type="button" onClick={() => openDashboardPage("manage-requests", "booking-requests")}><span aria-hidden="true">↗</span>{t.bookingRequests}</button>}
-                {(canManageListings || canRequestRentalBookings) && <a href="#stays" onClick={(event) => { event.preventDefault(); openDashboardPage("manage-stays", "stays"); }}><span aria-hidden="true">◷</span>{t.upcomingAndActive}</a>}
-                <button type="button" onClick={() => openDashboardPage("manage-history", "booking-history")}>
-                  <span aria-hidden="true">▤</span>{t.bookingHistory}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => openDashboardPage("manage-messages", "messages")}
-                >
-                  <span aria-hidden="true">✉</span>
-                  {t.messages}
-                  {unreadMessageCount > 0 && (
-                    <span className="dashboard-nav-count">
-                      {unreadMessageCount > 99 ? "99+" : unreadMessageCount}
-                    </span>
-                  )}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    openDashboardPage("manage-messages", "messages");
-                    setNotificationPanelOpen(true);
-                  }}
-                >
-                  <span aria-hidden="true">🔔</span>
-                  {t.notifications}
-                  {visibleNotificationUnreadCount > 0 && (
-                    <span className="dashboard-nav-count">
-                      {visibleNotificationUnreadCount > 99 ? "99+" : visibleNotificationUnreadCount}
-                    </span>
-                  )}
-                </button>
+              <nav className={canManageListings ? "dashboard-nav dashboard-nav-owner" : "dashboard-nav dashboard-nav-tenant"} aria-label={t.dashboardNavigation}>
                 {canManageListings && (
-                  <button type="button" onClick={() => openDashboardPage("manage-listings", "properties-dashboard")}><span aria-hidden="true">⌂</span>{t.myListings}</button>
+                  <>
+                    <button type="button" className="dashboard-nav-reservations" onClick={() => openDashboardPage("manage-reservations", "reservations")}>
+                      <span aria-hidden="true">▣</span>{t.reservations}
+                      {(tenantBookings.length + ownerBookings.length) > 0 && <span className="dashboard-nav-count">{tenantBookings.length + ownerBookings.length > 99 ? "99+" : tenantBookings.length + ownerBookings.length}</span>}
+                    </button>
+                    <button type="button" onClick={() => openDashboardPage("manage-requests", "booking-requests")}><span aria-hidden="true">↗</span>{t.bookingRequests}</button>
+                    <button type="button" onClick={() => openDashboardPage("manage-listings", "properties-dashboard")}><span aria-hidden="true">⌂</span>{t.myListings}</button>
+                    <button type="button" onClick={openHotelManagement}><span aria-hidden="true">▤</span>{t.myHotel}</button>
+                    <button type="button" onClick={() => openDashboardPage("manage-settings", "host-settings")}><span aria-hidden="true">⚙</span>{t.hostSettings}</button>
+                  </>
                 )}
-                <button type="button" onClick={openHotelManagement}><span aria-hidden="true">▤</span>{t.myHotel}</button>
-                <button type="button" onClick={() => openDashboardPage("manage-favorites", "favorites-dashboard")}><span aria-hidden="true">♡</span>{t.myFavorites}</button>
-                <button type="button" onClick={() => openDashboardPage("manage-settings", "host-settings")}><span aria-hidden="true">⚙</span>{t.hostSettings}</button>
-                <button type="button" onClick={() => openDashboardPage("manage-trust", "trust-center")}><span aria-hidden="true">✓</span>{t.trustCenter}</button>
+                {canRequestRentalBookings && (
+                  <>
+                    <button type="button" onClick={() => openDashboardPage("manage-bookings", "bookings")}><span aria-hidden="true">▤</span>{t.myBookings}<span className="dashboard-nav-count">{tenantBookings.length || ""}</span></button>
+                    <button type="button" onClick={() => openDashboardPage("manage-stays", "stays")}><span aria-hidden="true">◷</span>{t.upcomingAndActive}</button>
+                    <button type="button" onClick={() => openDashboardPage("manage-history", "booking-history")}><span aria-hidden="true">◴</span>{t.bookingHistory}</button>
+                    <button type="button" onClick={() => openDashboardPage("manage-favorites", "favorites-dashboard")}><span aria-hidden="true">♡</span>{t.myFavorites}</button>
+                  </>
+                )}
+                <button type="button" onClick={() => openDashboardPage("manage-messages", "messages")}><span aria-hidden="true">✉</span>{t.messages}{unreadMessageCount > 0 && <span className="dashboard-nav-count">{unreadMessageCount > 99 ? "99+" : unreadMessageCount}</span>}</button>
+                <button type="button" onClick={() => { openDashboardPage("manage-messages", "messages"); setNotificationPanelOpen(true); }}><span aria-hidden="true">♧</span>{t.notifications}{visibleNotificationUnreadCount > 0 && <span className="dashboard-nav-count">{visibleNotificationUnreadCount > 99 ? "99+" : visibleNotificationUnreadCount}</span>}</button>
+                <button type="button" onClick={() => openDashboardPage("manage-trust", "trust-center")}><span aria-hidden="true">✓</span>{t.profileSettings}</button>
                 <button type="button" onClick={() => openDashboardPage("manage-support", "support-center")}><span aria-hidden="true">?</span>{t.supportCenterTitle}</button>
               </nav>
                 <div className="dashboard-sidebar-footer">
@@ -11521,14 +11499,14 @@ function App() {
                     <span aria-hidden="true">→</span>
                   </button>
                 </div>
-                <button
+                {canManageListings && <button
                   type="button"
                   className="dashboard-hotel-entry"
                   onClick={openHotelManagement}
                 >
                   <span aria-hidden="true">▤</span>
                   {t.addHotelRiad}
-                </button>
+                </button>}
               </header>
               {appView === "manage-support" && <SupportCenter userId={userId} t={t} />}
               {appView === "manage-trust" && (
@@ -11558,34 +11536,13 @@ function App() {
               )}
 
               {appView === "manage" && (
-                <section className="dashboard-quick-actions" aria-label={t.dashboardNavigation}>
-                  <button type="button" onClick={() => openDashboardPage("manage-reservations", "reservations")}>
-                    <span className="dashboard-quick-icon is-blue" aria-hidden="true">▣</span>
-                    <span><strong>{t.reservations}</strong><small>{t.myBookings}</small></span><span className="dashboard-quick-arrow">›</span>
-                  </button>
-                  <button type="button" onClick={() => openDashboardPage("manage-bookings", "bookings")}>
-                    <span className="dashboard-quick-icon is-cyan" aria-hidden="true">▤</span>
-                    <span><strong>{t.myBookings}</strong><small>{t.sentRequestsDesc}</small></span><span className="dashboard-quick-arrow">›</span>
-                  </button>
-                  {canManageListings && <button type="button" onClick={() => openDashboardPage("manage-requests", "booking-requests")}>
-                    <span className="dashboard-quick-icon is-violet" aria-hidden="true">↗</span>
-                    <span><strong>{t.bookingRequests}</strong><small>{t.upcomingAndActive}</small></span><span className="dashboard-quick-arrow">›</span>
-                  </button>}
-                  {(canManageListings || canRequestRentalBookings) && <button type="button" onClick={() => openDashboardPage("manage-stays", "stays")}>
-                    <span className="dashboard-quick-icon is-green" aria-hidden="true">◷</span>
-                    <span><strong>{t.upcomingAndActive}</strong><small>{t.upcomingStays}</small></span><span className="dashboard-quick-arrow">›</span>
-                  </button>}
-                  <button type="button" onClick={() => openDashboardPage("manage-messages", "messages")}>
-                    <span className="dashboard-quick-icon is-teal" aria-hidden="true">✉</span>
-                    <span><strong>{t.messages}</strong><small>{unreadMessageCount} </small></span><span className="dashboard-quick-arrow">›</span>
-                  </button>
-                  <button type="button" onClick={() => {
-                    openDashboardPage("manage-messages", "messages");
-                    setNotificationPanelOpen(true);
-                  }}>
-                    <span className="dashboard-quick-icon is-orange" aria-hidden="true">♧</span>
-                    <span><strong>{t.notifications}</strong><small>{visibleNotificationUnreadCount}</small></span><span className="dashboard-quick-arrow">›</span>
-                  </button>
+                <section className="dashboard-quick-actions dashboard-tenant-quick-actions" aria-label={t.dashboardNavigation}>
+                  {canManageListings && <button type="button" onClick={() => openDashboardPage("manage-reservations", "reservations")}><span className="dashboard-quick-icon is-blue" aria-hidden="true">▣</span><span><strong>{t.reservations}</strong><small>{t.bookingRequests}</small></span><span className="dashboard-quick-arrow">›</span></button>}
+                  {canRequestRentalBookings && <button type="button" onClick={() => openDashboardPage("manage-bookings", "bookings")}><span className="dashboard-quick-icon is-cyan" aria-hidden="true">▤</span><span><strong>{t.myBookings}</strong><small>{t.sentRequestsDesc}</small></span><span className="dashboard-quick-arrow">›</span></button>}
+                  {canRequestRentalBookings && <button type="button" onClick={() => openDashboardPage("manage-stays", "stays")}><span className="dashboard-quick-icon is-green" aria-hidden="true">◷</span><span><strong>{t.upcomingAndActive}</strong><small>{t.upcomingStays}</small></span><span className="dashboard-quick-arrow">›</span></button>}
+                  {canRequestRentalBookings && <button type="button" onClick={() => openDashboardPage("manage-favorites", "favorites-dashboard")}><span className="dashboard-quick-icon is-violet" aria-hidden="true">♡</span><span><strong>{t.myFavorites}</strong><small>{t.saved}</small></span><span className="dashboard-quick-arrow">›</span></button>}
+                  <button type="button" onClick={() => openDashboardPage("manage-messages", "messages")}><span className="dashboard-quick-icon is-teal" aria-hidden="true">✉</span><span><strong>{t.messages}</strong><small>{unreadMessageCount}</small></span><span className="dashboard-quick-arrow">›</span></button>
+                  <button type="button" onClick={() => { openDashboardPage("manage-messages", "messages"); setNotificationPanelOpen(true); }}><span className="dashboard-quick-icon is-orange" aria-hidden="true">♧</span><span><strong>{t.notifications}</strong><small>{visibleNotificationUnreadCount}</small></span><span className="dashboard-quick-arrow">›</span></button>
                 </section>
               )}
 
