@@ -73,3 +73,12 @@ test("hotel owners manage their dashboard and booking decisions through protecte
   assert.match(hotelOwner, /rpc\("respond_to_hotel_booking"/);
   assert.match(dashboard, /HotelOwnerPanel/);
 });
+
+const favorites = readFileSync(new URL("./components/FavoritesCenter.jsx", import.meta.url), "utf8");
+
+test("favorites are stored per account and can be removed from the account area", () => {
+  assert.match(app, /user_favorites/);
+  assert.match(dashboard, /FavoritesCenter/);
+  assert.match(favorites, /entity_type/);
+  assert.match(favorites, /from\("user_favorites"\)\.delete\(\)/);
+});
