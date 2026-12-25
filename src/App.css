@@ -16133,3 +16133,32 @@ button:disabled { cursor: not-allowed; }
   .app .profile-email-change .profile-security-actions { flex-direction: column; }
   .app .profile-email-change .profile-security-action { width: 100%; }
 }
+
+
+/* Profile notification preferences */
+.profile-notification-options {
+  display: grid;
+  gap: 12px;
+  margin-top: 18px;
+}
+.profile-notification-options .profile-privacy-toggle {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 16px;
+  border: 1px solid var(--border-color, rgba(16, 29, 44, 0.12));
+  border-radius: 14px;
+  background: var(--surface, transparent);
+}
+.profile-notification-options .profile-privacy-toggle span {
+  min-width: 0;
+  font-weight: 600;
+}
+.profile-notification-options .profile-privacy-toggle input {
+  flex: 0 0 auto;
+  width: 20px;
+  height: 20px;
+  accent-color: #31c6a0;
+}
