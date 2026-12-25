@@ -207,22 +207,40 @@ export default function HotelMarketplace({ supabase, user, lang = "fr", baseT = 
 
   useEffect(() => {
     if (!user?.id || !supabase) return undefined;
-    const channel = supabase
-      .channel(`locahome-hotel-guest-updates-${user.id}`)
-      .on("postgres_changes", {
-        event: "*", schema: "public", table: "hotel_bookings", filter: `guest_id=eq.${user.id}`
-      }, () => setGuestBookingRefreshTick((current) => current + 1))
-      .on("postgres_changes", {
-        event: "*", schema: "public", table: "hotel_waitlist_requests", filter: `guest_id=eq.${user.id}`
-      }, () => setWaitlistRefreshTick((current) => current + 1))
-      .subscribe();
+
+    // Never reuse a topic across effect lifecycles. React StrictMode can mount,
+    // clean up and immediately mount this effect again while Supabase is still
+    // removing the previous channel. Reusing the topic can return a channel
+    // that has already subscribed, making a subsequent .on() throw.
+    let active = true;
+    const channelTopic = `locahome-hotel-guest-updates-${user.id}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+    const channel = supabase.channel(channelTopic);
+
+    channel.on("postgres_changes", {
+      event: "*", schema: "public", table: "hotel_bookings", filter: `guest_id=eq.${user.id}`
+    }, () => {
+      if (active) setGuestBookingRefreshTick((current) => current + 1);
+    });
+
+    channel.on("postgres_changes", {
+      event: "*", schema: "public", table: "hotel_waitlist_requests", filter: `guest_id=eq.${user.id}`
+    }, () => {
+      if (active) setWaitlistRefreshTick((current) => current + 1);
+    });
+
+    // Register every postgres_changes callback before subscribing.
+    channel.subscribe();
+
     const fallbackPoll = window.setInterval(() => {
+      if (!active) return;
       setGuestBookingRefreshTick((current) => current + 1);
       setWaitlistRefreshTick((current) => current + 1);
     }, 20000);
+
     return () => {
+      active = false;
       window.clearInterval(fallbackPoll);
-      supabase.removeChannel(channel);
+      void supabase.removeChannel(channel);
     };
   }, [supabase, user?.id]);
 
