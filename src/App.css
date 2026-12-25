@@ -16073,3 +16073,25 @@ button:disabled { cursor: not-allowed; }
   .verification-overview { grid-template-columns: minmax(0, 1fr); gap: 8px; }
   .verification-overview-item { flex-direction: row; align-items: center; }
 }
+
+
+/* Profile security actions: stack cleanly on narrow screens. */
+.profile-security-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.profile-security-actions .profile-security-action {
+  min-height: 42px;
+}
+@media (max-width: 560px) {
+  .profile-security-actions {
+    display: grid;
+    grid-template-columns: 1fr;
+    width: 100%;
+  }
+  .profile-security-actions .profile-security-action {
+    width: 100%;
+  }
+}
