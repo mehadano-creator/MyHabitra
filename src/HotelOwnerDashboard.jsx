@@ -509,7 +509,7 @@ export default function HotelOwnerDashboard({ supabase, user, lang = "fr", baseT
       capacity: String(room.capacity ?? 2),
       beds: String(room.beds ?? 1),
       price_per_night: String(room.price_per_night ?? ""),
-      total_rooms: String(room.total_rooms ?? 1)
+      total_rooms: String(room.total_rooms ?? 1),
       amenities_text: Array.isArray(room.amenities) ? room.amenities.join(", ") : ""
     });
     setError("");
