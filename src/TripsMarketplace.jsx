@@ -330,7 +330,7 @@ export default function TripsMarketplace({ supabase, user, lang = "fr", onRequir
            {selected.accommodation_type && <p><strong>{lang === "ar" ? "الإقامة" : lang === "en" ? "Accommodation" : "Hébergement"}:</strong> {selected.accommodation_type}</p>}
            {selected.package_details?.included_services && <p><strong>{lang === "ar" ? "الخدمات المشمولة" : lang === "en" ? "Included services" : "Services inclus"}:</strong> {selected.package_details.included_services}</p>}
            {selected.package_details?.meals && <p><strong>{lang === "ar" ? "الوجبات" : lang === "en" ? "Meals" : "Repas"}:</strong> {selected.package_details.meals}</p>}
-           {selected.package_details?.luggage_info && <p><strong>{lang === "ar" ? "الأمتعة" : lang === "en" ? "Luggage" : "Bagages"}:</strong> {selected.package_details.luggage_info}</p>
+           {selected.package_details?.luggage_info && <p><strong>{lang === "ar" ? "الأمتعة" : lang === "en" ? "Luggage" : "Bagages"}:</strong> {selected.package_details.luggage_info}</p>}
           <button className="trips-organizer-preview" type="button" onClick={() => { setSelected(null); openOrganizerProfile(selected.organizer_id); }}><span className="trips-organizer-avatar">✦</span><span><small>{t.organizer}</small><strong>{t.viewProfile}</strong></span><span aria-hidden="true">→</span></button>
           <p><strong>{t.duration}:</strong> {selected.duration_hours} {t.hours}</p>
           <p className="trips-detail-price">{Number(selected.price).toLocaleString(locale)} {selected.currency}</p>
