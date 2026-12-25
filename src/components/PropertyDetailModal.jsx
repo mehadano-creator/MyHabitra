@@ -30,7 +30,7 @@ export default function PropertyDetailModal({ property, user, onClose, onLogin }
     if (!user) { onLogin(); return; }
     if (!units) { setNotice("Veuillez choisir des dates de séjour valides."); return; }
     setBusy(true);
-    const { data, error } = await supabase.rpc("request_rental_booking", {
+    const { error } = await supabase.rpc("request_rental_booking", {
       p_property_id: property.id,
       p_check_in: checkIn,
       p_check_out: checkOut,
