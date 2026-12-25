@@ -16314,3 +16314,173 @@ button:disabled { cursor: not-allowed; }
   .payout-bank-card-footer { align-items: stretch; flex-direction: column; }
   .payout-bank-action { width: 100%; }
 }
+
+
+/* Desktop profile layout repair — 2026-12-25 */
+.app .dashboard-profile-section {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) !important;
+  gap: 22px !important;
+  width: 100% !important;
+  min-width: 0 !important;
+}
+.app .dashboard-profile-section > .dashboard-heading {
+  margin: 0 !important;
+}
+.app .dashboard-profile-section > .profile-card {
+  display: grid !important;
+  grid-template-columns: 96px minmax(0, 1fr) !important;
+  align-items: start !important;
+  gap: 18px 22px !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  padding: 26px !important;
+}
+.app .dashboard-profile-section > .profile-card .profile-avatar {
+  grid-column: 1 !important;
+  grid-row: 1 / span 2 !important;
+  width: 88px !important;
+  height: 88px !important;
+  min-width: 0 !important;
+}
+.app .dashboard-profile-section > .profile-card .profile-card-info {
+  grid-column: 2 !important;
+  grid-row: 1 / span 2 !important;
+  width: 100% !important;
+  min-width: 0 !important;
+}
+.app .dashboard-profile-section > .profile-card .profile-card-info > h3 {
+  margin: 0 0 10px !important;
+  font-size: clamp(21px, 2vw, 28px) !important;
+  line-height: 1.25 !important;
+  overflow-wrap: anywhere !important;
+}
+.app .dashboard-profile-section > .profile-card .profile-card-details {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 8px 16px !important;
+  width: 100% !important;
+}
+.app .dashboard-profile-section > .profile-card .profile-card-details > p {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) !important;
+  justify-content: initial !important;
+  gap: 4px !important;
+  min-width: 0 !important;
+  padding: 9px 10px !important;
+  border: 1px solid #e6eee9 !important;
+  border-radius: 10px !important;
+  background: rgba(255,255,255,.82) !important;
+}
+.app .dashboard-profile-section > .profile-card .profile-card-details > p strong {
+  text-align: start !important;
+  overflow-wrap: anywhere !important;
+}
+.app .dashboard-profile-section > .profile-card > button {
+  grid-row: 3 !important;
+  justify-self: start !important;
+  min-width: 150px !important;
+  max-width: 100% !important;
+  white-space: normal !important;
+}
+.app .dashboard-profile-section > .profile-card > button:nth-last-child(2) {
+  grid-column: 1 !important;
+}
+.app .dashboard-profile-section > .profile-card > button:last-child {
+  grid-column: 2 !important;
+}
+.app .dashboard-profile-section .profile-account-security,
+.app .dashboard-profile-section .profile-privacy-card,
+.app .dashboard-profile-section .profile-form,
+.app .dashboard-profile-section .profile-cover-editor,
+.app .dashboard-profile-section .payout-bank-card {
+  width: 100% !important;
+  min-width: 0 !important;
+}
+.app .dashboard-profile-section .profile-account-meta {
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+}
+.app .dashboard-profile-section .profile-form {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  align-items: start !important;
+  gap: 12px 18px !important;
+}
+.app .dashboard-profile-section .profile-form > label {
+  display: grid !important;
+  align-content: start !important;
+  gap: 7px !important;
+  min-width: 0 !important;
+}
+.app .dashboard-profile-section .profile-form > label > input,
+.app .dashboard-profile-section .profile-form > label > select,
+.app .dashboard-profile-section .profile-form > label > textarea,
+.app .dashboard-profile-section .profile-form > input,
+.app .dashboard-profile-section .profile-form > select,
+.app .dashboard-profile-section .profile-form > textarea {
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+}
+.app .dashboard-profile-section .profile-form > .form-row {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 14px !important;
+  min-width: 0 !important;
+}
+.app .dashboard-profile-section .profile-form > .form-row > div {
+  display: grid !important;
+  min-width: 0 !important;
+  gap: 7px !important;
+}
+.app .dashboard-profile-section .profile-form :where(input,select,textarea) {
+  min-width: 0 !important;
+  max-width: 100% !important;
+}
+@media (max-width: 900px) {
+  .app .dashboard-profile-section > .profile-card {
+    grid-template-columns: 72px minmax(0, 1fr) !important;
+    padding: 18px !important;
+    gap: 14px !important;
+  }
+  .app .dashboard-profile-section > .profile-card .profile-avatar {
+    width: 68px !important;
+    height: 68px !important;
+  }
+  .app .dashboard-profile-section > .profile-card .profile-card-details {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+  .app .dashboard-profile-section > .profile-card > button {
+    grid-row: auto !important;
+    grid-column: 1 / -1 !important;
+    width: 100% !important;
+    justify-self: stretch !important;
+  }
+  .app .dashboard-profile-section .profile-account-meta {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
+@media (max-width: 640px) {
+  .app .dashboard-profile-section > .profile-card {
+    grid-template-columns: 1fr !important;
+    justify-items: stretch !important;
+    text-align: start !important;
+  }
+  .app .dashboard-profile-section > .profile-card .profile-avatar,
+  .app .dashboard-profile-section > .profile-card .profile-card-info {
+    grid-column: 1 !important;
+    grid-row: auto !important;
+  }
+  .app .dashboard-profile-section > .profile-card .profile-avatar {
+    margin-inline: 0 !important;
+  }
+  .app .dashboard-profile-section > .profile-card .profile-card-details,
+  .app .dashboard-profile-section .profile-account-meta,
+  .app .dashboard-profile-section .profile-form,
+  .app .dashboard-profile-section .profile-form > .form-row {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  .app .dashboard-profile-section > .profile-card > button {
+    grid-column: 1 !important;
+  }
+}
