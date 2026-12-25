@@ -11297,6 +11297,8 @@ function App() {
               onSelect={navigateToProperty}
               onBoundsChange={setMapSearchBounds}
               formatPrice={formatPrice}
+              favorites={favorites}
+              onToggleFavorite={(propertyId) => toggleFavorite(propertyId)}
               lang={lang}
               onClose={() => setSearchMapOpen(false)}
             />
