@@ -59,6 +59,8 @@ test("profile editor updates only the signed-in profile and uses the owned media
 });
 
 const hotels = readFileSync(new URL("./components/HotelMarketplace.jsx", import.meta.url), "utf8");
+const activeHotelMarketplace = readFileSync(new URL("./HotelMarketplace.jsx", import.meta.url), "utf8");
+const hotelComponents = readFileSync(new URL("./HotelComponents.jsx", import.meta.url), "utf8");
 const hotelOwner = readFileSync(new URL("./components/HotelOwnerPanel.jsx", import.meta.url), "utf8");
 
 test("verified hotel bookings use the server-side booking RPC", () => {
@@ -137,9 +139,11 @@ test("hotel account tab uses the complete hotel owner workspace", () => {
   assert.match(hotelOwnerDashboard, /update_hotel_booking_stay_status/);
 });
 
-test("hotel discovery cards display uploaded hotel or room photos when available", () => {
-  assert.match(hotels, /metadata\?\.main_image_url/);
-  assert.match(hotels, /metadata\?\.photos/);
-  assert.match(hotels, /className="hotel-card-cover"/);
-  assert.match(hotels, /loading="lazy"/);
+test("active hotel discovery cards render the main image or uploaded gallery and room photos", () => {
+  assert.match(activeHotelMarketplace, /row\.metadata\?\.main_image_url/);
+  assert.match(activeHotelMarketplace, /row\.metadata\?\.photos/);
+  assert.match(activeHotelMarketplace, /roomTypes\.flatMap/);
+  assert.match(activeHotelMarketplace, /rooms\.flatMap/);
+  assert.match(hotelComponents, /hotel\.main_image_url/);
+  assert.match(hotelComponents, /<img src=\{image\}/);
 });
