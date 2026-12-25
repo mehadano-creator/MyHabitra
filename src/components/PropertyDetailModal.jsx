@@ -12,6 +12,15 @@ function countUnits(start, end, period) {
 }
 
 const today = new Date().toISOString().slice(0, 10);
+const offerCopy = {
+  fr:{toggle:"Proposer mon prix",label:"Votre prix proposé",hint:"Le propriétaire peut accepter ou refuser. Votre proposition n'est pas une réservation confirmée.",invalid:"Veuillez saisir un prix proposé valide.",prefix:"Proposition de prix"},
+  en:{toggle:"Make a price offer",label:"Your proposed price",hint:"The host can accept or decline. Your offer is not a confirmed booking.",invalid:"Enter a valid proposed price.",prefix:"Price offer"},
+  ar:{toggle:"اقترح الثمن ديالي",label:"الثمن المقترح",hint:"يمكن للمضيف قبول اقتراحك أو رفضه. الاقتراح لا يعني تأكيد الحجز.",invalid:"يرجى إدخال ثمن مقترح صحيح.",prefix:"اقتراح الثمن"},
+  de:{toggle:"Eigenen Preis vorschlagen",label:"Ihr Preisvorschlag",hint:"Der Gastgeber kann zustimmen oder ablehnen. Dies ist keine bestätigte Buchung.",invalid:"Bitte einen gültigen Preis eingeben.",prefix:"Preisvorschlag"},
+  es:{toggle:"Proponer mi precio",label:"Tu precio propuesto",hint:"El anfitrión puede aceptar o rechazar. No es una reserva confirmada.",invalid:"Introduce un precio válido.",prefix:"Oferta de precio"},
+  it:{toggle:"Proponi il mio prezzo",label:"Il prezzo proposto",hint:"L'host può accettare o rifiutare. Non è una prenotazione confermata.",invalid:"Inserisci un prezzo valido.",prefix:"Proposta di prezzo"}
+};
+
 
 export default function PropertyDetailModal({ property, user, onClose, onLogin, language = "fr" }) {
   const copy = {
@@ -23,9 +32,12 @@ export default function PropertyDetailModal({ property, user, onClose, onLogin, 
     it: { fallback:"Contatta l'host per maggiori informazioni.", bedrooms:"camere", bathrooms:"bagni", verified:"Annuncio verificato", book:"Richiedi prenotazione", arrival:"Arrivo", departure:"Partenza", ownerMessage:"Messaggio all'host", placeholder:"Descrivi brevemente la richiesta (facoltativo).", invalid:"Seleziona date valide.", sent:"La richiesta è stata inviata.", sending:"Invio…", send:"Invia richiesta", login:"Accedi per prenotare", pending:"La prenotazione resta in attesa della risposta dell'host.", report:"Segnala questo annuncio", reportReason:"Motivo", reportDescription:"Descrivi il problema (almeno 10 caratteri)", reportSend:"Invia segnalazione", reportSent:"Grazie. La segnalazione è stata inviata.", fraud:"Frode", misleading:"Informazioni fuorvianti", safety:"Sicurezza", harassment:"Molestie", other:"Altro" }
   };
   const t = copy[language] || copy.fr;
+  const offer = offerCopy[language] || offerCopy.fr;
   const [checkIn, setCheckIn] = useState("");
   const [checkOut, setCheckOut] = useState("");
   const [message, setMessage] = useState("");
+  const [offerOpen, setOfferOpen] = useState(false);
+  const [offerPrice, setOfferPrice] = useState("");
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
   const [reportOpen,setReportOpen]=useState(false);
@@ -53,12 +65,14 @@ export default function PropertyDetailModal({ property, user, onClose, onLogin, 
     setNotice("");
     if (!user) { onLogin(); return; }
     if (!units) { setNotice(t.invalid); return; }
+    if (offerOpen && (!Number.isFinite(Number(offerPrice)) || Number(offerPrice) <= 0)) { setNotice(offer.invalid); return; }
     setBusy(true);
+    const requestMessage = [message.trim(), offerOpen ? offer.prefix + ": " + new Intl.NumberFormat("fr-FR").format(Number(offerPrice)) + " " + currency + " / " + (property.rental_period || "période") : ""].filter(Boolean).join("\\n\\n");
     const { error } = await supabase.rpc("request_rental_booking", {
       p_property_id: property.id,
       p_check_in: checkIn,
       p_check_out: checkOut,
-      p_message: message.trim() || null,
+      p_message: requestMessage || null,
     });
     if (error) setNotice(error.message || "La demande n'a pas pu être envoyée.");
     else setNotice(t.sent);
@@ -88,6 +102,10 @@ export default function PropertyDetailModal({ property, user, onClose, onLogin, 
           <div className="booking-date-grid">
             <label>{t.arrival}<input type="date" min={today} value={checkIn} onChange={(e) => setCheckIn(e.target.value)} required /></label>
             <label>{t.departure}<input type="date" min={checkIn || today} value={checkOut} onChange={(e) => setCheckOut(e.target.value)} required /></label>
+          </div>
+          <div className="rental-offer-box">
+            <button type="button" className={offerOpen?"rental-offer-toggle active":"rental-offer-toggle"} onClick={()=>{setOfferOpen(value=>!value);setNotice("");}}>{offerOpen?"− ":"＋ "}{offer.toggle}</button>
+            {offerOpen && <div className="rental-offer-fields"><label>{offer.label} ({currency} / {property.rental_period || "période"})<input type="number" min="1" step="0.01" value={offerPrice} onChange={event=>setOfferPrice(event.target.value)} placeholder={String(property.price||"")} required /></label><small>{offer.hint}</small></div>}
           </div>
           <label>{t.ownerMessage}<textarea rows="3" maxLength="2000" value={message} onChange={(e) => setMessage(e.target.value)} placeholder={t.placeholder} /></label>
           {units > 0 && <div className="booking-total"><span>{units} × {new Intl.NumberFormat("fr-FR").format(property.price || 0)} {currency}</span><strong>{new Intl.NumberFormat("fr-FR").format(total)} {currency}</strong></div>}
