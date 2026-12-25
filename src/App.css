@@ -16484,3 +16484,186 @@ button:disabled { cursor: not-allowed; }
     grid-column: 1 !important;
   }
 }
+
+
+/* LocaHome — refined guest bookings page */
+.app .dashboard-bookings-page {
+  display: grid;
+  gap: 22px;
+  width: 100%;
+  min-width: 0;
+}
+.app .dashboard-bookings-page > .dashboard-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 24px 26px;
+  border: 1px solid #e2eee8;
+  border-radius: 20px;
+  background: linear-gradient(125deg, #ffffff 0%, #f2faf7 100%);
+}
+.app .dashboard-bookings-page > .dashboard-heading h3 {
+  margin: 0;
+  color: #101d2c;
+  font-size: clamp(22px, 2.5vw, 30px);
+  font-weight: 800;
+  letter-spacing: -.5px;
+}
+.app .dashboard-bookings-page > .dashboard-heading p {
+  margin: 7px 0 0;
+  color: #687b77;
+  font-size: 14px;
+  line-height: 1.6;
+}
+.app .dashboard-bookings-page > .dashboard-heading .dashboard-refresh {
+  flex: 0 0 auto;
+  min-height: 42px;
+  border-radius: 11px;
+}
+.app .dashboard-bookings-page .rental-booking-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 18px;
+  width: 100%;
+  min-width: 0;
+}
+.app .dashboard-bookings-page .rental-booking-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 15px;
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid #e4ece8;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 8px 26px rgba(16,29,44,.045);
+  transition: border-color .18s ease, box-shadow .18s ease, transform .18s ease;
+}
+.app .dashboard-bookings-page .rental-booking-item:hover {
+  border-color: #b9e6d7;
+  box-shadow: 0 14px 32px rgba(16,29,44,.075);
+  transform: translateY(-2px);
+}
+.app .dashboard-bookings-page .lh-booking-cover {
+  position: relative;
+  width: 100%;
+  height: 190px;
+  overflow: hidden;
+  border-radius: 13px;
+  background: #edf4f1;
+}
+.app .dashboard-bookings-page .lh-booking-cover img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.app .dashboard-bookings-page .lh-booking-cover-placeholder {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  place-items: center;
+  color: #8ca49a;
+  font-size: 42px;
+}
+.app .dashboard-bookings-page .lh-booking-cover .booking-status {
+  position: absolute;
+  inset-block-start: 12px;
+  inset-inline-start: 12px;
+  max-width: calc(100% - 24px);
+  padding: 7px 11px;
+  border: 1px solid rgba(255,255,255,.65);
+  border-radius: 999px;
+  background: rgba(255,255,255,.94);
+  color: #33443e;
+  font-size: 12px;
+  font-weight: 800;
+  box-shadow: 0 3px 12px rgba(16,29,44,.08);
+}
+.app .dashboard-bookings-page .rental-booking-item-heading {
+  min-width: 0;
+}
+.app .dashboard-bookings-page .rental-booking-item-heading strong {
+  display: block;
+  color: #101d2c;
+  font-size: 17px;
+  font-weight: 800;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.app .dashboard-bookings-page .rental-booking-item-heading span {
+  display: block;
+  margin-top: 5px;
+  color: #71817c;
+  font-size: 12px;
+}
+.app .dashboard-bookings-page .rental-booking-details {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+  min-width: 0;
+}
+.app .dashboard-bookings-page .rental-booking-details > span,
+.app .dashboard-bookings-page .rental-booking-details > strong {
+  min-width: 0;
+  padding: 10px 11px;
+  border: 1px solid #edf1ef;
+  border-radius: 10px;
+  background: #f8fbf9;
+  color: #53645e;
+  font-size: 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.app .dashboard-bookings-page .rental-booking-details > strong {
+  grid-column: 1 / -1;
+  border-color: #d8eee5;
+  background: #eff9f5;
+  color: #126d58;
+  font-size: 14px;
+  font-weight: 850;
+}
+.app .dashboard-bookings-page .booking-progress-panel {
+  min-width: 0;
+  padding: 13px;
+  border: 1px solid #edf1ef;
+  border-radius: 12px;
+  background: #fbfcfc;
+}
+.app .dashboard-bookings-page .booking-progress-steps {
+  gap: 8px;
+}
+.app .dashboard-bookings-page .booking-progress-label {
+  font-size: 11px;
+}
+.app .dashboard-bookings-page .dashboard-empty {
+  padding: 36px 20px;
+  border: 1px dashed #cdded6;
+  border-radius: 16px;
+  background: #f9fcfa;
+  color: #687b77;
+  text-align: center;
+}
+@media (max-width: 980px) {
+  .app .dashboard-bookings-page .rental-booking-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .app .dashboard-bookings-page .lh-booking-cover { height: 220px; }
+}
+@media (max-width: 640px) {
+  .app .dashboard-bookings-page { gap: 16px; }
+  .app .dashboard-bookings-page > .dashboard-heading {
+    align-items: stretch;
+    flex-direction: column;
+    padding: 18px;
+    border-radius: 16px;
+  }
+  .app .dashboard-bookings-page > .dashboard-heading .dashboard-refresh { width: 100%; }
+  .app .dashboard-bookings-page .rental-booking-item { padding: 12px; gap: 12px; }
+  .app .dashboard-bookings-page .lh-booking-cover { height: 185px; }
+  .app .dashboard-bookings-page .rental-booking-details { gap: 7px; }
+}
+[dir="rtl"] .app .dashboard-bookings-page .rental-booking-details { text-align: start; }
