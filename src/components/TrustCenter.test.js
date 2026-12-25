@@ -8,3 +8,23 @@ test("trust center submits private verification documents through the protected 
 test("moderation uses administrator RPCs and checks platform-admin status",()=>{
  for(const rpc of ["is_platform_admin","admin_list_verification_requests","admin_list_reports","admin_list_users","admin_list_properties","admin_review_verification_request","admin_update_marketplace_report","admin_set_user_suspension","admin_set_property_moderation"])assert.ok(source.includes(rpc));
 });
+
+const detail=readFileSync(new URL("./PropertyDetailModal.jsx",import.meta.url),"utf8");
+const app=readFileSync(new URL("../App.jsx",import.meta.url),"utf8");
+
+test("rental reports use the protected server-side report submission RPC",()=>{
+ assert.match(detail,/submit_marketplace_report/);
+ assert.match(detail,/p_target_type:"property"/);
+ assert.match(detail,/p_description:reportDescription\.trim\(\)/);
+});
+
+test("rental detail URLs load directly and publish listing-specific SEO metadata",()=>{
+ assert.match(app,/new URLSearchParams\(window\.location\.search\)\.get\("rental"\)/);
+ assert.match(app,/locahome-rental-schema/);
+ assert.match(app,/rel="canonical"/);
+ assert.match(app,/href=\{"\/?rental="/);
+});
+
+test("the main marketplace exposes all six supported language choices",()=>{
+ for(const locale of ["fr","en","ar","de","es","it"])assert.match(app,new RegExp('(?:^|\\\\n)\\\\s*'+locale+':'));
+});
