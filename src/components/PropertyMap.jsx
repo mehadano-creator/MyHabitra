@@ -21,7 +21,7 @@ function markerIcon(L, label, clustered = false) {
   return L.divIcon({
     className: "lh-map-icon",
     html,
-    iconSize: clustered ? [42, 42] : [null, null],
+    iconSize: clustered ? [42, 42] : null,
     iconAnchor: clustered ? [21, 21] : [0, 18]
   });
 }
@@ -225,6 +225,7 @@ export default function PropertyMap({ properties, onSelect, language = "fr" }) {
       });
     };
     map.on("moveend zoomend", refresh);
+    refresh();
     return () => map.off("moveend zoomend", refresh);
   }, [visiblePoints, mapReady]);
 
