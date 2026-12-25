@@ -12288,7 +12288,7 @@ function App() {
                         pattern="[0-9]{6}"
                         maxLength={6}
                         value={authPhoneOtp}
-                        onChange={(e) => setAuthPhoneOtp(e.target.value.replace(/\\D/g, "").slice(0, 6))}
+                        onChange={(e) => setAuthPhoneOtp(e.target.value.replace(/\D/g, "").slice(0, 6))}
                         placeholder="••••••"
                       />
                     </>
