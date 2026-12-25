@@ -7802,8 +7802,7 @@ function App() {
                 </details>
                 <details className="profile-accordion">
                   <summary className="profile-accordion-summary"><span className="profile-category-icon" aria-hidden="true">↗</span><span><strong>{isArabic ? "أرباح المضيف" : lang === "fr" ? "Versements du propriétaire" : "Host payouts"}</strong><small>{isArabic ? "الحساب البنكي واستلام الأرباح" : lang === "fr" ? "Compte bancaire et versements" : "Bank account and payouts"}</small></span><span className="profile-accordion-chevron" aria-hidden="true">⌄</span></summary>
-                {profileDraft?.roles?.includes("owner") && (
-                  <section className="payout-bank-card" aria-labelledby="payout-bank-card-title">
+                <section className="payout-bank-card" aria-labelledby="payout-bank-card-title">
                     <div className="payout-bank-card-icon" aria-hidden="true">↗</div>
                     <div className="payout-bank-card-content">
                       <span className="payout-bank-eyebrow">{isArabic ? "حساب المضيف" : lang === "fr" ? "ESPACE HÔTE" : "HOST ACCOUNT"}</span>
@@ -7831,7 +7830,6 @@ function App() {
                       </div>
                     </div>
                   </section>
-                )}
 
 
                 </details>
