@@ -11,10 +11,24 @@ test("market currency defaults match supported international database currencies
  assert.ok(COUNTRY_MARKETS.length>=50);
 });
 test("locale helpers safely format international currencies",()=>{
- assert.equal(getLocaleForLanguage("ar"),"ar-MA");\n assert.equal(getLocaleForLanguage("de"),"de-DE");\n assert.equal(getLocaleForLanguage("es"),"es-ES");\n assert.equal(getLocaleForLanguage("it"),"it-IT");
+ assert.equal(getLocaleForLanguage("ar"),"ar-MA");
+ assert.equal(getLocaleForLanguage("de"),"de-DE");
+ assert.equal(getLocaleForLanguage("es"),"es-ES");
+ assert.equal(getLocaleForLanguage("it"),"it-IT");
  assert.match(formatCurrency(1200,"EUR","en"),/EUR/);
  assert.match(formatCurrency(1200,"MAD","fr"),/MAD/);
 });
-
-
-test("price sorting never compares different currencies or rental periods as equivalent",()=>{\n const rows=[{price:50,currency:"EUR",rental_period:"daily"},{price:100,currency:"MAD",rental_period:"monthly"},{price:20,currency:"EUR",rental_period:"daily"}];\n const sorted=[...rows].sort((a,b)=>compareRentalPrices(a,b));\n assert.equal(sorted[0].currency,"EUR");\n assert.equal(sorted[0].price,20);\n assert.equal(sorted[1].price,50);\n assert.equal(sorted[2].currency,"MAD");\n});\n
+test("price sorting groups currencies and rental periods before comparing prices",()=>{
+ const rows=[
+  {price:50,currency:"EUR",rental_period:"daily"},
+  {price:100,currency:"MAD",rental_period:"monthly"},
+  {price:20,currency:"EUR",rental_period:"daily"},
+  {price:5,currency:"EUR",rental_period:"monthly"}
+ ];
+ const sorted=[...rows].sort((a,b)=>compareRentalPrices(a,b));
+ assert.deepEqual(sorted.map(x=>[x.currency,x.rental_period,x.price]),[
+  ["EUR","daily",20],["EUR","daily",50],["EUR","monthly",5],["MAD","monthly",100]
+ ]);
+ const descending=[...rows].sort((a,b)=>compareRentalPrices(a,b,"desc"));
+ assert.deepEqual(descending.slice(0,2).map(x=>x.price),[50,20]);
+});
