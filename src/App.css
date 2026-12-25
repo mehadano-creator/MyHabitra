@@ -20698,3 +20698,73 @@ html,body,#root,.app { background:#f4f6fa !important; color:#182235; }
   }
   .app .locahome-whatsapp-float svg { width: 22px; height: 22px; }
 }
+
+
+/* Mobile-first recovery for touch devices that request desktop-site viewport sizing. */
+@media (pointer: coarse) and (max-width: 1100px) {
+  .app > .navbar {
+    min-height: 64px;
+    height: auto;
+    padding: 10px 14px;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .app > .navbar .logo { flex: 1 1 auto; min-width: 0; }
+  .app > .navbar .mobile-nav-toggle {
+    display: inline-flex !important;
+    width: 42px;
+    height: 42px;
+    flex: 0 0 42px;
+    align-items: center;
+    justify-content: center;
+  }
+  .app > .navbar > .nav-content { display: none !important; }
+  .app > .navbar .nav-links,
+  .app > .navbar .nav-actions { display: none !important; }
+
+  .locahome-map-experience {
+    width: 100%;
+    max-width: 100vw;
+    min-width: 0;
+    overflow: hidden;
+  }
+  .locahome-map-experience .locahome-map-canvas,
+  .locahome-map-experience .search-results-map {
+    width: 100% !important;
+    max-width: 100%;
+  }
+  .locahome-map-sheet {
+    right: 0 !important;
+    left: 0 !important;
+    bottom: 0 !important;
+    width: 100% !important;
+    max-width: none !important;
+    max-height: min(46dvh, 390px) !important;
+    margin: 0 !important;
+    padding: 0 16px max(12px, env(safe-area-inset-bottom)) !important;
+    border-radius: 22px 22px 0 0 !important;
+    box-sizing: border-box;
+  }
+  .locahome-map-sheet.is-full {
+    max-height: min(78dvh, 680px) !important;
+  }
+  .locahome-map-sheet-content {
+    width: 100%;
+    max-width: none;
+  }
+  .locahome-map-results-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .locahome-map-topbar { left: 12px; right: 12px; }
+  .locahome-map-attribution { bottom: 8px; }
+}
+
+@media (pointer: coarse) and (max-width: 700px) {
+  .app > .navbar { padding: 8px 12px; }
+  .locahome-map-sheet { max-height: 43dvh !important; }
+  .locahome-map-sheet.is-full { max-height: 80dvh !important; }
+  .locahome-map-sheet-content h2 { font-size: 21px; }
+  .locahome-map-result-main > img,
+  .locahome-map-result-placeholder { height: 88px; }
+}
