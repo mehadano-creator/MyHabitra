@@ -58,7 +58,8 @@ export default function SearchResultsMap({ properties = [], onSelect, onBoundsCh
     let active = true;
     loadLeaflet().then((L) => {
       if (!active || !nodeRef.current) return;
-      const map = L.map(nodeRef.current, { scrollWheelZoom: false }).setView([31.9, -6.3], 5.5);
+      const map = L.map(nodeRef.current, { scrollWheelZoom: false, zoomControl: false }).setView([31.9, -6.3], 5.5);
+      L.control.zoom({ position: "topright" }).addTo(map);
       L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
         attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
         maxZoom: 18
@@ -111,6 +112,28 @@ export default function SearchResultsMap({ properties = [], onSelect, onBoundsCh
       }).addTo(map);
       const popup = document.createElement("div");
       popup.className = "listing-map-popup";
+      const photoCandidates = [
+        property.image,
+        ...(Array.isArray(property.images) ? property.images : [])
+      ];
+      const photoUrl = photoCandidates.find((candidate) => {
+        if (typeof candidate !== "string" || !candidate.trim()) return false;
+        try {
+          return ["http:", "https:"].includes(new URL(candidate, window.location.origin).protocol);
+        } catch {
+          return false;
+        }
+      });
+      if (photoUrl) {
+        const photo = document.createElement("img");
+        photo.src = photoUrl;
+        photo.alt = property.title || copy.stay;
+        photo.loading = "lazy";
+        photo.className = "listing-map-popup-photo";
+        popup.appendChild(photo);
+      }
+      const content = document.createElement("div");
+      content.className = "listing-map-popup-content";
       const title = document.createElement("strong");
       title.textContent = property.title || copy.stay;
       const location = document.createElement("span");
@@ -121,8 +144,16 @@ export default function SearchResultsMap({ properties = [], onSelect, onBoundsCh
       action.type = "button";
       action.textContent = copy.details;
       action.addEventListener("click", () => onSelect?.(property));
-      popup.append(title, location, amount, action);
-      marker.bindPopup(popup);
+      content.append(title, location, amount, action);
+      popup.appendChild(content);
+      marker.bindPopup(popup, { closeButton: true, maxWidth: 260 });
+      marker.on("click", () => {
+        markersRef.current.forEach((otherMarker) => {
+          const otherElement = otherMarker.getElement()?.querySelector(".locahome-map-price-marker");
+          otherElement?.classList.remove("is-selected");
+        });
+        marker.getElement()?.querySelector(".locahome-map-price-marker")?.classList.add("is-selected");
+      });
       return marker;
     });
     if (mapped.length && !hasInitialFitRef.current) {
