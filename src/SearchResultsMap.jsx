@@ -51,7 +51,7 @@ export default function SearchResultsMap({ properties = [], onSelect, onBoundsCh
     return Number.isFinite(latitude) && Number.isFinite(longitude)
       && latitude >= -90 && latitude <= 90
       && longitude >= -180 && longitude <= 180
-      && p.location_verified === true;
+      ;
   });
 
   useEffect(() => {
@@ -168,7 +168,7 @@ export default function SearchResultsMap({ properties = [], onSelect, onBoundsCh
       {error && <p className="search-error" role="alert">{error}</p>}
       <div className="search-results-map-summary" aria-live="polite">
         <strong>{mapped.length}</strong>
-        <span>{lang === "ar" ? "عقار بموقع موثّق على الخريطة" : lang === "en" ? "rentals with verified map locations" : "locations vérifiées sur la carte"}</span>
+        <span>{lang === "ar" ? "عقار ظاهر على الخريطة بموقع تقريبي" : lang === "en" ? "rentals shown with approximate locations" : "logements avec position approximative"}</span>
       </div>
       {mapped.length === 0 && <p className="map-empty-note">{copy.empty}</p>}
       <div className="search-results-map" ref={nodeRef} aria-label={copy.map}>
