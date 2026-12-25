@@ -72,7 +72,7 @@ export default function PropertyDetailModal({ property, user, onClose, onLogin, 
           {units > 0 && <div className="booking-total"><span>{units} × {new Intl.NumberFormat("fr-FR").format(property.price || 0)} {currency}</span><strong>{new Intl.NumberFormat("fr-FR").format(total)} {currency}</strong></div>}
           {notice && <p className="booking-notice" role="status">{notice}</p>}
           <button className="booking-submit" disabled={busy}>{busy ? t.sending : user ? t.send : t.login}</button>
-          <small>La réservation reste en attente jusqu'à la réponse du propriétaire. Aucun paiement n'est prélevé ici.</small>
+          <small>{t.pending}</small>
         </form>
       </div>
     </section>
