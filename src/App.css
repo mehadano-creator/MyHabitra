@@ -20578,3 +20578,82 @@ html,body,#root,.app { background:#f4f6fa !important; color:#182235; }
   .listing-map-popup { width: min(258px, calc(100vw - 92px)); }
   .listing-map-popup-photo { height: 126px; }
 }
+
+
+/* LocaHome responsive split discovery: listings + map on desktop, stacked on mobile */
+.search-discovery-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 22px;
+  align-items: start;
+  width: 100%;
+  margin-top: 18px;
+}
+.search-discovery-layout.has-map {
+  grid-template-columns: minmax(0, 1.08fr) minmax(360px, .92fr);
+}
+.search-listings-column {
+  min-width: 0;
+}
+.search-listings-column .search-results-summary {
+  margin-top: 0;
+}
+.search-listings-column .property-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+.search-map-column {
+  position: sticky;
+  top: 18px;
+  min-width: 0;
+  align-self: start;
+}
+.search-map-column .search-results-map-wrap {
+  margin: 0;
+  padding: 8px;
+  border-radius: 20px;
+}
+.search-map-column .search-results-map {
+  height: min(72vh, 760px);
+  min-height: 520px;
+  border-radius: 14px;
+}
+.search-map-column .map-area-search-status {
+  margin-top: 10px;
+}
+@media (max-width: 900px) {
+  .search-discovery-layout.has-map {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .search-map-column {
+    position: relative;
+    top: auto;
+    grid-row: 1;
+  }
+  .search-map-column .search-results-map {
+    height: clamp(320px, 62vh, 520px);
+    min-height: 320px;
+  }
+  .search-listings-column .property-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 560px) {
+  .search-discovery-layout {
+    gap: 14px;
+    margin-top: 14px;
+  }
+  .search-map-column .search-results-map-wrap {
+    padding: 6px;
+    border-radius: 16px;
+  }
+  .search-map-column .search-results-map {
+    height: 360px;
+    min-height: 360px;
+    border-radius: 12px;
+  }
+  .search-listings-column .property-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+}
