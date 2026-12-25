@@ -7074,6 +7074,44 @@ function App() {
     });
   }
 
+  async function savePublicProfileVisibility(nextValue) {
+    if (!user?.id || !supabase) {
+      setProfileMessage(isArabic
+        ? "تعذر الاتصال بالخادم. حاول مرة أخرى."
+        : lang === "fr"
+          ? "Connexion au serveur impossible. Réessayez."
+          : "Unable to connect to the server. Please try again.");
+      return;
+    }
+
+    setPrivacySaving(true);
+    setProfileMessage("");
+    try {
+      const { error } = await supabase.from("host_settings").upsert(
+        { user_id: user.id, public_profile: Boolean(nextValue) },
+        { onConflict: "user_id" }
+      );
+      if (error) throw error;
+      setPublicProfileEnabled(Boolean(nextValue));
+      setProfileMessage(isArabic
+        ? "تم حفظ إعداد الخصوصية."
+        : lang === "fr"
+          ? "Paramètre de confidentialité enregistré."
+          : "Privacy setting saved.");
+    } catch (error) {
+      setProfileMessage(
+        (isArabic
+          ? "تعذر حفظ إعداد الخصوصية: "
+          : lang === "fr"
+            ? "Impossible d’enregistrer le paramètre : "
+            : "Could not save privacy setting: ")
+        + (error?.message || String(error))
+      );
+    } finally {
+      setPrivacySaving(false);
+    }
+  }
+
   function renderProfileSection() {
     // Profile completion measures profile information only. Account and identity
     // verification are shown separately in the security/trust sections.
@@ -7220,22 +7258,7 @@ function App() {
                         type="checkbox"
                         checked={publicProfileEnabled}
                         disabled={privacySaving}
-                        onChange={async (event) => {
-                          const nextValue = event.target.checked;
-                          setPrivacySaving(true);
-                          setProfileMessage("");
-                          const { error } = await supabase.from("host_settings").upsert(
-                            { user_id: userId, public_profile: nextValue },
-                            { onConflict: "user_id" }
-                          );
-                          setPrivacySaving(false);
-                          if (error) {
-                            setProfileMessage((isArabic ? "تعذر حفظ إعداد الخصوصية: " : lang === "fr" ? "Impossible d’enregistrer : " : "Could not save privacy setting: ") + error.message);
-                            return;
-                          }
-                          setPublicProfileEnabled(nextValue);
-                          setProfileMessage(isArabic ? "تم حفظ إعداد الخصوصية." : lang === "fr" ? "Paramètre de confidentialité enregistré." : "Privacy setting saved.");
-                        }}
+                        onChange={(event) => savePublicProfileVisibility(event.target.checked)}
                       />
                       <span>{privacySaving ? (isArabic ? "كيحفظ..." : lang === "fr" ? "Enregistrement..." : "Saving...") : publicProfileEnabled ? (isArabic ? "الملف ظاهر للعموم" : lang === "fr" ? "Profil public activé" : "Public profile on") : (isArabic ? "الملف مخفي" : lang === "fr" ? "Profil masqué" : "Profile hidden")}</span>
                     </label>
