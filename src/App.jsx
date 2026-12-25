@@ -176,7 +176,7 @@ export default function App() {
         <div className="property-grid">{visibleProperties.map(item => <PropertyCard key={item.id} property={item} onOpen={() => setSelectedProperty(item)} isFavorite={favoriteIds.includes(String(item.id))} onToggleFavorite={() => toggleFavorite(item)} language={language} />)}</div>
       </section>
 
-      <PropertyMap properties={visibleProperties} onSelect={setSelectedProperty} />
+      <PropertyMap language={language} properties={visibleProperties} onSelect={setSelectedProperty} />
       <HotelMarketplace user={user} onLogin={() => setAuthOpen(true)} />
       <TripsMarketplace user={user} onLogin={() => setAuthOpen(true)} />
 
