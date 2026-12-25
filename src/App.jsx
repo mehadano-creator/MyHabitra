@@ -11782,20 +11782,77 @@ function App() {
               )}
 
               {appView === "manage-bookings" && (
-                <section className="dashboard-role-section dashboard-bookings-page" id="bookings">
-                  <div className="dashboard-heading">
+                <section className="dashboard-role-section dashboard-bookings-page dashboard-my-bookings-page" id="bookings">
+                  <div className="dashboard-heading dashboard-my-bookings-heading">
                     <div>
+                      <p className="dashboard-reservations-eyebrow">{t.stayManagementEyebrow}</p>
                       <h3>{t.myBookings}</h3>
                       <p>{t.sentRequestsDesc}</p>
                     </div>
-                    <button className="secondary dashboard-refresh" type="button" disabled={bookingsLoading} onClick={() => setBookingRefreshTick((current) => current + 1)}>{t.tryAgain}</button>
+                    <button className="secondary dashboard-refresh" type="button" disabled={bookingsLoading} onClick={() => setBookingRefreshTick((current) => current + 1)}>
+                      <span aria-hidden="true">↻</span> {t.refresh}
+                    </button>
                   </div>
+
+                  <div className="dashboard-reservations-stats dashboard-my-bookings-stats">
+                    <article className="dashboard-reservation-stat">
+                      <span className="dashboard-reservation-stat-icon">▣</span>
+                      <div><strong>{tenantBookings.length}</strong><span>{t.totalReservations}</span></div>
+                    </article>
+                    <article className="dashboard-reservation-stat is-pending">
+                      <span className="dashboard-reservation-stat-icon">◷</span>
+                      <div><strong>{tenantBookings.filter((booking) => booking.status === "pending").length}</strong><span>{t.awaitingResponse}</span></div>
+                    </article>
+                    <article className="dashboard-reservation-stat is-upcoming">
+                      <span className="dashboard-reservation-stat-icon">⌂</span>
+                      <div><strong>{tenantBookings.filter((booking) => booking.status === "accepted" && booking.check_out >= getCurrentDateKey()).length}</strong><span>{t.upcomingStays}</span></div>
+                    </article>
+                  </div>
+
+                  <div className="dashboard-reservations-toolbar">
+                    <label className="dashboard-reservations-search">
+                      <span aria-hidden="true">⌕</span>
+                      <input
+                        type="search"
+                        value={reservationSearch}
+                        onChange={(event) => setReservationSearch(event.target.value)}
+                        placeholder={t.searchBookingsPlaceholder}
+                      />
+                    </label>
+                    <div className="dashboard-reservations-filters" role="group" aria-label={t.filterReservationsByStatus}>
+                      {reservationFilters.map((filterOption) => (
+                        <button
+                          key={filterOption.value}
+                          type="button"
+                          className={reservationStatusFilter === filterOption.value ? "is-active" : ""}
+                          aria-pressed={reservationStatusFilter === filterOption.value}
+                          onClick={() => setReservationStatusFilter(filterOption.value)}
+                        >
+                          {filterOption.label}
+                          {filterOption.value === "all" && <span>{tenantBookings.length}</span>}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
                   {bookingsError && <p className="availability-error" role="alert">{bookingsError}</p>}
                   {trustDataError && <p className="availability-error" role="alert">{trustDataError}</p>}
-                  {bookingsLoading ? <p className="availability-state" role="status">{t.loading}</p> :
-                    tenantBookings.length > 0
-                      ? renderBookingCards(tenantBookings.map((booking) => ({ booking, ownerView: false })))
-                      : <p className="dashboard-empty">{t.noBookings}</p>}
+                  {bookingsLoading ? (
+                    <p className="availability-state" role="status">{t.loading}</p>
+                  ) : filteredTenantReservations.length > 0 ? (
+                    renderBookingCards(filteredTenantReservations)
+                  ) : (
+                    <div className="dashboard-reservations-empty">
+                      <span aria-hidden="true">▣</span>
+                      <h4>{tenantBookings.length === 0 ? t.noBookings : t.noReservationsFound}</h4>
+                      <p>{tenantBookings.length === 0 ? t.newRequestsAppear : t.tryChangingSearch}</p>
+                      {(reservationSearch || reservationStatusFilter !== "all") && (
+                        <button type="button" className="secondary" onClick={() => { setReservationSearch(""); setReservationStatusFilter("all"); }}>
+                          {t.clearFilters}
+                        </button>
+                      )}
+                    </div>
+                  )}
                   <HotelGuestBookings supabase={supabase} user={user} lang={lang} compact />
                 </section>
               )}
