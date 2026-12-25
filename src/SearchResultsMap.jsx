@@ -298,6 +298,41 @@ export default function SearchResultsMap({
   const distanceLabel = (property) => userLocation
     ? formatDistance(haversineKm(userLocation, [Number(property.latitude), Number(property.longitude)]), lang)
     : "";
+  const comparisonProperties = visibleMapped.filter((property) => comparisonIds.includes(String(property.id)));
+  const isFavorite = (property) => favorites.map(String).includes(String(property.id));
+  const priceLabel = (property) => formatPrice
+    ? formatPrice(property.price, property.currency)
+    : property.price || "";
+  const distanceLabel = (property) => userLocation
+    ? formatDistance(haversineKm(userLocation, [Number(property.latitude), Number(property.longitude)]), lang)
+    : "";
+
+  function applyAreaSearch() {
+    if (!pendingBounds) return;
+    setAppliedBounds(pendingBounds);
+    onBoundsChange?.(pendingBounds);
+    setSelectedCity("");
+    setSelectedProperty(null);
+  }
+
+  function clearMapFilters() {
+    setMinimumPrice("");
+    setMaximumPrice("");
+    setMinimumBedrooms("0");
+    setCheckIn("");
+    setCheckOut("");
+    setSelectedCategory("All");
+    setAppliedBounds(null);
+    setPendingBounds(null);
+    onBoundsChange?.(null);
+  }
+
+  function toggleComparison(property) {
+    const id = String(property.id);
+    setComparisonIds((current) => current.includes(id)
+      ? current.filter((value) => value !== id)
+      : current.length < 3 ? [...current, id] : current);
+  }
 
   function applyAreaSearch() {
     if (!pendingBounds) return;
@@ -359,9 +394,12 @@ export default function SearchResultsMap({
     const L = window.L;
     if (!map || !L) return;
 
-    markersRef.current.forEach((marker) => marker.remove());
+    if (markerLayerRef.current) {
+      map.removeLayer(markerLayerRef.current);
+      markerLayerRef.current = null;
+    }
     markersRef.current = visibleMapped.map((property) => {
-      const price = formatPrice ? formatPrice(property) : property.price;
+      const price = formatPrice ? formatPrice(property.price, property.currency) : property.price;
       const marker = L.marker(
         [Number(property.latitude), Number(property.longitude)],
         {
@@ -370,7 +408,7 @@ export default function SearchResultsMap({
           title: property.title || copy.stay,
           alt: property.title || copy.stay
         }
-      ).addTo(map);
+      );
 
       const popup = document.createElement("div");
       popup.className = "listing-map-popup";
@@ -419,6 +457,38 @@ export default function SearchResultsMap({
       return marker;
     });
 
+    loadMarkerCluster(L).then((clusterReady) => {
+      if (!mapRef.current || mapRef.current !== map) return;
+      const layer = clusterReady
+        ? L.markerClusterGroup({
+            showCoverageOnHover: false,
+            spiderfyOnMaxZoom: true,
+            removeOutsideVisibleBounds: true,
+            maxClusterRadius: 58,
+            iconCreateFunction: (cluster) => {
+              const count = cluster.getChildCount();
+              const label = count > 99 ? "99+" : String(count);
+              return L.divIcon({
+                html: '<span class="locahome-map-cluster-count">' + label + '</span>',
+                className: "locahome-map-cluster-shell",
+                iconSize: [48, 48]
+              });
+            }
+          })
+        : L.layerGroup();
+      if (layer.addLayers) layer.addLayers(markersRef.current);
+      else markersRef.current.forEach((marker) => layer.addLayer(marker));
+      layer.addTo(map);
+      markerLayerRef.current = layer;
+    });
+
+    if (userLocation) {
+      if (map._locahomeUserMarker) map.removeLayer(map._locahomeUserMarker);
+      map._locahomeUserMarker = L.circleMarker(userLocation, {
+        radius: 8, color: "#fff", weight: 3, fillColor: "#168b72", fillOpacity: 1
+      }).addTo(map);
+    }
+
     if (mapped.length && !hasInitialFitRef.current) {
       const bounds = L.latLngBounds(mapped.map((property) => [
         Number(property.latitude), Number(property.longitude)
@@ -426,7 +496,7 @@ export default function SearchResultsMap({
       map.fitBounds(bounds.pad(0.18), { maxZoom: 12 });
       hasInitialFitRef.current = true;
     }
-  }, [visibleMapped, onSelect, formatPrice, lang, mapReady]);
+  }, [visibleMapped, onSelect, formatPrice, lang, mapReady, userLocation]);
 
   return (
     <section className="locahome-map-experience" aria-label={copy.title}>
