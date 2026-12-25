@@ -8812,28 +8812,14 @@ function App() {
 
   async function openPropertyForm() {
     if (!requireLogin()) return;
-    if (!supabase || !user?.id) return;
-    try {
-      const { data: hostProfile, error: hostProfileError } = await supabase
-        .from("profiles")
-        .select("identity_verified_at, verified_at, roles")
-        .eq("id", user.id)
-        .maybeSingle();
-      if (hostProfileError) throw hostProfileError;
-      const canPublish = Boolean(
-        hostProfile?.identity_verified_at
-        && hostProfile?.verified_at
-        && Array.isArray(hostProfile?.roles)
-        && hostProfile.roles.includes("owner")
-      );
-      if (!canPublish) {
-        openIdentityVerification();
-        return;
-      }
-    } catch (eligibilityError) {
-      setPropertyFormError(t.hostListingApprovalRequired + " " + eligibilityError.message);
+    if (!supabase || !user?.id) {
+      setPropertyFormError(t.authUnavailable);
       return;
     }
+
+    // Open the listing form first. Publishing remains protected by the
+    // authoritative owner-verification check in addProperty() before uploads
+    // or database writes, so users are not unexpectedly redirected away.
     clearPropertyPhotoPreviews();
     setEditingPropertyId(null);
     setForm({ ...emptyPropertyForm, country: profile?.country || "", currency: getCurrencyForCountry(profile?.country) });
@@ -9123,7 +9109,8 @@ function App() {
           uploadedPhotoPaths.push(uploadedPhoto.objectPath);
           photoUrls.push(uploadedPhoto.publicUrl);
           photoUploadPending = false;
-        } else {          photoUrls.push(photo.url);
+        } else {
+          photoUrls.push(photo.url);
         }
       }
 
