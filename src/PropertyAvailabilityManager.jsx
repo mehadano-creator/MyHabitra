@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import "./PropertyAvailabilityManager.css";
 
 const copy = {
@@ -80,7 +80,7 @@ export default function PropertyAvailabilityManager({ supabase, user, lang = "fr
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
 
-  async function loadCalendar() {
+  const loadCalendar = useCallback(async () => {
     if (!supabase || !user?.id) {
       setLoading(false);
       return;
@@ -119,17 +119,18 @@ export default function PropertyAvailabilityManager({ supabase, user, lang = "fr
     if (periodsError) setError(t.error + periodsError.message);
     else setPeriods(blocked || []);
     setLoading(false);
-  }
+  }, [supabase, user?.id, propertyId, t.error]);
 
   useEffect(() => {
     loadCalendar();
-  }, [supabase, user?.id]);
+  }, [loadCalendar]);
 
   const visiblePeriods = useMemo(
     () => periods.filter((item) => String(item.property_id) === String(propertyId)),
     [periods, propertyId]
   );
   const selectedProperty = properties.find((item) => String(item.id) === String(propertyId));
+  const today = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 
   async function addPeriod(event) {
     event.preventDefault();
@@ -189,8 +190,8 @@ export default function PropertyAvailabilityManager({ supabase, user, lang = "fr
           </label>
           {selectedProperty && <p className="availability-selected">{selectedProperty.title} · {selectedProperty.city || "—"}</p>}
           <form className="availability-period-form" onSubmit={addPeriod}>
-            <label>{t.start}<input type="date" value={startDate} min={new Date().toISOString().slice(0, 10)} onChange={(event) => setStartDate(event.target.value)} required /></label>
-            <label>{t.end}<input type="date" value={endDate} min={startDate || new Date().toISOString().slice(0, 10)} onChange={(event) => setEndDate(event.target.value)} required /></label>
+            <label>{t.start}<input type="date" value={startDate} min={today} onChange={(event) => setStartDate(event.target.value)} required /></label>
+            <label>{t.end}<input type="date" value={endDate} min={startDate || today} onChange={(event) => setEndDate(event.target.value)} required /></label>
             <button type="submit" disabled={saving || !propertyId}>{saving ? t.adding : t.add}</button>
           </form>
           <p className="availability-hint">{t.hint}</p>
