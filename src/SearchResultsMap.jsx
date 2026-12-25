@@ -536,15 +536,15 @@ export default function SearchResultsMap({
         <div className="locahome-map-filter-panel" role="dialog" aria-label={copy.filters}>
           <div className="locahome-map-filter-heading"><strong>{copy.filters}</strong><button type="button" onClick={() => setShowFilters(false)} aria-label={copy.close}>×</button></div>
           <div className="locahome-map-filter-grid">
-            <label>{copy.minPrice}<input type="number" min="0" inputMode="numeric" value={minimumPrice} onChange={(event) => setMinimumPrice(event.target.value)} placeholder="0" /></label>
-            <label>{copy.maxPrice}<input type="number" min="0" inputMode="numeric" value={maximumPrice} onChange={(event) => setMaximumPrice(event.target.value)} placeholder={String(priceCeiling)} /></label>
+            <label>{copy.minPrice}<input type="number" min="0" inputMode="numeric" disabled={availableCurrencies.length > 1 && selectedCurrency === "All"} value={minimumPrice} onChange={(event) => setMinimumPrice(event.target.value)} placeholder="0" /></label>
+            <label>{copy.maxPrice}<input type="number" min="0" inputMode="numeric" disabled={availableCurrencies.length > 1 && selectedCurrency === "All"} value={maximumPrice} onChange={(event) => setMaximumPrice(event.target.value)} placeholder={String(priceCeiling)} /></label>
             <label>{copy.minBeds}<select value={minimumBedrooms} onChange={(event) => setMinimumBedrooms(event.target.value)}><option value="0">0+</option><option value="1">1+</option><option value="2">2+</option><option value="3">3+</option><option value="4">4+</option></select></label>
             <label>{lang === "ar" ? "العملة" : lang === "fr" ? "Devise" : "Currency"}<select value={selectedCurrency} onChange={(event) => setSelectedCurrency(event.target.value)}><option value="All">{copy.allTypes}</option>{availableCurrencies.map((currency) => <option value={currency} key={currency}>{currency}</option>)}</select></label>
             <label>{copy.checkIn}<input type="date" value={checkIn} min={new Date().toISOString().slice(0, 10)} onChange={(event) => setCheckIn(event.target.value)} /></label>
             <label>{copy.checkOut}<input type="date" value={checkOut} min={checkIn || new Date().toISOString().slice(0, 10)} onChange={(event) => setCheckOut(event.target.value)} /></label>
           </div>
           <div className="locahome-map-filter-actions"><button type="button" onClick={clearMapFilters}>{copy.clear}</button><button type="button" onClick={() => setShowFilters(false)}>{copy.apply} · {visibleMapped.length}</button></div>
-          <p className="locahome-map-filter-note">{lang === "ar" ? "الأثمنة كتتقارن داخل نفس العملة. التواريخ كتراعي فترة التوفر المسجلة فالإعلان." : lang === "fr" ? "Les prix sont comparés dans une même devise. Les dates utilisent la période de disponibilité indiquée." : "Prices are compared within the same currency. Dates use each listing’s stated availability window."}</p>
+          <p className="locahome-map-filter-note">{availableCurrencies.length > 1 && selectedCurrency === "All" ? (lang === "ar" ? "اختار العملة باش تفلتر الأثمنة بشكل صحيح." : lang === "fr" ? "Choisissez une devise pour filtrer les prix correctement." : "Choose a currency to filter prices accurately.") : (lang === "ar" ? "التواريخ كتراعي فترة التوفر المسجلة فالإعلان." : lang === "fr" ? "Les dates utilisent la période de disponibilité indiquée." : "Dates use each listing’s stated availability window.")}</p>
         </div>
       )}
       {pendingBounds && (
