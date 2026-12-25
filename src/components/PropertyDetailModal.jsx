@@ -44,6 +44,7 @@ export default function PropertyDetailModal({ property, user, onClose, onLogin, 
   const [offerPrice, setOfferPrice] = useState("");
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
+  const [shareNotice, setShareNotice] = useState("");
   const [reportOpen,setReportOpen]=useState(false);
   const [reportReason,setReportReason]=useState("other");
   const [reportDescription,setReportDescription]=useState("");
@@ -52,6 +53,19 @@ export default function PropertyDetailModal({ property, user, onClose, onLogin, 
   const total = units * Number(property.price || 0);
   const images = property.images?.length ? property.images : property.image ? [property.image] : [];
   const currency = property.currency || "MAD";
+
+  async function shareListing() {
+    const url = new URL(window.location.href);
+    url.searchParams.set("rental", String(property.id));
+    const shareData = { title: property.title || "LocaHome", text: [property.title, property.city].filter(Boolean).join(" · "), url: url.toString() };
+    try {
+      if (navigator.share) await navigator.share(shareData);
+      else if (navigator.clipboard?.writeText) { await navigator.clipboard.writeText(url.toString()); setShareNotice(({fr:"Lien copié.",en:"Link copied.",ar:"تم نسخ الرابط.",de:"Link kopiert.",es:"Enlace copiado.",it:"Link copiato."})[language] || "Link copied."); }
+      else setShareNotice(url.toString());
+    } catch (error) {
+      if (error?.name !== "AbortError") setShareNotice(({fr:"Impossible de partager ce lien.",en:"Could not share this link.",ar:"تعذرت مشاركة الرابط.",de:"Link konnte nicht geteilt werden.",es:"No se pudo compartir el enlace.",it:"Impossibile condividere il link."})[language] || "Could not share this link.");
+    }
+  }
 
   async function submitReport(event) {
     event.preventDefault();
@@ -91,6 +105,7 @@ export default function PropertyDetailModal({ property, user, onClose, onLogin, 
       <div className="detail-content">
         <span className="eyebrow">{property.property_type || "Location"} · {property.city || "Maroc"}</span>
         <h2 id="detail-title">{property.title}</h2>
+        <div className="detail-share-row"><button type="button" className="detail-share-button" onClick={shareListing}>{({fr:"Partager le logement",en:"Share this rental",ar:"مشاركة السكن",de:"Unterkunft teilen",es:"Compartir alojamiento",it:"Condividi alloggio"})[language] || "Share this rental"}</button>{shareNotice && <span role="status">{shareNotice}</span>}</div>
         <p className="detail-description">{property.description || t.fallback}</p>
         <div className="detail-facts">
           {property.bedrooms != null && <span>{property.bedrooms} {t.bedrooms}</span>}
