@@ -6720,8 +6720,8 @@ function App() {
       return;
     }
 
-    const phone = authPhone.trim().replace(/[\\s()-]/g, "");
-    if (!/^\\+[1-9]\\d{7,14}$/.test(phone)) {
+    const phone = authPhone.trim().replace(/[\s()-]/g, "");
+    if (!/^\+[1-9]\d{7,14}$/.test(phone)) {
       setAuthMessage(lang === "ar"
         ? "أدخل رقم هاتف دولياً صحيحاً مع رمز الدولة، مثال +212600000000."
         : lang === "fr"
@@ -6747,8 +6747,8 @@ function App() {
             ? "Code SMS envoyé. Saisissez le code à 6 chiffres."
             : "SMS code sent. Enter the 6-digit verification code.");
       } else {
-        const token = authPhoneOtp.replace(/\\D/g, "");
-        if (!/^\\d{6}$/.test(token)) {
+        const token = authPhoneOtp.replace(/\D/g, "");
+        if (!/^\d{6}$/.test(token)) {
           setAuthMessage(lang === "ar"
             ? "رمز التحقق يجب أن يتكون من 6 أرقام."
             : lang === "fr"
@@ -6793,7 +6793,7 @@ function App() {
     setAuthMessage("");
     try {
       const { error } = await supabase.auth.signInWithOtp({
-        phone: authPhone.trim().replace(/[\\s()-]/g, ""),
+        phone: authPhone.trim().replace(/[\s()-]/g, ""),
         options: { shouldCreateUser: true }
       });
       if (error) throw error;
