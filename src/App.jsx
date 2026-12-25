@@ -126,6 +126,56 @@ export default function App() {
   }
 
   useEffect(() => {
+    const rentalId = new URLSearchParams(window.location.search).get("rental");
+    if (!rentalId || !supabase) return;
+    let active = true;
+    supabase.from("properties")
+      .select("id,title,description,city,country,type,property_type,price,currency,area,bedrooms,bathrooms,max_guests,amenities,image,images,rental_period,is_verified,moderation_status,availability_status")
+      .eq("id", rentalId).eq("type","Rent").eq("moderation_status","published")
+      .maybeSingle()
+      .then(({data}) => { if(active && data) setSelectedProperty(data); });
+    return () => { active = false; };
+  }, []);
+
+  useEffect(() => {
+    const canonical = document.querySelector('link[rel="canonical"]');
+    const description = document.querySelector('meta[name="description"]');
+    const ogTitle = document.querySelector('meta[property="og:title"]');
+    const ogDescription = document.querySelector('meta[property="og:description"]');
+    const base = window.location.origin + window.location.pathname;
+    if (!selectedProperty) {
+      document.title = "LocaHome — " + (language==="en"?"Find your stay, anywhere":language==="ar"?"اعثر على إقامتك أينما كنت":language==="de"?"Finden Sie Ihre Unterkunft überall":language==="es"?"Encuentra tu estancia en cualquier lugar":language==="it"?"Trova il tuo soggiorno ovunque":"Trouvez votre séjour, partout");
+      if(canonical) canonical.href = base;
+      if(description) description.content = language==="en"?"Find rental homes, apartments, holiday stays and hotels worldwide with LocaHome.":language==="ar"?"اكتشف مساكن وشققاً للإيجار حول العالم مع LocaHome.":"Découvrez des logements à louer partout dans le monde avec LocaHome.";
+      if(ogTitle) ogTitle.content = document.title;
+      if(ogDescription && description) ogDescription.content = description.content;
+      document.getElementById("locahome-rental-schema")?.remove();
+      return;
+    }
+    const rentalUrl = base + "?rental=" + encodeURIComponent(selectedProperty.id);
+    const place = [selectedProperty.city,selectedProperty.country].filter(Boolean).join(", ");
+    const title = selectedProperty.title + (place ? " — " + place : "") + " | LocaHome";
+    const summary = (selectedProperty.description || "Rental accommodation on LocaHome.").replace(/\s+/g," ").slice(0,280);
+    document.title = title;
+    if(canonical) canonical.href = rentalUrl;
+    if(description) description.content = summary;
+    if(ogTitle) ogTitle.content = title;
+    if(ogDescription) ogDescription.content = summary;
+    const schema = document.createElement("script");
+    schema.id = "locahome-rental-schema";
+    schema.type = "application/ld+json";
+    schema.textContent = JSON.stringify({
+      "@context":"https://schema.org","@type":"Accommodation","name":selectedProperty.title,
+      "description":summary,"url":rentalUrl,"address":{"@type":"PostalAddress","addressLocality":selectedProperty.city||undefined,"addressCountry":selectedProperty.country||undefined},
+      "image":selectedProperty.images?.length?selectedProperty.images:(selectedProperty.image?[selectedProperty.image]:undefined),
+      "offers":{"@type":"Offer","price":Number(selectedProperty.price||0),"priceCurrency":selectedProperty.currency||"MAD","availability":"https://schema.org/InStock"}
+    });
+    document.getElementById("locahome-rental-schema")?.remove();
+    document.head.appendChild(schema);
+    return () => schema.remove();
+  }, [selectedProperty,language]);
+
+  useEffect(() => {
     let active = true;
     async function load() {
       if (!supabase) {
@@ -195,7 +245,7 @@ export default function App() {
         <div className="listings-map-layout">
           <div className="listings-column">
             {loading && <div className="loading-grid">{[1,2,3,4].map(n => <div className="skeleton" key={n} />)}</div>}
-            <div className="property-grid">{visibleProperties.map(item => <PropertyCard key={item.id} property={item} onOpen={() => setSelectedProperty(item)} isFavorite={favoriteIds.includes(String(item.id))} onToggleFavorite={() => toggleFavorite(item)} language={language} />)}</div>
+            <div className="property-grid">{visibleProperties.map(item => <PropertyCard key={item.id} property={item} onOpen={() => { window.history.replaceState({}, "", window.location.pathname + "?rental=" + encodeURIComponent(item.id)); setSelectedProperty(item); }} isFavorite={favoriteIds.includes(String(item.id))} onToggleFavorite={() => toggleFavorite(item)} language={language} />)}</div>
           </div>
           <PropertyMap language={language} properties={visibleProperties} onSelect={setSelectedProperty} />
         </div>
@@ -207,7 +257,7 @@ export default function App() {
     </main>
 
     <footer><a className="brand footer-brand" href="/"><img src="/locahome-mark.svg" alt="" /><span>Loca<span className="brand-accent">Home</span></span></a><p>{t.footer}</p><div><a href="mailto:locahome.app@gmail.com">Contact</a><a href="https://wa.me/212723223495">WhatsApp</a><span>© {new Date().getFullYear()} LocaHome</span></div></footer>
-    {selectedProperty && <PropertyDetailModal language={language} property={selectedProperty} user={user} onClose={() => setSelectedProperty(null)} onLogin={() => { setSelectedProperty(null); setAuthOpen(true); }} />}
+    {selectedProperty && <PropertyDetailModal language={language} property={selectedProperty} user={user} onClose={() => { window.history.replaceState({}, "", window.location.pathname); setSelectedProperty(null); }} onLogin={() => { setSelectedProperty(null); setAuthOpen(true); }} />}
     {authOpen && <AuthModal language={language} onClose={() => setAuthOpen(false)} onAuthenticated={() => { setAuthOpen(false); setAccountOpen(true); }} />}
     {accountOpen && user && <AccountDashboard language={language} user={user} onClose={() => setAccountOpen(false)} onSignOut={async () => { await supabase.auth.signOut(); setAccountOpen(false); }} />}
   </div>;
