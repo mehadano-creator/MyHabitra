@@ -3297,7 +3297,8 @@ function RentalBookingCard({
   );
 }
 
-function DashboardTrustCenter({ userId, t, bookingTrustError, onCompleteProfile }) {
+function DashboardTrustCenter({ userId, t, lang = "fr", bookingTrustError, onCompleteProfile }) {
+  const isArabic = lang === "ar";
   const [verificationType, setVerificationType] = useState("identity");
   const [verificationPropertyId, setVerificationPropertyId] = useState("");
   const [verificationFiles, setVerificationFiles] = useState([]);
@@ -7838,6 +7839,7 @@ function App() {
                 <DashboardTrustCenter
                   userId={userId}
                   t={t}
+                  lang={lang}
                   bookingTrustError={[
                     trustDataError,
                     propertyReviewSummaryError
