@@ -7075,17 +7075,16 @@ function App() {
   }
 
   function renderProfileSection() {
+    // Profile completion measures profile information only. Account and identity
+    // verification are shown separately in the security/trust sections.
     const profileCompletionItems = [
       { key: "name", done: Boolean(profile?.full_name?.trim()), label: isArabic ? "الاسم الكامل" : lang === "fr" ? "Nom complet" : "Full name" },
       { key: "phone", done: Boolean(profile?.phone?.trim()), label: isArabic ? "رقم الهاتف" : lang === "fr" ? "Téléphone" : "Phone number" },
-      { key: "phoneVerified", done: Boolean(user.phone_confirmed_at), label: isArabic ? "تأكيد رقم الهاتف" : lang === "fr" ? "Téléphone vérifié" : "Verified phone" },
-      { key: "identity", done: Boolean(profile?.identity_verified_at), label: isArabic ? "تأكيد الهوية" : lang === "fr" ? "Identité vérifiée" : "Identity verified" },
       { key: "country", done: Boolean(profile?.country?.trim()), label: isArabic ? "البلد" : lang === "fr" ? "Pays" : "Country" },
       { key: "city", done: Boolean(profile?.city?.trim()), label: isArabic ? "المدينة" : lang === "fr" ? "Ville" : "City" },
       { key: "avatar", done: Boolean(profile?.avatar_url?.trim()), label: isArabic ? "الصورة الشخصية" : lang === "fr" ? "Photo de profil" : "Profile photo" },
       { key: "bio", done: Boolean(profile?.about_me?.trim()), label: isArabic ? "نبذة عني" : lang === "fr" ? "Présentation" : lang === "es" ? "Presentación" : lang === "it" ? "Presentazione" : lang === "de" ? "Kurzvorstellung" : "About me" },
-      { key: "birth", done: Boolean(privateProfileDraft.birth_year), label: isArabic ? "سنة الازدياد" : lang === "fr" ? "Année de naissance" : "Birth year" },
-      { key: "email", done: Boolean(user.email_confirmed_at || user.confirmed_at), label: isArabic ? "تأكيد البريد الإلكتروني" : lang === "fr" ? "E-mail confirmé" : "Verified email" }
+      { key: "birth", done: Boolean(privateProfileDraft.birth_year), label: isArabic ? "سنة الازدياد" : lang === "fr" ? "Année de naissance" : "Birth year" }
     ];
     const completedProfileItems = profileCompletionItems.filter((item) => item.done).length;
     const profileCompletionPercent = Math.round((completedProfileItems / profileCompletionItems.length) * 100);
@@ -7249,6 +7248,7 @@ function App() {
                       <span className="profile-completion-eyebrow">{isArabic ? "ملفك الشخصي" : lang === "fr" ? "VOTRE PROFIL" : "YOUR PROFILE"}</span>
                       <h4 id="profile-completion-title">{isArabic ? "اكمل ملفك الشخصي" : lang === "fr" ? "Complétez votre profil" : "Complete your profile"}</h4>
                       <p>{isArabic ? "الملف المكتمل كيساعد الملاك والمكترين يتواصلو بثقة." : lang === "fr" ? "Un profil complet aide les propriétaires et les locataires à échanger en confiance." : "A complete profile helps owners and renters connect with confidence."}</p>
+                  <small className="profile-role-hint">{isArabic ? "اكتمال المعلومات منفصل عن توثيق الهاتف والهوية والبريد." : lang === "fr" ? "Le profil et les vérifications du compte sont suivis séparément." : "Profile details are counted separately from phone, email and identity verification."}</small>
                     </div>
                     <strong className="profile-completion-value">{profileCompletionPercent}%</strong>
                   </div>
@@ -7295,6 +7295,8 @@ function App() {
                     <label htmlFor="profile-name">{t.profileName}</label>
                     <input
                       id="profile-name"
+                      type="text"
+                      autoComplete="name"
                       maxLength="120"
                       value={profileDraft.full_name}
                       onChange={(e) => setProfileDraft({
@@ -7309,6 +7311,7 @@ function App() {
                         <input
                           id="profile-phone"
                           type="tel"
+                          autoComplete="tel"
                           maxLength="40"
                           value={profileDraft.phone}
                           onChange={(e) => setProfileDraft({
@@ -7323,6 +7326,7 @@ function App() {
                           id="profile-country"
                           type="text"
                           autoComplete="country-name"
+                          maxLength="100"
                           value={profileDraft.country}
                           placeholder={t.countryPlaceholder}
                           onChange={(e) => setProfileDraft({
@@ -7436,6 +7440,8 @@ function App() {
                     <label htmlFor="profile-city">{t.city}</label>
                     <input
                       id="profile-city"
+                      type="text"
+                      autoComplete="address-level2"
                       maxLength="120"
                       value={profileDraft.city}
                       onChange={(e) => setProfileDraft({
@@ -7640,7 +7646,7 @@ function App() {
         id: user.id,
         full_name: profileDraft.full_name.trim() || null,
         phone: profileDraft.phone.trim() || null,
-        country: profileDraft.country,
+        country: profileDraft.country.trim(),
         city: profileDraft.city.trim() || null,
         avatar_url: savedAvatarUrl,
         about_me: profileDraft.about_me.trim() || null,
