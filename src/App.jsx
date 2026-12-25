@@ -14,7 +14,14 @@ const categories = [
   { id: "House", label: "Maisons", icon: "⌂" },
   { id: "Villa", label: "Villas", icon: "⌑" },
   { id: "Studio", label: "Studios", icon: "▤" },
-  { id: "Commercial", label: "Professionnel", icon: "▥" },
+  { id: "Student accommodation", label: "Étudiants", icon: "⌂" },
+  { id: "Holiday rental", label: "Séjours", icon: "☼" },
+  { id: "Serviced apartment", label: "Appart-hôtels", icon: "▣" },
+  { id: "Commercial", label: "Commercial", icon: "▥" },
+  { id: "Office", label: "Bureaux", icon: "▤" },
+  { id: "Coworking", label: "Coworking", icon: "▧" },
+  { id: "Flexible space", label: "Espaces flexibles", icon: "◇" },
+  { id: "Other", label: "Autres", icon: "✧" },
 ];
 
 function money(value, currency = "MAD") {
