@@ -22,7 +22,7 @@ export default function AccountDashboard({ user, onClose, onSignOut }) {
   const label=profile?.full_name||user.user_metadata?.full_name||user.email;
   async function createListing(e){
     e.preventDefault();setSaving(true);setError("");
-    const {data,error:err}=await supabase.from("properties").insert({owner_id:user.id,title:newTitle.trim(),description:"",type:"Rent",property_type:"Apartment",city:newCity.trim(),country:"Morocco",price:Number(newPrice),currency:"MAD",rental_period:newPeriod,availability_status:"pending",moderation_status:"published"}).select("id,title,city,price,currency,moderation_status,created_at").single();
+    const {data,error:err}=await supabase.from("properties").insert({owner_id:user.id,title:newTitle.trim(),description:"",type:"Rent",property_type:"Apartment",city:newCity.trim(),country:"Morocco",price:Number(newPrice),currency:"MAD",rental_period:newPeriod,availability_status:"available",moderation_status:"published"}).select("id,title,city,price,currency,moderation_status,created_at").single();
     if(err)setError(err.message);else{setProperties([data,...properties]);setShowNew(false);setNewTitle("");setNewCity("");setNewPrice("");}
     setSaving(false);
   }
