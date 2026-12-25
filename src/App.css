@@ -316,3 +316,76 @@ html[dir="rtl"] .header-actions { direction: rtl; }
 .detail-report textarea{min-height:90px;resize:vertical}
 .detail-report form button{justify-self:start;border:0;border-radius:9px;padding:10px 14px;background:#101d2c;color:#fff;font:inherit;cursor:pointer}
 .detail-report form button:disabled{opacity:.55;cursor:not-allowed}
+
+
+/* Phase 2 — homepage value proposition cards */
+.home-benefits {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  width: min(1120px, calc(100% - 48px));
+  margin: -8px auto 28px;
+  position: relative;
+  z-index: 2;
+}
+.home-benefit-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  min-height: 88px;
+  padding: 17px 20px;
+  border: 1px solid #e3eee8;
+  border-radius: 17px;
+  background: #fff;
+  box-shadow: 0 8px 24px rgba(16, 29, 44, .055);
+}
+.home-benefit-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 42px;
+  width: 42px;
+  height: 42px;
+  border-radius: 13px;
+  background: #e9f8f2;
+  color: #13896c;
+  font-size: 22px;
+  font-weight: 800;
+}
+.home-benefit-card > span:last-child {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+.home-benefit-card strong {
+  color: #172b3c;
+  font-size: 13px;
+  font-weight: 850;
+}
+.home-benefit-card small {
+  color: #71818b;
+  font-size: 11px;
+  line-height: 1.5;
+}
+[dir="rtl"] .home-benefit-card { text-align: right; }
+@media (max-width: 700px) {
+  .home-benefits {
+    grid-template-columns: 1fr;
+    gap: 9px;
+    width: calc(100% - 36px);
+    margin: 0 auto 18px;
+  }
+  .home-benefit-card {
+    min-height: 70px;
+    padding: 12px 14px;
+    border-radius: 14px;
+  }
+  .home-benefit-icon {
+    flex-basis: 38px;
+    width: 38px;
+    height: 38px;
+  }
+  .home-benefit-card strong { font-size: 12px; }
+  .home-benefit-card small { font-size: 10px; }
+}

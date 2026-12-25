@@ -2,6 +2,10 @@ name = "applocahome"
 main = "src/worker.js"
 compatibility_date = "2025-01-01"
 
+# Ensure the Vite dist directory exists when Workers Builds runs wrangler deploy.
+[build]
+command = "npm run build"
+
 [assets]
 directory = "./dist"
 binding = "ASSETS"
