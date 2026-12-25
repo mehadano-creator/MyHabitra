@@ -63,6 +63,9 @@ export default function App() {
         .from("properties")
         .select("id,title,city,country,type,price,currency,area,bedrooms,image,images,rental_period,is_verified,moderation_status,owner_archived_at")
         .is("owner_archived_at", null)
+        .eq("moderation_status", "published")
+        .eq("availability_status", "available")
+        .eq("type", "Rent")
         .order("created_at", { ascending: false })
         .limit(12);
       if (!active) return;
@@ -75,7 +78,7 @@ export default function App() {
   }, []);
 
   const visibleProperties = useMemo(() => properties.filter((item) => {
-    const matchesCategory = category === "all" || String(item.type || "").toLowerCase() === category.toLowerCase();
+    const matchesCategory = category === "all" || String(item.property_type || "").toLowerCase() === category.toLowerCase();
     const haystack = [item.title, item.city, item.country].join(" ").toLowerCase();
     return matchesCategory && haystack.includes(query.trim().toLowerCase());
   }), [properties, category, query]);
