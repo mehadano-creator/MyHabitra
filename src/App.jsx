@@ -11313,6 +11313,8 @@ function App() {
               onToggleFavorite={(propertyId) => toggleFavorite(propertyId)}
               reviewSummaries={propertyReviewSummaries}
               occupancyPeriods={[...occupancyPeriods, ...acceptedBookingDates]}
+              availabilityLoading={availabilityLoadingForCurrentProperties}
+              availabilityError={occupancyError}
               lang={lang}
               onClose={() => setSearchMapOpen(false)}
             />
