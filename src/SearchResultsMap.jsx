@@ -110,6 +110,15 @@ function formatDistance(distance, lang) {
   return distance < 1 ? Math.round(distance * 1000) + " m" : distance.toLocaleString(lang === "ar" ? "ar-MA" : lang === "fr" ? "fr-FR" : "en-US", { maximumFractionDigits: 1 }) + " km";
 }
 
+function approximatePoint(property) {
+  const source = String(property.id || property.latitude + ":" + property.longitude);
+  let hash = 0;
+  for (let index = 0; index < source.length; index += 1) hash = (hash * 31 + source.charCodeAt(index)) | 0;
+  const latOffset = ((Math.abs(hash) % 2001) / 2001 - 0.5) * 0.0022;
+  const lngOffset = ((Math.abs(hash * 17) % 2001) / 2001 - 0.5) * 0.0022;
+  return [Number(property.latitude) + latOffset, Number(property.longitude) + lngOffset];
+}
+
 function markerIcon(L, property, price) {
   const colors = {
     Apartment: "#315b86", House: "#a27a42", Villa: "#a35c5c",
@@ -136,7 +145,7 @@ function markerIcon(L, property, price) {
 }
 export default function SearchResultsMap({
   properties = [], onSelect, onBoundsChange, onClose, formatPrice, lang = "fr",
-  favorites = [], onToggleFavorite
+  favorites = [], onToggleFavorite, reviewSummaries = {}
 }) {
   const nodeRef = useRef(null);
   const mapRef = useRef(null);
@@ -159,6 +168,7 @@ export default function SearchResultsMap({
   const [minimumPrice, setMinimumPrice] = useState("");
   const [maximumPrice, setMaximumPrice] = useState("");
   const [minimumBedrooms, setMinimumBedrooms] = useState("0");
+  const [selectedCurrency, setSelectedCurrency] = useState("All");
   const [checkIn, setCheckIn] = useState("");
   const [checkOut, setCheckOut] = useState("");
   const [comparisonIds, setComparisonIds] = useState([]);
@@ -255,17 +265,19 @@ export default function SearchResultsMap({
     });
   }, [mapped, appliedBounds]);
   const availableCategories = useMemo(() => [...new Set(mapped.map((property) => property.property_type).filter(Boolean))].sort(), [mapped]);
-  const priceValues = mapped.map((property) => Number(property.price)).filter((value) => Number.isFinite(value) && value > 0);
+  const availableCurrencies = [...new Set(mapped.map((property) => property.currency).filter(Boolean))].sort();
+  const priceValues = mapped.filter((property) => selectedCurrency === "All" || property.currency === selectedCurrency).map((property) => Number(property.price)).filter((value) => Number.isFinite(value) && value > 0);
   const priceCeiling = priceValues.length ? Math.max(...priceValues) : 10000;
   const filteredMapped = useMemo(() => boundsMapped.filter((property) => {
     const price = Number(property.price);
     if (minimumPrice !== "" && Number.isFinite(price) && price < Number(minimumPrice)) return false;
     if (maximumPrice !== "" && Number.isFinite(price) && price > Number(maximumPrice)) return false;
+    if (selectedCurrency !== "All" && property.currency !== selectedCurrency) return false;
     if (minimumBedrooms !== "0" && Number(property.bedrooms || 0) < Number(minimumBedrooms)) return false;
     if (checkIn && property.availability_end && property.availability_end < checkIn) return false;
     if (checkOut && property.availability_start && property.availability_start > checkOut) return false;
     return true;
-  }), [boundsMapped, minimumPrice, maximumPrice, minimumBedrooms, checkIn, checkOut]);
+  }), [boundsMapped, minimumPrice, maximumPrice, minimumBedrooms, selectedCurrency, checkIn, checkOut]);
   const categoryNames = {
     Apartment: lang === "ar" ? "شقق" : lang === "fr" ? "Appartements" : "Apartments",
     House: lang === "ar" ? "منازل" : lang === "fr" ? "Maisons" : "Houses",
@@ -296,8 +308,12 @@ export default function SearchResultsMap({
     ? formatPrice(property.price, property.currency)
     : property.price || "";
   const distanceLabel = (property) => userLocation
-    ? formatDistance(haversineKm(userLocation, [Number(property.latitude), Number(property.longitude)]), lang)
+    ? formatDistance(haversineKm(userLocation, approximatePoint(property)), lang)
     : "";
+  const ratingLabel = (property) => {
+    const summary = reviewSummaries[String(property.id)];
+    return summary && Number(summary.review_count) > 0 ? summary : null;
+  };
   const comparisonProperties = visibleMapped.filter((property) => comparisonIds.includes(String(property.id)));
   const isFavorite = (property) => favorites.map(String).includes(String(property.id));
   const priceLabel = (property) => formatPrice
@@ -319,6 +335,7 @@ export default function SearchResultsMap({
     setMinimumPrice("");
     setMaximumPrice("");
     setMinimumBedrooms("0");
+    setSelectedCurrency("All");
     setCheckIn("");
     setCheckOut("");
     setSelectedCategory("All");
@@ -369,7 +386,7 @@ export default function SearchResultsMap({
     const items = category === "All" ? mapped : mapped.filter((property) => property.property_type === category);
     const L = window.L;
     if (mapRef.current && L && items.length) {
-      const bounds = L.latLngBounds(items.map((property) => [Number(property.latitude), Number(property.longitude)]));
+      const bounds = L.latLngBounds(items.map((property) => approximatePoint(property)));
       mapRef.current.flyToBounds(bounds.pad(0.18), { duration: 0.8, maxZoom: 12 });
     }
   }
@@ -382,9 +399,7 @@ export default function SearchResultsMap({
     const map = mapRef.current;
     const L = window.L;
     if (map && L && cityItems.length) {
-      const bounds = L.latLngBounds(cityItems.map((property) => [
-        Number(property.latitude), Number(property.longitude)
-      ]));
+      const bounds = L.latLngBounds(cityItems.map((property) => approximatePoint(property)));
       map.flyToBounds(bounds.pad(0.28), { duration: 0.8, maxZoom: 13 });
     }
   }
@@ -401,7 +416,7 @@ export default function SearchResultsMap({
     markersRef.current = visibleMapped.map((property) => {
       const price = formatPrice ? formatPrice(property.price, property.currency) : property.price;
       const marker = L.marker(
-        [Number(property.latitude), Number(property.longitude)],
+        approximatePoint(property),
         {
           icon: markerIcon(L, property, price),
           keyboard: true,
@@ -490,9 +505,7 @@ export default function SearchResultsMap({
     }
 
     if (mapped.length && !hasInitialFitRef.current) {
-      const bounds = L.latLngBounds(mapped.map((property) => [
-        Number(property.latitude), Number(property.longitude)
-      ]));
+      const bounds = L.latLngBounds(mapped.map((property) => approximatePoint(property)));
       map.fitBounds(bounds.pad(0.18), { maxZoom: 12 });
       hasInitialFitRef.current = true;
     }
@@ -523,11 +536,12 @@ export default function SearchResultsMap({
             <label>{copy.minPrice}<input type="number" min="0" inputMode="numeric" value={minimumPrice} onChange={(event) => setMinimumPrice(event.target.value)} placeholder="0" /></label>
             <label>{copy.maxPrice}<input type="number" min="0" inputMode="numeric" value={maximumPrice} onChange={(event) => setMaximumPrice(event.target.value)} placeholder={String(priceCeiling)} /></label>
             <label>{copy.minBeds}<select value={minimumBedrooms} onChange={(event) => setMinimumBedrooms(event.target.value)}><option value="0">0+</option><option value="1">1+</option><option value="2">2+</option><option value="3">3+</option><option value="4">4+</option></select></label>
+            <label>{lang === "ar" ? "العملة" : lang === "fr" ? "Devise" : "Currency"}<select value={selectedCurrency} onChange={(event) => setSelectedCurrency(event.target.value)}><option value="All">{copy.allTypes}</option>{availableCurrencies.map((currency) => <option value={currency} key={currency}>{currency}</option>)}</select></label>
             <label>{copy.checkIn}<input type="date" value={checkIn} min={new Date().toISOString().slice(0, 10)} onChange={(event) => setCheckIn(event.target.value)} /></label>
             <label>{copy.checkOut}<input type="date" value={checkOut} min={checkIn || new Date().toISOString().slice(0, 10)} onChange={(event) => setCheckOut(event.target.value)} /></label>
           </div>
           <div className="locahome-map-filter-actions"><button type="button" onClick={clearMapFilters}>{copy.clear}</button><button type="button" onClick={() => setShowFilters(false)}>{copy.apply} · {visibleMapped.length}</button></div>
-          <p className="locahome-map-filter-note">{copy.approximate}</p>
+          <p className="locahome-map-filter-note">{lang === "ar" ? "الأثمنة كتتقارن داخل نفس العملة. التواريخ كتراعي فترة التوفر المسجلة فالإعلان." : lang === "fr" ? "Les prix sont comparés dans une même devise. Les dates utilisent la période de disponibilité indiquée." : "Prices are compared within the same currency. Dates use each listing’s stated availability window."}</p>
         </div>
       )}
       {pendingBounds && (
@@ -630,9 +644,9 @@ export default function SearchResultsMap({
               const selected = comparisonIds.includes(String(property.id));
               return (
                 <article className="locahome-map-result-card" key={property.id}>
-                  <button type="button" className="locahome-map-result-main" onClick={() => { setSelectedProperty(property); setSheetExpanded(true); setSheetMode("peek"); mapRef.current?.flyTo([Number(property.latitude), Number(property.longitude)], Math.max(mapRef.current.getZoom(), 13), { duration: .7 }); }}>
+                  <button type="button" className="locahome-map-result-main" onClick={() => { setSelectedProperty(property); setSheetExpanded(true); setSheetMode("peek"); mapRef.current?.flyTo(approximatePoint(property), Math.max(mapRef.current.getZoom(), 13), { duration: .7 }); }}>
                     {photo ? <img src={photo} alt={property.title || copy.stay} loading="lazy" /> : <span className="locahome-map-result-placeholder"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10h-6v-6H9v6H3V10Z"/></svg></span>}
-                    <span className="locahome-map-result-info"><strong>{property.title || copy.stay}</strong><small>{[property.city, property.bedrooms ? `${property.bedrooms} ${copy.bedrooms}` : ""].filter(Boolean).join(" · ")}</small><b>{priceLabel(property)}</b>{distanceLabel(property) && <small>{copy.distance}: {distanceLabel(property)}</small>}</span>
+                    <span className="locahome-map-result-info"><strong>{property.title || copy.stay}</strong><small>{[property.city, property.bedrooms ? `${property.bedrooms} ${copy.bedrooms}` : ""].filter(Boolean).join(" · ")}</small><b>{priceLabel(property)}</b>{ratingLabel(property) && <small className="locahome-map-result-rating">★ {ratingLabel(property).average_rating} ({ratingLabel(property).review_count})</small>}{distanceLabel(property) && <small>{copy.distance}: {distanceLabel(property)}</small>}</span>
                   </button>
                   <div className="locahome-map-result-actions">
                     <button type="button" className={isFavorite(property) ? "is-favorite" : ""} onClick={() => onToggleFavorite?.(property.id)} aria-label={isFavorite(property) ? copy.remove : copy.saved} aria-pressed={isFavorite(property)}>{isFavorite(property) ? "♥" : "♡"}</button>
