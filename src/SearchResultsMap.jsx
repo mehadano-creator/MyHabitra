@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 
 let leafletPromise;
+let clusterPromise;
 function loadLeaflet() {
   if (window.L) return Promise.resolve(window.L);
   if (!leafletPromise) {
@@ -68,6 +69,47 @@ const TYPE_ICONS = {
   "Student accommodation": '<path d="M3 9.5 12 4l9 5.5-9 5.5-9-5.5ZM6 12v5c3.5 3 8.5 3 12 0v-5M21 10v6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>'
 };
 
+function loadMarkerCluster(L) {
+  if (L.markerClusterGroup) return Promise.resolve(true);
+  if (!clusterPromise) {
+    clusterPromise = new Promise((resolve) => {
+      if (!document.querySelector("link[data-locahome-cluster]")) {
+        ["MarkerCluster.css", "MarkerCluster.Default.css"].forEach((file) => {
+          const link = document.createElement("link");
+          link.rel = "stylesheet";
+          link.href = "https://unpkg.com/leaflet.markercluster@1.5.3/dist/" + file;
+          link.dataset.locahomeCluster = "true";
+          document.head.appendChild(link);
+        });
+      }
+      const existing = document.querySelector("script[data-locahome-cluster]");
+      const script = existing || document.createElement("script");
+      if (L.markerClusterGroup) return resolve(true);
+      if (!existing) {
+        script.src = "https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js";
+        script.async = true;
+        script.dataset.locahomeCluster = "true";
+        document.body.appendChild(script);
+      }
+      script.addEventListener("load", () => resolve(Boolean(L.markerClusterGroup)), { once: true });
+      script.addEventListener("error", () => resolve(false), { once: true });
+    });
+  }
+  return clusterPromise;
+}
+
+function haversineKm(from, to) {
+  const radians = (value) => value * Math.PI / 180;
+  const dLat = radians(to[0] - from[0]);
+  const dLng = radians(to[1] - from[1]);
+  const a = Math.sin(dLat / 2) ** 2 + Math.cos(radians(from[0])) * Math.cos(radians(to[0])) * Math.sin(dLng / 2) ** 2;
+  return 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+function formatDistance(distance, lang) {
+  return distance < 1 ? Math.round(distance * 1000) + " m" : distance.toLocaleString(lang === "ar" ? "ar-MA" : lang === "fr" ? "fr-FR" : "en-US", { maximumFractionDigits: 1 }) + " km";
+}
+
 function markerIcon(L, property, price) {
   const colors = {
     Apartment: "#315b86", House: "#a27a42", Villa: "#a35c5c",
@@ -93,12 +135,15 @@ function markerIcon(L, property, price) {
   });
 }
 export default function SearchResultsMap({
-  properties = [], onSelect, onBoundsChange, onClose, formatPrice, lang = "fr"
+  properties = [], onSelect, onBoundsChange, onClose, formatPrice, lang = "fr",
+  favorites = [], onToggleFavorite
 }) {
   const nodeRef = useRef(null);
   const mapRef = useRef(null);
   const markersRef = useRef([]);
+  const markerLayerRef = useRef(null);
   const hasInitialFitRef = useRef(false);
+  const initialMapMoveRef = useRef(true);
   const [error, setError] = useState("");
   const [mapReady, setMapReady] = useState(false);
   const [sheetExpanded, setSheetExpanded] = useState(true);
@@ -107,6 +152,18 @@ export default function SearchResultsMap({
   const [selectedCity, setSelectedCity] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [selectedProperty, setSelectedProperty] = useState(null);
+  const [userLocation, setUserLocation] = useState(null);
+  const [pendingBounds, setPendingBounds] = useState(null);
+  const [appliedBounds, setAppliedBounds] = useState(null);
+  const [showFilters, setShowFilters] = useState(false);
+  const [minimumPrice, setMinimumPrice] = useState("");
+  const [maximumPrice, setMaximumPrice] = useState("");
+  const [minimumBedrooms, setMinimumBedrooms] = useState("0");
+  const [checkIn, setCheckIn] = useState("");
+  const [checkOut, setCheckOut] = useState("");
+  const [comparisonIds, setComparisonIds] = useState([]);
+  const [showComparison, setShowComparison] = useState(false);
+  const [sheetMode, setSheetMode] = useState("peek");
   const copy = COPY[lang] || COPY.fr;
 
   function locateMe() {
@@ -118,7 +175,9 @@ export default function SearchResultsMap({
     setLocationMessage("");
     navigator.geolocation.getCurrentPosition(
       ({ coords }) => {
-        mapRef.current?.flyTo([coords.latitude, coords.longitude], 13, { duration: 1.1 });
+        const point = [coords.latitude, coords.longitude];
+        setUserLocation(point);
+        mapRef.current?.flyTo(point, 13, { duration: 1.1 });
         setLocating(false);
       },
       () => {
@@ -157,14 +216,20 @@ export default function SearchResultsMap({
 
       mapRef.current = map;
       setMapReady(true);
-      map.on("moveend", () => {
+      const captureBounds = () => {
         const bounds = map.getBounds();
-        onBoundsChange?.({
+        setPendingBounds({
           south: bounds.getSouth(), north: bounds.getNorth(),
           west: bounds.getWest(), east: bounds.getEast()
         });
+      };
+      map.on("dragend zoomend", () => {
+        if (!initialMapMoveRef.current) captureBounds();
       });
-      window.setTimeout(() => map.invalidateSize(), 120);
+      window.setTimeout(() => {
+        map.invalidateSize();
+        initialMapMoveRef.current = false;
+      }, 350);
     }).catch(() => {
       if (active) setError(copy.error);
     });
@@ -175,6 +240,7 @@ export default function SearchResultsMap({
         mapRef.current.remove();
         mapRef.current = null;
       }
+      markerLayerRef.current = null;
       markersRef.current = [];
     };
   }, []);
