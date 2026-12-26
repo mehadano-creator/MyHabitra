@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { supabase } from "../supabase";
 
-const MOROCCO_BOUNDS = [[-17.8, 20.2], [-0.4, 36.8]];
-const MOROCCO_CENTER = [-7.0926, 31.7917];
+const MOROCCO_BOUNDS = [[20.2, -17.8], [36.8, -0.4]];
+const MOROCCO_CENTER = [31.7917, -7.0926];
 
 function formatPrice(value, currency = "MAD") {
   return new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 0 }).format(Number(value || 0)) + " " + currency;
@@ -14,13 +14,16 @@ function escapeHtml(value) {
   })[character]);
 }
 
-function makeMarker(label, clustered = false) {
-  const element = document.createElement("button");
-  element.type = "button";
-  element.className = clustered ? "lh-map-cluster" : "lh-map-price";
-  element.innerHTML = escapeHtml(label);
-  element.setAttribute("aria-label", clustered ? `${label} annonces regroupées` : `Location ${label}`);
-  return element;
+function markerIcon(L, label, clustered = false) {
+  const html = clustered
+    ? `<span class="lh-map-cluster">${escapeHtml(label)}</span>`
+    : `<span class="lh-map-price">${escapeHtml(label)}</span>`;
+  return L.divIcon({
+    className: "lh-map-icon",
+    html,
+    iconSize: clustered ? [42, 42] : null,
+    iconAnchor: clustered ? [21, 21] : [0, 18]
+  });
 }
 
 export default function PropertyMap({ properties, onSelect, language = "fr" }) {
@@ -29,28 +32,28 @@ export default function PropertyMap({ properties, onSelect, language = "fr" }) {
       eyebrow: "EXPLOREZ LA CARTE", title: "Trouvez votre séjour sur la carte",
       description: "Explorez les locations autour de vous, comparez les prix et ouvrez chaque annonce en un instant.",
       count: "locations vérifiées", empty: "Aucune location géolocalisée pour cette sélection.",
-      error: "La carte Mapbox est indisponible. Vérifiez le jeton Mapbox configuré pour le site.",
-      all: "Toutes les villes", reset: "Recentrer", zoom: "Déplacez la carte pour explorer les environs"
+      error: "La carte Jawg est indisponible. Vérifiez le jeton configuré pour le site.",
+      all: "Toutes les villes", reset: "Recentrer", zoom: "Utilisez la carte pour explorer les environs"
     },
     en: {
       eyebrow: "EXPLORE THE MAP", title: "Find your stay on the map",
       description: "Explore nearby rentals, compare prices and open any listing in a tap.",
       count: "verified rentals", empty: "No mapped rentals for this selection.",
-      error: "The Mapbox map is unavailable. Check the Mapbox token configured for this site.",
+      error: "The Jawg map is unavailable. Check the map token configured for this site.",
       all: "All cities", reset: "Reset map", zoom: "Move the map to explore nearby places"
     },
     ar: {
       eyebrow: "استكشف الخريطة", title: "اعثر على إقامتك عبر الخريطة",
       description: "اكتشف أماكن الإقامة القريبة، وقارن الأسعار، وافتح أي إعلان بسهولة.",
       count: "إيجارات موثّقة", empty: "لا توجد إعلانات محددة الموقع لهذا الاختيار.",
-      error: "خريطة Mapbox غير متاحة. تحقق من إعداد رمز Mapbox للموقع.",
+      error: "خريطة Jawg غير متاحة. تحقق من رمز الخريطة المُعدّ للموقع.",
       all: "جميع المدن", reset: "إعادة ضبط الخريطة", zoom: "حرّك الخريطة لاكتشاف الأماكن القريبة"
     }
   };
   const t = copy[language] || copy.fr;
   const mapElement = useRef(null);
   const mapInstance = useRef(null);
-  const markersRef = useRef([]);
+  const markerLayer = useRef(null);
   const selectRef = useRef(onSelect);
   const [points, setPoints] = useState([]);
   const [selectedCity, setSelectedCity] = useState("");
@@ -93,10 +96,10 @@ export default function PropertyMap({ properties, onSelect, language = "fr" }) {
         .filter(point => point.property
           && Number.isFinite(point.latitude)
           && Number.isFinite(point.longitude)
-          && point.latitude >= MOROCCO_BOUNDS[0][1]
-          && point.latitude <= MOROCCO_BOUNDS[1][1]
-          && point.longitude >= MOROCCO_BOUNDS[0][0]
-          && point.longitude <= MOROCCO_BOUNDS[1][0]);
+          && point.latitude >= MOROCCO_BOUNDS[0][0]
+          && point.latitude <= MOROCCO_BOUNDS[1][0]
+          && point.longitude >= MOROCCO_BOUNDS[0][1]
+          && point.longitude <= MOROCCO_BOUNDS[1][1]);
       setPoints(safePoints);
     }
     loadPoints();
@@ -106,54 +109,54 @@ export default function PropertyMap({ properties, onSelect, language = "fr" }) {
   useEffect(() => {
     let cancelled = false;
     let retryTimer;
-    let map;
 
     const initializeMap = () => {
       if (cancelled || !mapElement.current || mapInstance.current) return;
-      const mapboxgl = window.mapboxgl;
-      const token = import.meta.env.VITE_MAPBOX_ACCESS_TOKEN;
-      if (!mapboxgl) {
+      const L = window.L;
+      if (!L) {
         retryTimer = window.setTimeout(initializeMap, 100);
         return;
       }
+
+      const token = import.meta.env.VITE_JAWG_ACCESS_TOKEN;
       if (!token) {
         setError(t.error);
         return;
       }
 
-      mapboxgl.accessToken = token;
-      map = new mapboxgl.Map({
-        container: mapElement.current,
-        style: "mapbox://styles/mapbox/streets-v12",
-        center: MOROCCO_CENTER,
-        zoom: 5,
+      const map = L.map(mapElement.current, {
+        zoomControl: false,
+        scrollWheelZoom: true,
         minZoom: 4,
         maxZoom: 18,
         maxBounds: MOROCCO_BOUNDS,
-        attributionControl: true,
-        cooperativeGestures: true
-      });
-      map.addControl(new mapboxgl.NavigationControl({ showCompass: false }), "bottom-right");
-      map.addControl(new mapboxgl.FullscreenControl(), "top-right");
-      map.on("load", () => {
-        if (cancelled) return;
-        mapInstance.current = map;
-        setMapReady(true);
-      });
-      map.on("error", event => {
-        if (event?.error?.status === 401 || event?.error?.status === 403) setError(t.error);
-      });
+        maxBoundsViscosity: 0.72
+      }).setView(MOROCCO_CENTER, 5);
+
+      L.tileLayer(`https://tile.jawg.io/jawg-streets/{z}/{x}/{y}{r}.png?access-token=${encodeURIComponent(token)}`, {
+        maxZoom: 22,
+        attribution: '<a href="https://jawg.io" target="_blank" rel="noopener">© Jawg Maps</a> · © OpenStreetMap contributors'
+      }).addTo(map);
+
+      L.control.zoom({ position: "bottomright" }).addTo(map);
+      markerLayer.current = L.layerGroup().addTo(map);
+      mapInstance.current = map;
+      setMapReady(true);
+      map.on("tileerror", () => setError(t.error));
+      window.setTimeout(() => {
+        if (!cancelled && mapInstance.current === map) map.invalidateSize();
+      }, 120);
     };
 
     initializeMap();
     return () => {
       cancelled = true;
       window.clearTimeout(retryTimer);
-      markersRef.current.forEach(marker => marker.remove());
-      markersRef.current = [];
-      if (map) map.remove();
-      mapInstance.current = null;
-      setMapReady(false);
+      if (mapInstance.current) {
+        mapInstance.current.remove();
+        mapInstance.current = null;
+        markerLayer.current = null;
+      }
     };
   }, [t.error]);
 
@@ -167,60 +170,56 @@ export default function PropertyMap({ properties, onSelect, language = "fr" }) {
 
   useEffect(() => {
     const map = mapInstance.current;
-    const mapboxgl = window.mapboxgl;
-    if (!map || !mapboxgl || !mapReady) return undefined;
+    const L = window.L;
+    const layer = markerLayer.current;
+    if (!map || !L || !layer) return undefined;
 
-    markersRef.current.forEach(marker => marker.remove());
-    markersRef.current = [];
-    if (!visiblePoints.length) return undefined;
-
-    const groups = new Map();
-    for (const point of visiblePoints) {
-      const pixel = map.project([point.longitude, point.latitude]);
-      const key = `${Math.floor(pixel.x / 58)}:${Math.floor(pixel.y / 58)}`;
-      if (!groups.has(key)) groups.set(key, []);
-      groups.get(key).push(point);
-    }
-
-    for (const group of groups.values()) {
-      if (group.length > 1) {
-        const center = [
-          group.reduce((sum, point) => sum + point.longitude, 0) / group.length,
-          group.reduce((sum, point) => sum + point.latitude, 0) / group.length
-        ];
-        const marker = new mapboxgl.Marker({ element: makeMarker(group.length, true), anchor: "center" })
-          .setLngLat(center)
-          .addTo(map);
-        marker.getElement().addEventListener("click", () => {
-          const bounds = new mapboxgl.LngLatBounds();
-          group.forEach(point => bounds.extend([point.longitude, point.latitude]));
-          map.fitBounds(bounds, { padding: 90, maxZoom: 15, duration: 600 });
-        });
-        markersRef.current.push(marker);
-      } else {
-        const point = group[0];
-        const marker = new mapboxgl.Marker({ element: makeMarker(formatPrice(point.property.price, point.property.currency)) })
-          .setLngLat([point.longitude, point.latitude])
-          .addTo(map);
-        marker.getElement().addEventListener("click", () => selectRef.current?.(point.property));
-        markersRef.current.push(marker);
+    const refreshMarkers = () => {
+      layer.clearLayers();
+      if (!visiblePoints.length) return;
+      const buckets = new Map();
+      for (const point of visiblePoints) {
+        const pixel = map.latLngToContainerPoint([point.latitude, point.longitude]);
+        const key = `${Math.floor(pixel.x / 54)}:${Math.floor(pixel.y / 54)}`;
+        if (!buckets.has(key)) buckets.set(key, []);
+        buckets.get(key).push(point);
       }
-    }
-    return () => {
-      markersRef.current.forEach(marker => marker.remove());
-      markersRef.current = [];
+      for (const group of buckets.values()) {
+        if (group.length > 1) {
+          const center = L.latLng(
+            group.reduce((sum, point) => sum + point.latitude, 0) / group.length,
+            group.reduce((sum, point) => sum + point.longitude, 0) / group.length
+          );
+          L.marker(center, { icon: markerIcon(L, group.length, true), keyboard: true })
+            .on("click", () => {
+              const bounds = L.latLngBounds(group.map(point => [point.latitude, point.longitude]));
+              map.fitBounds(bounds.pad(0.55), { maxZoom: 15, animate: true });
+            }).addTo(layer);
+        } else {
+          const point = group[0];
+          L.marker([point.latitude, point.longitude], {
+            icon: markerIcon(L, formatPrice(point.property.price, point.property.currency)),
+            keyboard: true,
+            title: point.property.title || "LocaHome rental"
+          }).on("click", () => selectRef.current?.(point.property)).addTo(layer);
+        }
+      }
     };
+    map.on("moveend zoomend", refreshMarkers);
+    refreshMarkers();
+    return () => map.off("moveend zoomend", refreshMarkers);
   }, [visiblePoints, mapReady]);
 
   function resetMap() {
-    const map = mapInstance.current;
-    if (!map) return;
+    if (!mapInstance.current) return;
     if (visiblePoints.length) {
-      const bounds = new window.mapboxgl.LngLatBounds();
-      visiblePoints.forEach(point => bounds.extend([point.longitude, point.latitude]));
-      map.fitBounds(bounds, { padding: 70, maxZoom: 11, duration: 600 });
+      const L = window.L;
+      mapInstance.current.fitBounds(
+        L.latLngBounds(visiblePoints.map(point => [point.latitude, point.longitude])).pad(0.2),
+        { maxZoom: 11, animate: true }
+      );
     } else {
-      map.flyTo({ center: MOROCCO_CENTER, zoom: 5, duration: 700 });
+      mapInstance.current.setView(MOROCCO_CENTER, 5, { animate: true });
     }
   }
 
