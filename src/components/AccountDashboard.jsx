@@ -32,7 +32,7 @@ export default function AccountDashboard({ user, onClose, onSignOut, language = 
   useEffect(()=>{let live=true;(async()=>{
     const [p,l,b,o]=await Promise.all([
       supabase.from("profiles").select("full_name,phone,country,city,avatar_url,roles,about_me,occupation,languages,cover_url,birth_date,gender,profile_visibility").eq("id",user.id).maybeSingle(),
-      supabase.from("properties").select("id,title,city,price,currency,moderation_status,created_at,property_type,rental_period,availability_status,image,images").eq("owner_id",user.id).is("owner_archived_at",null).order("created_at",{ascending:false}).limit(30),
+      supabase.from("properties").select("id,title,city,price,currency,discount_percent,discount_start,discount_end,moderation_status,created_at,property_type,rental_period,availability_status,image,images").eq("owner_id",user.id).is("owner_archived_at",null).order("created_at",{ascending:false}).limit(30),
       supabase.from("rental_bookings").select("id,property_id,tenant_id,check_in,check_out,status,total_price,currency,request_message,created_at").eq("tenant_id",user.id).order("created_at",{ascending:false}).limit(30),
       supabase.rpc("get_owner_rental_bookings")
     ]);
@@ -172,6 +172,8 @@ export default function AccountDashboard({ user, onClose, onSignOut, language = 
     if(newLocation.latitude===null||newLocation.longitude===null){setError(language==="ar"?"حدد الموقع الدقيق على الخريطة قبل نشر الإعلان.":language==="en"?"Please pin the exact location on the map before publishing.":"Veuillez indiquer l’emplacement exact sur la carte avant de publier.");return;}
     if(!newCity.trim()){setError(language==="ar"?"المدينة مطلوبة.":language==="en"?"City is required.":"La ville est obligatoire.");return;}
     if(!newImage){setError(language==="ar"?"صورة الإعلان إجبارية. أضف صورة قبل النشر.":language==="en"?"A listing photo is required. Add a photo before publishing.":"Une photo de l’annonce est obligatoire. Ajoutez une photo avant de publier.");return;}
+    if(newDiscount && (!Number.isFinite(Number(newDiscount)) || Number(newDiscount)<1 || Number(newDiscount)>80)){setError(language==="ar"?"نسبة التخفيض يجب أن تكون بين 1 و80%.":language==="en"?"Discount must be between 1% and 80%.":"La réduction doit être comprise entre 1 % et 80 %.");return;}
+    if(newDiscountStart && newDiscountEnd && newDiscountStart>newDiscountEnd){setError(language==="ar"?"تاريخ نهاية العرض يجب أن يأتي بعد بدايته.":language==="en"?"Offer end date must be after its start date.":"La fin de l’offre doit être après son début.");return;}
     setSaving(true);
     const payload={title:newTitle.trim(),description:newDescription.trim(),type:"Rent",property_type:newType,city:newCity.trim(),neighborhood:newNeighborhood.trim()||null,country:newCountry,latitude:newLocation.latitude,longitude:newLocation.longitude,price:Number(newPrice),discount_percent:newDiscount?Number(newDiscount):null,discount_start:newDiscountStart||null,discount_end:newDiscountEnd||null,currency:getCurrencyForCountry(newCountry),rental_period:newPeriod,area:newArea?Number(newArea):null,bedrooms:newBedrooms?Number(newBedrooms):null,bathrooms:newBathrooms?Number(newBathrooms):null,max_guests:newGuests?Number(newGuests):null,amenities:newAmenities,image:newImage||null,images:newImage?[newImage]:[]};
     const query=editingListingId
