@@ -32,13 +32,10 @@ function escapeHtml(value) {
 function markerIcon(L, label, { clustered = false, active = false } = {}) {
   const html = clustered
     ? `<span class="lh-map-cluster">${escapeHtml(label)}</span>`
-    : `<span class="lh-map-price${active ? " is-active" : ""}">${escapeHtml(label)}</span>`;
-  return L.divIcon({
-    className: "lh-map-icon",
-    html,
-    iconSize: clustered ? [44, 44] : null,
-    iconAnchor: clustered ? [22, 22] : [0, 18]
-  });
+    : `<span class="lh-map-place-marker${active ? " is-active" : ""}" aria-label="Location">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 15.2 16 6l11 9.2v11H5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 26v-7h8v7M3.5 15.5 16 5l12.5 10.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </span>`;
+  return L.divIcon({ className: "lh-map-icon", html, iconSize: clustered ? [44, 44] : [42, 46], iconAnchor: clustered ? [22, 22] : [21, 42] });
 }
 
 export default function PropertyMap({ properties, onSelect, language = "fr" }) {
@@ -49,7 +46,7 @@ export default function PropertyMap({ properties, onSelect, language = "fr" }) {
       count: "locations vérifiées", empty: "Aucune location géolocalisée pour cette sélection.",
       error: "La carte est momentanément indisponible.", all: "Toutes les villes",
       reset: "Recentrer", zoom: "Utilisez la carte pour explorer les environs",
-      attribution: "© Esri, Maxar, Earthstar Geographics"
+      attribution: "© OpenStreetMap, © CARTO"
     },
     en: {
       eyebrow: "EXPLORE THE MAP", title: "Find your stay on the map",
@@ -57,7 +54,7 @@ export default function PropertyMap({ properties, onSelect, language = "fr" }) {
       count: "verified rentals", empty: "No mapped rentals for this selection.",
       error: "The map is temporarily unavailable.", all: "All cities",
       reset: "Reset map", zoom: "Move the map to explore nearby places",
-      attribution: "© Esri, Maxar, Earthstar Geographics"
+      attribution: "© OpenStreetMap, © CARTO"
     },
     ar: {
       eyebrow: "استكشف الخريطة", title: "اعثر على إقامتك عبر الخريطة",
@@ -65,7 +62,7 @@ export default function PropertyMap({ properties, onSelect, language = "fr" }) {
       count: "إيجارات موثّقة", empty: "لا توجد إعلانات محددة الموقع لهذا الاختيار.",
       error: "الخريطة غير متاحة مؤقتاً.", all: "جميع المدن",
       reset: "إعادة ضبط الخريطة", zoom: "حرّك الخريطة لاكتشاف الأماكن القريبة",
-      attribution: "© Esri, Maxar, Earthstar Geographics"
+      attribution: "© OpenStreetMap, © CARTO"
     }
   };
   const t = copy[language] || copy.fr;
@@ -80,6 +77,15 @@ export default function PropertyMap({ properties, onSelect, language = "fr" }) {
   const [mapReady, setMapReady] = useState(false);
 
   useEffect(() => { selectRef.current = onSelect; }, [onSelect]);
+  useEffect(() => {
+    const styleId = "locahome-map-reference-style";
+    if (document.getElementById(styleId)) return;
+    const style = document.createElement("style");
+    style.id = styleId;
+    style.textContent = ".lh-map-icon{background:transparent!important;border:0!important}.lh-map-place-marker{width:42px;height:42px;display:flex;align-items:center;justify-content:center;color:#56677b;background:rgba(255,255,255,.96);border:1px solid #fff;border-radius:13px;box-shadow:0 3px 10px rgba(25,35,45,.22)}.lh-map-place-marker svg{width:25px;height:25px}.lh-map-place-marker.is-active{color:#7c3aed;border:2px solid #7c3aed;transform:translateY(-3px)}.lh-map-cluster{width:42px;height:42px;display:flex;align-items:center;justify-content:center;color:#29252f;background:#fff;border:1px solid #e8e4ed;border-radius:14px;box-shadow:0 3px 10px rgba(25,35,45,.2);font-weight:750;font-size:14px}@media(max-width:700px){.lh-map-shell{height:min(72vh,760px)!important;min-height:560px;border-radius:24px!important}.lh-map-canvas{height:100%!important}}";
+    document.head.appendChild(style);
+  }, []);
+
 
   useEffect(() => {
     let active = true;
@@ -149,20 +155,11 @@ export default function PropertyMap({ properties, onSelect, language = "fr" }) {
       // Frame the full Morocco extent on first load, including the south.
       map.fitBounds(MOROCCO_BOUNDS, { padding: [16, 16] });
 
-      // Restore the earlier LocaHome street-map appearance and continuous Morocco outline.
-      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-        maxZoom: 19,
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-      }).addTo(map);
-
-      L.polygon(MOROCCO_UNIFIED_OUTLINE, {
-        color: "#168f76",
-        weight: 2.5,
-        opacity: 0.9,
-        fillColor: "#31c6a0",
-        fillOpacity: 0.13,
-        interactive: false,
-        lineJoin: "round"
+      // Light Voyager basemap like the reference image; no custom green outline.
+      L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", {
+        subdomains: "abcd",
+        maxZoom: 20,
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>'
       }).addTo(map);
 
       L.control.zoom({ position: "bottomright" }).addTo(map);
