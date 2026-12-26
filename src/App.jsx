@@ -111,7 +111,7 @@ function PropertyCard({ property, onOpen, isFavorite, onToggleFavorite, isCompar
       <div className="property-heading"><h3><a href={"/?rental="+encodeURIComponent(property.id)} onClick={(event)=>{event.preventDefault();onOpen();}}>{property.title || copy.fallback}</a></h3></div>
       <p>{[property.city, property.country].filter(Boolean).join(", ") || copy.location}</p>
       <p className="property-meta">{property.bedrooms ? property.bedrooms + (" "+copy.bedrooms+" · ") : ""}{property.area ? property.area + " m²" : copy.details}</p>
-      <strong>{money(property.price, property.currency, language)} <small>/ {property.rental_period || copy.period}</small></strong>
+      <strong>{property.discount_percent && Number(property.discount_percent)>0 && Number(property.discount_percent)<=80 && (!property.discount_start || property.discount_start<=new Date().toISOString().slice(0,10)) && (!property.discount_end || property.discount_end>=new Date().toISOString().slice(0,10)) ? <><del className="property-old-price">{money(property.price,property.currency,language)}</del> {money(Number(property.price)*(1-Number(property.discount_percent)/100),property.currency,language)} <span className="property-discount-tag">-{Number(property.discount_percent)}%</span></> : money(property.price, property.currency, language)} <small>/ {property.rental_period || copy.period}</small></strong>
       <button className="property-open-button" onClick={onOpen}>{copy.view}</button>
       <button className={isCompared?"compare-listing-button selected":"compare-listing-button"} disabled={compareDisabled&&!isCompared} onClick={onToggleCompare}>{isCompared?"✓ ":"＋ "}{compareLabel}</button>
     </div>
@@ -225,7 +225,7 @@ export default function App() {
     if (!rentalId || !supabase) return;
     let active = true;
     supabase.from("properties")
-      .select("id,title,description,city,country,type,property_type,price,currency,area,bedrooms,bathrooms,max_guests,amenities,image,images,rental_period,is_verified,moderation_status,availability_status")
+      .select("id,title,description,city,country,type,property_type,price,currency,discount_percent,discount_start,discount_end,area,bedrooms,bathrooms,max_guests,amenities,image,images,rental_period,is_verified,moderation_status,availability_status")
       .eq("id", rentalId).eq("type","Rent").eq("moderation_status","published")
       .neq("property_type","Commercial").eq("availability_status","available").is("owner_archived_at",null)
       .maybeSingle()
