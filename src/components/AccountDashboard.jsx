@@ -27,7 +27,7 @@ export default function AccountDashboard({ user, onClose, onSignOut, language = 
   };
   const t = copy[language] || copy.fr;
   const [profile,setProfile]=useState(null),[properties,setProperties]=useState([]),[bookings,setBookings]=useState([]),[tab,setTab]=useState("overview"),[audience,setAudience]=useState("customer"),[busy,setBusy]=useState(true),[error,setError]=useState("");
-  const [profileSaving,setProfileSaving]=useState(false),[avatarSaving,setAvatarSaving]=useState(false),[coverSaving,setCoverSaving]=useState(false);
+  const [profileSaving,setProfileSaving]=useState(false),[avatarSaving,setAvatarSaving]=useState(false),[coverSaving,setCoverSaving]=useState(false),[bookingRefreshing,setBookingRefreshing]=useState(false);
   const [showNew,setShowNew]=useState(false),[editingListingId,setEditingListingId]=useState(null),[newTitle,setNewTitle]=useState(""),[newCity,setNewCity]=useState(""),[newNeighborhood,setNewNeighborhood]=useState(""),[newCountry,setNewCountry]=useState("Morocco"),[newPrice,setNewPrice]=useState(""),[newPeriod,setNewPeriod]=useState("monthly"),[newType,setNewType]=useState("Apartment"),[newDescription,setNewDescription]=useState(""),[newArea,setNewArea]=useState(""),[newBedrooms,setNewBedrooms]=useState(""),[newBathrooms,setNewBathrooms]=useState(""),[newGuests,setNewGuests]=useState(""),[newAmenities,setNewAmenities]=useState([]),[newLocation,setNewLocation]=useState({latitude:null,longitude:null}),[newImage,setNewImage]=useState(""),[imageUploading,setImageUploading]=useState(false),[saving,setSaving]=useState(false),[actionBusy,setActionBusy]=useState(""),[listingSearch,setListingSearch]=useState(""),[listingStatusFilter,setListingStatusFilter]=useState("all"),[listingTypeFilter,setListingTypeFilter]=useState("all");
   useEffect(()=>{let live=true;(async()=>{
     const [p,l,b,o]=await Promise.all([
@@ -45,6 +45,32 @@ export default function AccountDashboard({ user, onClose, onSignOut, language = 
     setBusy(false);
   })();return()=>{live=false}},[user.id]);
 
+  async function refreshBookings(){
+    setBookingRefreshing(true);
+    setError("");
+    const [tenantResult, ownerResult] = await Promise.all([
+      supabase.from("rental_bookings").select("id,property_id,tenant_id,check_in,check_out,status,total_price,currency,request_message,created_at").eq("tenant_id",user.id).order("created_at",{ascending:false}).limit(50),
+      supabase.rpc("get_owner_rental_bookings")
+    ]);
+    if(tenantResult.error || ownerResult.error){
+      setError(language==="ar"?"تعذر تحديث الحجوزات. حاول مرة أخرى.":language==="en"?"Could not refresh bookings. Please try again.":"Impossible d’actualiser les réservations. Réessayez.");
+    } else {
+      const tenantRows=(tenantResult.data||[]).map(x=>({...x,asOwner:false}));
+      const ownerRows=(ownerResult.data||[]).map(x=>({...x,id:x.booking_id,asOwner:true}));
+      setBookings([...ownerRows,...tenantRows].filter((x,i,a)=>a.findIndex(y=>y.id===x.id)===i).sort((x,y)=>new Date(y.created_at)-new Date(x.created_at)));
+    }
+    setBookingRefreshing(false);
+  }
+  const bookingStatusLabel=(status)=>{
+    const labels={
+      pending:{fr:"En attente",en:"Pending",ar:"في الانتظار"},
+      accepted:{fr:"Acceptée",en:"Accepted",ar:"مقبولة"},
+      rejected:{fr:"Refusée",en:"Rejected",ar:"مرفوضة"},
+      cancelled:{fr:"Annulée",en:"Cancelled",ar:"ملغاة"},
+      completed:{fr:"Terminée",en:"Completed",ar:"مكتملة"}
+    };
+    return labels[status]?.[language]||labels[status]?.fr||status;
+  };
   const publicProfileUrl = typeof window !== "undefined" ? window.location.origin + "/?profile=" + encodeURIComponent(user.id) : "";
   async function signOutOtherSessions(){
     setActionBusy("sessions");setError("");
@@ -286,7 +312,10 @@ export default function AccountDashboard({ user, onClose, onSignOut, language = 
     </article>;
   }):<div className="lh-listings-empty"><strong>{properties.length?"Aucun résultat":"Votre espace commence ici"}</strong><p>{properties.length?"Modifiez les filtres ou la recherche pour retrouver une annonce.":"Publiez votre premier logement pour commencer à recevoir des demandes."}</p>{!properties.length&&<button type="button" className="lh-primary-action" onClick={()=>setShowNew(true)}>＋ Créer ma première annonce</button>}</div>}
 </section></>}
-      {tab==="bookings"&&<div className="account-list">{bookings.filter(x=>audience==="host"||!x.asOwner).length?bookings.filter(x=>audience==="host"||!x.asOwner).map(x=><article key={x.id}><div><strong>{x.property_title||"Séjour réservé"} · {x.check_in} → {x.check_out}</strong><small>{x.asOwner?"Demande reçue":"Votre réservation"} · Statut : {x.status}</small>{x.request_message&&<p className="booking-request-details">{x.request_message}</p>}</div><div className="booking-actions"><b>{new Intl.NumberFormat("fr-FR").format(x.total_price||0)} {x.currency||"MAD"}</b>{x.asOwner&&x.status==="pending"&&<><button disabled={!!actionBusy} onClick={()=>manageBooking(x.id,"accept")}>Accepter</button><button className="reject-booking" disabled={!!actionBusy} onClick={()=>manageBooking(x.id,"reject")}>Refuser</button></>}{!x.asOwner&&x.status==="pending"&&<button className="reject-booking" disabled={!!actionBusy} onClick={()=>{if(window.confirm("Annuler cette demande de réservation ?"))manageBooking(x.id,"cancel")}}>Annuler la demande</button>}{x.asOwner&&x.status==="accepted"&&<><button className="reject-booking" disabled={!!actionBusy} onClick={()=>{if(window.confirm("Annuler cette réservation acceptée ?"))manageBooking(x.id,"cancel")}}>Annuler la réservation</button>{x.check_out<=new Date().toISOString().slice(0,10)&&<button disabled={!!actionBusy} onClick={()=>manageBooking(x.id,"complete")}>Marquer comme terminée</button>}</>}</div></article>):<p>Aucune réservation pour le moment.</p>}</div>}
+      {tab==="bookings"&&<section className="lh-bookings-panel">
+        <div className="lh-bookings-heading"><div><h3>{t.bookings}</h3><p>{audience==="host"?"Suivez les demandes reçues et les séjours confirmés.":"Retrouvez vos demandes et l’état de chaque réservation."}</p></div><button type="button" onClick={refreshBookings} disabled={bookingRefreshing}>{bookingRefreshing?"Actualisation…":"↻ Actualiser"}</button></div>
+        <div className="account-list">{bookings.filter(x=>audience==="host"||!x.asOwner).length?bookings.filter(x=>audience==="host"||!x.asOwner).map(x=><article key={x.id}><div><strong>{x.property_title||"Séjour réservé"} · {x.check_in} → {x.check_out}</strong><small>{x.asOwner?"Demande reçue":"Votre réservation"} · <span className={"lh-booking-status "+(x.status||"")}>{bookingStatusLabel(x.status)}</span></small>{x.request_message&&<p className="booking-request-details">{x.request_message}</p>}</div><div className="booking-actions"><b>{new Intl.NumberFormat("fr-FR").format(x.total_price||0)} {x.currency||"MAD"}</b>{x.asOwner&&x.status==="pending"&&<><button disabled={!!actionBusy} onClick={()=>manageBooking(x.id,"accept")}>Accepter</button><button className="reject-booking" disabled={!!actionBusy} onClick={()=>manageBooking(x.id,"reject")}>Refuser</button></>}{!x.asOwner&&x.status==="pending"&&<button className="reject-booking" disabled={!!actionBusy} onClick={()=>{if(window.confirm("Annuler cette demande de réservation ?"))manageBooking(x.id,"cancel")}}>Annuler la demande</button>}{x.asOwner&&x.status==="accepted"&&<><button className="reject-booking" disabled={!!actionBusy} onClick={()=>{if(window.confirm("Annuler cette réservation acceptée ?"))manageBooking(x.id,"cancel")}}>Annuler la réservation</button>{x.check_out<=new Date().toISOString().slice(0,10)&&<button disabled={!!actionBusy} onClick={()=>manageBooking(x.id,"complete")}>Marquer comme terminée</button>}</>}</div></article>):<p>Aucune réservation pour le moment.</p>}</div>
+      </section>}
     </>}
     <button className="signout-button" onClick={onSignOut}>Se déconnecter</button>
   </section></div>;
