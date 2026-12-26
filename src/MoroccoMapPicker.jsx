@@ -190,16 +190,17 @@ export default function MoroccoMapPicker({ value, onChange, lang = "fr", country
         {!ready && <div className="morocco-map-loading">{copy.loading}</div>}
       </div>
       <div className="morocco-map-footer">
-        <span>{value?.latitude !== null && value?.latitude !== undefined && value?.longitude !== null && value?.longitude !== undefined ? `${Number(value.latitude).toFixed(5)}, ${Number(value.longitude).toFixed(5)}` : (copy.noPoint)}</span>
-        {city && getMoroccanNeighborhoods(city)?.length > 0 && (
+        {value?.latitude !== null && value?.latitude !== undefined && value?.longitude !== null && value?.longitude !== undefined ? (
+          <span>{`${Number(value.latitude).toFixed(5)}, ${Number(value.longitude).toFixed(5)}`}</span>
+        ) : city && getMoroccanNeighborhoods(city)?.length > 0 ? (
           <label className="morocco-map-neighborhood">
-            <span>{lang === "ar" ? "اختر حيّ المدينة" : lang === "en" ? "Choose a city neighborhood" : "Quartier de la ville"}</span>
+            <span>{lang === "ar" ? `أحياء ${city}` : lang === "en" ? `${city} neighborhoods` : `Quartiers de ${city}`}</span>
             <select value={neighborhood} onChange={event => onNeighborhoodChange(event.target.value)}>
               <option value="">{lang === "ar" ? "اختر الحي" : lang === "en" ? "Select a neighborhood" : "Choisir un quartier"}</option>
               {getMoroccanNeighborhoods(city).map(area => <option key={area} value={area}>{area}</option>)}
             </select>
           </label>
-        )}
+        ) : <span>{copy.noPoint}</span>}
         {loadingAddress && <small>{copy.finding}</small>}
       </div>
       {error && <p className="morocco-map-error" role="status">{error}</p>}
