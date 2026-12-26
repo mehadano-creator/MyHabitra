@@ -108,7 +108,7 @@ export default function AccountDashboard({ user, onClose, onSignOut, language = 
     const q=listingSearch.trim().toLocaleLowerCase();
     const matchesSearch=!q||[x.title,x.city,x.property_type].some(v=>String(v||"").toLocaleLowerCase().includes(q));
     const status=String(x.moderation_status||"").toLowerCase();
-    const matchesStatus=listingStatusFilter==="all"||(listingStatusFilter==="published"&&status==="published")||(listingStatusFilter==="pending"&&(status.includes("pending")||status.includes("review")||!status||status==="draft"))||(listingStatusFilter==="rejected"&&status.includes("reject"));
+    const matchesStatus=listingStatusFilter==="all"||(listingStatusFilter==="published"&&status==="published")||(listingStatusFilter==="pending"&&(status.includes("pending")||status.includes("review")||!status||status==="draft"||status==="hidden"))||(listingStatusFilter==="rejected"&&status.includes("reject"));
     const matchesType=listingTypeFilter==="all"||x.property_type===listingTypeFilter;
     return matchesSearch&&matchesStatus&&matchesType;
   });
