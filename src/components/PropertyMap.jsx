@@ -14,15 +14,15 @@ function escapeHtml(value) {
   })[character]);
 }
 
-function markerIcon(L, label, clustered = false) {
+function markerIcon(L, label, { clustered = false, active = false } = {}) {
   const html = clustered
     ? `<span class="lh-map-cluster">${escapeHtml(label)}</span>`
-    : `<span class="lh-map-price">${escapeHtml(label)}</span>`;
+    : `<span class="lh-map-price${active ? " is-active" : ""}">${escapeHtml(label)}</span>`;
   return L.divIcon({
     className: "lh-map-icon",
     html,
-    iconSize: clustered ? [42, 42] : null,
-    iconAnchor: clustered ? [21, 21] : [0, 18]
+    iconSize: clustered ? [44, 44] : null,
+    iconAnchor: clustered ? [22, 22] : [0, 18]
   });
 }
 
@@ -60,6 +60,7 @@ export default function PropertyMap({ properties, onSelect, language = "fr" }) {
   const selectRef = useRef(onSelect);
   const [points, setPoints] = useState([]);
   const [selectedCity, setSelectedCity] = useState("");
+  const [selectedPropertyId, setSelectedPropertyId] = useState("");
   const [error, setError] = useState("");
   const [mapReady, setMapReady] = useState(false);
 
@@ -182,7 +183,7 @@ export default function PropertyMap({ properties, onSelect, language = "fr" }) {
       const buckets = new Map();
       for (const point of visiblePoints) {
         const pixel = map.latLngToContainerPoint([point.latitude, point.longitude]);
-        const key = `${Math.floor(pixel.x / 54)}:${Math.floor(pixel.y / 54)}`;
+        const key = `${Math.floor(pixel.x / 58)}:${Math.floor(pixel.y / 58)}`;
         if (!buckets.has(key)) buckets.set(key, []);
         buckets.get(key).push(point);
       }
@@ -193,7 +194,8 @@ export default function PropertyMap({ properties, onSelect, language = "fr" }) {
             group.reduce((sum, point) => sum + point.latitude, 0) / group.length,
             group.reduce((sum, point) => sum + point.longitude, 0) / group.length
           );
-          L.marker(center, { icon: markerIcon(L, group.length, true), keyboard: true })
+          L.marker(center, { icon: markerIcon(L, group.length, { clustered: true }), keyboard: true,
+            title: `${group.length} locations` })
             .on("click", () => {
               const bounds = L.latLngBounds(group.map(point => [point.latitude, point.longitude]));
               map.fitBounds(bounds.pad(0.55), { maxZoom: 15, animate: true });
@@ -201,11 +203,19 @@ export default function PropertyMap({ properties, onSelect, language = "fr" }) {
             .addTo(layer);
         } else {
           const point = group[0];
+          const id = String(point.property.id);
           L.marker([point.latitude, point.longitude], {
-            icon: markerIcon(L, formatPrice(point.property.price, point.property.currency)),
+            icon: markerIcon(L, formatPrice(point.property.price, point.property.currency), {
+              active: selectedPropertyId === id
+            }),
             keyboard: true,
-            title: point.property.title || "LocaHome rental"
-          }).on("click", () => selectRef.current?.(point.property)).addTo(layer);
+            title: point.property.title || "LocaHome rental",
+            riseOnHover: true,
+            riseOffset: 250
+          }).on("click", () => {
+            setSelectedPropertyId(id);
+            selectRef.current?.(point.property);
+          }).addTo(layer);
         }
       }
     };
@@ -213,19 +223,13 @@ export default function PropertyMap({ properties, onSelect, language = "fr" }) {
     map.on("moveend zoomend", refreshMarkers);
     refreshMarkers();
     return () => map.off("moveend zoomend", refreshMarkers);
-  }, [visiblePoints, mapReady]);
+  }, [visiblePoints, mapReady, selectedPropertyId]);
 
   function resetMap() {
+    setSelectedCity("");
+    setSelectedPropertyId("");
     if (!mapInstance.current) return;
-    if (visiblePoints.length) {
-      const L = window.L;
-      mapInstance.current.fitBounds(
-        L.latLngBounds(visiblePoints.map(point => [point.latitude, point.longitude])).pad(0.2),
-        { maxZoom: 11, animate: true }
-      );
-    } else {
-      mapInstance.current.setView(MOROCCO_CENTER, 5, { animate: true });
-    }
+    mapInstance.current.fitBounds(MOROCCO_BOUNDS, { padding: [18, 18], animate: true });
   }
 
   return (
@@ -241,15 +245,20 @@ export default function PropertyMap({ properties, onSelect, language = "fr" }) {
       {cities.length > 0 && (
         <div className="lh-map-cities" aria-label={t.all}>
           <button type="button" className={!selectedCity ? "active" : ""} onClick={() => setSelectedCity("")}>{t.all}</button>
-          {cities.map(city => (
-            <button type="button" key={city} className={selectedCity === city ? "active" : ""} onClick={() => setSelectedCity(city)}>{city}</button>
-          ))}
+          {cities.map(city => {
+            const cityCount = points.filter(point => String(point.property.city || "").trim() === city).length;
+            return (
+              <button type="button" key={city} className={selectedCity === city ? "active" : ""} onClick={() => setSelectedCity(city)}>
+                {city}<span className="lh-city-count">{cityCount}</span>
+              </button>
+            );
+          })}
         </div>
       )}
       <div className="lh-map-shell">
         <div ref={mapElement} className="lh-map-canvas" role="application" aria-label={t.title} />
-        <div className="lh-map-hint">{t.zoom}</div>
-        <button type="button" className="lh-map-reset" onClick={resetMap}>◎ <span>{t.reset}</span></button>
+        <div className="lh-map-hint">{language === "ar" ? "قرّب وحرّك الخريطة لاكتشاف الأماكن" : language === "en" ? "Zoom and move the map to explore" : "Zoomez et déplacez la carte pour explorer"}</div>
+        <button type="button" className="lh-map-reset" onClick={resetMap}>⌖ <span>{language === "ar" ? "عرض المغرب كاملاً" : language === "en" ? "View all Morocco" : "Voir tout le Maroc"}</span></button>
         {!visiblePoints.length && <div className="lh-map-empty">{t.empty}</div>}
       </div>
       {error && <p className="map-error" role="status">{error}</p>}
