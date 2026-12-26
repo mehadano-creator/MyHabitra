@@ -68,7 +68,9 @@ export default function PropertyDetailModal({ property, priceComparables = [], u
   const [reportDescription,setReportDescription]=useState("");
   const [reportBusy,setReportBusy]=useState(false);
   const units = useMemo(() => countUnits(checkIn, checkOut, property.rental_period), [checkIn, checkOut, property.rental_period]);
-  const total = units * Number(property.price || 0);
+  const offerApplies = Number(property.discount_percent)>0 && Number(property.discount_percent)<=80 && !!checkIn && !!checkOut && (!property.discount_start || checkIn>=property.discount_start) && (!property.discount_end || new Date(new Date(checkOut+"T00:00:00").getTime()-86400000).toISOString().slice(0,10)<=property.discount_end);
+  const effectiveUnitPrice = offerApplies ? Math.round(Number(property.price||0)*(1-Number(property.discount_percent)/100)*100)/100 : Number(property.price||0);
+  const total = units * effectiveUnitPrice;
   const images = property.images?.length ? property.images : property.image ? [property.image] : [];
   const currency = property.currency || "MAD";
   const priceInsight = useMemo(() => {
@@ -148,7 +150,7 @@ export default function PropertyDetailModal({ property, priceComparables = [], u
           <div className="price-insight-heading"><span>✦</span><strong>{(priceInsightCopy[language] || priceInsightCopy.fr).title}</strong></div>
           {priceInsight ? <><span className={"price-insight-status "+priceInsight.tone}>{priceInsight.label}</span><p>{(priceInsightCopy[language] || priceInsightCopy.fr).based}</p><div className="price-insight-median"><span>{language==="ar"?"الوسيط التقريبي":language==="en"?"Comparable median":language==="de"?"Vergleichsmedian":language==="es"?"Mediana comparable":language==="it"?"Mediana comparabile":"Médiane comparable"}</span><strong>{new Intl.NumberFormat(language==="ar"?"ar-MA":"fr-FR",{maximumFractionDigits:0}).format(priceInsight.median)} {currency}</strong><small>{priceInsight.count} {(priceInsightCopy[language] || priceInsightCopy.fr).sample}</small></div></> : <p>{(priceInsightCopy[language] || priceInsightCopy.fr).few}</p>}
         </div>
-        <div className="detail-price"><strong>{new Intl.NumberFormat("fr-FR").format(property.price || 0)} {currency}</strong><span>/ {property.rental_period || "période"}</span></div>
+        <div className="detail-price"><strong>{offerApplies?<><del className="property-old-price">{new Intl.NumberFormat("fr-FR").format(property.price||0)} {currency}</del> {new Intl.NumberFormat("fr-FR").format(effectiveUnitPrice)} {currency} <span className="property-discount-tag">-{Number(property.discount_percent)}%</span></>:<>{new Intl.NumberFormat("fr-FR").format(property.price || 0)} {currency}</>}</strong><span>/ {property.rental_period || "période"}</span></div>
         <form className="booking-form" onSubmit={requestBooking}>
           <h3>{t.book}</h3>
           <div className="booking-date-grid">
@@ -161,7 +163,7 @@ export default function PropertyDetailModal({ property, priceComparables = [], u
             {offerOpen && <div className="rental-offer-fields"><label>{offer.label} ({currency} / {property.rental_period || "période"})<input type="number" min="1" step="0.01" value={offerPrice} onChange={event=>setOfferPrice(event.target.value)} placeholder={String(property.price||"")} required /></label><small>{offer.hint}</small></div>}
           </div>
           <label>{t.ownerMessage}<textarea rows="3" maxLength="1500" value={message} onChange={(e) => setMessage(e.target.value)} placeholder={t.placeholder} /></label>
-          {units > 0 && <div className="booking-total"><span>{units} × {new Intl.NumberFormat("fr-FR").format(property.price || 0)} {currency}</span><strong>{new Intl.NumberFormat("fr-FR").format(total)} {currency}</strong></div>}
+          {units > 0 && <div className="booking-total"><span>{units} × {new Intl.NumberFormat("fr-FR").format(effectiveUnitPrice)} {currency}</span><strong>{new Intl.NumberFormat("fr-FR").format(total)} {currency}</strong></div>}
           {notice && <p className="booking-notice" role="status">{notice}</p>}
           <button className="booking-submit" disabled={busy}>{busy ? t.sending : user ? t.send : t.login}</button>
           <small>{t.pending}</small>
