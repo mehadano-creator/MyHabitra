@@ -76,8 +76,8 @@ const emptyHotel = {
   booking_mode: "request_to_book"
 };
 
-const emptyRoom = { name: "", description: "", capacity: "2", beds: "1", price_per_night: "", total_rooms: "1", amenities_text: "" };
-const emptyIndividualRoom = { room_number: "", description: "", capacity: "2", beds: "1", price_per_night: "", amenities_text: "" };
+const emptyRoom = { name: "", description: "", capacity: "2", beds: "1", price_per_night: "", total_rooms: "1", amenities_text: "", photos: [] };
+const emptyIndividualRoom = { room_number: "", description: "", capacity: "2", beds: "1", price_per_night: "", amenities_text: "", photos: [] };
 
 const emptyHotelDetails = { total_floors: "", total_rooms: "", star_rating: "0", check_in_time: "15:00", check_out_time: "11:00", cancellation_policy: "moderate", amenities_text: "", breakfast_included: false, pool: false, parking: false, wifi: true, restaurant: false, airport_transfer: false, pets_allowed: false, smoking_allowed: false, reception_24h: false, house_rules: "" };
 function detailsFromMetadata(metadata = {}) {
@@ -102,6 +102,8 @@ export default function HotelOwnerDashboard({ supabase, user, lang = "fr", baseT
   const [notice, setNotice] = useState("");
   const [hotelDraft, setHotelDraft] = useState(emptyHotel);
   const [roomDraft, setRoomDraft] = useState(emptyRoom);
+  const [roomPhotoBusy, setRoomPhotoBusy] = useState(false);
+  const [individualPhotoBusy, setIndividualPhotoBusy] = useState(false);
   const [individualRoomDraft, setIndividualRoomDraft] = useState(emptyIndividualRoom);
   const [bookings, setBookings] = useState([]);
   const [bookingBusyId, setBookingBusyId] = useState("");
@@ -673,6 +675,30 @@ export default function HotelOwnerDashboard({ supabase, user, lang = "fr", baseT
     }
   }
 
+  async function uploadRoomPhotos(event, setter, busySetter) {
+    const files = Array.from(event.target.files || []);
+    event.target.value = "";
+    if (!hotel || !files.length) return;
+    if (files.length > 8) { setError("Choose up to 8 room photos."); return; }
+    const allowed = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
+    if (files.some(file => !allowed[file.type] || file.size > 10 * 1024 * 1024)) {
+      setError("Room photos must be JPG, PNG or WEBP and 10 MB or smaller.");
+      return;
+    }
+    busySetter(true); setError("");
+    try {
+      const urls = [];
+      for (const file of files) {
+        const path = `${user.id}/hotels/rooms/${crypto.randomUUID()}.${allowed[file.type]}`;
+        const { error: uploadError } = await supabase.storage.from("locahome-media").upload(path, file, { cacheControl: "3600", contentType: file.type, upsert: false });
+        if (uploadError) throw uploadError;
+        urls.push(supabase.storage.from("locahome-media").getPublicUrl(path).data.publicUrl);
+      }
+      setter(current => ({ ...current, photos: [...(current.photos || []), ...urls] }));
+    } catch (err) { setError(err?.message || "Could not upload room photos."); }
+    finally { busySetter(false); }
+  }
+
   async function createRoomType(event) {
     event.preventDefault();
     if (!hotel) return;
@@ -689,7 +715,8 @@ export default function HotelOwnerDashboard({ supabase, user, lang = "fr", baseT
         price_per_night: Number(roomDraft.price_per_night),
         currency: hotel.currency,
         total_rooms: Number(roomDraft.total_rooms),
-        amenities: roomDraft.amenities_text.split(",").map((item) => item.trim()).filter(Boolean).slice(0, 40)
+        amenities: roomDraft.amenities_text.split(",").map((item) => item.trim()).filter(Boolean).slice(0, 40),
+        photos: roomDraft.photos || []
       });
       if (insertError) throw insertError;
       setNotice(t.roomSaved || "Room type saved.");
@@ -718,7 +745,8 @@ export default function HotelOwnerDashboard({ supabase, user, lang = "fr", baseT
         price_per_night: Number(individualRoomDraft.price_per_night),
         currency: hotel.currency,
         status: "available",
-        amenities: individualRoomDraft.amenities_text.split(",").map((item) => item.trim()).filter(Boolean).slice(0, 40)
+        amenities: individualRoomDraft.amenities_text.split(",").map((item) => item.trim()).filter(Boolean).slice(0, 40),
+        photos: individualRoomDraft.photos || []
       });
       if (insertError) throw insertError;
       setNotice(t.roomSaved || "Room saved.");
@@ -1034,6 +1062,7 @@ export default function HotelOwnerDashboard({ supabase, user, lang = "fr", baseT
               </div>
               <label>{t.description || "Description"}<textarea value={roomDraft.description} onChange={(e) => setRoomDraft({ ...roomDraft, description: e.target.value })} /></label>
               <label>{t.amenitiesComma || "Room amenities (comma-separated)"}<input value={roomDraft.amenities_text} onChange={(e) => setRoomDraft({ ...roomDraft, amenities_text: e.target.value })} placeholder="Wi-Fi, climatisation, balcon, vue..." /></label>
+              <label>{t.roomPhotos || "Room photos"}<input type="file" accept="image/jpeg,image/png,image/webp" multiple disabled={roomPhotoBusy || saving} onChange={(event) => uploadRoomPhotos(event, setRoomDraft, setRoomPhotoBusy)} /><small>{roomPhotoBusy ? "Uploading…" : `${(roomDraft.photos || []).length} photo(s) selected · up to 8`}</small></label>
               <button className="primary" type="submit" disabled={saving}>{t.addRoomType || "Save room type"}</button>
               <ul className="hotel-owner-list">{(hotel.hotel_room_types || []).map((item) => (
                 <li key={item.id}>
@@ -1075,6 +1104,7 @@ export default function HotelOwnerDashboard({ supabase, user, lang = "fr", baseT
               </div>
               <label>{t.description || "Description"}<textarea value={individualRoomDraft.description} onChange={(e) => setIndividualRoomDraft({ ...individualRoomDraft, description: e.target.value })} /></label>
               <label>{t.amenitiesComma || "Room amenities (comma-separated)"}<input value={individualRoomDraft.amenities_text} onChange={(e) => setIndividualRoomDraft({ ...individualRoomDraft, amenities_text: e.target.value })} placeholder="Wi-Fi, climatisation, balcon, vue..." /></label>
+              <label>{t.roomPhotos || "Room photos"}<input type="file" accept="image/jpeg,image/png,image/webp" multiple disabled={individualPhotoBusy || saving} onChange={(event) => uploadRoomPhotos(event, setIndividualRoomDraft, setIndividualPhotoBusy)} /><small>{individualPhotoBusy ? "Uploading…" : `${(individualRoomDraft.photos || []).length} photo(s) selected · up to 8`}</small></label>
               <button className="primary" type="submit" disabled={saving}>{t.addRoom || "Save room"}</button>
               <ul className="hotel-owner-list">{(hotel.hotel_rooms || []).map((item) => (
                 <li key={item.id}>
