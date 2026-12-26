@@ -616,3 +616,12 @@ footer{background:#fff}
 
 .property-old-price{display:inline-block;margin-inline-end:6px;color:#888;font-size:.86em;font-weight:500;text-decoration:line-through}
 .property-discount-tag{display:inline-flex;margin-inline-start:6px;padding:3px 7px;border-radius:6px;background:#f3e8ff;color:#7c3aed;font-size:11px;font-weight:750;vertical-align:middle}
+
+
+/* Direct contact from a rental listing */
+.direct-message-card{display:grid;gap:12px;margin:18px 0;padding:16px;border:1px solid #e5e7eb;border-radius:16px;background:#fafafa}
+.detail-message-button,.direct-message-form button{min-height:44px;padding:11px 16px;border:0;border-radius:11px;background:#7c3aed;color:#fff;font:inherit;font-weight:700;cursor:pointer}
+.detail-message-button:hover,.direct-message-form button:hover{background:#6d28d9}
+.direct-message-form{display:grid;gap:10px}
+.direct-message-form textarea{width:100%;min-height:86px;padding:12px;border:1px solid #d1d5db;border-radius:10px;background:#fff;color:#111;font:inherit;resize:vertical}
+.direct-message-form button:disabled{opacity:.55;cursor:not-allowed}
