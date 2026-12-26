@@ -172,6 +172,16 @@ export default function PropertyMap({ properties, onSelect, language = "fr" }) {
   useEffect(() => {
     const map = mapInstance.current;
     const L = window.L;
+    if (!map || !L || !selectedCity || !visiblePoints.length) return;
+    map.fitBounds(
+      L.latLngBounds(visiblePoints.map(point => [point.latitude, point.longitude])).pad(0.22),
+      { maxZoom: 12, animate: true }
+    );
+  }, [selectedCity, visiblePoints, mapReady]);
+
+  useEffect(() => {
+    const map = mapInstance.current;
+    const L = window.L;
     const layer = markerLayer.current;
     if (!map || !L || !layer) return undefined;
 
