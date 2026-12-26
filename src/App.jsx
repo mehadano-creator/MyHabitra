@@ -160,6 +160,7 @@ export default function App() {
   const [budgetCurrency, setBudgetCurrency] = useState("MAD");
   const [minimumPrice, setMinimumPrice] = useState("");
   const [maximumPrice, setMaximumPrice] = useState("");
+  const [priceCurrency, setPriceCurrency] = useState("MAD");
   const [minimumBedrooms, setMinimumBedrooms] = useState("0");
   const [minimumGuests, setMinimumGuests] = useState("1");
   const [rentalPeriod, setRentalPeriod] = useState("all");
@@ -328,19 +329,21 @@ export default function App() {
       const matchesWords = smart.tokens.every(token => haystack.includes(token));
       const matchesBudget = smart.budget === null || Number(item.price || 0) <= smart.budget;
       const price = Number(item.price || 0);
+      const hasPriceFilter = minimumPrice !== "" || maximumPrice !== "";
+      const matchesCurrency = !hasPriceFilter || String(item.currency || "MAD").toUpperCase() === priceCurrency;
       const matchesMinimumPrice = minimumPrice === "" || price >= Number(minimumPrice);
       const matchesMaximumPrice = maximumPrice === "" || price <= Number(maximumPrice);
       const matchesBedrooms = minimumBedrooms === "0" || Number(item.bedrooms || 0) >= Number(minimumBedrooms);
       const matchesGuests = minimumGuests === "1" || Number(item.max_guests || 0) >= Number(minimumGuests);
       const matchesPeriod = rentalPeriod === "all" || String(item.rental_period || "").toLowerCase() === rentalPeriod;
-      return matchesCategory && matchesWords && matchesBudget && matchesMinimumPrice && matchesMaximumPrice && matchesBedrooms && matchesGuests && matchesPeriod;
+      return matchesCategory && matchesWords && matchesBudget && matchesCurrency && matchesMinimumPrice && matchesMaximumPrice && matchesBedrooms && matchesGuests && matchesPeriod;
     });
     return [...filtered].sort((a,b) => {
       if (sortBy === "price-asc") return compareRentalPrices(a,b,"asc");
       if (sortBy === "price-desc") return compareRentalPrices(a,b,"desc");
       return new Date(b.created_at||0).getTime()-new Date(a.created_at||0).getTime();
     });
-  }, [properties,category,query,sortBy,language,minimumPrice,maximumPrice,minimumBedrooms,minimumGuests,rentalPeriod]);
+  }, [properties,category,query,sortBy,language,minimumPrice,maximumPrice,priceCurrency,minimumBedrooms,minimumGuests,rentalPeriod]);
 
   const smartRecommendations = useMemo(() => {
     const interestIds = new Set([...favoriteIds, ...recentIds].map(String));
@@ -441,12 +444,13 @@ export default function App() {
         <div className="section-top"><div><span className="eyebrow">EXPLOREZ SELON VOS ENVIES</span><h2>{t.exploreTitle}</h2><p>{t.exploreText}</p></div><button className="see-all" onClick={()=>{setQuery("");setCategory("all");}}>{t.seeAll} <span>↗</span></button></div>
         <div className="category-row">{categories.map(c => <button key={c.id} className={category === c.id ? "category-chip selected" : "category-chip"} onClick={() => setCategory(c.id)}><span>{c.icon}</span>{categoryTranslations[language]?.[c.id]||c.label}</button>)}</div>
         <div className="advanced-rental-filters" aria-label={language==="ar"?"فلاتر البحث المتقدم":language==="en"?"Advanced rental filters":"Filtres avancés"}>
+          <label><span>{language==="ar"?"العملة":language==="en"?"Currency":"Devise"}</span><select value={priceCurrency} onChange={event=>setPriceCurrency(event.target.value)}>{[...new Set(properties.map(item=>String(item.currency||"MAD").toUpperCase()))].sort().map(currency=><option key={currency} value={currency}>{currency}</option>)}</select></label>
           <label><span>{language==="ar"?"الثمن الأدنى":language==="en"?"Min price":"Prix min."}</span><input type="number" min="0" value={minimumPrice} onChange={event=>setMinimumPrice(event.target.value)} placeholder="—"/></label>
           <label><span>{language==="ar"?"الثمن الأقصى":language==="en"?"Max price":"Prix max."}</span><input type="number" min="0" value={maximumPrice} onChange={event=>setMaximumPrice(event.target.value)} placeholder="—"/></label>
           <label><span>{language==="ar"?"غرف النوم":language==="en"?"Bedrooms":"Chambres min."}</span><select value={minimumBedrooms} onChange={event=>setMinimumBedrooms(event.target.value)}><option value="0">{language==="ar"?"الكل":language==="en"?"Any":"Toutes"}</option>{[1,2,3,4,5].map(value=><option key={value} value={String(value)}>{value}+</option>)}</select></label>
           <label><span>{language==="ar"?"عدد الضيوف":language==="en"?"Guests":"Voyageurs"}</span><select value={minimumGuests} onChange={event=>setMinimumGuests(event.target.value)}>{[1,2,3,4,5,6,8,10].map(value=><option key={value} value={String(value)}>{value}+</option>)}</select></label>
           <label><span>{language==="ar"?"مدة الكراء":language==="en"?"Rental period":"Durée"}</span><select value={rentalPeriod} onChange={event=>setRentalPeriod(event.target.value)}><option value="all">{language==="ar"?"الكل":language==="en"?"Any":"Toutes"}</option>{["daily","weekly","monthly","yearly"].map(value=><option key={value} value={value}>{({daily:language==="ar"?"يومي":language==="en"?"Daily":"Jour",weekly:language==="ar"?"أسبوعي":language==="en"?"Weekly":"Semaine",monthly:language==="ar"?"شهري":language==="en"?"Monthly":"Mois",yearly:language==="ar"?"سنوي":language==="en"?"Yearly":"Année"})[value]}</option>)}</select></label>
-          <button type="button" onClick={()=>{setMinimumPrice("");setMaximumPrice("");setMinimumBedrooms("0");setMinimumGuests("1");setRentalPeriod("all");}}>{language==="ar"?"مسح الفلاتر":language==="en"?"Clear filters":"Effacer les filtres"}</button>
+          <button type="button" onClick={()=>{setMinimumPrice("");setMaximumPrice("");setPriceCurrency("MAD");setMinimumBedrooms("0");setMinimumGuests("1");setRentalPeriod("all");}}>{language==="ar"?"مسح الفلاتر":language==="en"?"Clear filters":"Effacer les filtres"}</button>
         </div>
         <div className="listing-heading"><h3>{t.listings}</h3><div className="listing-tools"><span>{loading ? (language==="en"?"Loading…":language==="ar"?"جارٍ التحميل…":language==="de"?"Lädt…":language==="es"?"Cargando…":language==="it"?"Caricamento…":"Chargement…") : visibleProperties.length + " " + (language==="en"?"rentals":language==="ar"?"إعلاناً":language==="de"?"Unterkünfte":language==="es"?"alojamientos":language==="it"?"alloggi":"annonces")}</span><label className="sort-control"><span>{language==="ar"?"ترتيب":language==="en"?"Sort":language==="de"?"Sortieren":language==="es"?"Ordenar":language==="it"?"Ordina":"Trier"}</span><select value={sortBy} onChange={event=>setSortBy(event.target.value)} aria-label={language==="ar"?"ترتيب النتائج":"Sort results"}><option value="newest">{language==="ar"?"الأحدث":language==="en"?"Newest":language==="de"?"Neueste":language==="es"?"Más recientes":language==="it"?"Più recenti":"Plus récentes"}</option><option value="price-asc">{language==="ar"?"الأقل سعراً":language==="en"?"Lowest price":language==="de"?"Niedrigster Preis":language==="es"?"Precio más bajo":language==="it"?"Prezzo più basso":"Prix croissant"}</option><option value="price-desc">{language==="ar"?"الأعلى سعراً":language==="en"?"Highest price":language==="de"?"Höchster Preis":language==="es"?"Precio más alto":language==="it"?"Prezzo più alto":"Prix décroissant"}</option></select></label></div></div>
         {error && <div className="notice">{error}</div>}
