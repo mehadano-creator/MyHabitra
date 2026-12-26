@@ -126,3 +126,21 @@
     padding-inline: 13px;
   }
 }
+
+/* Rental booking workspace: clear status, refresh action, and mobile-safe cards. */
+.lh-bookings-panel{display:grid;gap:14px;min-width:0}
+.lh-bookings-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:17px 18px;border:1px solid #e8e4f3;border-radius:16px;background:#fbfaff}
+.lh-bookings-heading h3{margin:0;color:#211b2e;font-size:18px}
+.lh-bookings-heading p{margin:5px 0 0;color:#777184;font-size:12px;line-height:1.5}
+.lh-bookings-heading button{flex:0 0 auto;min-height:42px;padding:9px 13px;border:1px solid #e5dff1;border-radius:10px;background:#fff;color:#6d28d9;font-weight:750;cursor:pointer}
+.lh-bookings-heading button:disabled{opacity:.6;cursor:wait}
+.lh-bookings-panel .account-list{min-width:0}
+.lh-bookings-panel .account-list>article{min-width:0;overflow:hidden}
+.lh-bookings-panel .account-list>article>div:first-child{min-width:0}
+.lh-bookings-panel .account-list strong{overflow-wrap:anywhere}
+.lh-booking-status{display:inline-flex;align-items:center;margin-inline-start:5px;padding:4px 9px;border:1px solid #e7e1f2;border-radius:999px;background:#f5f0ff;color:#6d28d9;font-size:11px;font-weight:800}
+.lh-booking-status.accepted{border-color:#ccebd9;background:#effaf3;color:#167348}
+.lh-booking-status.rejected,.lh-booking-status.cancelled{border-color:#f1d8d8;background:#fff3f3;color:#a33b3b}
+.lh-booking-status.completed{border-color:#d8e5f3;background:#f1f6fc;color:#315c87}
+.lh-booking-status.pending{border-color:#f0e1bd;background:#fff9e9;color:#8a5a13}
+@media(max-width:600px){.lh-bookings-heading{align-items:flex-start;flex-direction:column;padding:14px}.lh-bookings-heading button{width:100%}.lh-bookings-panel .account-list>article{grid-template-columns:minmax(0,1fr)}}
