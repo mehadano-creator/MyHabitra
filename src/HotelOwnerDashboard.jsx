@@ -79,12 +79,12 @@ const emptyHotel = {
 const emptyRoom = { name: "", description: "", capacity: "2", beds: "1", price_per_night: "", total_rooms: "1", amenities_text: "" };
 const emptyIndividualRoom = { room_number: "", description: "", capacity: "2", beds: "1", price_per_night: "", amenities_text: "" };
 
-const emptyHotelDetails = { star_rating: "0", check_in_time: "15:00", check_out_time: "11:00", cancellation_policy: "moderate", amenities_text: "", breakfast_included: false, pool: false, parking: false, wifi: true, restaurant: false, airport_transfer: false, pets_allowed: false, smoking_allowed: false, reception_24h: false, house_rules: "" };
+const emptyHotelDetails = { total_floors: "", total_rooms: "", star_rating: "0", check_in_time: "15:00", check_out_time: "11:00", cancellation_policy: "moderate", amenities_text: "", breakfast_included: false, pool: false, parking: false, wifi: true, restaurant: false, airport_transfer: false, pets_allowed: false, smoking_allowed: false, reception_24h: false, house_rules: "" };
 function detailsFromMetadata(metadata = {}) {
-  return { ...emptyHotelDetails, star_rating: String(metadata.star_rating ?? 0), check_in_time: metadata.check_in_time || "15:00", check_out_time: metadata.check_out_time || "11:00", cancellation_policy: metadata.cancellation_policy || "moderate", amenities_text: Array.isArray(metadata.amenities) ? metadata.amenities.join(", ") : "", breakfast_included: Boolean(metadata.breakfast_included), pool: Boolean(metadata.pool), parking: Boolean(metadata.parking), wifi: metadata.wifi !== false, restaurant: Boolean(metadata.restaurant), airport_transfer: Boolean(metadata.airport_transfer), pets_allowed: Boolean(metadata.pets_allowed), smoking_allowed: Boolean(metadata.smoking_allowed), reception_24h: Boolean(metadata.reception_24h), house_rules: metadata.house_rules || "" };
+  return { ...emptyHotelDetails, total_floors: metadata.total_floors == null ? "" : String(metadata.total_floors), total_rooms: metadata.total_rooms == null ? "" : String(metadata.total_rooms), star_rating: String(metadata.star_rating ?? 0), check_in_time: metadata.check_in_time || "15:00", check_out_time: metadata.check_out_time || "11:00", cancellation_policy: metadata.cancellation_policy || "moderate", amenities_text: Array.isArray(metadata.amenities) ? metadata.amenities.join(", ") : "", breakfast_included: Boolean(metadata.breakfast_included), pool: Boolean(metadata.pool), parking: Boolean(metadata.parking), wifi: metadata.wifi !== false, restaurant: Boolean(metadata.restaurant), airport_transfer: Boolean(metadata.airport_transfer), pets_allowed: Boolean(metadata.pets_allowed), smoking_allowed: Boolean(metadata.smoking_allowed), reception_24h: Boolean(metadata.reception_24h), house_rules: metadata.house_rules || "" };
 }
 function detailsToMetadata(details, existing = {}) {
-  return { ...existing, star_rating: Number(details.star_rating) || 0, check_in_time: details.check_in_time, check_out_time: details.check_out_time, cancellation_policy: details.cancellation_policy, amenities: details.amenities_text.split(",").map((item) => item.trim()).filter(Boolean), breakfast_included: details.breakfast_included, pool: details.pool, parking: details.parking, wifi: details.wifi, restaurant: details.restaurant, airport_transfer: details.airport_transfer, pets_allowed: details.pets_allowed, smoking_allowed: details.smoking_allowed, reception_24h: details.reception_24h, house_rules: details.house_rules.trim() };
+  return { ...existing, total_floors: details.total_floors ? Number(details.total_floors) : null, total_rooms: details.total_rooms ? Number(details.total_rooms) : null, star_rating: Number(details.star_rating) || 0, check_in_time: details.check_in_time, check_out_time: details.check_out_time, cancellation_policy: details.cancellation_policy, amenities: details.amenities_text.split(",").map((item) => item.trim()).filter(Boolean), breakfast_included: details.breakfast_included, pool: details.pool, parking: details.parking, wifi: details.wifi, restaurant: details.restaurant, airport_transfer: details.airport_transfer, pets_allowed: details.pets_allowed, smoking_allowed: details.smoking_allowed, reception_24h: details.reception_24h, house_rules: details.house_rules.trim() };
 }
 
 export default function HotelOwnerDashboard({ supabase, user, lang = "fr", baseT = {}, bookingsOnly = false, preferredHotelId = null }) {
@@ -263,8 +263,8 @@ export default function HotelOwnerDashboard({ supabase, user, lang = "fr", baseT
       setError(t.databaseUnavailable || "Database connection is unavailable.");
       return;
     }
-    if (!hotelDraft.name.trim() || !hotelDraft.address.trim() || !hotelDraft.city.trim() || !hotelDraft.country.trim() || !hotelDraft.currency) {
-      setError(t.requiredHotelFields || "Complete all required fields.");
+    if (!hotelDraft.name.trim() || !hotelDraft.description.trim() || !hotelDraft.address.trim() || !hotelDraft.city.trim() || !hotelDraft.country.trim() || !hotelDraft.currency || !hotelDraft.phone.trim() || !hotelDraft.email.trim()) {
+      setError(t.requiredHotelFields || "Complete the name, description, address, city, country, currency, phone and email fields.");
       return;
     }
     setSaving(true);
@@ -916,6 +916,8 @@ export default function HotelOwnerDashboard({ supabase, user, lang = "fr", baseT
           <section className="hotel-owner-form hotel-details-extra">
             <h4>{t.stayDetails || "Stay details & services"}</h4>
             <div className="hotel-owner-grid">
+              <label>{t.totalFloors || "Number of floors"}<input type="number" min="0" value={hotelDetailsDraft.total_floors} onChange={(e) => setHotelDetailsDraft({ ...hotelDetailsDraft, total_floors: e.target.value })} /></label>
+              <label>{t.totalRooms || "Total number of rooms"}<input type="number" min="1" value={hotelDetailsDraft.total_rooms} onChange={(e) => setHotelDetailsDraft({ ...hotelDetailsDraft, total_rooms: e.target.value })} /></label>
               <label>{t.starRating || "Star rating"}<select value={hotelDetailsDraft.star_rating} onChange={(e) => setHotelDetailsDraft({ ...hotelDetailsDraft, star_rating: e.target.value })}><option value="0">0</option>{[1,2,3,4,5].map((n) => <option key={n} value={String(n)}>{n} ★</option>)}</select></label>
               <label>{t.checkInTime || "Check-in time"}<input type="time" value={hotelDetailsDraft.check_in_time} onChange={(e) => setHotelDetailsDraft({ ...hotelDetailsDraft, check_in_time: e.target.value })} /></label>
               <label>{t.checkOutTime || "Check-out time"}<input type="time" value={hotelDetailsDraft.check_out_time} onChange={(e) => setHotelDetailsDraft({ ...hotelDetailsDraft, check_out_time: e.target.value })} /></label>
