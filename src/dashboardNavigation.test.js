@@ -119,11 +119,11 @@ test("rental listings use the correct market currency for Morocco and France", (
   assert.match(dashboard, /getCurrencyForCountry\(newCountry\)/);
 });
 
-test("homepage Morocco map uses satellite imagery without a drawn border overlay", () => {
-  assert.match(propertyMap, /ArcGIS\/rest\/services\/World_Imagery\/MapServer\/tile/);
+test("homepage Morocco map uses a clean Airbnb-style street map without a drawn border overlay", () => {
+  assert.match(propertyMap, /basemaps\.cartocdn\.com\/rastertiles\/voyager/);
   assert.doesNotMatch(propertyMap, /MOROCCO_UNIFIED_OUTLINE/);
-  assert.doesNotMatch(propertyMap, /tile\.openstreetmap\.org/);
-  assert.match(propertyMap, /© Esri, Maxar, Earthstar Geographics/);
+  assert.doesNotMatch(propertyMap, /World_Imagery\/MapServer\/tile/);
+  assert.match(propertyMap, /OpenStreetMap contributors/);
 });
 
 const hotelOwnerDashboard = readFileSync(new URL("./HotelOwnerDashboard.jsx", import.meta.url), "utf8");
