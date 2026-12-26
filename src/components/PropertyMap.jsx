@@ -131,11 +131,12 @@ export default function PropertyMap({ properties, onSelect, language = "fr" }) {
         maxBoundsViscosity: 0.72
       }).setView(MOROCCO_CENTER, 5);
 
-      // Satellite imagery avoids baked-in political labels and border strokes.
-      // The map remains constrained to Morocco and uses only privacy-safe listing points.
-      L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {
-        maxZoom: 19,
-        attribution: '&copy; Esri, Maxar, Earthstar Geographics, and the GIS User Community'
+      // Clean street map, with readable neighbourhoods and city labels.
+      // Keep the full Morocco view unified, including the southern regions.
+      L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", {
+        subdomains: "abcd",
+        maxZoom: 20,
+        attribution: '&copy; OpenStreetMap contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'
       }).addTo(map);
 
       L.control.zoom({ position: "bottomright" }).addTo(map);
