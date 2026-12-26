@@ -625,3 +625,16 @@ footer{background:#fff}
 .direct-message-form{display:grid;gap:10px}
 .direct-message-form textarea{width:100%;min-height:86px;padding:12px;border:1px solid #d1d5db;border-radius:10px;background:#fff;color:#111;font:inherit;resize:vertical}
 .direct-message-form button:disabled{opacity:.55;cursor:not-allowed}
+
+
+/* Advanced rental search */
+.advanced-rental-filters{display:flex;flex-wrap:wrap;align-items:end;gap:10px;padding:15px;margin:0 0 18px;background:#fff;border:1px solid #e7eeeb;border-radius:14px}
+.advanced-rental-filters label{display:flex;flex:1 1 125px;min-width:110px;flex-direction:column;gap:6px}
+.advanced-rental-filters label span{font-size:10px;font-weight:800;color:#53616c}
+.advanced-rental-filters input,.advanced-rental-filters select{width:100%;min-height:39px;border:1px solid #e1e7e5;border-radius:8px;background:#fff;padding:8px 10px;color:#15283a;font-size:12px}
+.advanced-rental-filters>button{min-height:39px;border:1px solid #ddd6fe;border-radius:8px;background:#f5f3ff;color:#6d28d9;padding:8px 13px;font-size:11px;font-weight:800;cursor:pointer}
+.property-rating{display:flex;align-items:center;gap:4px!important;margin:5px 0!important;color:#374151!important;font-size:11px!important}
+.property-rating>span{color:#f59e0b;font-size:14px}
+.property-rating strong{display:inline!important;margin:0!important;font-size:11px!important;color:#374151!important}
+.property-rating small{font-size:10px;color:#7b8794}
+@media(max-width:700px){.advanced-rental-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;padding:12px}.advanced-rental-filters label{min-width:0}.advanced-rental-filters>button{grid-column:1/-1}}
