@@ -83,24 +83,26 @@ export default function MoroccoMapPicker({ value, onChange, lang = "fr", country
         const hasPoint = value?.latitude !== null && value?.latitude !== undefined && value?.longitude !== null && value?.longitude !== undefined;
         const defaultCenter = country === "France" ? [46.6, 2.2] : country === "Morocco" ? [31.9, -6.3] : [20, 0];
         const defaultZoom = country === "Morocco" || country === "France" ? 5.5 : 2.5;
-        const map = L.map(mapNode.current, { scrollWheelZoom: false }).setView(
+        const map = L.map(mapNode.current, { scrollWheelZoom: false, zoomControl: false, preferCanvas: true }).setView(
           hasPoint ? [Number(value.latitude), Number(value.longitude)] : defaultCenter,
           hasPoint ? 12 : defaultZoom
         );
-        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-          attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
-          maxZoom: 18
+        L.control.zoom({ position: "bottomright" }).addTo(map);
+        L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", {
+          attribution: '&copy; OpenStreetMap contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
+          subdomains: "abcd", maxZoom: 20
         }).addTo(map);
+        const pinIcon = L.divIcon({ className: "lh-map-pin-wrap", html: '<span class="lh-map-pin"><i></i></span>', iconSize: [30, 38], iconAnchor: [15, 36] });
         mapRef.current = map;
         cityMarkersRef.current = L.layerGroup().addTo(map);
-        CITIES.forEach(([name, lat, lng]) => L.circleMarker([lat,lng], { radius: 5, color: "#0f766e", weight: 2, fillColor: "#31c6a0", fillOpacity: 0.95 }).bindTooltip(name, { direction: "top" }).addTo(cityMarkersRef.current));
+        CITIES.forEach(([name, lat, lng]) => L.circleMarker([lat,lng], { radius: 3.5, color: "#ffffff", weight: 1.5, fillColor: "#7c3aed", fillOpacity: 0.88 }).bindTooltip(name, { direction: "top", className: "lh-map-city-tooltip" }).addTo(cityMarkersRef.current));
         if (hasPoint) {
-          markerRef.current = L.marker([Number(value.latitude), Number(value.longitude)]).addTo(map);
+          markerRef.current = L.marker([Number(value.latitude), Number(value.longitude)], { icon: pinIcon, riseOnHover: true }).addTo(map);
         }
         map.on("click", async (event) => {
           const { lat, lng } = event.latlng;
           if (markerRef.current) markerRef.current.setLatLng(event.latlng);
-          else markerRef.current = L.marker(event.latlng).addTo(map);
+          else markerRef.current = L.marker(event.latlng, { icon: pinIcon, riseOnHover: true }).addTo(map);
           onChange({ latitude: Number(lat.toFixed(6)), longitude: Number(lng.toFixed(6)), city: "" });
           setLoadingAddress(true);
           setError("");
