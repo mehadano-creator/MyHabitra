@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import "./AccountDashboard.css";
 import { supabase } from "../supabase";
 import MessagesCenter from "./MessagesCenter.jsx";
 import NotificationCenter from "./NotificationCenter.jsx";
@@ -26,11 +27,11 @@ export default function AccountDashboard({ user, onClose, onSignOut, language = 
   const t = copy[language] || copy.fr;
   const [profile,setProfile]=useState(null),[properties,setProperties]=useState([]),[bookings,setBookings]=useState([]),[tab,setTab]=useState("overview"),[audience,setAudience]=useState("customer"),[busy,setBusy]=useState(true),[error,setError]=useState("");
   const [profileSaving,setProfileSaving]=useState(false),[avatarSaving,setAvatarSaving]=useState(false),[coverSaving,setCoverSaving]=useState(false);
-  const [showNew,setShowNew]=useState(false),[editingListingId,setEditingListingId]=useState(null),[newTitle,setNewTitle]=useState(""),[newCity,setNewCity]=useState(""),[newNeighborhood,setNewNeighborhood]=useState(""),[newCountry,setNewCountry]=useState("Morocco"),[newPrice,setNewPrice]=useState(""),[newPeriod,setNewPeriod]=useState("monthly"),[newType,setNewType]=useState("Apartment"),[newDescription,setNewDescription]=useState(""),[newArea,setNewArea]=useState(""),[newBedrooms,setNewBedrooms]=useState(""),[newBathrooms,setNewBathrooms]=useState(""),[newGuests,setNewGuests]=useState(""),[newAmenities,setNewAmenities]=useState([]),[newLocation,setNewLocation]=useState({latitude:null,longitude:null}),[newImage,setNewImage]=useState(""),[imageUploading,setImageUploading]=useState(false),[saving,setSaving]=useState(false),[actionBusy,setActionBusy]=useState("");
+  const [showNew,setShowNew]=useState(false),[editingListingId,setEditingListingId]=useState(null),[newTitle,setNewTitle]=useState(""),[newCity,setNewCity]=useState(""),[newNeighborhood,setNewNeighborhood]=useState(""),[newCountry,setNewCountry]=useState("Morocco"),[newPrice,setNewPrice]=useState(""),[newPeriod,setNewPeriod]=useState("monthly"),[newType,setNewType]=useState("Apartment"),[newDescription,setNewDescription]=useState(""),[newArea,setNewArea]=useState(""),[newBedrooms,setNewBedrooms]=useState(""),[newBathrooms,setNewBathrooms]=useState(""),[newGuests,setNewGuests]=useState(""),[newAmenities,setNewAmenities]=useState([]),[newLocation,setNewLocation]=useState({latitude:null,longitude:null}),[newImage,setNewImage]=useState(""),[imageUploading,setImageUploading]=useState(false),[saving,setSaving]=useState(false),[actionBusy,setActionBusy]=useState(""),[listingSearch,setListingSearch]=useState(""),[listingStatusFilter,setListingStatusFilter]=useState("all"),[listingTypeFilter,setListingTypeFilter]=useState("all");
   useEffect(()=>{let live=true;(async()=>{
     const [p,l,b,o]=await Promise.all([
       supabase.from("profiles").select("full_name,phone,country,city,avatar_url,roles,about_me,occupation,languages,cover_url,birth_date,gender,profile_visibility").eq("id",user.id).maybeSingle(),
-      supabase.from("properties").select("id,title,city,price,currency,moderation_status,created_at").eq("owner_id",user.id).is("owner_archived_at",null).order("created_at",{ascending:false}).limit(30),
+      supabase.from("properties").select("id,title,city,price,currency,moderation_status,created_at,property_type,rental_period,availability_status,image,images").eq("owner_id",user.id).is("owner_archived_at",null).order("created_at",{ascending:false}).limit(30),
       supabase.from("rental_bookings").select("id,property_id,tenant_id,check_in,check_out,status,total_price,currency,request_message,created_at").eq("tenant_id",user.id).order("created_at",{ascending:false}).limit(30),
       supabase.rpc("get_owner_rental_bookings")
     ]);
@@ -74,6 +75,18 @@ export default function AccountDashboard({ user, onClose, onSignOut, language = 
   const customerPendingBookings=bookings.filter(x=>!x.asOwner&&x.status==="pending").length;
   const hostPublishedListings=properties.filter(x=>x.moderation_status==="published").length;
   const hostReviewListings=properties.filter(x=>x.moderation_status&&x.moderation_status!=="published").length;
+  const hostRejectedListings=properties.filter(x=>String(x.moderation_status||"").toLowerCase().includes("reject")).length;
+  const hostPendingListings=properties.filter(x=>{const status=String(x.moderation_status||"").toLowerCase();return status.includes("pending")||status.includes("review")||!status||status==="draft";}).length;
+  const filteredListings=properties.filter(x=>{
+    const q=listingSearch.trim().toLocaleLowerCase();
+    const matchesSearch=!q||[x.title,x.city,x.property_type].some(v=>String(v||"").toLocaleLowerCase().includes(q));
+    const status=String(x.moderation_status||"").toLowerCase();
+    const matchesStatus=listingStatusFilter==="all"||(listingStatusFilter==="published"&&status==="published")||(listingStatusFilter==="pending"&&(status.includes("pending")||status.includes("review")||!status||status==="draft"))||(listingStatusFilter==="rejected"&&status.includes("reject"));
+    const matchesType=listingTypeFilter==="all"||x.property_type===listingTypeFilter;
+    return matchesSearch&&matchesStatus&&matchesType;
+  });
+  const listingBookingCounts=bookings.filter(x=>x.asOwner).reduce((acc,x)=>{if(x.property_id)acc[x.property_id]=(acc[x.property_id]||0)+1;return acc;},{});
+
   const customerUpcomingBookings=bookings.filter(x=>!x.asOwner&&x.status==="accepted"&&x.check_out>=new Date().toISOString().slice(0,10)).length;
   async function saveProfile(e){
     e.preventDefault();setProfileSaving(true);setError("");
@@ -219,7 +232,21 @@ export default function AccountDashboard({ user, onClose, onSignOut, language = 
         <p>Les demandes de désactivation ou de suppression sont transmises à l’équipe pour vérification. Aucune donnée n’est effacée automatiquement.</p>
         <div className="account-security-actions"><button type="button" disabled={actionBusy==="lifecycle"} onClick={()=>requestLifecycle("deactivate")}>Demander la désactivation</button><button type="button" className="account-danger-action" disabled={actionBusy==="lifecycle"} onClick={()=>requestLifecycle("delete")}>Demander la suppression du compte</button></div>
       </section><HostSettings supabase={supabase} user={user} lang={language} bankOnly/></>}
-      {audience==="host"&&tab==="listings"&&<><div className="account-toolbar"><strong>Vos espaces en location</strong><button onClick={()=>{if(showNew)resetListingEditor();else{setEditingListingId(null);setShowNew(true);}}}>{showNew?"Fermer":" + Nouvelle annonce"}</button></div>{showNew&&<form className="new-listing-form" onSubmit={createListing}>
+      {audience==="host"&&tab==="listings"&&<><header className="lh-listings-head">
+  <div><span className="lh-listings-kicker">LOCAHOME · ESPACE HÔTE</span><h2>Mes annonces</h2><p>Pilotez vos locations, leur visibilité et les demandes reçues depuis un seul espace.</p></div>
+  <button type="button" className="lh-primary-action" onClick={()=>{if(showNew)resetListingEditor();else{setEditingListingId(null);setShowNew(true);}}}>{showNew?"Fermer":"＋ Nouvelle annonce"}</button>
+</header>
+<section className="lh-listing-stats" aria-label="Statistiques des annonces">
+  <article><span>Total des annonces</span><strong>{properties.length}</strong><small>Tous vos logements actifs</small></article>
+  <article><span>En ligne</span><strong>{hostPublishedListings}</strong><small>Visibles sur LocaHome</small></article>
+  <article><span>À vérifier</span><strong>{hostPendingListings}</strong><small>En attente ou brouillon</small></article>
+  <article><span>Refusées</span><strong>{hostRejectedListings}</strong><small>À corriger si nécessaire</small></article>
+</section>
+<section className="lh-listing-tools">
+  <label className="lh-listing-search"><span>⌕</span><input value={listingSearch} onChange={e=>setListingSearch(e.target.value)} placeholder="Rechercher par titre, ville ou type…"/></label>
+  <select aria-label="Filtrer par statut" value={listingStatusFilter} onChange={e=>setListingStatusFilter(e.target.value)}><option value="all">Tous les statuts</option><option value="published">Publiées</option><option value="pending">En attente</option><option value="rejected">Refusées</option></select>
+  <select aria-label="Filtrer par catégorie" value={listingTypeFilter} onChange={e=>setListingTypeFilter(e.target.value)}><option value="all">Toutes les catégories</option>{[...new Set(properties.map(x=>x.property_type).filter(Boolean))].sort().map(type=><option key={type} value={type}>{type}</option>)}</select>
+</section>{showNew&&<form className="new-listing-form" onSubmit={createListing}>
   <input required maxLength="100" value={newTitle} onChange={e=>setNewTitle(e.target.value)} placeholder="Titre de l'annonce"/>
   <select value={newType} onChange={e=>setNewType(e.target.value)}>{["Apartment","House","Villa","Studio","Student accommodation","Holiday rental","Serviced apartment","Commercial","Office","Coworking","Flexible space","Other"].map(type=><option key={type} value={type}>{type}</option>)}</select>
   <MoroccoMapPicker value={newLocation} country={newCountry} lang={language} onChange={point=>{setNewLocation({latitude:point.latitude,longitude:point.longitude});if(point.city){setNewCity(point.city);setNewNeighborhood("");}}}/>
@@ -237,7 +264,26 @@ export default function AccountDashboard({ user, onClose, onSignOut, language = 
   <div className="profile-form-grid"><input type="number" min="0" value={newBathrooms} onChange={e=>setNewBathrooms(e.target.value)} placeholder="Salles de bain"/><input type="number" min="1" value={newGuests} onChange={e=>setNewGuests(e.target.value)} placeholder="Voyageurs maximum"/></div><fieldset className="listing-amenities"><legend>Équipements et services</legend>{[["Wi-Fi","Wi-Fi"],["Climatisation","Climatisation"],["Chauffage","Chauffage"],["Télévision","Télévision"],["Cuisine équipée","Cuisine équipée"],["Réfrigérateur","Réfrigérateur"],["Lave-linge","Lave-linge"],["Parking gratuit","Parking gratuit"],["Ascenseur","Ascenseur"],["Balcon / terrasse","Balcon / terrasse"],["Piscine","Piscine"],["Jardin","Jardin"],["Vue sur mer","Vue sur mer"],["Vue sur montagne","Vue sur montagne"],["Espace de travail","Espace de travail"],["Détecteur de fumée","Détecteur de fumée"],["Animaux acceptés","Animaux acceptés"],["Adapté aux familles","Adapté aux familles"]].map(([value,label])=><label key={value}><input type="checkbox" checked={newAmenities.includes(value)} onChange={e=>setNewAmenities(old=>e.target.checked?[...old,value]:old.filter(x=>x!==value))}/>{label}</label>)}</fieldset><div className="profile-form-grid"><label className="listing-image-upload">{imageUploading?"Envoi de la photo…":"Ajouter une photo *"}<input type="file" accept="image/png,image/jpeg,image/webp" onChange={uploadListingImage} disabled={imageUploading}/></label></div>
   {newImage&&<img className="listing-image-preview" src={newImage} alt="Aperçu de l’annonce"/>}
   <div className="listing-editor-actions"><button type="submit" disabled={saving||imageUploading}>{saving?(editingListingId?"Enregistrement…":"Publication…"):(editingListingId?"Enregistrer les modifications":"Publier l’annonce")}</button>{editingListingId&&<button type="button" className="listing-editor-cancel" onClick={resetListingEditor}>Annuler la modification</button>}</div>
-</form>}<div className="account-list">{properties.length?properties.map(x=><article key={x.id}><div><strong>{x.title}</strong><small>{x.city||"Ville non précisée"} · {x.moderation_status||"En attente"}</small></div><div className="listing-row-actions"><b>{new Intl.NumberFormat("fr-FR").format(x.price||0)} {x.currency||"MAD"}</b><button type="button" disabled={!!actionBusy} onClick={()=>editListing(x.id)}>{actionBusy==="edit-"+x.id?"Chargement…":"Modifier"}</button><button onClick={()=>archiveListing(x.id)}>Archiver</button></div></article>):<p>Vous n'avez pas encore publié d'annonce.</p>}</div></>}
+</form>}<section className="lh-listing-results">
+  <div className="lh-listing-results-head"><strong>{filteredListings.length} annonce(s)</strong><span>Triées de la plus récente à la plus ancienne</span></div>
+  {filteredListings.length?filteredListings.map(x=>{
+    const status=String(x.moderation_status||"pending").toLowerCase();
+    const rejected=status.includes("reject");
+    const published=status==="published";
+    const statusText=rejected?"Refusée":published?"En ligne":status.includes("review")?"En cours de vérification":"En attente";
+    const cover=x.image||(Array.isArray(x.images)?x.images[0]:"");
+    const completeness=[Boolean(x.title),Boolean(x.city),Number(x.price)>0,Boolean(cover),Boolean(x.property_type)].filter(Boolean).length*20;
+    return <article className="lh-listing-card" key={x.id}>
+      <div className="lh-listing-cover">{cover?<img src={cover} alt={x.title||"Photo du logement"}/>:<span>LOCAHOME</span>}<span className={published?"lh-status-live":rejected?"lh-status-rejected":"lh-status-pending"}>{statusText}</span></div>
+      <div className="lh-listing-card-body">
+        <div className="lh-listing-card-title"><div><span>{x.property_type||"Location"}{x.city?" · "+x.city:""}</span><h3>{x.title||"Annonce sans titre"}</h3></div><strong>{new Intl.NumberFormat("fr-FR").format(x.price||0)} {x.currency||"MAD"}<small>{({daily:"/ jour",weekly:"/ semaine",monthly:"/ mois",yearly:"/ an"})[x.rental_period]||""}</small></strong></div>
+        <div className="lh-listing-card-meta"><span>◷ {listingBookingCounts[x.id]||0} demande(s) / réservation(s)</span><span>Complétude : {completeness}%</span></div>
+        <div className="lh-listing-progress"><i style={{width:completeness+"%"}}/></div>
+        <div className="lh-listing-card-actions"><button type="button" onClick={()=>editListing(x.id)} disabled={!!actionBusy}>{actionBusy==="edit-"+x.id?"Chargement…":"Modifier l’annonce"}</button><button type="button" className="lh-secondary-action" onClick={()=>setTab("availability")}>Disponibilités</button><button type="button" className="lh-danger-action" onClick={()=>archiveListing(x.id)}>Archiver</button></div>
+      </div>
+    </article>;
+  }):<div className="lh-listings-empty"><strong>{properties.length?"Aucun résultat":"Votre espace commence ici"}</strong><p>{properties.length?"Modifiez les filtres ou la recherche pour retrouver une annonce.":"Publiez votre premier logement pour commencer à recevoir des demandes."}</p>{!properties.length&&<button type="button" className="lh-primary-action" onClick={()=>setShowNew(true)}>＋ Créer ma première annonce</button>}</div>}
+</section></div></>}
       {tab==="bookings"&&<div className="account-list">{bookings.filter(x=>audience==="host"||!x.asOwner).length?bookings.filter(x=>audience==="host"||!x.asOwner).map(x=><article key={x.id}><div><strong>{x.property_title||"Séjour réservé"} · {x.check_in} → {x.check_out}</strong><small>{x.asOwner?"Demande reçue":"Votre réservation"} · Statut : {x.status}</small>{x.request_message&&<p className="booking-request-details">{x.request_message}</p>}</div><div className="booking-actions"><b>{new Intl.NumberFormat("fr-FR").format(x.total_price||0)} {x.currency||"MAD"}</b>{x.asOwner&&x.status==="pending"&&<><button disabled={!!actionBusy} onClick={()=>manageBooking(x.id,"accept")}>Accepter</button><button className="reject-booking" disabled={!!actionBusy} onClick={()=>manageBooking(x.id,"reject")}>Refuser</button></>}{!x.asOwner&&x.status==="pending"&&<button className="reject-booking" disabled={!!actionBusy} onClick={()=>{if(window.confirm("Annuler cette demande de réservation ?"))manageBooking(x.id,"cancel")}}>Annuler la demande</button>}{x.asOwner&&x.status==="accepted"&&<><button className="reject-booking" disabled={!!actionBusy} onClick={()=>{if(window.confirm("Annuler cette réservation acceptée ?"))manageBooking(x.id,"cancel")}}>Annuler la réservation</button>{x.check_out<=new Date().toISOString().slice(0,10)&&<button disabled={!!actionBusy} onClick={()=>manageBooking(x.id,"complete")}>Marquer comme terminée</button>}</>}</div></article>):<p>Aucune réservation pour le moment.</p>}</div>}
     </>}
     <button className="signout-button" onClick={onSignOut}>Se déconnecter</button>
