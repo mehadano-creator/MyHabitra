@@ -19,7 +19,6 @@ const categories = [
   { id: "Student accommodation", label: "Étudiants", icon: "⌂" },
   { id: "Holiday rental", label: "Séjours", icon: "☼" },
   { id: "Serviced apartment", label: "Appart-hôtels", icon: "▣" },
-  { id: "Commercial", label: "Commercial", icon: "▥" },
   { id: "Office", label: "Bureaux", icon: "▤" },
   { id: "Coworking", label: "Coworking", icon: "▧" },
   { id: "Flexible space", label: "Espaces flexibles", icon: "◇" },
@@ -37,12 +36,12 @@ const languageCopy = {
 };
 
 const categoryTranslations = {
-  en: { all:"All", Apartment:"Apartments", House:"Houses", Villa:"Villas", Studio:"Studios", "Student accommodation":"Student stays", "Holiday rental":"Holiday rentals", "Serviced apartment":"Serviced apartments", Commercial:"Commercial", Office:"Offices", Coworking:"Coworking", "Flexible space":"Flexible spaces", Other:"Other" },
-  ar: { all:"الكل", Apartment:"شقق", House:"منازل", Villa:"فيلات", Studio:"استوديوهات", "Student accommodation":"سكن الطلبة", "Holiday rental":"إيجارات العطلات", "Serviced apartment":"شقق فندقية", Commercial:"تجاري", Office:"مكاتب", Coworking:"مساحات عمل مشتركة", "Flexible space":"مساحات مرنة", Other:"أخرى" },
+  en: { all:"All", Apartment:"Apartments", House:"Houses", Villa:"Villas", Studio:"Studios", "Student accommodation":"Student stays", "Holiday rental":"Holiday rentals", "Serviced apartment":"Serviced apartments", Office:"Offices", Coworking:"Coworking", "Flexible space":"Flexible spaces", Other:"Other" },
+  ar: { all:"الكل", Apartment:"شقق", House:"منازل", Villa:"فيلات", Studio:"استوديوهات", "Student accommodation":"سكن الطلبة", "Holiday rental":"إيجارات العطلات", "Serviced apartment":"شقق فندقية", Office:"مكاتب", Coworking:"مساحات عمل مشتركة", "Flexible space":"مساحات مرنة", Other:"أخرى" },
 
-  de: { all:"Alle", Apartment:"Wohnungen", House:"Häuser", Villa:"Villen", Studio:"Studios", "Student accommodation":"Studentenunterkünfte", "Holiday rental":"Ferienunterkünfte", "Serviced apartment":"Serviced Apartments", Commercial:"Gewerbe", Office:"Büros", Coworking:"Coworking", "Flexible space":"Flexible Räume", Other:"Andere" },
-  es: { all:"Todos", Apartment:"Apartamentos", House:"Casas", Villa:"Villas", Studio:"Estudios", "Student accommodation":"Alojamiento para estudiantes", "Holiday rental":"Alquiler vacacional", "Serviced apartment":"Apartamentos con servicios", Commercial:"Comercial", Office:"Oficinas", Coworking:"Coworking", "Flexible space":"Espacios flexibles", Other:"Otros" },
-  it: { all:"Tutti", Apartment:"Appartamenti", House:"Case", Villa:"Ville", Studio:"Monolocali", "Student accommodation":"Alloggi per studenti", "Holiday rental":"Case vacanza", "Serviced apartment":"Appartamenti con servizi", Commercial:"Commerciale", Office:"Uffici", Coworking:"Coworking", "Flexible space":"Spazi flessibili", Other:"Altro" }
+  de: { all:"Alle", Apartment:"Wohnungen", House:"Häuser", Villa:"Villen", Studio:"Studios", "Student accommodation":"Studentenunterkünfte", "Holiday rental":"Ferienunterkünfte", "Serviced apartment":"Serviced Apartments", Office:"Büros", Coworking:"Coworking", "Flexible space":"Flexible Räume", Other:"Andere" },
+  es: { all:"Todos", Apartment:"Apartamentos", House:"Casas", Villa:"Villas", Studio:"Estudios", "Student accommodation":"Alojamiento para estudiantes", "Holiday rental":"Alquiler vacacional", "Serviced apartment":"Apartamentos con servicios", Office:"Oficinas", Coworking:"Coworking", "Flexible space":"Espacios flexibles", Other:"Otros" },
+  it: { all:"Tutti", Apartment:"Appartamenti", House:"Case", Villa:"Ville", Studio:"Monolocali", "Student accommodation":"Alloggi per studenti", "Holiday rental":"Case vacanza", "Serviced apartment":"Appartamenti con servizi", Office:"Uffici", Coworking:"Coworking", "Flexible space":"Spazi flessibili", Other:"Altro" }
 };
 
 const howCopy = {
@@ -228,7 +227,7 @@ export default function App() {
     supabase.from("properties")
       .select("id,title,description,city,country,type,property_type,price,currency,area,bedrooms,bathrooms,max_guests,amenities,image,images,rental_period,is_verified,moderation_status,availability_status")
       .eq("id", rentalId).eq("type","Rent").eq("moderation_status","published")
-      .eq("availability_status","available").is("owner_archived_at",null)
+      .neq("property_type","Commercial").eq("availability_status","available").is("owner_archived_at",null)
       .maybeSingle()
       .then(({data}) => { if(active && data) setSelectedProperty(data); });
     return () => { active = false; };
@@ -287,6 +286,7 @@ export default function App() {
         .eq("moderation_status", "published")
         .eq("availability_status", "available")
         .eq("type", "Rent")
+        .neq("property_type", "Commercial")
         .order("created_at", { ascending: false })
         .limit(1000);
       if (!active) return;
