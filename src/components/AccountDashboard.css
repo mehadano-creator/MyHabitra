@@ -144,3 +144,9 @@
 .lh-booking-status.completed{border-color:#d8e5f3;background:#f1f6fc;color:#315c87}
 .lh-booking-status.pending{border-color:#f0e1bd;background:#fff9e9;color:#8a5a13}
 @media(max-width:600px){.lh-bookings-heading{align-items:flex-start;flex-direction:column;padding:14px}.lh-bookings-heading button{width:100%}.lh-bookings-panel .account-list>article{grid-template-columns:minmax(0,1fr)}}
+
+
+.listing-discount-editor{display:grid;gap:12px;margin:14px 0;padding:14px;border:1px solid #ddd;border-radius:12px;min-width:0}
+.listing-discount-editor legend{padding:0 6px;font-weight:700}
+.listing-discount-editor label{display:grid;gap:6px}
+.listing-discount-editor small{color:#717171;line-height:1.5}
