@@ -1,20 +1,41 @@
 import { useEffect, useRef, useState } from "react";
+import { getMoroccanCityNames } from "./moroccoNeighborhoods.js";
 
 const CITIES = [
-  ["Casablanca", 33.5731, -7.5898], ["Rabat", 34.0209, -6.8416],
-  ["Marrakech", 31.6295, -7.9811], ["Fès", 34.0181, -5.0078],
-  ["Meknès", 33.8935, -5.5473], ["Tanger", 35.7595, -5.8340],
-  ["Agadir", 30.4278, -9.5981], ["Oujda", 34.6814, -1.9086],
-  ["Tétouan", 35.5889, -5.3626], ["Essaouira", 31.5085, -9.7595],
-  ["El Jadida", 33.2316, -8.5007], ["Béni Mellal", 32.3373, -6.3498],
-  ["Nador", 35.1681, -2.9335], ["Kenitra", 34.2610, -6.5802],
-  ["Laâyoune", 27.1536, -13.2033], ["Dakhla", 23.6848, -15.9570]
+  ["Casablanca",33.5731,-7.5898],["Rabat",34.0209,-6.8416],["Salé",34.0531,-6.7985],
+  ["Fès",34.0181,-5.0078],["Marrakech",31.6295,-7.9811],["Tanger",35.7595,-5.8340],
+  ["Agadir",30.4278,-9.5981],["Meknès",33.8935,-5.5473],["Oujda",34.6814,-1.9086],
+  ["Kenitra",34.2610,-6.5802],["Tétouan",35.5889,-5.3626],["El Jadida",33.2316,-8.5007],
+  ["Safi",32.2994,-9.2372],["Béni Mellal",32.3373,-6.3498],["Khouribga",32.8811,-6.9063],
+  ["Settat",33.0010,-7.6166],["Nador",35.1681,-2.9335],["Larache",35.1932,-6.1561],
+  ["Essaouira",31.5085,-9.7595],["Errachidia",31.9314,-4.4266],["Taroudant",30.4700,-8.8769],
+  ["Taza",34.2133,-4.0103],["Guelmim",28.9870,-10.0574],["Laâyoune",27.1536,-13.2033],
+  ["Dakhla",23.6848,-15.9570],["Chefchaouen",35.1688,-5.2636],["Al Hoceima",35.2517,-3.9372],
+  ["Mohammedia",33.6866,-7.3830],["Temara",33.9287,-6.9063],["Berrechid",33.2655,-7.5875],
+  ["Khémisset",33.8240,-6.0663],["Azrou",33.4344,-5.2213],["Ifrane",33.5228,-5.1109],
+  ["Midelt",32.6852,-4.7451],["Taourirt",34.4073,-2.8973],["Fquih Ben Salah",32.5021,-6.6877],
+  ["Sidi Kacem",34.2215,-5.7078],["Sidi Slimane",34.2610,-5.9250],["Youssoufia",32.2463,-8.5294],
+  ["Tiznit",29.6974,-9.7316],["Tan-Tan",28.4380,-11.1032],
+  ["Aït Melloul",30.3342,-9.4972],["Berkane",34.9204,-2.3197],["Ouarzazate",30.9189,-6.8934],
+  ["Oued Zem",32.8627,-6.5736],["Ksar El Kébir",35.0004,-5.9038],["Sefrou",33.8317,-4.8350],
+  ["Tinghir",31.5147,-5.5328],["Tiflet",33.8947,-6.3065],["Fnideq",35.8491,-5.3575],
+  ["M'Diq",35.6831,-5.3267],["Martil",35.6166,-5.2752],["Skhirat",33.8500,-7.0333],
+  ["Ben Guerir",32.2300,-7.9500],["Bouskoura",33.4492,-7.6524],["Bouznika",33.7894,-7.1597],
+  ["Azemmour",33.2895,-8.3425],["Sidi Bennour",32.6520,-8.4260],["Guercif",34.2257,-3.3530],
+  ["Driouch",34.9760,-3.3920],["Jerada",34.3100,-2.1600],["Figuig",32.1090,-1.2290],
+  ["Zagora",30.3324,-5.8384],["Rissani",31.2833,-4.2667],["Arfoud",31.4353,-4.2326],
+  ["Goulmima",31.6920,-4.9530],["Tata",29.7440,-7.9730],["Sidi Ifni",29.3798,-10.1720],
+  ["Boujdour",26.1258,-14.4842],["Tarfaya",27.9370,-12.9260],["Assilah",35.4650,-6.0340],
+  ["Biougra",30.2130,-9.3700],["Oulad Teïma",30.3940,-9.2080],["Chichaoua",31.5430,-8.7620],
+  ["El Kelaâ des Sraghna",32.0520,-7.4080],["Taounate",34.5360,-4.6400],["Tahla",34.0500,-4.4200],
+  ["Berkane",34.9204,-2.3197],["Béni Ansar",35.2690,-2.9330],["Zaïo",34.9420,-2.7320]
 ];
 
 export default function MoroccoMapPicker({ value, onChange, lang = "fr", country = "Morocco" }) {
   const mapNode = useRef(null);
   const mapRef = useRef(null);
   const markerRef = useRef(null);
+  const cityMarkersRef = useRef(null);
   const [ready, setReady] = useState(false);
   const [loadingAddress, setLoadingAddress] = useState(false);
   const [error, setError] = useState("");
@@ -71,6 +92,8 @@ export default function MoroccoMapPicker({ value, onChange, lang = "fr", country
           maxZoom: 18
         }).addTo(map);
         mapRef.current = map;
+        cityMarkersRef.current = L.layerGroup().addTo(map);
+        CITIES.forEach(([name, lat, lng]) => L.circleMarker([lat,lng], { radius: 5, color: "#0f766e", weight: 2, fillColor: "#31c6a0", fillOpacity: 0.95 }).bindTooltip(name, { direction: "top" }).addTo(cityMarkersRef.current));
         if (hasPoint) {
           markerRef.current = L.marker([Number(value.latitude), Number(value.longitude)]).addTo(map);
         }
@@ -132,7 +155,18 @@ export default function MoroccoMapPicker({ value, onChange, lang = "fr", country
 
   function chooseCity(event) {
     const city = CITIES.find(([name]) => name === event.target.value);
-    if (!city || !mapRef.current || !window.L) return;
+    if (!mapRef.current || !window.L || !event.target.value) return;
+    if (!city) {
+      const name = event.target.value;
+      fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&country=Morocco&city=${encodeURIComponent(name)}`)
+        .then(response => response.json()).then(results => {
+          if (!results?.[0]) return;
+          const lat = Number(results[0].lat), lng = Number(results[0].lon);
+          mapRef.current?.setView([lat,lng], 11);
+          onChange({ latitude: null, longitude: null, city: name });
+        }).catch(() => setError(copy.manualCity));
+      return;
+    }
     const [, lat, lng] = city;
     mapRef.current.setView([lat, lng], 11);
     if (markerRef.current) {
@@ -150,7 +184,7 @@ export default function MoroccoMapPicker({ value, onChange, lang = "fr", country
       </div>
       {country === "Morocco" && <select aria-label={copy.chooseCity} defaultValue="" onChange={chooseCity}>
         <option value="">{copy.jumpCity}</option>
-        {CITIES.map(([city]) => <option key={city} value={city}>{city}</option>)}
+        {getMoroccanCityNames().map(city => <option key={city} value={city}>{city}</option>)}
       </select>}
       <div className="morocco-map-canvas" ref={mapNode} role="application" aria-label={label}>
         {!ready && <div className="morocco-map-loading">{copy.loading}</div>}
