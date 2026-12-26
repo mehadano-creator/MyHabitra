@@ -345,6 +345,19 @@ export default function App() {
     ).sort((a,b) => Number(a.price)-Number(b.price)).slice(0,3);
   }, [properties, budgetLimit, budgetCurrency]);
 
+  const selectedComparables = useMemo(() => {
+    if (!selectedProperty) return [];
+    const same = value => String(value || "").trim().toLocaleLowerCase();
+    return properties.filter(item =>
+      String(item.id) !== String(selectedProperty.id) &&
+      same(item.city) === same(selectedProperty.city) &&
+      same(item.property_type || item.type) === same(selectedProperty.property_type || selectedProperty.type) &&
+      same(item.currency || "MAD") === same(selectedProperty.currency || "MAD") &&
+      same(item.rental_period) === same(selectedProperty.rental_period) &&
+      Number(item.price) > 0
+    ).slice(0, 100);
+  }, [properties, selectedProperty]);
+
   if (publicProfileId) return <PublicProfilePage supabase={supabase} profileId={publicProfileId} lang={language} onBack={() => { window.history.replaceState({}, "", window.location.pathname); setPublicProfileId(null); }} />;
 
   return <div className="app-shell">
@@ -418,7 +431,7 @@ export default function App() {
     {compareIds.length>0 && <div className="compare-floating-bar"><span>{compareIds.length}/3 {language==="ar"?"أماكن للمقارنة":language==="en"?"rentals selected":language==="de"?"Unterkünfte ausgewählt":language==="es"?"alojamientos seleccionados":language==="it"?"alloggi selezionati":"logements sélectionnés"}</span><button disabled={compareIds.length<2} onClick={()=>setCompareOpen(true)}>{language==="ar"?"قارن الآن":language==="en"?"Compare now":language==="de"?"Jetzt vergleichen":language==="es"?"Comparar ahora":language==="it"?"Confronta ora":"Comparer maintenant"}</button><button className="compare-clear-button" onClick={()=>setCompareIds([])} aria-label="Clear comparison">×</button></div>}
     {compareOpen && <CompareRentalsModal properties={compareIds.map(id=>properties.find(p=>String(p.id)===id)).filter(Boolean)} language={language} onClose={()=>setCompareOpen(false)} onRemove={id=>setCompareIds(current=>current.filter(value=>value!==String(id)))} />}
     <footer><a className="brand footer-brand" href="/"><img src="/locahome-mark.svg" alt="" /><span>Loca<span className="brand-accent">Home</span></span></a><p>{t.footer}</p><div><a href="mailto:locahome.app@gmail.com">Contact</a><a href="https://wa.me/212723223495">WhatsApp</a><span>© {new Date().getFullYear()} LocaHome</span></div></footer>
-    {selectedProperty && <PropertyDetailModal language={language} property={selectedProperty} user={user} onClose={() => { window.history.replaceState({}, "", window.location.pathname); setSelectedProperty(null); }} onLogin={() => { setSelectedProperty(null); setAuthOpen(true); }} />}
+    {selectedProperty && <PropertyDetailModal language={language} property={selectedProperty} priceComparables={selectedComparables} user={user} onClose={() => { window.history.replaceState({}, "", window.location.pathname); setSelectedProperty(null); }} onLogin={() => { setSelectedProperty(null); setAuthOpen(true); }} />}
     {authOpen && <AuthModal language={language} onClose={() => setAuthOpen(false)} onAuthenticated={() => { setAuthOpen(false); setAccountOpen(true); }} />}
     {accountOpen && user && <AccountDashboard language={language} user={user} onClose={() => setAccountOpen(false)} onSignOut={async () => { await supabase.auth.signOut(); setAccountOpen(false); }} />}
   </div>;
