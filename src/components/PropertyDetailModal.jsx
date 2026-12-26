@@ -22,7 +22,16 @@ const offerCopy = {
 };
 
 
-export default function PropertyDetailModal({ property, user, onClose, onLogin, language = "fr" }) {
+const priceInsightCopy = {
+  fr:{title:"Repère de prix LocaHome",based:"Comparaison avec des annonces similaires dans cette ville, sur LocaHome.",low:"Prix inférieur aux annonces comparables",mid:"Prix proche des annonces comparables",high:"Prix supérieur aux annonces comparables",few:"Pas encore assez d'annonces similaires pour établir un repère fiable.",sample:"annonces comparables"},
+  en:{title:"LocaHome price insight",based:"Compared with similar listings in this city on LocaHome.",low:"Priced below comparable listings",mid:"Price is close to comparable listings",high:"Priced above comparable listings",few:"Not enough similar listings yet to provide a reliable reference.",sample:"comparable listings"},
+  ar:{title:"مؤشر الثمن من LocaHome",based:"مقارنة بإعلانات مشابهة في نفس المدينة على LocaHome.",low:"الثمن أقل من الإعلانات المشابهة",mid:"الثمن قريب من الإعلانات المشابهة",high:"الثمن أعلى من الإعلانات المشابهة",few:"مازال ما كايناش إعلانات مشابهة كافية لمؤشر موثوق.",sample:"إعلانات مشابهة"},
+  de:{title:"LocaHome-Preisindikator",based:"Vergleich mit ähnlichen Angeboten in dieser Stadt auf LocaHome.",low:"Günstiger als vergleichbare Angebote",mid:"Preis ähnlich wie bei vergleichbaren Angeboten",high:"Teurer als vergleichbare Angebote",few:"Noch nicht genügend ähnliche Angebote für einen verlässlichen Vergleich.",sample:"vergleichbare Angebote"},
+  es:{title:"Indicador de precio LocaHome",based:"Comparación con anuncios similares de esta ciudad en LocaHome.",low:"Precio inferior a anuncios comparables",mid:"Precio similar a anuncios comparables",high:"Precio superior a anuncios comparables",few:"Aún no hay suficientes anuncios similares para una referencia fiable.",sample:"anuncios comparables"},
+  it:{title:"Indicatore prezzo LocaHome",based:"Confronto con annunci simili in questa città su LocaHome.",low:"Prezzo inferiore agli annunci comparabili",mid:"Prezzo vicino agli annunci comparabili",high:"Prezzo superiore agli annunci comparabili",few:"Non ci sono ancora abbastanza annunci simili per un confronto affidabile.",sample:"annunci comparabili"}
+};
+
+export default function PropertyDetailModal({ property, priceComparables = [], user, onClose, onLogin, language = "fr" }) {
   const copy = {
     fr: { fallback:"Contactez le propriétaire pour obtenir davantage d'informations sur ce logement.", bedrooms:"chambres", bathrooms:"salles de bain", verified:"Annonce vérifiée", book:"Demander une réservation", arrival:"Arrivée", departure:"Départ", ownerMessage:"Message au propriétaire", placeholder:"Présentez brièvement votre demande (facultatif).", invalid:"Veuillez choisir des dates de séjour valides.", sent:"Votre demande a été envoyée au propriétaire. Vous pouvez suivre son statut dans Mon espace.", sending:"Envoi…", send:"Envoyer la demande", login:"Connectez-vous pour réserver", pending:"Votre demande reste en attente jusqu’à la réponse du propriétaire. Aucun paiement n’est prélevé ici.", report:"Signaler cette annonce", reportReason:"Motif", reportDescription:"Décrivez le problème (10 caractères minimum)", reportSend:"Envoyer le signalement", reportSent:"Merci. Votre signalement a été transmis à notre équipe.", fraud:"Fraude", misleading:"Informations trompeuses", safety:"Sécurité", harassment:"Harcèlement", other:"Autre" },
     en: { fallback:"Contact the host for more information about this rental.", bedrooms:"bedrooms", bathrooms:"bathrooms", verified:"Verified listing", book:"Request a booking", arrival:"Check-in", departure:"Check-out", ownerMessage:"Message to the host", placeholder:"Briefly introduce your request (optional).", invalid:"Please choose valid stay dates.", sent:"Your request has been sent to the host. Track its status in My account.", sending:"Sending…", send:"Send request", login:"Log in to book", pending:"Your booking stays pending until the host responds. No payment is collected here.", report:"Report this listing", reportReason:"Reason", reportDescription:"Describe the issue (at least 10 characters)", reportSend:"Submit report", reportSent:"Thank you. Your report was sent to our team.", fraud:"Fraud", misleading:"Misleading information", safety:"Safety", harassment:"Harassment", other:"Other" },
@@ -53,6 +62,16 @@ export default function PropertyDetailModal({ property, user, onClose, onLogin, 
   const total = units * Number(property.price || 0);
   const images = property.images?.length ? property.images : property.image ? [property.image] : [];
   const currency = property.currency || "MAD";
+  const priceInsight = useMemo(() => {
+    const values = priceComparables.map(item => Number(item.price)).filter(value => Number.isFinite(value) && value > 0).sort((a,b)=>a-b);
+    if (values.length < 3) return null;
+    const middle = Math.floor(values.length / 2);
+    const median = values.length % 2 ? values[middle] : (values[middle-1] + values[middle]) / 2;
+    const difference = (Number(property.price || 0) - median) / median;
+    const copy = priceInsightCopy[language] || priceInsightCopy.fr;
+    return { median, count: values.length, difference, label: difference <= -0.1 ? copy.low : difference >= 0.1 ? copy.high : copy.mid, tone: difference <= -0.1 ? "low" : difference >= 0.1 ? "high" : "mid" };
+  }, [priceComparables, property.price, language]);
+
 
   async function shareListing() {
     const url = new URL(window.location.href);
@@ -116,6 +135,10 @@ export default function PropertyDetailModal({ property, user, onClose, onLogin, 
           {property.is_verified && <span>✓ {t.verified}</span>}
         </div>
         <div className="detail-report"><button type="button" onClick={()=>setReportOpen(v=>!v)}>{t.report}</button>{reportOpen&&<form onSubmit={submitReport}><label>{t.reportReason}<select value={reportReason} onChange={e=>setReportReason(e.target.value)}>{["fraud","misleading","safety","harassment","other"].map(x=><option key={x} value={x}>{t[x]}</option>)}</select></label><label>{t.reportDescription}<textarea value={reportDescription} onChange={e=>setReportDescription(e.target.value)} minLength={10} maxLength={2000} required/></label><button disabled={reportBusy}>{reportBusy?t.sending:t.reportSend}</button></form>}</div>
+        <div className="detail-price-insight">
+          <div className="price-insight-heading"><span>✦</span><strong>{(priceInsightCopy[language] || priceInsightCopy.fr).title}</strong></div>
+          {priceInsight ? <><span className={"price-insight-status "+priceInsight.tone}>{priceInsight.label}</span><p>{(priceInsightCopy[language] || priceInsightCopy.fr).based}</p><div className="price-insight-median"><span>{language==="ar"?"الوسيط التقريبي":language==="en"?"Comparable median":language==="de"?"Vergleichsmedian":language==="es"?"Mediana comparable":language==="it"?"Mediana comparabile":"Médiane comparable"}</span><strong>{new Intl.NumberFormat(language==="ar"?"ar-MA":"fr-FR",{maximumFractionDigits:0}).format(priceInsight.median)} {currency}</strong><small>{priceInsight.count} {(priceInsightCopy[language] || priceInsightCopy.fr).sample}</small></div></> : <p>{(priceInsightCopy[language] || priceInsightCopy.fr).few}</p>}
+        </div>
         <div className="detail-price"><strong>{new Intl.NumberFormat("fr-FR").format(property.price || 0)} {currency}</strong><span>/ {property.rental_period || "période"}</span></div>
         <form className="booking-form" onSubmit={requestBooking}>
           <h3>{t.book}</h3>
