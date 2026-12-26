@@ -46,7 +46,7 @@ export default function PropertyMap({ properties, onSelect, language = "fr" }) {
       count: "locations vérifiées", empty: "Aucune location géolocalisée pour cette sélection.",
       error: "La carte est momentanément indisponible.", all: "Toutes les villes",
       reset: "Recentrer", zoom: "Utilisez la carte pour explorer les environs",
-      attribution: "© OpenStreetMap, © CARTO"
+      attribution: "© OpenStreetMap"
     },
     en: {
       eyebrow: "EXPLORE THE MAP", title: "Find your stay on the map",
@@ -156,10 +156,10 @@ export default function PropertyMap({ properties, onSelect, language = "fr" }) {
       map.fitBounds(MOROCCO_BOUNDS, { padding: [16, 16] });
 
       // Light Voyager basemap like the reference image; no custom green outline.
-      L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", {
-        subdomains: "abcd",
-        maxZoom: 20,
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>'
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        maxZoom: 19,
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+        crossOrigin: true
       }).addTo(map);
 
       L.control.zoom({ position: "bottomright" }).addTo(map);
