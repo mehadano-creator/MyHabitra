@@ -119,10 +119,10 @@ test("rental listings use the correct market currency for Morocco and France", (
   assert.match(dashboard, /getCurrencyForCountry\(newCountry\)/);
 });
 
-test("homepage Morocco map uses Mapbox Streets and a restricted public access token", () => {
-  assert.match(propertyMap, /mapboxgl\.Map/);
-  assert.match(propertyMap, /streets-v12/);
-  assert.match(propertyMap, /VITE_MAPBOX_ACCESS_TOKEN/);
+test("homepage Morocco map uses Jawg Streets and a site-configured access token", () => {
+  assert.match(propertyMap, /tile\.jawg\.io\/jawg-streets/);
+  assert.match(propertyMap, /VITE_JAWG_ACCESS_TOKEN/);
+  assert.doesNotMatch(propertyMap, /mapboxgl\.Map/);
   assert.doesNotMatch(propertyMap, /tile\.openstreetmap\.org/);
 });
 
