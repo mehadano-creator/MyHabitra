@@ -1,0 +1,96 @@
+/* Hotel owner form layout: scoped to the component so it works on every route. */
+.hotel-owner-dashboard,
+.hotel-owner-dashboard * { box-sizing: border-box; }
+.hotel-owner-dashboard { width: 100%; min-width: 0; }
+.hotel-owner-dashboard .hotel-owner-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: clamp(16px, 3vw, 30px);
+  border: 1px solid #e8e4f3;
+  border-radius: 20px;
+  background: #fff;
+  color: #211b2e;
+  box-shadow: 0 10px 28px rgba(35,24,68,.06);
+}
+.hotel-owner-dashboard .hotel-owner-form > h3,
+.hotel-owner-dashboard .hotel-details-extra > h4 { margin: 0; line-height: 1.3; }
+.hotel-owner-dashboard .hotel-owner-form > label,
+.hotel-owner-dashboard .hotel-details-extra > label,
+.hotel-owner-dashboard .hotel-owner-grid > label {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  line-height: 1.45;
+  font-size: 15px;
+  font-weight: 600;
+  color: #30283d;
+}
+.hotel-owner-dashboard .hotel-owner-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  width: 100%;
+  min-width: 0;
+}
+.hotel-owner-dashboard .hotel-owner-form input:not([type="checkbox"]):not([type="file"]),
+.hotel-owner-dashboard .hotel-owner-form select,
+.hotel-owner-dashboard .hotel-owner-form textarea {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  min-height: 48px;
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px solid #ded8ea;
+  border-radius: 11px;
+  background: #fff;
+  color: #211b2e;
+  font: inherit;
+  font-weight: 400;
+  line-height: 1.4;
+}
+.hotel-owner-dashboard .hotel-owner-form textarea { min-height: 112px; resize: vertical; }
+.hotel-owner-dashboard .hotel-details-extra {
+  gap: 18px;
+  padding: 18px;
+  border: 1px solid #eee9f6;
+  border-radius: 16px;
+  background: #fcfbff;
+}
+.hotel-owner-dashboard .hotel-feature-checks {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.hotel-owner-dashboard .hotel-owner-form .hotel-feature-check {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 9px;
+  min-height: 42px;
+  padding: 9px 11px;
+  border: 1px solid #eee9f6;
+  border-radius: 10px;
+  background: #fff;
+  font-weight: 500;
+}
+.hotel-owner-dashboard .hotel-feature-check input { width: 18px; height: 18px; flex: 0 0 18px; accent-color: #7c3aed; }
+.hotel-owner-dashboard .hotel-owner-form-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.hotel-owner-dashboard .hotel-owner-form-actions button { min-height: 48px; }
+.hotel-owner-dashboard .hotel-feedback { overflow-wrap: anywhere; }
+@media (max-width: 640px) {
+  .hotel-owner-dashboard .hotel-owner-form { padding: 16px; gap: 15px; border-radius: 16px; }
+  .hotel-owner-dashboard .hotel-owner-grid { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .hotel-owner-dashboard .hotel-details-extra { padding: 14px; }
+  .hotel-owner-dashboard .hotel-feature-checks { grid-template-columns: minmax(0, 1fr); }
+  .hotel-owner-dashboard .hotel-owner-form-actions { flex-direction: column; }
+  .hotel-owner-dashboard .hotel-owner-form-actions button { width: 100%; }
+}
