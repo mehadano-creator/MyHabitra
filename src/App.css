@@ -612,3 +612,7 @@ footer{background:#fff}
 .listings-map-layout .lh-map-empty{border-color:#e4e4e7;color:#52525b}
 @media(max-width:1050px){.listings-map-layout .lh-map-shell{height:430px}}
 @media(max-width:700px){.listings-map-layout .lh-map-shell{height:390px;min-height:350px;border-radius:15px}.listings-map-layout .lh-map-heading{align-items:flex-start;flex-direction:column;gap:8px}}
+
+
+.property-old-price{display:inline-block;margin-inline-end:6px;color:#888;font-size:.86em;font-weight:500;text-decoration:line-through}
+.property-discount-tag{display:inline-flex;margin-inline-start:6px;padding:3px 7px;border-radius:6px;background:#f3e8ff;color:#7c3aed;font-size:11px;font-weight:750;vertical-align:middle}
