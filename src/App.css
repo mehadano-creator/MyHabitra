@@ -548,3 +548,19 @@ footer{background:#fff}
 .budget-radar-empty span{max-width:260px;color:#64777e;font-size:12px;line-height:1.7}
 @media(max-width:900px){.budget-radar-section{grid-template-columns:1fr;gap:22px}.budget-radar-results .property-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:600px){.budget-radar-section{margin:24px 16px 12px;padding:20px 15px;border-radius:18px}.budget-radar-controls{grid-template-columns:minmax(0,1fr) 92px}.budget-radar-results .property-grid{grid-template-columns:1fr}.budget-radar-results .property-photo{height:175px}.budget-radar-results .property-info{padding:13px}.budget-radar-results .property-info h3{font-size:14px}}
+
+
+/* Transparent comparable-listing price insight */
+.detail-price-insight{margin:16px 0;padding:15px 16px;border:1px solid #dcebe4;border-radius:15px;background:linear-gradient(135deg,#f5fbf8,#fff)}
+.price-insight-heading{display:flex;align-items:center;gap:8px;color:#172e3b;font-size:13px}
+.price-insight-heading>span{color:#159b79;font-size:17px}
+.price-insight-status{display:inline-flex;margin-top:11px;padding:6px 9px;border-radius:8px;font-size:11px;font-weight:850}
+.price-insight-status.low{background:#e7f8f0;color:#137453}
+.price-insight-status.mid{background:#eef4f5;color:#385563}
+.price-insight-status.high{background:#fff3e8;color:#a15b21}
+.detail-price-insight>p{margin:8px 0;color:#697b83;font-size:11px;line-height:1.55}
+.price-insight-median{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px;padding-top:10px;border-top:1px solid #e4eee9}
+.price-insight-median>span{color:#6b7d83;font-size:10px}
+.price-insight-median>strong{color:#102b3a;font-size:13px}
+.price-insight-median>small{margin-left:auto;color:#839198;font-size:10px}
+@media(max-width:600px){.detail-price-insight{padding:12px}.price-insight-median{gap:6px}.price-insight-median>small{width:100%;margin-left:0}}
