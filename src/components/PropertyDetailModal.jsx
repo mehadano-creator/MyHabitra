@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { supabase } from "../supabase";
 
 function countUnits(start, end, period) {
@@ -41,6 +41,15 @@ export default function PropertyDetailModal({ property, priceComparables = [], u
     it: { fallback:"Contatta l'host per maggiori informazioni.", bedrooms:"camere", bathrooms:"bagni", verified:"Annuncio verificato", book:"Richiedi prenotazione", arrival:"Arrivo", departure:"Partenza", ownerMessage:"Messaggio all'host", placeholder:"Descrivi brevemente la richiesta (facoltativo).", invalid:"Seleziona date valide.", sent:"La richiesta è stata inviata.", sending:"Invio…", send:"Invia richiesta", login:"Accedi per prenotare", pending:"La prenotazione resta in attesa della risposta dell'host.", report:"Segnala questo annuncio", reportReason:"Motivo", reportDescription:"Descrivi il problema (almeno 10 caratteri)", reportSend:"Invia segnalazione", reportSent:"Grazie. La segnalazione è stata inviata.", fraud:"Frode", misleading:"Informazioni fuorvianti", safety:"Sicurezza", harassment:"Molestie", other:"Altro" }
   };
   const t = copy[language] || copy.fr;
+  useEffect(() => {
+    if (!user?.id || !property?.id || property.owner_id === user.id) return;
+    // One count per signed-in visitor, listing and calendar day; duplicate
+    // modal mounts (including React StrictMode) are safely deduplicated by SQL.
+    supabase.from("property_listing_views").insert({
+      property_id: Number(property.id),
+      viewer_id: user.id
+    }).then(() => {});
+  }, [property?.id, property?.owner_id, user?.id]);
   const offer = offerCopy[language] || offerCopy.fr;
   const guestLabels = {fr:"Nombre de voyageurs",en:"Number of guests",ar:"عدد المسافرين",de:"Anzahl der Gäste",es:"Número de huéspedes",it:"Numero di ospiti"};
   const guestLabel = guestLabels[language] || guestLabels.fr;
