@@ -274,7 +274,7 @@ export default function SearchResultsMap({
         longitude >= appliedBounds.west && longitude <= appliedBounds.east;
     });
   }, [mapped, appliedBounds]);
-  const availableCategories = useMemo(() => [...new Set(mapped.map((property) => property.property_type).filter(Boolean))].sort(), [mapped]);
+  const availableCategories = useMemo(() => [...new Set(mapped.map((property) => property.property_type).filter((type) => Boolean(type) && type !== "Commercial"))].sort(), [mapped]);
   const availableCurrencies = [...new Set(mapped.map((property) => property.currency).filter(Boolean))].sort();
   const priceValues = mapped.filter((property) => selectedCurrency === "All" || property.currency === selectedCurrency).map((property) => Number(property.price)).filter((value) => Number.isFinite(value) && value > 0);
   const priceCeiling = priceValues.length ? Math.max(...priceValues) : 10000;
@@ -314,7 +314,7 @@ export default function SearchResultsMap({
     "Student accommodation": lang === "ar" ? "سكن الطلبة" : lang === "fr" ? "Étudiants" : "Student stays",
     Rent: lang === "ar" ? "كراء" : lang === "fr" ? "Locations" : "Rentals"
   };
-  const visibleMapped = useMemo(() => selectedCategory === "All" ? filteredMapped : filteredMapped.filter((property) => property.property_type === selectedCategory), [filteredMapped, selectedCategory]);
+  const visibleMapped = useMemo(() => filteredMapped.filter((property) => property.property_type !== "Commercial" && (selectedCategory === "All" || property.property_type === selectedCategory)), [filteredMapped, selectedCategory]);
   const cityGroups = useMemo(() => visibleMapped.reduce((groups, property) => {
     const city = String(property.city || property.location || "").trim();
     if (!city) return groups;
@@ -371,39 +371,12 @@ export default function SearchResultsMap({
       : current.length < 3 ? [...current, id] : current);
   }
 
-  function applyAreaSearch() {
-    if (!pendingBounds) return;
-    setAppliedBounds(pendingBounds);
-    onBoundsChange?.(pendingBounds);
-    setSelectedCity("");
-    setSelectedProperty(null);
-  }
-
-  function clearMapFilters() {
-    setMinimumPrice("");
-    setMaximumPrice("");
-    setMinimumBedrooms("0");
-    setCheckIn("");
-    setCheckOut("");
-    setSelectedCategory("All");
-    setAppliedBounds(null);
-    setPendingBounds(null);
-    onBoundsChange?.(null);
-  }
-
-  function toggleComparison(property) {
-    const id = String(property.id);
-    setComparisonIds((current) => current.includes(id)
-      ? current.filter((value) => value !== id)
-      : current.length < 3 ? [...current, id] : current);
-  }
-
   function selectCategory(category) {
     setSelectedCategory(category);
     setSelectedCity("");
     setSelectedProperty(null);
     setSheetExpanded(true);
-    const items = category === "All" ? mapped : mapped.filter((property) => property.property_type === category);
+    const items = category === "All" ? mapped.filter((property) => property.property_type !== "Commercial") : mapped.filter((property) => property.property_type === category && property.property_type !== "Commercial");
     const L = window.L;
     if (mapRef.current && L && items.length) {
       const bounds = L.latLngBounds(items.map((property) => approximatePoint(property)));
