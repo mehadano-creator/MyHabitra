@@ -33,12 +33,12 @@ const priceInsightCopy = {
 
 export default function PropertyDetailModal({ property, priceComparables = [], user, onClose, onLogin, language = "fr" }) {
   const copy = {
-    fr: { fallback:"Contactez le propriétaire pour obtenir davantage d'informations sur ce logement.", bedrooms:"chambres", bathrooms:"salles de bain", verified:"Annonce vérifiée", book:"Demander une réservation", arrival:"Arrivée", departure:"Départ", ownerMessage:"Message au propriétaire", placeholder:"Présentez brièvement votre demande (facultatif).", invalid:"Veuillez choisir des dates de séjour valides.", sent:"Votre demande a été envoyée au propriétaire. Vous pouvez suivre son statut dans Mon espace.", sending:"Envoi…", send:"Envoyer la demande", login:"Connectez-vous pour réserver", pending:"Votre demande reste en attente jusqu’à la réponse du propriétaire. Aucun paiement n’est prélevé ici.", report:"Signaler cette annonce", reportReason:"Motif", reportDescription:"Décrivez le problème (10 caractères minimum)", reportSend:"Envoyer le signalement", reportSent:"Merci. Votre signalement a été transmis à notre équipe.", fraud:"Fraude", misleading:"Informations trompeuses", safety:"Sécurité", harassment:"Harcèlement", other:"Autre" },
-    en: { fallback:"Contact the host for more information about this rental.", bedrooms:"bedrooms", bathrooms:"bathrooms", verified:"Verified listing", book:"Request a booking", arrival:"Check-in", departure:"Check-out", ownerMessage:"Message to the host", placeholder:"Briefly introduce your request (optional).", invalid:"Please choose valid stay dates.", sent:"Your request has been sent to the host. Track its status in My account.", sending:"Sending…", send:"Send request", login:"Log in to book", pending:"Your booking stays pending until the host responds. No payment is collected here.", report:"Report this listing", reportReason:"Reason", reportDescription:"Describe the issue (at least 10 characters)", reportSend:"Submit report", reportSent:"Thank you. Your report was sent to our team.", fraud:"Fraud", misleading:"Misleading information", safety:"Safety", harassment:"Harassment", other:"Other" },
-    ar: { fallback:"تواصل مع المضيف للحصول على مزيد من المعلومات حول هذا السكن.", bedrooms:"غرف نوم", bathrooms:"حمامات", verified:"إعلان موثّق", book:"طلب حجز", arrival:"تاريخ الوصول", departure:"تاريخ المغادرة", ownerMessage:"رسالة إلى المضيف", placeholder:"اكتب طلبك باختصار (اختياري).", invalid:"يرجى اختيار تواريخ إقامة صحيحة.", sent:"تم إرسال طلبك إلى المضيف. يمكنك متابعة الحالة من حسابي.", sending:"جارٍ الإرسال…", send:"إرسال الطلب", login:"سجّل الدخول للحجز", pending:"يبقى طلب الحجز قيد الانتظار حتى يجيب المضيف. لا يتم تحصيل أي مبلغ هنا.", report:"الإبلاغ عن هذا الإعلان", reportReason:"سبب البلاغ", reportDescription:"اشرح المشكلة (10 أحرف على الأقل)", reportSend:"إرسال البلاغ", reportSent:"شكراً لك، تم إرسال البلاغ إلى فريقنا.", fraud:"احتيال", misleading:"معلومات مضللة", safety:"السلامة", harassment:"مضايقة", other:"أخرى" },
-    de: { fallback:"Kontaktieren Sie den Gastgeber für weitere Informationen.", bedrooms:"Schlafzimmer", bathrooms:"Badezimmer", verified:"Verifiziertes Angebot", book:"Buchung anfragen", arrival:"Anreise", departure:"Abreise", ownerMessage:"Nachricht an den Gastgeber", placeholder:"Ihre Anfrage (optional).", invalid:"Bitte gültige Aufenthaltsdaten wählen.", sent:"Ihre Anfrage wurde gesendet.", sending:"Wird gesendet…", send:"Anfrage senden", login:"Zum Buchen anmelden", pending:"Die Buchung bleibt bis zur Antwort des Gastgebers offen.", report:"Anzeige melden", reportReason:"Grund", reportDescription:"Problem beschreiben (mindestens 10 Zeichen)", reportSend:"Meldung senden", reportSent:"Vielen Dank. Ihre Meldung wurde gesendet.", fraud:"Betrug", misleading:"Irreführende Angaben", safety:"Sicherheit", harassment:"Belästigung", other:"Sonstiges" },
-    es: { fallback:"Contacta con el anfitrión para obtener más información.", bedrooms:"dormitorios", bathrooms:"baños", verified:"Anuncio verificado", book:"Solicitar reserva", arrival:"Llegada", departure:"Salida", ownerMessage:"Mensaje al anfitrión", placeholder:"Describe brevemente tu solicitud (opcional).", invalid:"Elige fechas válidas.", sent:"Tu solicitud se ha enviado.", sending:"Enviando…", send:"Enviar solicitud", login:"Inicia sesión para reservar", pending:"La reserva queda pendiente de la respuesta del anfitrión.", report:"Denunciar este anuncio", reportReason:"Motivo", reportDescription:"Describe el problema (mínimo 10 caracteres)", reportSend:"Enviar denuncia", reportSent:"Gracias. Hemos recibido tu denuncia.", fraud:"Fraude", misleading:"Información engañosa", safety:"Seguridad", harassment:"Acoso", other:"Otro" },
-    it: { fallback:"Contatta l'host per maggiori informazioni.", bedrooms:"camere", bathrooms:"bagni", verified:"Annuncio verificato", book:"Richiedi prenotazione", arrival:"Arrivo", departure:"Partenza", ownerMessage:"Messaggio all'host", placeholder:"Descrivi brevemente la richiesta (facoltativo).", invalid:"Seleziona date valide.", sent:"La richiesta è stata inviata.", sending:"Invio…", send:"Invia richiesta", login:"Accedi per prenotare", pending:"La prenotazione resta in attesa della risposta dell'host.", report:"Segnala questo annuncio", reportReason:"Motivo", reportDescription:"Descrivi il problema (almeno 10 caratteri)", reportSend:"Invia segnalazione", reportSent:"Grazie. La segnalazione è stata inviata.", fraud:"Frode", misleading:"Informazioni fuorvianti", safety:"Sicurezza", harassment:"Molestie", other:"Altro" }
+    fr: { fallback:"Contactez le propriétaire pour obtenir davantage d'informations sur ce logement.", bedrooms:"chambres", bathrooms:"salles de bain", verified:"Annonce vérifiée", book:"Demander une réservation", arrival:"Arrivée", departure:"Départ", ownerMessage:"Message au propriétaire", directMessage:"Envoyer un message", directMessagePlaceholder:"Écrivez votre message au propriétaire…", directMessageSent:"Votre message a été envoyé. Retrouvez la conversation dans Messages.", directMessageError:"Impossible d’envoyer le message.", placeholder:"Présentez brièvement votre demande (facultatif).", invalid:"Veuillez choisir des dates de séjour valides.", sent:"Votre demande a été envoyée au propriétaire. Vous pouvez suivre son statut dans Mon espace.", sending:"Envoi…", send:"Envoyer la demande", login:"Connectez-vous pour réserver", pending:"Votre demande reste en attente jusqu’à la réponse du propriétaire. Aucun paiement n’est prélevé ici.", report:"Signaler cette annonce", reportReason:"Motif", reportDescription:"Décrivez le problème (10 caractères minimum)", reportSend:"Envoyer le signalement", reportSent:"Merci. Votre signalement a été transmis à notre équipe.", fraud:"Fraude", misleading:"Informations trompeuses", safety:"Sécurité", harassment:"Harcèlement", other:"Autre" },
+    en: { fallback:"Contact the host for more information about this rental.", bedrooms:"bedrooms", bathrooms:"bathrooms", verified:"Verified listing", book:"Request a booking", arrival:"Check-in", departure:"Check-out", ownerMessage:"Message to the host", directMessage:"Message the host", directMessagePlaceholder:"Write a message to the host…", directMessageSent:"Your message was sent. Find the conversation in Messages.", directMessageError:"Unable to send the message.", placeholder:"Briefly introduce your request (optional).", invalid:"Please choose valid stay dates.", sent:"Your request has been sent to the host. Track its status in My account.", sending:"Sending…", send:"Send request", login:"Log in to book", pending:"Your booking stays pending until the host responds. No payment is collected here.", report:"Report this listing", reportReason:"Reason", reportDescription:"Describe the issue (at least 10 characters)", reportSend:"Submit report", reportSent:"Thank you. Your report was sent to our team.", fraud:"Fraud", misleading:"Misleading information", safety:"Safety", harassment:"Harassment", other:"Other" },
+    ar: { fallback:"تواصل مع المضيف للحصول على مزيد من المعلومات حول هذا السكن.", bedrooms:"غرف نوم", bathrooms:"حمامات", verified:"إعلان موثّق", book:"طلب حجز", arrival:"تاريخ الوصول", departure:"تاريخ المغادرة", ownerMessage:"رسالة إلى المضيف", directMessage:"راسل المالك", directMessagePlaceholder:"كتب رسالتك للمالك…", directMessageSent:"تصيفطات الرسالة بنجاح. غادي تلقى المحادثة فقسم الرسائل.", directMessageError:"ما قدرناش نصيفطو الرسالة.", placeholder:"اكتب طلبك باختصار (اختياري).", invalid:"يرجى اختيار تواريخ إقامة صحيحة.", sent:"تم إرسال طلبك إلى المضيف. يمكنك متابعة الحالة من حسابي.", sending:"جارٍ الإرسال…", send:"إرسال الطلب", login:"سجّل الدخول للحجز", pending:"يبقى طلب الحجز قيد الانتظار حتى يجيب المضيف. لا يتم تحصيل أي مبلغ هنا.", report:"الإبلاغ عن هذا الإعلان", reportReason:"سبب البلاغ", reportDescription:"اشرح المشكلة (10 أحرف على الأقل)", reportSend:"إرسال البلاغ", reportSent:"شكراً لك، تم إرسال البلاغ إلى فريقنا.", fraud:"احتيال", misleading:"معلومات مضللة", safety:"السلامة", harassment:"مضايقة", other:"أخرى" },
+    de: { fallback:"Kontaktieren Sie den Gastgeber für weitere Informationen.", bedrooms:"Schlafzimmer", bathrooms:"Badezimmer", verified:"Verifiziertes Angebot", book:"Buchung anfragen", arrival:"Anreise", departure:"Abreise", ownerMessage:"Nachricht an den Gastgeber", directMessage:"Gastgeber anschreiben", directMessagePlaceholder:"Nachricht an den Gastgeber schreiben…", directMessageSent:"Nachricht gesendet. Sie finden den Chat unter Nachrichten.", directMessageError:"Nachricht konnte nicht gesendet werden.", placeholder:"Ihre Anfrage (optional).", invalid:"Bitte gültige Aufenthaltsdaten wählen.", sent:"Ihre Anfrage wurde gesendet.", sending:"Wird gesendet…", send:"Anfrage senden", login:"Zum Buchen anmelden", pending:"Die Buchung bleibt bis zur Antwort des Gastgebers offen.", report:"Anzeige melden", reportReason:"Grund", reportDescription:"Problem beschreiben (mindestens 10 Zeichen)", reportSend:"Meldung senden", reportSent:"Vielen Dank. Ihre Meldung wurde gesendet.", fraud:"Betrug", misleading:"Irreführende Angaben", safety:"Sicherheit", harassment:"Belästigung", other:"Sonstiges" },
+    es: { fallback:"Contacta con el anfitrión para obtener más información.", bedrooms:"dormitorios", bathrooms:"baños", verified:"Anuncio verificado", book:"Solicitar reserva", arrival:"Llegada", departure:"Salida", ownerMessage:"Mensaje al anfitrión", directMessage:"Enviar mensaje", directMessagePlaceholder:"Escribe al anfitrión…", directMessageSent:"Mensaje enviado. Encontrarás la conversación en Mensajes.", directMessageError:"No se pudo enviar el mensaje.", placeholder:"Describe brevemente tu solicitud (opcional).", invalid:"Elige fechas válidas.", sent:"Tu solicitud se ha enviado.", sending:"Enviando…", send:"Enviar solicitud", login:"Inicia sesión para reservar", pending:"La reserva queda pendiente de la respuesta del anfitrión.", report:"Denunciar este anuncio", reportReason:"Motivo", reportDescription:"Describe el problema (mínimo 10 caracteres)", reportSend:"Enviar denuncia", reportSent:"Gracias. Hemos recibido tu denuncia.", fraud:"Fraude", misleading:"Información engañosa", safety:"Seguridad", harassment:"Acoso", other:"Otro" },
+    it: { fallback:"Contatta l'host per maggiori informazioni.", bedrooms:"camere", bathrooms:"bagni", verified:"Annuncio verificato", book:"Richiedi prenotazione", arrival:"Arrivo", departure:"Partenza", ownerMessage:"Messaggio all'host", directMessage:"Invia un messaggio", directMessagePlaceholder:"Scrivi un messaggio all'host…", directMessageSent:"Messaggio inviato. Trovi la conversazione in Messaggi.", directMessageError:"Impossibile inviare il messaggio.", placeholder:"Descrivi brevemente la richiesta (facoltativo).", invalid:"Seleziona date valide.", sent:"La richiesta è stata inviata.", sending:"Invio…", send:"Invia richiesta", login:"Accedi per prenotare", pending:"La prenotazione resta in attesa della risposta dell'host.", report:"Segnala questo annuncio", reportReason:"Motivo", reportDescription:"Descrivi il problema (almeno 10 caratteri)", reportSend:"Invia segnalazione", reportSent:"Grazie. La segnalazione è stata inviata.", fraud:"Frode", misleading:"Informazioni fuorvianti", safety:"Sicurezza", harassment:"Molestie", other:"Altro" }
   };
   const t = copy[language] || copy.fr;
   useEffect(() => {
@@ -57,6 +57,9 @@ export default function PropertyDetailModal({ property, priceComparables = [], u
   const [checkIn, setCheckIn] = useState("");
   const [checkOut, setCheckOut] = useState("");
   const [message, setMessage] = useState("");
+  const [messageOpen, setMessageOpen] = useState(false);
+  const [directMessage, setDirectMessage] = useState("");
+  const [directMessageBusy, setDirectMessageBusy] = useState(false);
   const [guestCount, setGuestCount] = useState(1);
   const [offerOpen, setOfferOpen] = useState(false);
   const [offerPrice, setOfferPrice] = useState("");
@@ -108,6 +111,48 @@ export default function PropertyDetailModal({ property, priceComparables = [], u
     setReportBusy(false);
   }
 
+  async function startDirectMessage(event) {
+    event.preventDefault();
+    const body = directMessage.trim();
+    if (!user) { onLogin(); return; }
+    if (!body || directMessageBusy || !property?.owner_id || property.owner_id === user.id) return;
+    setDirectMessageBusy(true);
+    setNotice("");
+    try {
+      const [participantOne, participantTwo] = [user.id, property.owner_id].sort();
+      let { data: conversation, error: conversationError } = await supabase
+        .from("conversations")
+        .select("id")
+        .eq("property_id", property.id)
+        .eq("participant_one_id", participantOne)
+        .eq("participant_two_id", participantTwo)
+        .maybeSingle();
+      if (conversationError) throw conversationError;
+      if (!conversation) {
+        const created = await supabase.from("conversations").insert({
+          property_id: property.id,
+          participant_one_id: participantOne,
+          participant_two_id: participantTwo
+        }).select("id").single();
+        if (created.error) throw created.error;
+        conversation = created.data;
+      }
+      const sent = await supabase.from("messages").insert({
+        conversation_id: conversation.id,
+        sender_id: user.id,
+        body
+      });
+      if (sent.error) throw sent.error;
+      setDirectMessage("");
+      setMessageOpen(false);
+      setNotice(t.directMessageSent);
+    } catch (error) {
+      setNotice(error?.message || t.directMessageError);
+    } finally {
+      setDirectMessageBusy(false);
+    }
+  }
+
   async function requestBooking(event) {
     event.preventDefault();
     setNotice("");
@@ -150,6 +195,15 @@ export default function PropertyDetailModal({ property, priceComparables = [], u
           <div className="price-insight-heading"><span>✦</span><strong>{(priceInsightCopy[language] || priceInsightCopy.fr).title}</strong></div>
           {priceInsight ? <><span className={"price-insight-status "+priceInsight.tone}>{priceInsight.label}</span><p>{(priceInsightCopy[language] || priceInsightCopy.fr).based}</p><div className="price-insight-median"><span>{language==="ar"?"الوسيط التقريبي":language==="en"?"Comparable median":language==="de"?"Vergleichsmedian":language==="es"?"Mediana comparable":language==="it"?"Mediana comparabile":"Médiane comparable"}</span><strong>{new Intl.NumberFormat(language==="ar"?"ar-MA":"fr-FR",{maximumFractionDigits:0}).format(priceInsight.median)} {currency}</strong><small>{priceInsight.count} {(priceInsightCopy[language] || priceInsightCopy.fr).sample}</small></div></> : <p>{(priceInsightCopy[language] || priceInsightCopy.fr).few}</p>}
         </div>
+        {property.owner_id !== user?.id && <section className="direct-message-card">
+          <button type="button" className="detail-message-button" onClick={() => { if (!user) { onLogin(); return; } setMessageOpen(value => !value); }}>
+            {t.directMessage}
+          </button>
+          {messageOpen && <form className="direct-message-form" onSubmit={startDirectMessage}>
+            <textarea rows="3" maxLength="5000" required value={directMessage} onChange={event => setDirectMessage(event.target.value)} placeholder={t.directMessagePlaceholder} />
+            <button type="submit" disabled={directMessageBusy || !directMessage.trim()}>{directMessageBusy ? t.sending : t.send}</button>
+          </form>}
+        </section>}
         <div className="detail-price"><strong>{offerApplies?<><del className="property-old-price">{new Intl.NumberFormat("fr-FR").format(property.price||0)} {currency}</del> {new Intl.NumberFormat("fr-FR").format(effectiveUnitPrice)} {currency} <span className="property-discount-tag">-{Number(property.discount_percent)}%</span></>:<>{new Intl.NumberFormat("fr-FR").format(property.price || 0)} {currency}</>}</strong><span>/ {property.rental_period || "période"}</span></div>
         <form className="booking-form" onSubmit={requestBooking}>
           <h3>{t.book}</h3>
