@@ -641,7 +641,7 @@ const additionalCities = [
   "Touissit",
   "Zag"
 ];
-const normalize = (value) => String(value || "").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/[’']/g," ").replace(/[^\\p{L}\\p{N}]+/gu," ").trim();
+const normalize = (value) => String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[’']/g," ").replace(/[^\p{L}\p{N}]+/gu," ").trim();
 export function getMoroccanNeighborhoods(city) {
   const key = normalize(city);
   if (!key) return null;
