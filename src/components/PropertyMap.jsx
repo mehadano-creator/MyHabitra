@@ -132,12 +132,11 @@ export default function PropertyMap({ properties, onSelect, language = "fr" }) {
         maxBoundsViscosity: 0.72
       }).setView(MOROCCO_CENTER, 5);
 
-      // Clean street map, with readable neighbourhoods and city labels.
+      // Restore the original LocaHome satellite map.
       // Keep the full Morocco view unified, including the southern regions.
-      L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", {
-        subdomains: "abcd",
-        maxZoom: 20,
-        attribution: '&copy; OpenStreetMap contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'
+      L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {
+        maxZoom: 19,
+        attribution: '&copy; Esri, Maxar, Earthstar Geographics, and the GIS User Community'
       }).addTo(map);
 
       L.control.zoom({ position: "bottomright" }).addTo(map);
