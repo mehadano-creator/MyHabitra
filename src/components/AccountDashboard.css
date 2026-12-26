@@ -200,3 +200,9 @@
  .favorites-center h3{font-size:38px!important;letter-spacing:-.04em}
  .favorites-center>p:not(.account-error){min-height:230px;display:flex;align-items:center;justify-content:center;text-align:center;color:#777}
 }
+
+@media(max-width:680px){
+ .account-panel>.lh-account-content{display:block;flex:1 1 auto;min-height:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;padding-bottom:18px}
+ .account-panel>.lh-account-content>*{max-width:100%}
+ .account-panel:has(>.lh-mobile-account-nav)>:not(header):not(.account-welcome):not(.account-tabs):not(.lh-account-content):not(.lh-mobile-account-nav){display:none}
+}
