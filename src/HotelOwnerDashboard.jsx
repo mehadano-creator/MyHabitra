@@ -946,8 +946,6 @@ export default function HotelOwnerDashboard({ supabase, user, lang = "fr", baseT
             <div className="hotel-owner-grid">
               <label>{t.totalFloors || "Number of floors"}<input type="number" min="0" value={hotelDetailsDraft.total_floors} onChange={(e) => setHotelDetailsDraft({ ...hotelDetailsDraft, total_floors: e.target.value })} /></label>
               <label>{t.totalRooms || "Total number of rooms"}<input type="number" min="1" value={hotelDetailsDraft.total_rooms} onChange={(e) => setHotelDetailsDraft({ ...hotelDetailsDraft, total_rooms: e.target.value })} /></label>
-              <label>{t.totalFloors || "Number of floors"}<input type="number" min="0" value={hotelDetailsDraft.total_floors} onChange={(e) => setHotelDetailsDraft({ ...hotelDetailsDraft, total_floors: e.target.value })} /></label>
-              <label>{t.totalRooms || "Total number of rooms"}<input type="number" min="1" value={hotelDetailsDraft.total_rooms} onChange={(e) => setHotelDetailsDraft({ ...hotelDetailsDraft, total_rooms: e.target.value })} /></label>
               <label>{t.starRating || "Star rating"}<select value={hotelDetailsDraft.star_rating} onChange={(e) => setHotelDetailsDraft({ ...hotelDetailsDraft, star_rating: e.target.value })}><option value="0">0</option>{[1,2,3,4,5].map((n) => <option key={n} value={String(n)}>{n} ★</option>)}</select></label>
               <label>{t.checkInTime || "Check-in time"}<input type="time" value={hotelDetailsDraft.check_in_time} onChange={(e) => setHotelDetailsDraft({ ...hotelDetailsDraft, check_in_time: e.target.value })} /></label>
               <label>{t.checkOutTime || "Check-out time"}<input type="time" value={hotelDetailsDraft.check_out_time} onChange={(e) => setHotelDetailsDraft({ ...hotelDetailsDraft, check_out_time: e.target.value })} /></label>
@@ -1010,7 +1008,9 @@ export default function HotelOwnerDashboard({ supabase, user, lang = "fr", baseT
                 </div>
           <section className="hotel-owner-form hotel-details-extra">
             <h4>{t.stayDetails || "Stay details & services"}</h4>
-            <div className="hotel-owner-grid">
+            <div className="hotel-owner-grid">              <label>{t.totalFloors || "Number of floors"}<input type="number" min="0" value={hotelDetailsDraft.total_floors} onChange={(e) => setHotelDetailsDraft({ ...hotelDetailsDraft, total_floors: e.target.value })} /></label>
+              <label>{t.totalRooms || "Total number of rooms"}<input type="number" min="1" value={hotelDetailsDraft.total_rooms} onChange={(e) => setHotelDetailsDraft({ ...hotelDetailsDraft, total_rooms: e.target.value })} /></label>
+
               <label>{t.starRating || "Star rating"}<select value={hotelDetailsDraft.star_rating} onChange={(e) => setHotelDetailsDraft({ ...hotelDetailsDraft, star_rating: e.target.value })}><option value="0">0</option>{[1,2,3,4,5].map((n) => <option key={n} value={String(n)}>{n} ★</option>)}</select></label>
               <label>{t.checkInTime || "Check-in time"}<input type="time" value={hotelDetailsDraft.check_in_time} onChange={(e) => setHotelDetailsDraft({ ...hotelDetailsDraft, check_in_time: e.target.value })} /></label>
               <label>{t.checkOutTime || "Check-out time"}<input type="time" value={hotelDetailsDraft.check_out_time} onChange={(e) => setHotelDetailsDraft({ ...hotelDetailsDraft, check_out_time: e.target.value })} /></label>
