@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { hotelTranslations } from "./hotelTranslations.js";
+import "./HotelOwnerDashboard.css";
 
 const SUPPORTED_CURRENCIES = [
   "AED", "ARS", "AUD", "BDT", "BHD", "BRL", "CAD", "CHF", "CLP", "CNY",
