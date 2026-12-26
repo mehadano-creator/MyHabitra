@@ -96,7 +96,7 @@ function expandSmartSearch(value) {
   return { tokens: [...new Set(tokens)], budget };
 }
 
-function PropertyCard({ property, onOpen, isFavorite, onToggleFavorite, isCompared, onToggleCompare, compareDisabled, language }) {
+function PropertyCard({ property, onOpen, isFavorite, onToggleFavorite, isCompared, onToggleCompare, compareDisabled, language, reviewSummary }) {
   const image = property.image || property.images?.[0];
   const copy = cardCopy[language] || cardCopy.fr;
   const compareLabel = ({fr:"Comparer",en:"Compare",ar:"قارن",de:"Vergleichen",es:"Comparar",it:"Confronta"})[language] || "Comparer";
@@ -110,6 +110,7 @@ function PropertyCard({ property, onOpen, isFavorite, onToggleFavorite, isCompar
     <div className="property-info">
       <div className="property-heading"><h3><a href={"/?rental="+encodeURIComponent(property.id)} onClick={(event)=>{event.preventDefault();onOpen();}}>{property.title || copy.fallback}</a></h3></div>
       <p>{[property.city, property.country].filter(Boolean).join(", ") || copy.location}</p>
+      {reviewSummary && Number(reviewSummary.review_count) > 0 && <p className="property-rating" aria-label={Number(reviewSummary.average_rating).toFixed(1) + " / 5"}><span>★</span> <strong>{Number(reviewSummary.average_rating).toFixed(1)}</strong> <small>({reviewSummary.review_count})</small></p>}
       <p className="property-meta">{property.bedrooms ? property.bedrooms + (" "+copy.bedrooms+" · ") : ""}{property.area ? property.area + " m²" : copy.details}</p>
       <strong>{property.discount_percent && Number(property.discount_percent)>0 && Number(property.discount_percent)<=80 && (!property.discount_start || property.discount_start<=new Date().toISOString().slice(0,10)) && (!property.discount_end || property.discount_end>=new Date().toISOString().slice(0,10)) ? <><del className="property-old-price">{money(property.price,property.currency,language)}</del> {money(Number(property.price)*(1-Number(property.discount_percent)/100),property.currency,language)} <span className="property-discount-tag">-{Number(property.discount_percent)}%</span></> : money(property.price, property.currency, language)} <small>/ {property.rental_period || copy.period}</small></strong>
       <button className="property-open-button" onClick={onOpen}>{copy.view}</button>
@@ -157,6 +158,12 @@ export default function App() {
   const [sortBy, setSortBy] = useState("newest");
   const [budgetLimit, setBudgetLimit] = useState("5000");
   const [budgetCurrency, setBudgetCurrency] = useState("MAD");
+  const [minimumPrice, setMinimumPrice] = useState("");
+  const [maximumPrice, setMaximumPrice] = useState("");
+  const [minimumBedrooms, setMinimumBedrooms] = useState("0");
+  const [minimumGuests, setMinimumGuests] = useState("1");
+  const [rentalPeriod, setRentalPeriod] = useState("all");
+  const [reviewSummaries, setReviewSummaries] = useState({});
   const [error, setError] = useState("");
   const [authOpen, setAuthOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
@@ -298,6 +305,21 @@ export default function App() {
     return () => { active = false; };
   }, []);
 
+  useEffect(() => {
+    let active = true;
+    const ids = properties.map(item => item.id).filter(Boolean);
+    if (!ids.length || !supabase) { setReviewSummaries({}); return () => { active = false; }; }
+    supabase.from("property_review_summaries")
+      .select("property_id,average_rating,review_count")
+      .in("property_id", ids)
+      .then(({ data, error: summaryError }) => {
+        if (!active) return;
+        if (summaryError) { setReviewSummaries({}); return; }
+        setReviewSummaries(Object.fromEntries((data || []).map(item => [String(item.property_id), item])));
+      });
+    return () => { active = false; };
+  }, [properties]);
+
   const visibleProperties = useMemo(() => {
     const smart = expandSmartSearch(query);
     const filtered = properties.filter((item) => {
@@ -305,14 +327,20 @@ export default function App() {
       const haystack = [item.title, item.description, item.city, item.country, item.property_type, item.type, ...(Array.isArray(item.amenities) ? item.amenities : [])].filter(Boolean).join(" ").toLocaleLowerCase(language).normalize("NFD").replace(/[\\u0300-\\u036f]/g, "");
       const matchesWords = smart.tokens.every(token => haystack.includes(token));
       const matchesBudget = smart.budget === null || Number(item.price || 0) <= smart.budget;
-      return matchesCategory && matchesWords && matchesBudget;
+      const price = Number(item.price || 0);
+      const matchesMinimumPrice = minimumPrice === "" || price >= Number(minimumPrice);
+      const matchesMaximumPrice = maximumPrice === "" || price <= Number(maximumPrice);
+      const matchesBedrooms = minimumBedrooms === "0" || Number(item.bedrooms || 0) >= Number(minimumBedrooms);
+      const matchesGuests = minimumGuests === "1" || Number(item.max_guests || 0) >= Number(minimumGuests);
+      const matchesPeriod = rentalPeriod === "all" || String(item.rental_period || "").toLowerCase() === rentalPeriod;
+      return matchesCategory && matchesWords && matchesBudget && matchesMinimumPrice && matchesMaximumPrice && matchesBedrooms && matchesGuests && matchesPeriod;
     });
     return [...filtered].sort((a,b) => {
       if (sortBy === "price-asc") return compareRentalPrices(a,b,"asc");
       if (sortBy === "price-desc") return compareRentalPrices(a,b,"desc");
       return new Date(b.created_at||0).getTime()-new Date(a.created_at||0).getTime();
     });
-  }, [properties,category,query,sortBy,language]);
+  }, [properties,category,query,sortBy,language,minimumPrice,maximumPrice,minimumBedrooms,minimumGuests,rentalPeriod]);
 
   const smartRecommendations = useMemo(() => {
     const interestIds = new Set([...favoriteIds, ...recentIds].map(String));
@@ -412,13 +440,21 @@ export default function App() {
       <section className="explore-section" id="explore">
         <div className="section-top"><div><span className="eyebrow">EXPLOREZ SELON VOS ENVIES</span><h2>{t.exploreTitle}</h2><p>{t.exploreText}</p></div><button className="see-all" onClick={()=>{setQuery("");setCategory("all");}}>{t.seeAll} <span>↗</span></button></div>
         <div className="category-row">{categories.map(c => <button key={c.id} className={category === c.id ? "category-chip selected" : "category-chip"} onClick={() => setCategory(c.id)}><span>{c.icon}</span>{categoryTranslations[language]?.[c.id]||c.label}</button>)}</div>
+        <div className="advanced-rental-filters" aria-label={language==="ar"?"فلاتر البحث المتقدم":language==="en"?"Advanced rental filters":"Filtres avancés"}>
+          <label><span>{language==="ar"?"الثمن الأدنى":language==="en"?"Min price":"Prix min."}</span><input type="number" min="0" value={minimumPrice} onChange={event=>setMinimumPrice(event.target.value)} placeholder="—"/></label>
+          <label><span>{language==="ar"?"الثمن الأقصى":language==="en"?"Max price":"Prix max."}</span><input type="number" min="0" value={maximumPrice} onChange={event=>setMaximumPrice(event.target.value)} placeholder="—"/></label>
+          <label><span>{language==="ar"?"غرف النوم":language==="en"?"Bedrooms":"Chambres min."}</span><select value={minimumBedrooms} onChange={event=>setMinimumBedrooms(event.target.value)}><option value="0">{language==="ar"?"الكل":language==="en"?"Any":"Toutes"}</option>{[1,2,3,4,5].map(value=><option key={value} value={String(value)}>{value}+</option>)}</select></label>
+          <label><span>{language==="ar"?"عدد الضيوف":language==="en"?"Guests":"Voyageurs"}</span><select value={minimumGuests} onChange={event=>setMinimumGuests(event.target.value)}>{[1,2,3,4,5,6,8,10].map(value=><option key={value} value={String(value)}>{value}+</option>)}</select></label>
+          <label><span>{language==="ar"?"مدة الكراء":language==="en"?"Rental period":"Durée"}</span><select value={rentalPeriod} onChange={event=>setRentalPeriod(event.target.value)}><option value="all">{language==="ar"?"الكل":language==="en"?"Any":"Toutes"}</option>{["daily","weekly","monthly","yearly"].map(value=><option key={value} value={value}>{({daily:language==="ar"?"يومي":language==="en"?"Daily":"Jour",weekly:language==="ar"?"أسبوعي":language==="en"?"Weekly":"Semaine",monthly:language==="ar"?"شهري":language==="en"?"Monthly":"Mois",yearly:language==="ar"?"سنوي":language==="en"?"Yearly":"Année"})[value]}</option>)}</select></label>
+          <button type="button" onClick={()=>{setMinimumPrice("");setMaximumPrice("");setMinimumBedrooms("0");setMinimumGuests("1");setRentalPeriod("all");}}>{language==="ar"?"مسح الفلاتر":language==="en"?"Clear filters":"Effacer les filtres"}</button>
+        </div>
         <div className="listing-heading"><h3>{t.listings}</h3><div className="listing-tools"><span>{loading ? (language==="en"?"Loading…":language==="ar"?"جارٍ التحميل…":language==="de"?"Lädt…":language==="es"?"Cargando…":language==="it"?"Caricamento…":"Chargement…") : visibleProperties.length + " " + (language==="en"?"rentals":language==="ar"?"إعلاناً":language==="de"?"Unterkünfte":language==="es"?"alojamientos":language==="it"?"alloggi":"annonces")}</span><label className="sort-control"><span>{language==="ar"?"ترتيب":language==="en"?"Sort":language==="de"?"Sortieren":language==="es"?"Ordenar":language==="it"?"Ordina":"Trier"}</span><select value={sortBy} onChange={event=>setSortBy(event.target.value)} aria-label={language==="ar"?"ترتيب النتائج":"Sort results"}><option value="newest">{language==="ar"?"الأحدث":language==="en"?"Newest":language==="de"?"Neueste":language==="es"?"Más recientes":language==="it"?"Più recenti":"Plus récentes"}</option><option value="price-asc">{language==="ar"?"الأقل سعراً":language==="en"?"Lowest price":language==="de"?"Niedrigster Preis":language==="es"?"Precio más bajo":language==="it"?"Prezzo più basso":"Prix croissant"}</option><option value="price-desc">{language==="ar"?"الأعلى سعراً":language==="en"?"Highest price":language==="de"?"Höchster Preis":language==="es"?"Precio más alto":language==="it"?"Prezzo più alto":"Prix décroissant"}</option></select></label></div></div>
         {error && <div className="notice">{error}</div>}
         {!loading && !error && visibleProperties.length === 0 && <div className="empty-state"><span>⌂</span><h3>{t.emptyTitle}</h3><p>{t.emptyText}</p><button onClick={() => { setQuery(""); setCategory("all"); }}>{t.reset}</button></div>}
         <div className="listings-map-layout">
           <div className="listings-column">
             {loading && <div className="loading-grid">{[1,2,3,4].map(n => <div className="skeleton" key={n} />)}</div>}
-            <div className="property-grid">{visibleProperties.map(item => <PropertyCard key={item.id} property={item} onOpen={() => { window.history.replaceState({}, "", window.location.pathname + "?rental=" + encodeURIComponent(item.id)); setSelectedProperty(item); }} isFavorite={favoriteIds.includes(String(item.id))} onToggleFavorite={() => toggleFavorite(item)} isCompared={compareIds.includes(String(item.id))} onToggleCompare={() => toggleCompare(item)} compareDisabled={compareIds.length>=3} language={language} />)}</div>
+            <div className="property-grid">{visibleProperties.map(item => <PropertyCard key={item.id} property={item} onOpen={() => { window.history.replaceState({}, "", window.location.pathname + "?rental=" + encodeURIComponent(item.id)); setSelectedProperty(item); }} isFavorite={favoriteIds.includes(String(item.id))} onToggleFavorite={() => toggleFavorite(item)} isCompared={compareIds.includes(String(item.id))} onToggleCompare={() => toggleCompare(item)} compareDisabled={compareIds.length>=3} language={language} reviewSummary={reviewSummaries[String(item.id)]} />)}</div>
           </div>
           <PropertyMap language={language} properties={visibleProperties} onSelect={setSelectedProperty} />
         </div>
