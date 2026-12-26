@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { supabase } from "./supabase";
-import { compareRentalPrices } from "./marketConfig.js";
+import { compareRentalPrices, COUNTRY_MARKETS } from "./marketConfig.js";
 import AuthModal from "./components/AuthModal.jsx";
 import AccountDashboard from "./components/AccountDashboard.jsx";
 import PublicProfilePage from "./PublicProfilePage.jsx";
@@ -402,7 +402,7 @@ export default function App() {
           <p>{language==="ar"?"حدد ميزانيتك وشوف الإعلانات المتاحة فعلياً بنفس العملة، مرتبة من الأرخص.":language==="en"?"Set your budget to see real available listings in the same currency, ranked from lowest price.":language==="de"?"Legen Sie Ihr Budget fest und sehen Sie verfügbare Angebote in derselben Währung, nach Preis sortiert.":language==="es"?"Indica tu presupuesto y descubre anuncios disponibles en la misma moneda, ordenados por precio.":language==="it"?"Imposta il budget e scopri gli annunci disponibili nella stessa valuta, ordinati per prezzo.":"Indiquez votre budget pour découvrir les annonces disponibles dans la même devise, classées du prix le plus bas."}</p>
           <div className="budget-radar-controls">
             <label><span>{language==="ar"?"الميزانية القصوى":language==="en"?"Your maximum budget":language==="de"?"Ihr maximales Budget":language==="es"?"Tu presupuesto máximo":language==="it"?"Budget massimo":"Votre budget maximum"}</span><input type="number" min="1" step="100" value={budgetLimit} onChange={event=>setBudgetLimit(event.target.value)} /></label>
-            <label><span>{language==="ar"?"العملة":language==="en"?"Currency":language==="de"?"Währung":language==="es"?"Moneda":language==="it"?"Valuta":"Devise"}</span><select value={budgetCurrency} onChange={event=>setBudgetCurrency(event.target.value)}><option value="MAD">MAD</option><option value="EUR">EUR</option><option value="USD">USD</option></select></label>
+            <label><span>{language==="ar"?"العملة":language==="en"?"Currency":language==="de"?"Währung":language==="es"?"Moneda":language==="it"?"Valuta":"Devise"}</span><select value={budgetCurrency} onChange={event=>setBudgetCurrency(event.target.value)}>{[...new Set(COUNTRY_MARKETS.map(market=>market.currency))].sort().map(currency=><option key={currency} value={currency}>{currency}</option>)}</select></label>
           </div>
           <div className="budget-radar-count">{budgetRadarResults.length ? (language==="ar"?"أفضل "+budgetRadarResults.length+" اختيارات ضمن ميزانيتك":language==="en"?budgetRadarResults.length+" best matches within budget":language==="de"?budgetRadarResults.length+" passende Angebote im Budget":language==="es"?budgetRadarResults.length+" opciones dentro de tu presupuesto":language==="it"?budgetRadarResults.length+" soluzioni nel tuo budget":budgetRadarResults.length+" correspondance(s) dans votre budget") : (language==="ar"?"ما لقيناش إعلاناً مطابقاً حالياً. جرّب ميزانية أخرى.":language==="en"?"No matching listing right now. Try another budget.":language==="de"?"Derzeit keine passenden Angebote. Versuchen Sie ein anderes Budget.":language==="es"?"No hay anuncios coincidentes. Prueba otro presupuesto.":language==="it"?"Nessun annuncio corrispondente. Prova un altro budget.":"Aucune annonce correspondante pour le moment. Essayez un autre budget.")}</div>
         </div>
