@@ -348,9 +348,11 @@ export default function App() {
   const selectedComparables = useMemo(() => {
     if (!selectedProperty) return [];
     const same = value => String(value || "").trim().toLocaleLowerCase();
+    if (!same(selectedProperty.city) || !same(selectedProperty.property_type || selectedProperty.type)) return [];
     return properties.filter(item =>
       String(item.id) !== String(selectedProperty.id) &&
       same(item.city) === same(selectedProperty.city) &&
+      same(item.country) === same(selectedProperty.country) &&
       same(item.property_type || item.type) === same(selectedProperty.property_type || selectedProperty.type) &&
       same(item.currency || "MAD") === same(selectedProperty.currency || "MAD") &&
       same(item.rental_period) === same(selectedProperty.rental_period) &&
