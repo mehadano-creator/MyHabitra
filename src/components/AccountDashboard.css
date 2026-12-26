@@ -44,3 +44,20 @@
 .lh-listings-empty p{margin:7px 0 15px;color:#708188;font-size:13px}
 @media(max-width:760px){.lh-listings-head{align-items:flex-start;flex-direction:column;padding:21px}.lh-listing-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.lh-listing-stats article{padding:14px}.lh-listing-tools{grid-template-columns:1fr 1fr}.lh-listing-search{grid-column:1/-1;min-height:44px}.lh-listing-card{grid-template-columns:118px minmax(0,1fr)}.lh-listing-cover,.lh-listing-cover img{min-height:175px}.lh-listing-card-body{padding:12px}.lh-listing-card-title{flex-direction:column;gap:7px}.lh-listing-card-title>strong{text-align:left}.lh-listing-card-title h3{font-size:14px;white-space:normal}.lh-listing-card-meta{flex-direction:column;gap:4px}.lh-listing-card-actions button{flex:1 1 auto}.lh-listing-results-head span{display:none}}
 @media(max-width:420px){.lh-listing-card{grid-template-columns:1fr}.lh-listing-cover,.lh-listing-cover img{height:175px;min-height:175px}.lh-listing-card-title{flex-direction:row}.lh-listing-card-title>strong{text-align:right}}
+
+
+/* LocaHome map picker: keep a real, visible map area on desktop and mobile. */
+.morocco-map-picker{display:grid;gap:12px;width:100%;min-width:0;margin:14px 0;padding:14px;border:1px solid #dce8e5;border-radius:16px;background:#fff}
+.morocco-map-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;color:#142a38}
+.morocco-map-heading strong{display:block;font-size:15px;font-weight:800}
+.morocco-map-heading p{margin:5px 0 0;color:#647581;font-size:12px;line-height:1.55}
+.morocco-map-heading>span{flex:none;color:#167c70;font-size:25px}
+.morocco-map-picker>select,.morocco-map-neighborhood select{width:100%;min-height:44px;padding:10px 12px;border:1px solid #d5e1df;border-radius:10px;background:#fff;color:#203440;font:inherit}
+.morocco-map-canvas{position:relative;display:block;width:100%;height:clamp(280px,48vw,430px);min-height:280px;overflow:hidden;border:1px solid #dce6e4;border-radius:13px;background:#e8f0ed;z-index:0}
+.morocco-map-canvas .leaflet-container{width:100%;height:100%;min-height:280px;font:inherit;z-index:0}
+.morocco-map-loading{position:absolute;inset:0;display:grid;place-items:center;padding:20px;background:#e8f0ed;color:#526a68;font-size:13px;z-index:500}
+.morocco-map-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;color:#526a68;font-size:12px}
+.morocco-map-neighborhood{display:grid;gap:6px;flex:1 1 220px;min-width:0;color:#203b43;font-weight:700}
+.morocco-map-neighborhood select{font-weight:400}
+.morocco-map-error{margin:0;color:#a52b36;font-size:12px}
+@media(max-width:600px){.morocco-map-picker{padding:10px}.morocco-map-canvas{height:300px;min-height:300px}.morocco-map-canvas .leaflet-container{min-height:300px}}
