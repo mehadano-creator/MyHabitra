@@ -4,21 +4,6 @@ import { supabase } from "../supabase";
 const MOROCCO_BOUNDS = [[20.2, -17.8], [36.8, -0.4]];
 const MOROCCO_CENTER = [31.7917, -7.0926];
 
-/** Unified visual outline used in the first approved LocaHome map design. */
-const MOROCCO_UNIFIED_OUTLINE = [
-  [35.92, -5.92], [35.72, -5.36], [35.28, -4.95], [35.12, -4.42],
-  [35.18, -3.95], [35.08, -3.05], [34.78, -2.52], [34.95, -1.72],
-  [33.92, -1.05], [32.12, -1.45], [30.75, -2.05], [29.55, -3.05],
-  [28.72, -4.15], [27.72, -5.15], [27.68, -8.67], [26.95, -9.35],
-  [25.72, -10.05], [24.45, -11.10], [23.15, -12.18], [21.85, -13.25],
-  [20.82, -14.55], [20.78, -16.95], [21.45, -17.05], [22.35, -16.35],
-  [23.45, -15.35], [24.55, -14.35], [25.75, -13.55], [26.75, -12.85],
-  [27.45, -12.15], [28.10, -11.45], [28.55, -10.55], [29.02, -9.72],
-  [29.28, -8.72], [29.65, -7.65], [30.18, -6.62], [31.02, -5.82],
-  [31.85, -5.42], [32.72, -5.25], [33.55, -5.42], [34.28, -5.62],
-  [35.05, -5.78], [35.92, -5.92]
-];
-
 function formatPrice(value, currency = "MAD") {
   return new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 0 }).format(Number(value || 0)) + " " + currency;
 }
@@ -145,7 +130,9 @@ export default function PropertyMap({ properties, onSelect, language = "fr" }) {
         maxZoom: 18,
         maxBounds: MOROCCO_BOUNDS,
         maxBoundsViscosity: 0.72
-      }).setView(MOROCCO_CENTER, 5);
+      });
+      // Frame the full Morocco extent on first load, including the south.
+      map.fitBounds(MOROCCO_BOUNDS, { padding: [16, 16] });
 
       // Restore the original LocaHome satellite map.
       // Keep the full Morocco view unified, including the southern regions.
@@ -153,18 +140,6 @@ export default function PropertyMap({ properties, onSelect, language = "fr" }) {
         maxZoom: 19,
         attribution: '&copy; Esri, Maxar, Earthstar Geographics, and the GIS User Community'
       }).addTo(map);
-
-      // Restore the first approved LocaHome map treatment: one continuous
-      // Morocco silhouette, including the southern regions, over the map.
-      L.polygon(MOROCCO_UNIFIED_OUTLINE, {
-        color: "#168f76",
-        weight: 2.5,
-        opacity: 0.9,
-        fillColor: "#31c6a0",
-        fillOpacity: 0.13,
-        interactive: false,
-        lineJoin: "round"
-      }).addTo(map).bringToFront();
 
       L.control.zoom({ position: "bottomright" }).addTo(map);
       markerLayer.current = L.layerGroup().addTo(map);
