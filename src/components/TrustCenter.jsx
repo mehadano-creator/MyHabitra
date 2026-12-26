@@ -42,6 +42,7 @@ export default function TrustCenter({user,language="fr"}) {
   }catch(e){setError(t.error+(e?.message||""))}finally{setLoading(false)}
  },[user?.id,t.error]);
  useEffect(()=>{load()},[load]);
+ useEffect(()=>{if(profile.identity_verified_at&&!profile.verified_at&&!profile.roles?.includes("owner"))setKind("host")},[profile.identity_verified_at,profile.verified_at,profile.roles]);
  const identity=Boolean(profile.identity_verified_at),host=Boolean(profile.verified_at&&profile.roles?.includes("owner"));
  const pendingHost=requests.some(x=>x.verification_type==="host"&&x.status==="pending");
  async function submit(e){
@@ -70,7 +71,7 @@ export default function TrustCenter({user,language="fr"}) {
    <article className="trust-card"><h4>{t.identity}</h4><p>{t.private}</p>
     <p>{t.identity}: <b>{identity?t.approved:(requests.find(x=>x.verification_type==="identity")?.status==="rejected"?t.rejected:requests.some(x=>x.verification_type==="identity")?t.pending:t.none)}</b></p>
     <p>{t.host}: <b>{host?t.approved:pendingHost?t.pending:t.none}</b></p>
-    <form className="trust-form" onSubmit={submit}>
+    <form className="trust-form" onSubmit={submit}>{kind==="host"&&<p className="trust-document-guidance">Demande pour devenir Hôte : joignez votre pièce d’identité et un justificatif de propriété ou une autorisation écrite du propriétaire. Votre identité doit être vérifiée avant l’envoi.</p>}
      <label>{t.title}<select value={kind} onChange={e=>setKind(e.target.value)}><option value="identity">{t.identity}</option>{identity&&!host&&!pendingHost&&<option value="host">{t.host}</option>}{host&&<option value="property">{t.property}</option>}</select></label>
      {kind==="property"&&<label>{t.propertyId}<input value={propertyId} onChange={e=>setPropertyId(e.target.value)} required/></label>}
      <label>{t.documents}<input type="file" multiple required accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp" onChange={e=>setFiles(Array.from(e.target.files||[]))}/></label>
