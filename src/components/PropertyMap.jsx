@@ -34,7 +34,7 @@ export default function PropertyMap({ properties, onSelect, language = "fr" }) {
       count: "locations vérifiées", empty: "Aucune location géolocalisée pour cette sélection.",
       error: "La carte est momentanément indisponible.", all: "Toutes les villes",
       reset: "Recentrer", zoom: "Utilisez la carte pour explorer les environs",
-      attribution: "© Esri, Maxar, Earthstar Geographics"
+      attribution: "© OpenStreetMap contributors"
     },
     en: {
       eyebrow: "EXPLORE THE MAP", title: "Find your stay on the map",
@@ -133,10 +133,10 @@ export default function PropertyMap({ properties, onSelect, language = "fr" }) {
 
       // Clean street map, with readable neighbourhoods and city labels.
       // Keep the full Morocco view unified, including the southern regions.
-      L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", {
-        subdomains: "abcd",
-        maxZoom: 20,
-        attribution: '&copy; OpenStreetMap contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        subdomains: "abc",
+        maxZoom: 19,
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>'
       }).addTo(map);
 
       L.control.zoom({ position: "bottomright" }).addTo(map);
